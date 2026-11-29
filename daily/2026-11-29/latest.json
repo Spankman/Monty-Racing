@@ -1,34 +1,34 @@
 {
   "schema": "monty.operations.index.v1",
   "date": "2026-11-29",
-  "run_id": "46215599436-1-daily",
+  "run_id": "46218454785-1-daily",
   "status": "COMPLETED_NO_BET",
   "source_mode": "LIVE",
-  "receipt_path": "runs/2026-11-29/46215599436-1-daily/receipt.json",
-  "forecast_path": "runs/2026-11-29/46215599436-1-daily/forecast.json",
-  "forecast_sha256": "55c6f1a7b3387c4d138eec92cab5455e0aed170d4c4eb0eafa14180206e44e22",
-  "generated_at": "2026-11-29T02:25:45.732452+00:00",
-  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/46215599436",
-  "captured_at": "2026-11-29T02:25:16.372367+00:00",
-  "valid_until": "2026-11-29T02:30:16.372367+00:00",
+  "receipt_path": "runs/2026-11-29/46218454785-1-daily/receipt.json",
+  "forecast_path": "runs/2026-11-29/46218454785-1-daily/forecast.json",
+  "forecast_sha256": "aa1022640925af5ca8ca20d0365cd17616e58592dbeaa8b7b4fba49c076cc162",
+  "generated_at": "2026-11-29T03:02:45.171368+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/46218454785",
+  "captured_at": "2026-11-29T03:02:19.565708+00:00",
+  "valid_until": "2026-11-29T03:07:19.565708+00:00",
   "models": {
     "V6": {
       "commit": "623d46b449e46cfc5fa63b633c3f19b404bba41a",
       "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
       "status": "SCORED",
       "research_only": false,
-      "scored_races": 35
+      "scored_races": 32
     },
     "V7": {
       "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
       "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
       "status": "SCORED",
       "research_only": true,
-      "scored_races": 34
+      "scored_races": 31
     }
   },
   "forecast_integrity_verified": true,
-  "receipt_sha256": "1e3c7f702475b159323d1b879203bf84614eef3a04921b6d7398cf21c954bfe9",
+  "receipt_sha256": "81197cdf6c66fdb4cb8251abdf94d327b0b0bbe51d9537047ae13f6dc0b52a53",
   "request": {
     "command": "RM6",
     "version": "V6",
