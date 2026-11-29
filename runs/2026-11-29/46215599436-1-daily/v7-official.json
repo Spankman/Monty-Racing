@@ -1,0 +1,1921 @@
+{
+  "schema": "monty.operations.v1",
+  "run_id": "46215599436-1-daily",
+  "date": "2026-11-29",
+  "view": "official",
+  "version": "V7",
+  "status": "COMPLETED_NO_BET",
+  "races": [
+    {
+      "meeting": "Bunbury",
+      "race": "6",
+      "country": "AU",
+      "scheduled_start": "2026-11-29T08:25:00.000Z",
+      "scratchings": [],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 11,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "6de7477bbc133ecb8ac70b5c1975cfecc3329a023dc9e3ecb990883ea64ba607",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:17.500618+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Bunbury",
+      "race": "7",
+      "country": "AU",
+      "scheduled_start": "2026-11-29T09:00:00.000Z",
+      "scratchings": [
+        {
+          "number": "1",
+          "horse": "Bondi's Future"
+        }
+      ],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 10,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "ef76b6b9a61707bd3583e2bfdccc93ec6c1b5897c0c98982035de72d01a844fb",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:18.338142+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Bunbury",
+      "race": "8",
+      "country": "AU",
+      "scheduled_start": "2026-11-29T09:35:00.000Z",
+      "scratchings": [
+        {
+          "number": "15",
+          "horse": "Magic Money"
+        }
+      ],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 14,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "7b7544d77573f85be698336260601120f68a3789cf80ed2d07eb82b4bb5904b5",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:19.172754+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Cromwell",
+      "race": "6",
+      "country": "NZ",
+      "scheduled_start": "2026-11-29T02:39:00.000Z",
+      "scratchings": [
+        {
+          "number": "15",
+          "horse": "Sefton"
+        },
+        {
+          "number": "4",
+          "horse": "Vamos"
+        },
+        {
+          "number": "8",
+          "horse": "Dimaggio"
+        }
+      ],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 12,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "43cc35b0b79c73786428b36e742ebcd6c0a2a88d2ba3b71be27331ebf288feac",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:20.013789+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Cromwell",
+      "race": "7",
+      "country": "NZ",
+      "scheduled_start": "2026-11-29T03:14:00.000Z",
+      "scratchings": [
+        {
+          "number": "8",
+          "horse": "Miss Starlight"
+        }
+      ],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 8,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "a07eb72443b81d73237269cbf0e77f2ec80fea890dd71f3a680956d0cbfe59e3",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:20.864536+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Cromwell",
+      "race": "8",
+      "country": "NZ",
+      "scheduled_start": "2026-11-29T03:49:00.000Z",
+      "scratchings": [
+        {
+          "number": "18",
+          "horse": "Here's Loosie"
+        },
+        {
+          "number": "17",
+          "horse": "Lanikai"
+        },
+        {
+          "number": "19",
+          "horse": "Ardee Boy"
+        },
+        {
+          "number": "15",
+          "horse": "Endean Affair"
+        },
+        {
+          "number": "16",
+          "horse": "Ripa Time"
+        }
+      ],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 14,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "f2ee2313e197a06cd29edf1633dfda28bc7b59e1c0e7e5e18c74bcbc31c1bfd9",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:21.709544+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Grafton",
+      "race": "5",
+      "country": "AU",
+      "scheduled_start": "2026-11-29T04:30:00.000Z",
+      "scratchings": [
+        {
+          "number": "4",
+          "horse": "Flying Bat"
+        }
+      ],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 8,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "2c948a7b495eb2cc97b3a3ac68d30071479b36cae39a4f6e6e00bd034f778108",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:22.551624+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Grafton",
+      "race": "6",
+      "country": "AU",
+      "scheduled_start": "2026-11-29T05:05:00.000Z",
+      "scratchings": [
+        {
+          "number": "6",
+          "horse": "Toroness"
+        },
+        {
+          "number": "8",
+          "horse": "Launcher"
+        },
+        {
+          "number": "13",
+          "horse": "Water Lad"
+        },
+        {
+          "number": "15",
+          "horse": "Stoinka"
+        },
+        {
+          "number": "16",
+          "horse": "Turn Left"
+        }
+      ],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 11,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "2ba1a306c2b34b5c0c11484cba80ad8fb0cfd477b292c9cb1c831b93f1114c5c",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:23.402000+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Grafton",
+      "race": "7",
+      "country": "AU",
+      "scheduled_start": "2026-11-29T05:40:00.000Z",
+      "scratchings": [
+        {
+          "number": "6",
+          "horse": "Parting The Seas"
+        }
+      ],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 12,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "8c7a8c6759433cb84c5995ba7071af86f7bfb120f9162632b4e1d26f64dd0a6d",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:24.250481+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Hobart",
+      "race": "7",
+      "country": "AU",
+      "scheduled_start": "2026-11-29T04:45:00.000Z",
+      "scratchings": [
+        {
+          "number": "2",
+          "horse": "Hold The Door"
+        }
+      ],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 8,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "9dc033caa0bce83516776db906084dd8ca18dcd50f57ae2d3e309296220c9dc1",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:25.109254+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Hobart",
+      "race": "8",
+      "country": "AU",
+      "scheduled_start": "2026-11-29T05:18:00.000Z",
+      "scratchings": [
+        {
+          "number": "7",
+          "horse": "Crystal Moonbeam"
+        }
+      ],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 9,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "91dd44a983faba1b593d2aa7354176cc00ae211ba8bec762ef75310f1d95639d",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:25.952935+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Hobart",
+      "race": "9",
+      "country": "AU",
+      "scheduled_start": "2026-11-29T05:51:00.000Z",
+      "scratchings": [],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 13,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "4407a64bd6b64e5ab3e5720926ad9d3496de7dd338cbce765948b6d8ee24a140",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:26.804563+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Hobart",
+      "race": "10",
+      "country": "AU",
+      "scheduled_start": "2026-11-29T06:29:00.000Z",
+      "scratchings": [
+        {
+          "number": "8",
+          "horse": "South Georgia"
+        },
+        {
+          "number": "6",
+          "horse": "Stratojack"
+        }
+      ],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 7,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "a1fd78e1bfa29ff7c6e82a5c769bf1be28989704c67dd18a10333216d68c3519",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:27.652647+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Newcastle",
+      "race": "3",
+      "country": "AU",
+      "scheduled_start": "2026-11-29T03:40:00.000Z",
+      "scratchings": [
+        {
+          "number": "1",
+          "horse": "Purple Haze"
+        },
+        {
+          "number": "12",
+          "horse": "Eldiron"
+        },
+        {
+          "number": "6",
+          "horse": "Isotropic"
+        },
+        {
+          "number": "11",
+          "horse": "Ghayoor"
+        },
+        {
+          "number": "13",
+          "horse": "Miss Pinot Noir"
+        }
+      ],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 8,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "70f477b3a210bbdd7ec51baa605635b0931ac0040b6a20af94a6768dc3977d2c",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:28.505587+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Newcastle",
+      "race": "5",
+      "country": "AU",
+      "scheduled_start": "2026-11-29T04:50:00.000Z",
+      "scratchings": [
+        {
+          "number": "2",
+          "horse": "Strawberry Impact"
+        },
+        {
+          "number": "10",
+          "horse": "Tiger Turf"
+        },
+        {
+          "number": "9",
+          "horse": "Dawn Or Dusk"
+        }
+      ],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 7,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "5dad55a7022201213e9fce9e7bab142538faaa61d7df5c9c46aa6f68a19591cf",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:29.354928+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Newcastle",
+      "race": "6",
+      "country": "AU",
+      "scheduled_start": "2026-11-29T05:26:00.000Z",
+      "scratchings": [
+        {
+          "number": "13",
+          "horse": "Sizzler"
+        },
+        {
+          "number": "14",
+          "horse": "Strawberry Impact"
+        },
+        {
+          "number": "7",
+          "horse": "November Air"
+        },
+        {
+          "number": "9",
+          "horse": "Up To Mischief"
+        }
+      ],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 10,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "13f3a52441344b165c532f4ff55b94409de5d015b52ad3ca0d018f7f274535a7",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:30.210792+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Newcastle",
+      "race": "7",
+      "country": "AU",
+      "scheduled_start": "2026-11-29T06:06:00.000Z",
+      "scratchings": [
+        {
+          "number": "2",
+          "horse": "Dumebi"
+        }
+      ],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 9,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "5590b38318bf0ef70dcf2f4ab988f9f4f07160dd3868c329def0ec353ca481c7",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:31.064771+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Otaki",
+      "race": "5",
+      "country": "NZ",
+      "scheduled_start": "2026-11-29T02:20:00.000Z",
+      "scratchings": [],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 10,
+        "form_history_verified": false
+      },
+      "result": {
+        "status": "BLOCKED",
+        "official_classification": "NO BET",
+        "ordered_selections": [],
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "race_already_due"
+        ],
+        "betting_authorised": false,
+        "freshness_at_retrieval": "CLOSED — JUMP TIME REACHED",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00",
+        "best_bets": [],
+        "roughies": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET"
+      }
+    },
+    {
+      "meeting": "Otaki",
+      "race": "6",
+      "country": "NZ",
+      "scheduled_start": "2026-11-29T02:53:00.000Z",
+      "scratchings": [],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 11,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "ffa35d7bb844d4a1c434496761f4dac932587e7a8cfb8e7880471fbb533759d3",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:31.914605+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Otaki",
+      "race": "7",
+      "country": "NZ",
+      "scheduled_start": "2026-11-29T03:26:00.000Z",
+      "scratchings": [],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 11,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "8b0e7b6966af247c40916ea05e6b5dfab5196c2395831e9ebf2716f7660c911a",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:32.758258+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Otaki",
+      "race": "8",
+      "country": "NZ",
+      "scheduled_start": "2026-11-29T04:05:00.000Z",
+      "scratchings": [
+        {
+          "number": "16",
+          "horse": "Malibu"
+        },
+        {
+          "number": "12",
+          "horse": "Revo"
+        },
+        {
+          "number": "15",
+          "horse": "Riomosa"
+        },
+        {
+          "number": "17",
+          "horse": "Rio Grande"
+        }
+      ],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 13,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "2cceac2997aaa2f643e0c3415ef55cebd6b5b87394758575bda850470569c755",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:33.600281+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Sunshine Coast",
+      "race": "2",
+      "country": "AU",
+      "scheduled_start": "2026-11-29T03:25:00.000Z",
+      "scratchings": [
+        {
+          "number": "1",
+          "horse": "Ever So Ready"
+        },
+        {
+          "number": "2",
+          "horse": "Holy Terror"
+        },
+        {
+          "number": "4",
+          "horse": "Zoureka"
+        },
+        {
+          "number": "8",
+          "horse": "La Premiere"
+        }
+      ],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 4,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "6a0ff90ffa9057feb0eee5eeae411827ddb8d1c012f29ead6d3852ac5b1bdd8f",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:34.443834+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Sunshine Coast",
+      "race": "5",
+      "country": "AU",
+      "scheduled_start": "2026-11-29T05:14:00.000Z",
+      "scratchings": [
+        {
+          "number": "7",
+          "horse": "Mazis"
+        },
+        {
+          "number": "2",
+          "horse": "Atmosphere"
+        },
+        {
+          "number": "8",
+          "horse": "Kadall"
+        }
+      ],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 7,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "1130d6e7f824ee2278258293237a5952d57526eadd1594a11cf81640c073271e",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:35.284079+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Sunshine Coast",
+      "race": "6",
+      "country": "AU",
+      "scheduled_start": "2026-11-29T05:47:00.000Z",
+      "scratchings": [
+        {
+          "number": "1",
+          "horse": "Streak Of Winning"
+        },
+        {
+          "number": "2",
+          "horse": "Stranglehold"
+        },
+        {
+          "number": "15",
+          "horse": "Toroness"
+        },
+        {
+          "number": "16",
+          "horse": "Buckenara"
+        },
+        {
+          "number": "4",
+          "horse": "King Jakkal"
+        },
+        {
+          "number": "8",
+          "horse": "Pivotal Lad"
+        }
+      ],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 10,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "28b0697e53d994c455b30d25529677b3e099ea400b302ca7aaf6d2d471e9a78c",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:36.133787+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Sunshine Coast",
+      "race": "7",
+      "country": "AU",
+      "scheduled_start": "2026-11-29T06:25:00.000Z",
+      "scratchings": [
+        {
+          "number": "3",
+          "horse": "Triple Spirit"
+        },
+        {
+          "number": "5",
+          "horse": "Bama Slama"
+        },
+        {
+          "number": "6",
+          "horse": "Love Rat"
+        },
+        {
+          "number": "7",
+          "horse": "Pretty Dubious"
+        },
+        {
+          "number": "17",
+          "horse": "Wax On Wax Off"
+        },
+        {
+          "number": "20",
+          "horse": "Herecomesantorini"
+        },
+        {
+          "number": "19",
+          "horse": "Dashing Hope"
+        },
+        {
+          "number": "18",
+          "horse": "Hannabana"
+        },
+        {
+          "number": "9",
+          "horse": "Pewter Pearl"
+        },
+        {
+          "number": "15",
+          "horse": "Hidden Whisper"
+        },
+        {
+          "number": "8",
+          "horse": "Dirty Harry"
+        },
+        {
+          "number": "16",
+          "horse": "Decorative"
+        }
+      ],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 8,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "20cf090bdbb11e24a396a309b329b60f8a1186b56ca71004bf55974248916f6f",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:36.971015+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Traralgon",
+      "race": "5",
+      "country": "AU",
+      "scheduled_start": "2026-11-29T04:15:00.000Z",
+      "scratchings": [
+        {
+          "number": "3",
+          "horse": "Aubaine"
+        },
+        {
+          "number": "1",
+          "horse": "Yum"
+        },
+        {
+          "number": "7",
+          "horse": "Power Cable"
+        }
+      ],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 9,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "1207341a64f9dd76ad0da91cd45e0891ace3928cdae9accbad45a2b85c597659",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:37.808502+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Traralgon",
+      "race": "6",
+      "country": "AU",
+      "scheduled_start": "2026-11-29T04:55:00.000Z",
+      "scratchings": [
+        {
+          "number": "5",
+          "horse": "She's Stargazing"
+        },
+        {
+          "number": "12",
+          "horse": "Preservator"
+        },
+        {
+          "number": "14",
+          "horse": "Redwood Shadow"
+        },
+        {
+          "number": "4",
+          "horse": "Aseventy Seven"
+        },
+        {
+          "number": "6",
+          "horse": "Sinister Sauce"
+        }
+      ],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 9,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "0678cb2057e3195510cff4f3493ce854b4ecd1b892876e423fc214e09caf2c01",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:38.649038+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Traralgon",
+      "race": "7",
+      "country": "AU",
+      "scheduled_start": "2026-11-29T05:30:00.000Z",
+      "scratchings": [
+        {
+          "number": "4",
+          "horse": "Anythink Goes"
+        },
+        {
+          "number": "1",
+          "horse": "The Pendragon"
+        },
+        {
+          "number": "5",
+          "horse": "Grand Pierro"
+        },
+        {
+          "number": "15",
+          "horse": "Saveadateforme"
+        },
+        {
+          "number": "2",
+          "horse": "Statuario"
+        },
+        {
+          "number": "12",
+          "horse": "Dubai Watch"
+        },
+        {
+          "number": "11",
+          "horse": "Yahoo Bar"
+        },
+        {
+          "number": "9",
+          "horse": "Cable Dancer"
+        }
+      ],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 7,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "b8147ec38b12b15c86db391d9315ce392d922b7a9fe5a00a9f6264913a61b3fb",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:39.491606+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Traralgon",
+      "race": "8",
+      "country": "AU",
+      "scheduled_start": "2026-11-29T06:10:00.000Z",
+      "scratchings": [
+        {
+          "number": "11",
+          "horse": "Heidi Dancer"
+        },
+        {
+          "number": "7",
+          "horse": "Bleak Mid Winter"
+        }
+      ],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 10,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "5eccc8e286a4cffccc5f6a459d78261dd98e96e393af64db23abc2adcc09eed1",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:40.332637+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Warrnambool",
+      "race": "3",
+      "country": "AU",
+      "scheduled_start": "2026-11-29T02:45:00.000Z",
+      "scratchings": [
+        {
+          "number": "2",
+          "horse": "Second Fix"
+        },
+        {
+          "number": "4",
+          "horse": "En Flique"
+        },
+        {
+          "number": "7",
+          "horse": "Madesian"
+        },
+        {
+          "number": "14",
+          "horse": "Vivid Blooms"
+        },
+        {
+          "number": "15",
+          "horse": "Share The Stars"
+        },
+        {
+          "number": "16",
+          "horse": "So Long Ago"
+        },
+        {
+          "number": "18",
+          "horse": "Final Quarter"
+        },
+        {
+          "number": "13",
+          "horse": "The Cellist"
+        },
+        {
+          "number": "1",
+          "horse": "Desert Anthem"
+        },
+        {
+          "number": "17",
+          "horse": "Bare To Witness"
+        }
+      ],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 8,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "8d95a9cabed9bc0ed39bd2b5e3df7e1031ded546f2edd89fcee520662137dcd3",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:41.171600+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Warrnambool",
+      "race": "4",
+      "country": "AU",
+      "scheduled_start": "2026-11-29T03:20:00.000Z",
+      "scratchings": [
+        {
+          "number": "16",
+          "horse": "Eminent Ella"
+        },
+        {
+          "number": "4",
+          "horse": "Just Call Me Jonny"
+        },
+        {
+          "number": "15",
+          "horse": "Unamerican"
+        },
+        {
+          "number": "9",
+          "horse": "Lunar Force"
+        },
+        {
+          "number": "12",
+          "horse": "Carnival Riches"
+        },
+        {
+          "number": "17",
+          "horse": "Spanish Snitzel"
+        },
+        {
+          "number": "2",
+          "horse": "Tikemyson"
+        }
+      ],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 10,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "7364a43e40fa4d0d30b1332a969e6e5fbed743e9d0b4c90904fe57752540d51d",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:42.015942+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Warrnambool",
+      "race": "5",
+      "country": "AU",
+      "scheduled_start": "2026-11-29T03:55:00.000Z",
+      "scratchings": [
+        {
+          "number": "16",
+          "horse": "Grinding Away"
+        },
+        {
+          "number": "15",
+          "horse": "Ideas Galore"
+        },
+        {
+          "number": "14",
+          "horse": "Kawhia"
+        },
+        {
+          "number": "6",
+          "horse": "Semper Fortis"
+        }
+      ],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 12,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "c95f210b62f39c41e76da11e56e5f130c9830ab1ad526fe55b50f4b21d5f8624",
+      "result": {
+        "status": "BLOCKED",
+        "official_classification": "NO BET",
+        "ordered_selections": [],
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "named_bookmaker_fixed_win_not_available_for_entire_field",
+          "V7_requires_consistent_price_provenance"
+        ],
+        "betting_authorised": false,
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00",
+        "best_bets": [],
+        "roughies": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET"
+      }
+    },
+    {
+      "meeting": "Warrnambool",
+      "race": "6",
+      "country": "AU",
+      "scheduled_start": "2026-11-29T04:35:00.000Z",
+      "scratchings": [
+        {
+          "number": "13",
+          "horse": "Dobkins"
+        },
+        {
+          "number": "5",
+          "horse": "My Zephyr"
+        },
+        {
+          "number": "2",
+          "horse": "Mckeyla"
+        }
+      ],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 10,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "d3b046eec813a955e4974c3c33d0e920d44fbe5b0e3f2da086e45376ef85ad19",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:43.206652+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Warrnambool",
+      "race": "7",
+      "country": "AU",
+      "scheduled_start": "2026-11-29T05:10:00.000Z",
+      "scratchings": [
+        {
+          "number": "1",
+          "horse": "Mr Tickles"
+        },
+        {
+          "number": "10",
+          "horse": "Bazzar"
+        },
+        {
+          "number": "11",
+          "horse": "Masked Marauder"
+        },
+        {
+          "number": "2",
+          "horse": "Big Sexy"
+        }
+      ],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 11,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "ce607b1e08ee480549c42f313d4b2b34bcbad04caa0a6c760b27227c9b1fef0f",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:44.047733+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Warrnambool",
+      "race": "8",
+      "country": "AU",
+      "scheduled_start": "2026-11-29T05:55:00.000Z",
+      "scratchings": [
+        {
+          "number": "15",
+          "horse": "Haiiro"
+        },
+        {
+          "number": "17",
+          "horse": "Endean Ace"
+        },
+        {
+          "number": "16",
+          "horse": "Topspin"
+        },
+        {
+          "number": "18",
+          "horse": "Devoted To You"
+        }
+      ],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 14,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "8475645b7df6c1a9522005375f8535e5b5ce7b0feb5fda0a25ed72548966d771",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:44.891050+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    },
+    {
+      "meeting": "Warrnambool",
+      "race": "9",
+      "country": "AU",
+      "scheduled_start": "2026-11-29T06:34:00.000Z",
+      "scratchings": [
+        {
+          "number": "1",
+          "horse": "Zourain"
+        },
+        {
+          "number": "7",
+          "horse": "Princess Toro"
+        },
+        {
+          "number": "5",
+          "horse": "Buzitup"
+        },
+        {
+          "number": "8",
+          "horse": "Centenary Florin"
+        },
+        {
+          "number": "13",
+          "horse": "Sotomayor"
+        },
+        {
+          "number": "14",
+          "horse": "Whathappensinvegas"
+        }
+      ],
+      "captured_at": "2026-11-29T02:25:16.372367+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "data_completeness": {
+        "active_runners": 10,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "262fe4d1ebe58aa7b4cb5e85c16b52c5f43c4cf91677cae674809b56a57a59c3",
+      "result": {
+        "ordered_selections": [],
+        "progression_bet_type": "NO BET",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T02:25:45.732324+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T02:25:16.372367+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T02:25:45.739936+00:00"
+      }
+    }
+  ],
+  "receipt": "runs/2026-11-29/46215599436-1-daily/receipt.json",
+  "blockers": [
+    "No independently verified TAB field/conditions attestation; official NO BET",
+    "V7 remains research only"
+  ],
+  "captured_at": "2026-11-29T02:25:16.372367+00:00",
+  "valid_until": "2026-11-29T02:30:16.372367+00:00",
+  "snapshot_only": true
+}

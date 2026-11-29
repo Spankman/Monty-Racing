@@ -1,0 +1,28 @@
+{
+  "schema": "monty.operations.v1",
+  "run_id": "46215599436-1-daily",
+  "date": "2026-11-29",
+  "status": "COMPLETED_NO_BET",
+  "forecast_sha256": "55c6f1a7b3387c4d138eec92cab5455e0aed170d4c4eb0eafa14180206e44e22",
+  "provider_snapshot_sha256": "bf9cbe47eb1d4c70685be2c40f2ac63de82640bdeb04c720e76073f112164882",
+  "models": {
+    "V6": {
+      "commit": "623d46b449e46cfc5fa63b633c3f19b404bba41a",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 35
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 34
+    }
+  },
+  "generated_at": "2026-11-29T02:25:45.732452+00:00",
+  "source_mode": "LIVE",
+  "qualifying_forecasts": 0,
+  "model_artifacts_unchanged": true
+}
