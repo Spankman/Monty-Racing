@@ -1,0 +1,268 @@
+{
+  "schema": "monty.operations.v1",
+  "run_id": "46270646908-1-318",
+  "date": "2026-11-30",
+  "view": "provisional",
+  "version": "V7",
+  "status": "COMPLETED_NO_BET",
+  "races": [
+    {
+      "meeting": "Tamworth",
+      "race": "1",
+      "country": "AU",
+      "scheduled_start": "2026-11-30T02:50:00.000Z",
+      "scratchings": [
+        {
+          "number": "5",
+          "horse": "Costa Del Sol"
+        }
+      ],
+      "captured_at": "2026-11-29T14:03:14.464807+00:00",
+      "independent_verification": false,
+      "scratching_status": "PROVIDER ASSERTION ONLY",
+      "single_race_assessment": true,
+      "assessment_facts": {
+        "date": "2026-11-30",
+        "meeting": "Tamworth",
+        "race": "1",
+        "country": "AU",
+        "source": "Krok provider assertions; not independently TAB verified",
+        "provider_status": "open",
+        "known_runners": [
+          {
+            "number": "1",
+            "horse": "Ring Ahoy",
+            "scratched": false,
+            "odds": 5.0,
+            "price_source": "TAB",
+            "barrier": 4,
+            "weight": 59,
+            "age": 7,
+            "jockey": "A Bullock",
+            "trainer": "D Hatch"
+          },
+          {
+            "number": "2",
+            "horse": "Fulmen Filou",
+            "scratched": false,
+            "odds": 8.5,
+            "price_source": "TAB",
+            "barrier": 2,
+            "weight": 58.5,
+            "age": 5,
+            "jockey": "C Williams",
+            "trainer": "R Knight"
+          },
+          {
+            "number": "3",
+            "horse": "Samurai",
+            "scratched": false,
+            "odds": 4.0,
+            "price_source": "TAB",
+            "barrier": 3,
+            "weight": 58,
+            "age": 6,
+            "jockey": "N.r",
+            "trainer": "Brett & G Cavanough"
+          },
+          {
+            "number": "4",
+            "horse": "Disco Prince",
+            "scratched": false,
+            "odds": 5.0,
+            "price_source": "TAB",
+            "barrier": 5,
+            "weight": 57.5,
+            "age": 6,
+            "jockey": "Z Wadick",
+            "trainer": "D Hatch"
+          },
+          {
+            "number": "5",
+            "horse": "Costa Del Sol",
+            "scratched": true,
+            "odds": null,
+            "price_source": null,
+            "barrier": 6,
+            "weight": 56,
+            "age": 4,
+            "jockey": "N.r",
+            "trainer": "P Messara & L Gavranich"
+          },
+          {
+            "number": "6",
+            "horse": "Currumbin Alley",
+            "scratched": false,
+            "odds": 2.1,
+            "price_source": "TAB",
+            "barrier": 1,
+            "weight": 55.5,
+            "age": 5,
+            "jockey": "B Nock",
+            "trainer": "Brett & G Cavanough"
+          },
+          {
+            "number": "7",
+            "horse": "Shadow Shot",
+            "scratched": false,
+            "odds": 71.0,
+            "price_source": "TAB",
+            "barrier": 7,
+            "weight": 55,
+            "age": 7,
+            "jockey": "J Pracey-Holmes",
+            "trainer": "B Thompson"
+          }
+        ],
+        "active_runners": 6,
+        "priced_active_runners": 6,
+        "field_identity_ambiguous": false,
+        "unknown_scratching_count": 0,
+        "historical_form_available": false,
+        "required_research": [
+          "current fields and scratchings",
+          "recent and relevant form",
+          "jockeys and trainers",
+          "barriers and weights",
+          "track conditions and distance suitability",
+          "available market prices and capture times"
+        ],
+        "distance_m": 2100,
+        "track_condition": "Soft7",
+        "captured_at": "2026-11-29T14:03:14.464807+00:00",
+        "scheduled_start": "2026-11-30T02:50:00.000Z"
+      },
+      "data_completeness": {
+        "active_runners": 6,
+        "form_history_verified": false
+      },
+      "shared_model_input_sha256": "e5e256b8b7096fd4c1b064ff762a7bc4f140d6a2bdcc20aa4c50efebea07e44a",
+      "result": {
+        "ordered_selections": [
+          {
+            "number": "6",
+            "horse": "Currumbin Alley",
+            "odds": 2.1,
+            "probability": 0.3627411502480965,
+            "research_category": null,
+            "value_watch": null
+          },
+          {
+            "number": "3",
+            "horse": "Samurai",
+            "odds": 4.0,
+            "probability": 0.19819750367085573,
+            "research_category": null,
+            "value_watch": null
+          }
+        ],
+        "progression_bet_type": "QUINELLA BOXED",
+        "recommended_bet_type": "NO BET",
+        "best_bets": [],
+        "best_chance": {
+          "number": "6",
+          "horse": "Currumbin Alley",
+          "odds": 2.1,
+          "probability": 0.3627411502480965,
+          "research_category": null,
+          "value_watch": null
+        },
+        "roughies": [],
+        "official_classification": "NO BET",
+        "provisional_classification": "PROVISIONAL RESEARCH ONLY",
+        "betting_authorised": false,
+        "ranked_runners": [
+          {
+            "number": "6",
+            "horse": "Currumbin Alley",
+            "odds": 2.1,
+            "probability": 0.3627411502480965,
+            "research_category": null,
+            "value_watch": null,
+            "price_source": "TAB"
+          },
+          {
+            "number": "3",
+            "horse": "Samurai",
+            "odds": 4.0,
+            "probability": 0.19819750367085573,
+            "research_category": null,
+            "value_watch": null,
+            "price_source": "TAB"
+          },
+          {
+            "number": "4",
+            "horse": "Disco Prince",
+            "odds": 5.0,
+            "probability": 0.1641221748475944,
+            "research_category": null,
+            "value_watch": null,
+            "price_source": "TAB"
+          },
+          {
+            "number": "1",
+            "horse": "Ring Ahoy",
+            "odds": 5.0,
+            "probability": 0.16405019564535642,
+            "research_category": null,
+            "value_watch": null,
+            "price_source": "TAB"
+          },
+          {
+            "number": "2",
+            "horse": "Fulmen Filou",
+            "odds": 8.5,
+            "probability": 0.09736122726127229,
+            "research_category": null,
+            "value_watch": null,
+            "price_source": "TAB"
+          },
+          {
+            "number": "7",
+            "horse": "Shadow Shot",
+            "odds": 71.0,
+            "probability": 0.013527748326824612,
+            "research_category": null,
+            "value_watch": null,
+            "price_source": "TAB"
+          }
+        ],
+        "most_likely": {
+          "number": "6",
+          "horse": "Currumbin Alley",
+          "odds": 2.1,
+          "probability": 0.3627411502480965,
+          "research_category": null,
+          "value_watch": null,
+          "price_source": "TAB"
+        },
+        "value_selection": null,
+        "reduced_confidence": true,
+        "status": "SCORED",
+        "decision_at": "2026-11-29T14:03:15.345522+00:00",
+        "no_bet_reasons": [
+          "independent_fields_scratchings_and_going_unverified",
+          "historical_form_incomplete",
+          "prospective_value_unverified",
+          "V7_RESEARCH_ONLY_NOT_APPROVED"
+        ],
+        "bookmaker": "TAB (Krok attributed)",
+        "quoted_at": "2026-11-29T14:03:14.464807+00:00",
+        "model_version": "V7",
+        "model_commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+        "assessment_level": "PROVISIONAL",
+        "model_inference": true,
+        "freshness_at_retrieval": "FRESH AT CHECK TIME",
+        "freshness_checked_at": "2026-11-29T14:03:15.346914+00:00"
+      }
+    }
+  ],
+  "receipt": "runs/2026-11-30/46270646908-1-318/receipt.json",
+  "blockers": [
+    "No independently verified TAB field/conditions attestation; official NO BET",
+    "V7 remains research only"
+  ],
+  "captured_at": "2026-11-29T14:03:14.464807+00:00",
+  "valid_until": "2026-11-29T14:08:14.464807+00:00",
+  "snapshot_only": true
+}
