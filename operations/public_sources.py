@@ -90,7 +90,15 @@ def sportsbet(body,url,day,meeting,race):
 
 def rq_facts(body,day,meeting,race):
     """Read primary authority metadata; absence of a field is never verification."""
-    text=BeautifulSoup(body,'html.parser').get_text(' ',strip=True)
+    page=BeautifulSoup(body,'html.parser')
+    # Only the current meeting header is authoritative here. Stewards' reports
+    # and linked historical races may also contain the word "abandoned".
+    statuses=page.select('.c-race-header__club .e-info')
+    updates=page.select('.c-race-header__update-time')
+    if (any(re.fullmatch(r'abandoned', node.get_text(' ',strip=True), re.I) for node in statuses)
+        or any(re.search(r'\bmeeting\s+abandoned\b', node.get_text(' ',strip=True), re.I) for node in updates)):
+        raise ValueError('Authority meeting abandoned; no live field verification')
+    text=page.get_text(' ',strip=True)
     if meeting.casefold() not in text.casefold():raise ValueError('Authority meeting missing')
     from zoneinfo import ZoneInfo
     import calendar
