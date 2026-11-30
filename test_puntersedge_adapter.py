@@ -112,6 +112,22 @@ class ProviderTests(unittest.TestCase):
         acceptance[-1]['scratched']=False
         with self.assertRaisesRegex(ProviderError,'Acceptance'):canonical_race(self.race,day='2026-11-25',acceptance=acceptance)
 
+    def test_dated_reconciliation_rejects_undeclared_active_runner(self):
+        from puntersedge_adapter import reconcile_field
+
+        card = {'runners': [
+            {'number': 1, 'name': 'Declared', 'is_scratched': False},
+            {'number': 2, 'name': 'Unexpected', 'is_scratched': False},
+        ]}
+        declaration = {'runners': [
+            {'number': 1, 'runner_name': 'Declared', 'scratched': False, 'emergency': False},
+        ]}
+        with self.assertRaisesRegex(ProviderError, 'Active TAB runner absent'):
+            reconcile_field(card, declaration)
+
+        card['runners'][1]['is_scratched'] = True
+        reconcile_field(card, declaration)
+
     def test_partial_results_null_field_is_not_an_execution_failure_or_full_result(self):
         from operations.audit.puntersedge_probe import result_inventory
         result=result_inventory([dict(status='partial',runners=None),dict(status='final',runners=[{'number':1}])])
