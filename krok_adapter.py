@@ -5,6 +5,7 @@ Requires user-provided API key; no unofficial TAB endpoints or fabricated featur
 import argparse, datetime as dt, json, math, os, urllib.parse, urllib.request, urllib.error, time
 from pathlib import Path
 
+import re
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'monty_v6'))
 from monty.normalization import condition
@@ -73,7 +74,10 @@ def normalize(payload,date,*,allow_restricted_classes=False):
                 continue
             # Exclude only races positively identified as prohibited; ambiguous classes remain research-only.
             label=' '.join(str(race.get(k) or '') for k in ('name','race_name','class','race_class','description','type')).lower()
-            if not allow_restricted_classes and any(x in label for x in ('maiden','2yo','2 year old','two year old','hurdle','steeple','jumping')):
+            class_label = ' '.join(str(race.get(k) or '') for k in ('class', 'race_class', 'type')).lower()
+            prohibited = any(x in label for x in ('maiden','2yo','2 year old','two year old','hurdle','steeple','jumping'))
+            abbreviated = re.search(r'\b(?:mdn|2[\s-]*y[\s-]*o)\b', class_label)
+            if not allow_restricted_classes and (prohibited or abbreviated):
                 skipped.append(f'{venue} R{n}: prohibited race type');continue
             rr=race.get('runners')
             if not isinstance(rr,list) or len(rr)<2:
