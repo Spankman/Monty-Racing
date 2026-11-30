@@ -1,5 +1,14 @@
 # ChatGPT operational interface — GitHub Actions
 
+> Repair branch classification update (25 November 2026): successful inference
+> is `COMPLETED_ASSESSMENTS`, with V6 `PROVISIONAL` / V7 `RESEARCH ONLY`
+> predictions and a separate betting decision. Missing verification is
+> `DATA BLOCKED`; technical failure is `EXECUTION FAILED`. Earlier NO BET
+> wording below describes the legacy no-wager instruction, not evidence of
+> a fully verified negative value decision. RM6 retains separately labelled
+> diagnostic assessments. See [the investigation](INVESTIGATION_2026-11-25.md).
+
+
 Production PR #104 is active. The small reliability repair remains on a separate
 unmerged branch; see `CHATGPT.md` for the ordinary-chat operating instructions.
 PR #123 was closed: dedicated hosting, custom services and private plugins are
@@ -236,3 +245,10 @@ labels, a run ID and elapsed seconds. It is workflow diagnostic metadata and
 does not enter forecasts, receipts or tickets. An `ok` timed span only means
 the operation returned without raising. Check the existing semantic forecast
 status to determine whether either model scored.
+
+## Issue 240 roughie audit and staged visibility
+
+[26 November audit](audit/RUFFIE_AUDIT_2026-11-26.md) distinguishes genuine
+scoring, incomplete legacy archives, static market offsets and research watches.
+The RUFFIES TO WATCH section is staged only, with unchanged eligibility and
+300-second freshness. No production deployment or extra provider acquisition.

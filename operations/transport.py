@@ -59,7 +59,14 @@ def retry(operation, *, conflicts=False):
 
 def read_bytes(path):
     document = api('contents/'+path+'?ref='+BRANCH, optional=True)
-    return None if document is None else base64.b64decode(document['content'])
+    if document is None:return None
+    if document.get('encoding') not in ('base64',None) or not document.get('content'):
+        # GitHub's Contents endpoint omits inline data above 1 MiB. Git blobs
+        # remain read-only and preserve exact bytes for existing integrity checks.
+        if not re.fullmatch(r'[0-9a-f]{40}',document.get('sha','')):raise ValueError('Missing file blob SHA')
+        document=api('git/blobs/'+document['sha'])
+        if document.get('encoding')!='base64':raise ValueError('Unsupported Git blob encoding')
+    return base64.b64decode(document['content'])
 
 
 def read(path):
@@ -162,6 +169,7 @@ def recent_scope_index(req, issue, now):
 def reusable(index, req, now):
     captured = index.get('captured_at')
     return bool(index.get('request_status') == 'COMPLETED' and index.get('source_mode') == 'LIVE'
+                and index.get('provider') == os.getenv('MONTY_PRICE_PROVIDER','PuntersEdge')
                 and index.get('forecast_path') and captured
                 and 0 <= (now - timestamp(captured)).total_seconds() <= 90
                 and index.get('models', {}).get(req['version'], {}).get('scored_races', 0) > 0)
@@ -212,6 +220,7 @@ def publish(directory, run_id, day, issue=None, workflow_url=None, *, request=No
              'v7-official.json','v7-provisional.json','v6-official.txt','v6-provisional.txt',
              'v7-official.txt','v7-provisional.txt','v6-official.html','v6-provisional.html',
              'v7-official.html','v7-provisional.html', 'v7-shadow.json','v7-shadow.txt','v7-shadow.html'}
+    allowed.update({'record.json','record.json.receipt.json','delivery-manifest.json','compact-v6-official.json','compact-v6-provisional.json','compact-v7-official.json','compact-v7-provisional.json','compact-v7-shadow.json'})
     files=sorted(Path(directory).iterdir())
     if any(not file.is_file() or file.is_symlink() or file.name not in allowed for file in files):
         raise ValueError('Unapproved public file')
@@ -225,13 +234,28 @@ def publish(directory, run_id, day, issue=None, workflow_url=None, *, request=No
         raise ValueError('Forecast/receipt integrity mismatch')
     prefix='runs/'+day+'/'+run_id+'/'
     index=dict(schema='monty.operations.index.v1',date=day,run_id=run_id,
-               status=receipt['status'],source_mode=receipt['source_mode'],
+               status=receipt['status'],source_mode=receipt['source_mode'],provider=receipt.get('provider'),
                receipt_path=prefix+'receipt.json',forecast_path=prefix+'forecast.json',
                forecast_sha256=receipt['forecast_sha256'],generated_at=receipt['generated_at'],
                workflow_url=workflow_url, captured_at=saved_forecast.get('captured_at'),
                valid_until=saved_forecast.get('valid_until'),models=receipt.get('models',{}),
                forecast_integrity_verified=True,
                receipt_sha256=hashlib.sha256((Path(directory)/'receipt.json').read_bytes()).hexdigest())
+    if receipt.get('delivery_manifest_sha256'):
+        manifest_file=Path(directory)/'delivery-manifest.json'
+        if hashlib.sha256(manifest_file.read_bytes()).hexdigest()!=receipt['delivery_manifest_sha256']:raise ValueError('Delivery manifest mismatch')
+        delivery=json.loads(manifest_file.read_text())
+        if delivery.get('run_id')!=run_id or delivery.get('forecast_sha256')!=receipt['forecast_sha256']:raise ValueError('Delivery references another forecast')
+        for preview in delivery.get('previews',[]):
+            if preview['path'] not in allowed or not preview['path'].startswith('compact-'):raise ValueError('Unsafe preview path')
+            if hashlib.sha256((Path(directory)/preview['path']).read_bytes()).hexdigest()!=preview['sha256']:raise ValueError('Preview integrity mismatch')
+        index.update(delivery_manifest_path=prefix+'delivery-manifest.json',delivery_manifest_sha256=receipt['delivery_manifest_sha256'])
+    record_file=Path(directory)/'record.json'
+    if record_file.exists():
+        record_receipt=record_file.with_name('record.json.receipt.json')
+        record=json.loads(record_file.read_text());verified=json.loads(record_receipt.read_text())
+        if hashlib.sha256(record_file.read_bytes()).hexdigest()!=verified['record_sha256'] or record['provider_snapshot_sha256']!=saved_forecast['provider_snapshot_sha256']:raise ValueError('Prospective record integrity mismatch')
+        index.update(prospective_record_path=prefix+'record.json',prospective_record_sha256=verified['record_sha256'],prospective_receipt_path=prefix+'record.json.receipt.json',prospective_receipt_sha256=hashlib.sha256(record_receipt.read_bytes()).hexdigest(),prospective_cohort_admitted=record['cohort_admitted'])
     if request is not None:index['request']=request
     if issue is not None:
         state = 'FAILED' if receipt['status'] == 'FAILED' else 'COMPLETED'

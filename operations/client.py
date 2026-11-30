@@ -3,6 +3,7 @@ import argparse
 from datetime import timedelta
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -21,7 +22,7 @@ DELIVERY_TIMEOUT_SECONDS = 120
 def with_form_handoff(result, req):
     if req and req.get('meeting'):
         blockers = result.get('blockers') or [result['semantic_outcome']]
-        reason = result['semantic_outcome'] or result.get('delivery_status')
+        reason = 'FAILED' if result['request_status'] == 'FAILED' else result['semantic_outcome'] or result.get('delivery_status')
         result['form_assessment_requests'] = [research_request(req, blockers, reason)]
     return result
 
@@ -39,7 +40,7 @@ def archived_rankings(forecast, req, now):
         if result['status'] != 'SCORED' or not result.get('ranked_runners'):
             continue
         captured, decided, jump = map(timestamp, (race['captured_at'], result['decision_at'], race['scheduled_start']))
-        if not (captured <= decided < jump and decided <= now and (decided - captured).total_seconds() <= MAX_AGE_SECONDS):
+        if not (captured <= decided < jump and decided <= now and (decided - captured).total_seconds() < MAX_AGE_SECONDS):
             continue
         records.append(dict(label='HISTORICAL PRE-RACE ASSESSMENT — NO BET', meeting=race['meeting'],
                             race=race['race'], version=req['version'], decision_at=result['decision_at'],
@@ -85,8 +86,12 @@ def retrieve(index, request_id=None, req=None, now=None):
         return with_form_handoff(dict(result, semantic_outcome='INTEGRITY_CHECK_FAILED'), req)
     result.update(receipt=receipt, receipt_path=index['receipt_path'],
                   captured_at=forecast.get('captured_at'), valid_until=forecast.get('valid_until'),
-                  blockers=forecast.get('blockers', []), source_mode=forecast.get('source_mode'),
+                  blockers=forecast.get('blockers', []), source_mode=forecast.get('source_mode'),provider=forecast.get('provider'),
                   models=forecast.get('models', {}))
+    if forecast.get('operational_outcome'):
+        result.update(semantic_outcome=forecast['operational_outcome'],
+                      operational_reason=forecast.get('operational_reason'),
+                      operational_evidence=forecast.get('operational_evidence'))
     now = now or utcnow()
     captured = result['captured_at']
     if captured:
@@ -95,9 +100,39 @@ def retrieve(index, request_id=None, req=None, now=None):
             age = (now - capture).total_seconds()
             result['capture_age_seconds'] = age
             valid_until = min(timestamp(result['valid_until']), capture + timedelta(seconds=MAX_AGE_SECONDS))
-            result['freshness'] = 'FRESH' if age >= 0 and now <= valid_until else 'EXPIRED'
+            result['freshness'] = 'FRESH' if age >= 0 and now < valid_until else 'EXPIRED'
         except (ValueError, TypeError):
             result['freshness'] = 'UNVERIFIED'
+    if forecast.get('delivery_visibility')=='PRIVATE_RESULTS_AVAILABLE':
+        try:
+            private=forecast['private_delivery']
+            validity=private.get('race_validity',[])
+            if req and req.get('meeting'):
+                validity=[v for v in validity if v['meeting'].casefold()==req['meeting'].casefold() and str(v['race'])==str(req['race']) and req.get('country') in (None,v['country'])]
+                if not validity:result.update(semantic_outcome='REQUEST_SCOPE_NOT_PRESENT',freshness='UNVERIFIED')
+            if req and req.get('version'):
+                scored=[v for v in validity if v.get('model_status',{}).get(req['version'])=='SCORED']
+                if validity and not scored:
+                    result['semantic_outcome']='EXECUTION FAILED' if forecast.get('models',{}).get(req['version'],{}).get('status')=='FAILED' else 'DATA BLOCKED'
+                validity=scored
+            available=sum(timestamp(v['captured_at'])<=now<timestamp(v['valid_until']) for v in validity)
+            if validity and not available:result['freshness']='EXPIRED'
+            ages=[(now-timestamp(v.get('price_observed_at') or v['captured_at'])).total_seconds() for v in validity]
+            result.update(fresh_race_assessments=available,oldest_offer_age_seconds=max(ages) if ages else None,requested_view=req,
+                delivery_status='PRIVATE_RESULTS_AVAILABLE' if result.get('freshness')=='FRESH' else 'PRIVATE_RESULTS_EXPIRED' if result.get('freshness')=='EXPIRED' else 'PRIVATE_REQUEST_SCOPE_UNAVAILABLE',
+                private_delivery=private,selections_available=result.get('freshness')=='FRESH' and available>0)
+        except (ValueError,TypeError,KeyError):
+            result.update(delivery_status='PRIVATE_RECEIPT_METADATA_INVALID',semantic_outcome='DELIVERY FAILED',selections_available=False)
+        return result
+    if forecast.get('delivery_visibility')=='PRIVATE_EVIDENCE_ONLY':
+        # Execution succeeded separately from delivery rights/access. Never hide
+        # valid model execution as scope-missing, NO BET or a manual form handoff.
+        result.update(model_execution_outcome=result['semantic_outcome'],
+                      delivery_status='PRIVATE_DELIVERY_BLOCKED',
+                      semantic_outcome='PRIVATE_DELIVERY_BLOCKED',
+                      privacy_notice=forecast.get('privacy_notice'),
+                      evidence=forecast.get('evidence'),selections_available=False)
+        return result
     if req and req.get('meeting') and result.get('freshness')=='FRESH':
         pending=handoffs(projection(forecast,req,now))
         if pending:result['form_assessment_requests']=pending
@@ -110,9 +145,9 @@ def retrieve(index, request_id=None, req=None, now=None):
             result['freshness'] = 'EXPIRED' if all(
                 race['result']['freshness_at_retrieval'].startswith(('CLOSED', 'STALE'))
                 for race in view['races']) else 'UNVERIFIED'
-        elif not view['races']:
+        elif not view['races'] and not forecast.get('operational_outcome'):
             result.update(semantic_outcome='REQUEST_SCOPE_NOT_PRESENT', freshness='UNVERIFIED')
-        else:
+        elif view['races']:
             result.update(view=view, ticket=ticket(view, now=now), html=render(view, now=now))
     if state == 'COMPLETED' and req and result.get('freshness') == 'EXPIRED':
         try:
@@ -232,11 +267,11 @@ def handle(text, *, date=None, country=None, request_id=None, now=None):
         if saved['request_status'] in transport.PENDING:
             return with_workflow_status(saved,req,now)
         legacy_block=bool(req.get('meeting') and any(r['result'].get('status') in ('BLOCKED','FAILED') and not r['result'].get('assessment_level') for r in saved.get('view',{}).get('races',[])))
-        if not legacy_block and saved['request_status']=='COMPLETED' and saved.get('source_mode')=='LIVE' and ('view' in saved or 'form_assessment_requests' in saved):return saved
+        if not legacy_block and saved['request_status']=='COMPLETED' and saved.get('source_mode')=='LIVE' and saved.get('provider')==os.getenv('MONTY_PRICE_PROVIDER','PuntersEdge') and ('view' in saved or 'form_assessment_requests' in saved or saved.get('private_delivery') and saved.get('freshness')=='FRESH'):return saved
     elif req['command'] in ('RM6','RM7') and not country:
         saved=retrieve(transport.read(f'daily/{day}/latest.json'),req=req,now=now)
         legacy_block=bool(req.get('meeting') and any(r['result'].get('status') in ('BLOCKED','FAILED') and not r['result'].get('assessment_level') for r in saved.get('view',{}).get('races',[])))
-        if not legacy_block and saved['request_status']=='COMPLETED' and saved.get('source_mode')=='LIVE' and ('view' in saved or 'form_assessment_requests' in saved):return saved
+        if not legacy_block and saved['request_status']=='COMPLETED' and saved.get('source_mode')=='LIVE' and saved.get('provider')==os.getenv('MONTY_PRICE_PROVIDER','PuntersEdge') and ('view' in saved or 'form_assessment_requests' in saved or saved.get('private_delivery') and saved.get('freshness')=='FRESH'):return saved
     number=transport.enqueue(req)
     return retrieve(None,number,now=now)
 
