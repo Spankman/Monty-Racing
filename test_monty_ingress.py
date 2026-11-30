@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+import subprocess
 from unittest.mock import patch
 
 from monty_operations import command, timestamp
@@ -14,6 +15,23 @@ def opened(title, body='', author='Spankman'):
 
 
 class IngressContracts(unittest.TestCase):
+    def test_failed_queue_index_never_becomes_a_duplicate_request(self):
+        first=dict(opened('RM6'),number=300)
+        second=dict(opened('RM7'),number=301)
+        def read(path):
+            if path=='requests/300.json':
+                raise subprocess.TimeoutExpired('gh',10)
+            return None
+        with patch.object(transport,'api',return_value=[first,second]), patch.object(transport,'read',side_effect=read) as mocked, patch.object(transport,'sleep'):
+            rows=list(transport.requests())
+        self.assertEqual([i for i,req in rows],[301])
+        self.assertEqual(mocked.call_count,4)
+
+    def test_transient_queue_index_read_recovers_without_new_execution(self):
+        row=dict(opened('RM6'),number=300)
+        with patch.object(transport,'api',return_value=[row]), patch.object(transport,'read',side_effect=[subprocess.TimeoutExpired('gh',10),{'request_status':'COMPLETED'}]), patch.object(transport,'sleep'):
+            self.assertEqual(list(transport.requests()),[])
+
     def test_incidents_and_plain_requests(self):
         for title, body in [('Monty command: RM6 Tamworth 7', 'RM6 Tamworth 7'),
                             ('RM6 Tamworth 7', '{"date":"2026-11-25","country":"AU"}'),

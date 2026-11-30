@@ -182,7 +182,19 @@ def requests(*, include_processed=False):
         rows=api(f'issues?state={state}&sort=created&direction=desc&per_page=100&page={page}')
         for issue in rows:
             req = parse_request(issue)
-            if req is not None and (include_processed or request_state(read(f"requests/{issue['number']}.json")) in PENDING):
+            if req is None:
+                continue
+            if include_processed:
+                yield issue['number'], req
+                continue
+            try:
+                index=retry(lambda: read(f"requests/{issue['number']}.json"))
+            except (GitHubError, subprocess.TimeoutExpired):
+                # Unknown state is NOT a missing index: defer without executing
+                # or overwriting it. Other requests and the next cron can proceed.
+                print(json.dumps(dict(stage='queue_index_deferred',request_id=issue['number'])))
+                continue
+            if request_state(index) in PENDING:
                 yield issue['number'], req
         if len(rows)<100:return
     raise RuntimeError('Request queue pagination exceeded bound')
