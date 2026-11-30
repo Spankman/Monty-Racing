@@ -113,3 +113,5 @@ PuntersEdge publicly lists Hobby at 7,500 credits/month and 60 requests/minute, 
 See the [Master Handover](MONTY_MASTER_HANDOVER.md#parallel-reliability-and-predictive-research--30-november-2026) for the production coverage reconciliation, queue repair, research priorities and independent V8 evidence. The preserved V8 specimen has no working scorer, so no predictive or latency benefit is established.
 
 Owner decision, 30 November: V8 review and development are parked and V9 architecture is deferred. Preserve existing branches and findings. The [focused checkpoint](MONTY_MASTER_HANDOVER.md#parallel-reliability-and-predictive-research--30-november-2026) links the Trainer Intent and historical-input audit. No new predictive lift has been established.
+
+[Priority form recovery](MONTY_MASTER_HANDOVER.md#priority-form-recovery--30-november-2026) precedes predictive expansion. Use the exact availability register and staged prior-start bridge. Frozen V6, research V7 and the existing trial remain in place. No new live availability or predictive lift has been verified.

@@ -83,6 +83,44 @@ def build(history,current,day):
     return selected,X,names
 
 
+# This staging entry point consumes canonical IDs and trusted availability
+# timestamps from the existing evidence pipeline. It does not attest sources.
+RECENCY_DISTANCE_FEATURES = (
+    'days_since_run_log', 'resuming_60d', 'quick_backup_7d',
+    'distance_change_km', 'up_200m', 'down_200m',
+)
+
+
+def stage_prior_start_features(history, current, day, *, decision_at):
+    """Return only supported prior-start mappings with runner/race coverage.
+
+    Input history must be the compatible retained series, joined on stable
+    canonical IDs. Provider last-start date alone cannot prove a retained start.
+    """
+    cutoff = pd.Timestamp(decision_at)
+    if pd.isna(cutoff) or cutoff.tzinfo is None:
+        raise ValueError('Decision requires a timezone-aware cutoff')
+    if cutoff.tz_convert('Australia/Brisbane').date().isoformat() != day:
+        raise ValueError('Decision cutoff does not match the Brisbane race date')
+
+    for label, frame in (('History', history), ('Current field', current)):
+        if 'available_at' not in frame:
+            raise ValueError(f'{label} requires availability evidence')
+        for value in frame['available_at']:
+            observed = pd.Timestamp(value)
+            if pd.isna(observed) or observed.tzinfo is None or observed > cutoff:
+                raise ValueError(f'{label} contains missing or post-cutoff availability')
+
+    rows, matrix, names = build(history, current, day)
+    mapped = rows[['WIN_MARKET_ID', 'SELECTION_ID']].copy()
+    for feature in RECENCY_DISTANCE_FEATURES:
+        mapped[feature] = matrix[:, names.index(feature)]
+    mapped['populated_prior_start_inputs'] = mapped[list(RECENCY_DISTANCE_FEATURES)].notna().sum(axis=1)
+    coverage = mapped.groupby('WIN_MARKET_ID')['populated_prior_start_inputs'].agg(
+        runners='size', populated_inputs='sum', minimum_per_runner='min', maximum_per_runner='max')
+    return mapped, coverage.reset_index()
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('history');parser.add_argument('current');parser.add_argument('--date',required=True)
