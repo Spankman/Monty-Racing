@@ -20,6 +20,33 @@ class HistoryBridgeTests(unittest.TestCase):
                     TRACK='Test',DISTANCE=1200,market_probability=.5,barrier=n,jockey='J Smith',trainer='A Jones',
                     going='soft',class_text='BM58',BEST_AVAIL_BACK_AT_SCHEDULED_OFF=2,y=int(n==1)))
         return pd.DataFrame(rows)
+    def test_staging_maps_retained_start_only_and_reports_missing_identity(self):
+        from history_bridge import stage_prior_start_features
+
+        rows = self.fixture()
+        history = rows.iloc[:2].assign(available_at='2026-11-15T05:00:00Z')
+        current = rows.iloc[2:].assign(available_at='2026-11-16T03:00:00Z', DISTANCE=1400)
+        current.loc[current.index[1], 'SELECTION_ID'] = 'new-horse'
+        result, coverage = stage_prior_start_features(
+            history, current, '2026-11-16', decision_at='2026-11-16T04:00:00Z')
+        matched = result.set_index('SELECTION_ID')
+        self.assertAlmostEqual(matched.at['1', 'days_since_run_log'], np.log1p(1))
+        self.assertAlmostEqual(matched.at['1', 'distance_change_km'], .2)
+        self.assertEqual(matched.at['1', 'up_200m'], 1)
+        self.assertEqual(matched.at['new-horse', 'populated_prior_start_inputs'], 0)
+        self.assertEqual(coverage.iloc[0]['populated_inputs'], 6)
+        self.assertEqual(coverage.iloc[0]['minimum_per_runner'], 0)
+
+    def test_staging_rejects_late_and_naive_availability(self):
+        from history_bridge import stage_prior_start_features
+
+        rows = self.fixture()
+        current = rows.iloc[2:].assign(available_at='2026-11-16T03:00:00Z')
+        for value in ('2026-11-16T04:01:00Z', '2026-11-15T05:00:00', None):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, 'availability'):
+                stage_prior_start_features(rows.iloc[:2].assign(available_at=value),
+                    current, '2026-11-16', decision_at='2026-11-16T04:00:00Z')
+
     def test_exact_builder_parity_and_unknown_outcome(self):
         from history_bridge import prepare
         d=self.fixture();d['enriched_eligible']=True;d['name_key']=d.SELECTION_NAME.str.lower()
