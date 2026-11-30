@@ -160,13 +160,13 @@ def dated_acceptances(client, day, command):
             race_id = race.get('race_id')
             if key in by_key or (race_id and race_id in by_id):
                 raise ProviderError('Ambiguous dated acceptance race identity')
-            by_key[key] = (meeting['venue'], race)
+            by_key[key] = (meeting['venue'], dict(race, acceptance_as_of=meeting.get('as_of')))
             if race_id:
                 by_id[race_id] = key
     return by_key, by_id
 
 
-def reconcile_field(card, declaration):
+def reconcile_field(card, declaration, *, captured_at=None):
     if declaration.get('runner_set_status') == 'gap_detected':
         raise ProviderError('Dated acceptance reports a runner gap')
     declared = {}
@@ -190,6 +190,22 @@ def reconcile_field(card, declaration):
         if (row.get('emergency') is False and row.get('scratched') is False
                 and not offered):
             raise ProviderError('Declared runner absent from TAB field')
+    # Reuse the frozen class parser and enrich only a matched, pre-capture
+    # declaration corroborated by the board class. A handicap rating is not BM.
+    if captured_at is not None and declaration.get('acceptance_as_of'):
+        from math import isfinite
+        from krok_adapter import numeric_class
+        from operations.market_integrity import timestamp
+
+        try:
+            known_by_capture = timestamp(declaration['acceptance_as_of']) <= captured_at
+        except (ValueError, TypeError, AttributeError):
+            known_by_capture = False
+        if known_by_capture:
+            benchmark = numeric_class(declaration.get('race_class'))
+            if isfinite(benchmark) and benchmark == numeric_class(card.get('race_class')):
+                card['benchmark_class'] = benchmark
+
     if not card.get('race_class') and declaration.get('race_class'):
         card['race_class'] = declaration['race_class']
 
@@ -289,7 +305,7 @@ def fetch_board(day, key, *, country=None, clock=None, meter=None, command='MONT
             converted = canonical_race(source, day=day)['data'][0]
             card = converted['races'][0]
             if key in declarations:
-                reconcile_field(card, declarations[key][1])
+                reconcile_field(card, declarations[key][1], captured_at=now)
             clocks = board_quote_clocks(source, card, now, cutoff, clock_counts)
             if timestamp(card['jump_time']) <= now + timedelta(minutes=1):
                 raise ProviderError('Race inside pre-jump freeze')

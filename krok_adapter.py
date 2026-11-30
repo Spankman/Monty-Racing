@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'monty_v6'))
-from monty.normalization import condition
+from monty.normalization import condition, numeric_class
 
 BASE='https://krokodds.com.au/api/v1/racing/meetings'
 
@@ -103,6 +103,9 @@ def normalize(payload,date,*,allow_restricted_classes=False):
                 distance=race.get('distance_m',race.get('distance'))
                 if isinstance(distance,(int,float)) and not isinstance(distance,bool) and math.isfinite(distance) and distance>0:
                     item['distance_km']=distance/1000
+                benchmark = race.get('benchmark_class')
+                if meta.get('provider') == 'PuntersEdge' and type(benchmark) in (int, float) and math.isfinite(benchmark):
+                    item['benchmark_class'] = benchmark
                 raw_going = race.get('track_condition')
                 if raw_going is None or not str(raw_going).strip():
                     raw_going = meeting.get('track_hint')
