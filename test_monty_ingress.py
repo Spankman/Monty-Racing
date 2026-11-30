@@ -15,6 +15,23 @@ def opened(title, body='', author='Spankman'):
 
 
 class IngressContracts(unittest.TestCase):
+    def test_worker_defers_unknown_reuse_lookup_and_continues_queue(self):
+        from operations import worker
+
+        req = command('RM6', '2026-11-30')
+        items = [(342, req), (343, req)]
+        for error in (transport.GitHubError(503), subprocess.TimeoutExpired('gh', 10)):
+            with self.subTest(error=type(error).__name__), \
+                 patch.dict('os.environ', GITHUB_RUN_ID='1', OPERATIONS_MODE='queue'), \
+                 patch.object(worker, 'work_items', return_value=iter(items)), \
+                 patch.object(worker, 'read', return_value=None), \
+                 patch.object(issue_delivery, 'enabled', return_value=True), \
+                 patch.object(issue_delivery, 'find', return_value=None), \
+                 patch.object(transport, 'recent_scope_index', side_effect=[error, None]), \
+                 patch.object(worker, 'operate', return_value={}) as operate:
+                worker.main()
+            self.assertEqual([call.args[1] for call in operate.call_args_list], [343])
+
     def test_transient_queue_listing_failure_retries_same_page(self):
         issue = opened('RM6')
         with patch.object(transport, 'api', side_effect=[transport.GitHubError(503), [issue]]) as api, \
