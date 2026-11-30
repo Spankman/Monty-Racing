@@ -48,11 +48,12 @@ class Ruffies(unittest.TestCase):
             top['probability'] += target['probability'] - probability
             target.update(odds=10, probability=probability)
             if number == 4:
-                other.update(odds=20, probability=other['probability'])
+                other['odds'] = 12
             races.append(dict(self.race, race=str(number), country='AU', models={'V6': model}))
         selected = daily_shortlist(races, 'V6', self.now)
         self.assertEqual(len(selected), 4)
         self.assertEqual({r['race'] for r in selected}, {'1', '2', '3', '4'})
+        self.assertEqual(next(row['number'] for row in selected if row['race'] == '4'), '4')
         self.assertTrue(all(r['qualification'] == 'STANDARD' for r in selected))
         self.assertEqual([r['ruffy_score'] for r in selected],
                          sorted((r['ruffy_score'] for r in selected), reverse=True))

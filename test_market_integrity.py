@@ -112,7 +112,8 @@ class IncidentTests(unittest.TestCase):
         frozen=deepcopy(self.forecast)
         for command,version in [('RM6','V6'),('RM7','V7'),('RM6PS','V6'),('RM7PS','V7')]:
             view=ops.projection(self.forecast,ops.command(command,'2026-11-25'),self.now)
-            expected=sum(len(r['models'][version]['roughies']) for r in self.forecast['races'])
+            expected=sum(row['odds'] >= 10 for r in self.forecast['races']
+                         for row in r['models'][version]['roughies'])
             for candidate in [view,compact(view),ops.refresh_view(view,self.now)]:
                 text=ops.ticket(candidate,now=self.now);html=render(candidate,now=self.now)
                 self.assertEqual(text.count('RUFFY / VALUE WATCH'),expected)
