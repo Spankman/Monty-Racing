@@ -54,7 +54,7 @@ class CommandTests(unittest.TestCase):
     def test_v7_checks_roughie_thresholds_across_the_whole_field(self):
         runners = [
             dict(number='1', horse='Highest Edge', odds=3.5, probability=.35, value_watch={'number':'1'}),
-            dict(number='2', horse='Roughie', odds=6., probability=.19),
+            dict(number='2', horse='Roughie', odds=10., probability=.19),
             dict(number='3', horse='Too Unlikely', odds=22., probability=.05),
             dict(number='4', horse='No Edge', odds=5., probability=.20),
             dict(number='5', horse='Under Minimum Price', odds=3., probability=.21),
@@ -115,6 +115,7 @@ class RunTests(unittest.TestCase):
 
     def test_fresh_official_view_renders_diagnostic_roughies_only(self):
         from operations.render import render
+        self.payload['data'][0]['races'][0]['runners'][2]['odds'][0]['win'] = 10
         forecast = self.run_it()
         view = ops.projection(forecast, dict(version='V6', view='official'), self.now)
         for show in (ops.ticket, render):

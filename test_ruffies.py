@@ -38,6 +38,42 @@ class Ruffies(unittest.TestCase):
         races[2]['models']['V6']['market_integrity']['warnings'].append('identity_conflict')
         self.assertNotIn('3', [row['race'] for row in daily_shortlist(races, 'V6', self.now)])
 
+    def test_daily_retains_all_standard_races_and_best_per_race(self):
+        from operations.ruffies import daily_shortlist
+
+        races = []
+        for number, probability in enumerate((.14, .15, .13, .16, .08), 1):
+            model = deepcopy(self.model)
+            by_number = {row['number']: row for row in model['ranked_runners']}
+            top, other, target = (by_number[number] for number in ('1', '3', '4'))
+            top['probability'] += target['probability'] - probability
+            target.update(odds=10, probability=probability)
+            if number == 4:
+                other['odds'] = 12
+            races.append(dict(self.race, race=str(number), country='AU', models={'V6': model}))
+        selected = daily_shortlist(races, 'V6', self.now)
+        self.assertEqual(len(selected), 4)
+        self.assertEqual({r['race'] for r in selected}, {'1', '2', '3', '4'})
+        self.assertEqual(next(row['number'] for row in selected if row['race'] == '4'), '4')
+        self.assertTrue(all(r['qualification'] == 'STANDARD' for r in selected))
+        self.assertEqual([r['ruffy_score'] for r in selected],
+                         sorted((r['ruffy_score'] for r in selected), reverse=True))
+
+    def test_daily_odds_floor_and_insufficient_candidates_both_engines(self):
+        from operations.ruffies import daily_shortlist
+
+        for version in ('V6', 'V7'):
+            races = []
+            for number, odds in enumerate((9.99, 10, 10.01), 1):
+                model = deepcopy(self.model)
+                row = next(r for r in model['ranked_runners'] if r['number'] == '4')
+                row['odds'] = odds
+                model['model_version'] = version
+                races.append(dict(self.race, country='AU', race=str(number), models={version: model}))
+            selected = daily_shortlist(races, version, self.now)
+            self.assertEqual({r['odds'] for r in selected}, {10, 10.01})
+            self.assertEqual(len(daily_shortlist(races, version, self.now + timedelta(seconds=300))), 0)
+
     def test_roughie_roi_keeps_threshold_cohorts_separate(self):
         from operations.audit.daily_roughie_roi import report
 

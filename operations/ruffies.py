@@ -7,8 +7,10 @@ from datetime import timedelta
 import math
 from operations.market_integrity import timestamp,MAX_AGE_SECONDS
 
+MIN_ROUGHIE_ODDS = 10.0
 
-def audit(race,model,version,now,*,minimum_odds=10):
+
+def audit(race,model,version,now):
     rows=model.get('ranked_runners') or []
     expected=race.get('data_completeness',{}).get('active_runners')
     usable=bool(rows) and len(rows)==expected and len({str(r['number']) for r in rows})==len(rows)
@@ -38,7 +40,7 @@ def audit(race,model,version,now,*,minimum_odds=10):
     except (ValueError,TypeError,KeyError,AttributeError):capture_until=None
     evidence=model.get('input_evidence') or model.get('input_summary') or {}
     for rank,row in enumerate(rows,1):
-        if type(row.get('odds')) not in (int,float) or row['odds']<minimum_odds:continue
+        if type(row.get('odds')) not in (int,float) or row['odds']<MIN_ROUGHIE_ODDS:continue
         odds=row['odds'];p=row.get('probability');market=(1/odds)/total if total else None
         delta=p-market if market is not None and type(p) in (int,float) else None
         edge=p*odds-1 if type(p) in (int,float) else None
@@ -159,14 +161,13 @@ def refresh(section,model,now):
 
 def daily_shortlist(races, version, now):
     """Rank eligible daily WIN watches on the existing roughie ordering."""
-    minimum_odds = {'V6': 6, 'V7': 4}[version]
     candidates = {}
     from monty_operations import freshness
     for race in races:
         if race.get('single_race_assessment') or freshness(race, now) != 'FRESH AT CHECK TIME':
             continue
         model = race['models'].get(version, {})
-        for row in audit(race, model, version, now, minimum_odds=minimum_odds)['rows']:
+        for row in audit(race, model, version, now)['rows']:
             if row['status'] == 'DATA BLOCKED' or row['predictive_advantage'] is None:
                 continue
             identity = race['country'], race['meeting'].casefold(), str(race['race']), row['number']
@@ -178,9 +179,25 @@ def daily_shortlist(races, version, now):
             if identity in candidates and candidates[identity] != entry:
                 raise ValueError('Conflicting daily roughie identity')
             candidates[identity] = entry
-    return sorted(candidates.values(), key=lambda row: (
-        -row['ruffy_score'], -row['numerical_expected_value'], row['country'],
-        row['meeting'].casefold(), int(row['race']), int(row['number'])))[:3]
+    def rank(row):
+        return (-row['ruffy_score'], -row['numerical_expected_value'], row['country'],
+                row['meeting'].casefold(), int(row['race']), int(row['number']))
+
+    def race_key(row):
+        return row['country'], row['meeting'].casefold(), str(row['race'])
+
+    ranked = sorted(candidates.values(), key=rank)
+    selected = {}
+    # Keep the highest-ranked standard candidate in each qualifying race.
+    for row in ranked:
+        if row['qualification'] == 'STANDARD':
+            selected.setdefault(race_key(row), row)
+    # The next highest ranked eligible race sets each relaxed cutoff.
+    for row in ranked:
+        if len(selected) >= 3:
+            break
+        selected.setdefault(race_key(row), row)
+    return sorted(selected.values(), key=rank)
 
 
 def daily_text(view, now):
