@@ -150,3 +150,7 @@ Owner decision, 30 November: V8 review and development are parked and V9 archite
 ### Joint form and latency checkpoint · 30 November 2026
 
 Prioritise a permitted timestamped live form sample with canonical horse identities and frozen-feature compatibility. Keep the single-race latency comparison within an existing acquisition window and retain the 2 December trial reconciliation. [Evidence and reproducible results](https://github.com/Spankman/Monty-Racing/blob/6cff5a30c73f50f51cb3130e745f2fb862710cec/operations/audit/FORM_RECOVERY_REPLAY_20261130.md).
+
+### Daily race coverage and ruffy audit · 1 December 2026
+
+Use the preregistered trial windows to seek permitted as-of field and form evidence, prioritising Bendigo R5 identity and the seven staged features. Reuse an isolated existing-budget single-race window for startup measurement. Preserve 2 December reconciliation. [Evidence and reproducible reconciliation](https://github.com/Spankman/Monty-Racing/blob/1cc0b3f29bc8a5fde640a574c93a375a3bbf9c76/operations/audit/DAILY_COVERAGE_20261201.md).
