@@ -119,3 +119,7 @@ PuntersEdge publicly lists Hobby at 7,500 credits/month and 60 requests/minute, 
 ## Production upgrades · 30 November 2026
 
 [Deployment and private acceptance](operations/audit/PRODUCTION_UPGRADES_20261130.md). #346 then #347 deployed. All four daily views shared one capture; Kyneton R9 also scored on a separate scoped capture. Earlier full-card coverage and after-lunch rolling coverage are different windows. [Boxed exotic baseline](operations/audit/BOXED_EXOTIC_BASELINE_20261130.md) is research-only. Prioritise matched Trainer Intent and Market Movers evidence before any new fit. Trial reconciliation remains due 2 December.
+
+## Post-deployment evidence · 30 November 2026
+
+[Authority, coverage and queue checkpoint](operations/audit/POST_DEPLOYMENT_20261130.md). Queue discovery was the largest observed post-primary latency component; reuse staged #354. Market Movers use the tested research-only feature above and retain current odds in both baselines. Existing exotic comparator remains research-only. No predictive or wagering promotion.
