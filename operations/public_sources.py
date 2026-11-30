@@ -90,7 +90,15 @@ def sportsbet(body,url,day,meeting,race):
 
 def rq_facts(body,day,meeting,race):
     """Read primary authority metadata; absence of a field is never verification."""
-    text=BeautifulSoup(body,'html.parser').get_text(' ',strip=True)
+    page=BeautifulSoup(body,'html.parser')
+    # Only the current meeting header is authoritative here. Stewards' reports
+    # and linked historical races may also contain the word "abandoned".
+    statuses=page.select('.c-race-header__club .e-info')
+    updates=page.select('.c-race-header__update-time')
+    if (any(re.fullmatch(r'abandoned', node.get_text(' ',strip=True), re.I) for node in statuses)
+        or any(re.search(r'\bmeeting\s+abandoned\b', node.get_text(' ',strip=True), re.I) for node in updates)):
+        raise ValueError('Authority meeting abandoned; no live field verification')
+    text=page.get_text(' ',strip=True)
     if meeting.casefold() not in text.casefold():raise ValueError('Authority meeting missing')
     from zoneinfo import ZoneInfo
     import calendar
@@ -161,7 +169,11 @@ def rq_scratchings(body, race):
             for number, (_, horse) in zip(numbers, pairs)]
 
 
-def rq_declaration(body,pdf,day,meeting,race):
+class AuthorityDependencyError(RuntimeError):
+    """Required local authority-document decoder is unavailable."""
+
+
+def rq_declaration(body,pdf,day,meeting,race, *, scratchings_body=None):
     """Join the published authority field PDF and its explicit scratching section.
 
     No emergency is declared resolved from a missing marker in a partial field.
@@ -169,14 +181,17 @@ def rq_declaration(body,pdf,day,meeting,race):
     """
     import subprocess,calendar
     facts=rq_facts(body,day,meeting,race)
-    document=subprocess.run(['pdftotext','-raw','-','-'],input=pdf,capture_output=True,timeout=10,check=True).stdout.decode()
+    try:
+        document=subprocess.run(['pdftotext','-raw','-','-'],input=pdf,capture_output=True,timeout=10,check=True).stdout.decode()
+    except FileNotFoundError as exc:
+        raise AuthorityDependencyError('pdftotext unavailable; install poppler-utils before authority acquisition') from exc
     normalized=' '.join(document.replace(',','').split())
     date=datetime.fromisoformat(day)
     if meeting.casefold() not in normalized.casefold() or f'{date.day} {calendar.month_name[date.month]} {date.year}' not in normalized:
         raise ValueError('Authority PDF date/meeting mismatch')
-    start=re.search(r'(?m)^\s*'+str(race)+r'\s+(?=[A-Z][A-Z ]{3})',document)
+    start=re.search(r'(?m)^\s*'+str(race)+r'\s+(?=[^\n]*[A-Za-z]{3}[^\n]*\n(?:[^\n]*\n){0,4}\s*\d{3,4}\s+metres\b)',document)
     if not start:raise ValueError('Authority PDF race heading absent')
-    tail=document[start.end():];end=re.search(r'(?m)^\s*'+str(int(race)+1)+r'\s+(?=[A-Z][A-Z ]{3})',tail)
+    tail=document[start.end():];end=re.search(r'(?m)^\s*'+str(int(race)+1)+r'\s+(?=[^\n]*[A-Za-z]{3}[^\n]*\n(?:[^\n]*\n){0,4}\s*\d{3,4}\s+metres\b)',tail)
     block=tail[:end.start()] if end else tail
     if not re.search(r'\b'+str(facts['distance_m'])+r'\s+metres\b',block):raise ValueError('Authority PDF distance mismatch')
     rows=[]
@@ -188,7 +203,7 @@ def rq_declaration(body,pdf,day,meeting,race):
         match=re.match(r'^(\d{2})\s+(\(EM\))?\s*(.+?)\((?!(?:NZ|AUS|GB|IRE|FR|USA)\))[^()]+\)',flat)
         if match:rows.append(dict(number=str(int(match[1])),horse=match[3].strip(),scratched=False,emergency=bool(match[2])))
         elif re.match(r'^\d{2}\s+',flat):raise ValueError('Authority numbered runner could not be parsed; field incomplete')
-    scratched = rq_scratchings(body, race)
+    scratched = rq_scratchings(body if scratchings_body is None else scratchings_body, race)
     if len(rows)<2 or len({r['number'] for r in rows})!=len(rows):raise ValueError('Authority declared field incomplete or contradictory')
     declared={r['number']:r for r in rows}
     same_race_name=lambda s:' '.join(re.sub(r'\s*\((?:NZ|AUS|GB|IRE|FR|USA)\)\s*$','',s,flags=re.I).casefold().split())
