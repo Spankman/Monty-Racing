@@ -5,6 +5,7 @@ strict JSON parameters, never instructions or executable shell text.
 """
 import argparse
 import base64
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
@@ -175,28 +176,35 @@ def reusable(index, req, now):
                 and index.get('models', {}).get(req['version'], {}).get('scored_races', 0) > 0)
 
 
+def pending_request(item):
+    number, req = item
+    try:
+        index = retry(lambda: read(f'requests/{number}.json'))
+    except (GitHubError, subprocess.TimeoutExpired):
+        # Defer unknown state without executing or overwriting the request.
+        print(json.dumps(dict(stage='queue_index_deferred', request_id=number)))
+        return None
+    return item if request_state(index) in PENDING else None
+
+
 def requests(*, include_processed=False):
     # Explicit pagination; author identity is checked, not body-supplied approval.
     state = 'all' if include_processed else 'open'
-    for page in range(1,101):
-        rows = retry(lambda: api(f'issues?state={state}&sort=created&direction=desc&per_page=100&page={page}'))
-        for issue in rows:
-            req = parse_request(issue)
-            if req is None:
-                continue
+    with ThreadPoolExecutor(max_workers=4) as index_readers:
+        for page in range(1, 101):
+            rows = retry(lambda: api(f'issues?state={state}&sort=created&direction=desc&per_page=100&page={page}'))
+            candidates = ((issue['number'], req) for issue in rows
+                          if (req := parse_request(issue)) is not None)
             if include_processed:
-                yield issue['number'], req
-                continue
-            try:
-                index=retry(lambda: read(f"requests/{issue['number']}.json"))
-            except (GitHubError, subprocess.TimeoutExpired):
-                # Unknown state is NOT a missing index: defer without executing
-                # or overwriting it. Other requests and the next cron can proceed.
-                print(json.dumps(dict(stage='queue_index_deferred',request_id=issue['number'])))
-                continue
-            if request_state(index) in PENDING:
-                yield issue['number'], req
-        if len(rows)<100:return
+                yield from candidates
+            else:
+                # Read concurrently but emit in listing order. Inference and
+                # publication remain serial in the worker.
+                for item in index_readers.map(pending_request, candidates):
+                    if item is not None:
+                        yield item
+            if len(rows) < 100:
+                return
     raise RuntimeError('Request queue pagination exceeded bound')
 
 
