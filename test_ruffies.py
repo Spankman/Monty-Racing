@@ -15,6 +15,47 @@ class Ruffies(unittest.TestCase):
         self.model=ops.selection(rows,'V6');self.model.update(status='SCORED',model_version='V6',no_bet_reasons=['independent_verification_missing'],input_evidence=dict(historical_form_verified=False,active_features=43,fully_observed_active_features=12))
         market=analyze(rows,expected_active=4,captured_at=self.race['captured_at'],now=self.now,context=dict(active_identities=[[r['number'],r['horse']] for r in rows]))
         market_attach(self.model,market)
+    def test_daily_roughies_keep_original_score_tiers_and_expiry(self):
+        from operations.ruffies import daily_shortlist, daily_text
+
+        races = []
+        for number, win_probability in enumerate((.09, .14, .095, .08, .15), 1):
+            model = deepcopy(self.model)
+            target = next(row for row in model['ranked_runners'] if row['number'] == '4')
+            model['ranked_runners'][0]['probability'] += target['probability'] - win_probability
+            target['probability'] = win_probability
+            race = dict(self.race, country='AU', race=str(number), models={'V6': model})
+            if number == 5:
+                race['captured_at'] = (self.now - timedelta(seconds=300)).isoformat()
+            races.append(race)
+        selected = daily_shortlist(races, 'V6', self.now)
+        self.assertEqual([row['race'] for row in selected], ['2', '3', '1'])
+        self.assertEqual([row['qualification'] for row in selected], ['STANDARD', 'RELAXED', 'RELAXED'])
+        self.assertTrue(all(row['ruffy_score'] == row['predictive_advantage'] for row in selected))
+        self.assertFalse(any(row['betting_authorised'] for row in selected))
+        self.assertNotIn('TEST RUNNER', '\n'.join(daily_text(
+            {'daily_ruffies': selected}, self.now + timedelta(seconds=300))))
+        races[2]['models']['V6']['market_integrity']['warnings'].append('identity_conflict')
+        self.assertNotIn('3', [row['race'] for row in daily_shortlist(races, 'V6', self.now)])
+
+    def test_roughie_roi_keeps_threshold_cohorts_separate(self):
+        from operations.audit.daily_roughie_roi import report
+
+        row = dict(country='AU', meeting='Synthetic Track', race='1', number='1',
+                   horse='Test', bookmaker='TAB')
+        other = dict(row, race='2')
+        receipt = dict(run_id='fixture', daily_roughie_tracking={'V6': [
+            dict(row, qualification='STANDARD'), dict(other, qualification='RELAXED')]})
+        settlement = dict(run_id='fixture', model_version='V6', verified=True,
+                          evidence_reference='synthetic', bet_type='WIN', stake=2)
+        settled = [dict(row, **settlement, gross_return=6), dict(other, **settlement, gross_return=0)]
+        totals = report(receipt, settled)['V6']
+        self.assertEqual(totals['STANDARD']['roi'], '2')
+        self.assertEqual(totals['RELAXED']['roi'], '-1')
+        self.assertIsNone(report(receipt, settled[:1])['V6']['RELAXED']['roi'])
+        with self.assertRaisesRegex(ValueError, 'duplicate'):
+            report(receipt, settled * 2)
+
     def test_valid_research_survives_missing_independent_verification(self):
         section=audit(self.race,self.model,'V6',self.now);r=section['rows'][0]
         self.assertEqual(section['research_candidates'],1);self.assertEqual(r['status'],'PROVISIONAL RESEARCH')

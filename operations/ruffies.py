@@ -8,7 +8,7 @@ import math
 from operations.market_integrity import timestamp,MAX_AGE_SECONDS
 
 
-def audit(race,model,version,now):
+def audit(race,model,version,now,*,minimum_odds=10):
     rows=model.get('ranked_runners') or []
     expected=race.get('data_completeness',{}).get('active_runners')
     usable=bool(rows) and len(rows)==expected and len({str(r['number']) for r in rows})==len(rows)
@@ -38,7 +38,7 @@ def audit(race,model,version,now):
     except (ValueError,TypeError,KeyError,AttributeError):capture_until=None
     evidence=model.get('input_evidence') or model.get('input_summary') or {}
     for rank,row in enumerate(rows,1):
-        if type(row.get('odds')) not in (int,float) or row['odds']<10:continue
+        if type(row.get('odds')) not in (int,float) or row['odds']<minimum_odds:continue
         odds=row['odds'];p=row.get('probability');market=(1/odds)/total if total else None
         delta=p-market if market is not None and type(p) in (int,float) else None
         edge=p*odds-1 if type(p) in (int,float) else None
@@ -155,3 +155,49 @@ def refresh(section,model,now):
     elif essential:out['assessment_state']='UNVERIFIED OR ANOMALOUS MARKET CONDITIONS'
     if not out['research_candidates']:out['none_reason']='No current research candidates pass the unchanged policy/data checks; inspect exclusions and expiry.'
     return out
+
+
+def daily_shortlist(races, version, now):
+    """Rank eligible daily WIN watches on the existing roughie ordering."""
+    minimum_odds = {'V6': 6, 'V7': 4}[version]
+    candidates = {}
+    from monty_operations import freshness
+    for race in races:
+        if race.get('single_race_assessment') or freshness(race, now) != 'FRESH AT CHECK TIME':
+            continue
+        model = race['models'].get(version, {})
+        for row in audit(race, model, version, now, minimum_odds=minimum_odds)['rows']:
+            if row['status'] == 'DATA BLOCKED' or row['predictive_advantage'] is None:
+                continue
+            identity = race['country'], race['meeting'].casefold(), str(race['race']), row['number']
+            entry = dict(row, country=race['country'],
+                         ruffy_score=row['predictive_advantage'],
+                         qualification='STANDARD' if row['research_candidate'] else 'RELAXED',
+                         scheduled_start=race['scheduled_start'], captured_at=race['captured_at'],
+                         race_price_observed_at=race.get('price_observed_at'))
+            if identity in candidates and candidates[identity] != entry:
+                raise ValueError('Conflicting daily roughie identity')
+            candidates[identity] = entry
+    return sorted(candidates.values(), key=lambda row: (
+        -row['ruffy_score'], -row['numerical_expected_value'], row['country'],
+        row['meeting'].casefold(), int(row['race']), int(row['number'])))[:3]
+
+
+def daily_text(view, now):
+    if 'daily_ruffies' not in view:
+        return []
+    from monty_operations import freshness, utcnow
+    now = now or utcnow()
+    rows = [row for row in view['daily_ruffies']
+            if now < timestamp(row['price_valid_until']) and freshness(
+                dict(row, price_observed_at=row['race_price_observed_at']), now) == 'FRESH AT CHECK TIME']
+    lines = ['DAILY ROUGHIES · STANDALONE WIN · NO QUALIFIED WAGERS']
+    for rank, row in enumerate(rows, 1):
+        label = 'LOWER CONFIDENCE · RELAXED' if row['qualification'] == 'RELAXED' else 'STANDARD THRESHOLD'
+        attribution = 'V7 RESEARCH ONLY' if row['model_version'] == 'V7' else 'V6 PROVISIONAL'
+        lines.append(f"{rank}. {row['meeting']} R{row['race']} · #{row['number']} {row['horse']} · "
+                     f"${row['odds']:.2f} ({row['bookmaker']}) · "
+                     f"Ruffy Score {row['ruffy_score']:+.12g} · {label} · {attribution}")
+    if not rows:
+        lines.append('No current eligible roughies.')
+    return lines

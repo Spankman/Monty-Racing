@@ -154,7 +154,11 @@ def projection(forecast, request, now=None):
         item['result']=result
         item.pop('models')
         selected.append(item)
-    return dict(schema=SCHEMA,run_id=forecast['run_id'],date=forecast['date'],view=request['view'],
+    daily_ruffies = {}
+    if request.get('private_daily_ruffies') and not request.get('meeting') and not request.get('race'):
+        from operations.ruffies import daily_shortlist
+        daily_ruffies['daily_ruffies'] = daily_shortlist(forecast.get('races', []), request['version'], now)
+    return dict(**daily_ruffies, schema=SCHEMA,run_id=forecast['run_id'],date=forecast['date'],view=request['view'],
                 version=request['version'],status=forecast['status'],races=selected,
                 receipt=forecast.get('receipt'),blockers=forecast.get('blockers',[]),
                 operational_outcome=forecast.get('operational_outcome'), operational_reason=forecast.get('operational_reason'),
@@ -548,6 +552,10 @@ def ticket(view, *, archived=False, now=None):
     if archived:
         lines.insert(2, 'ARCHIVED SNAPSHOT — check request freshness before use')
     from operations.single_race import quote_text
+    from operations.ruffies import daily_text
+    daily = 'daily_ruffies' in view
+    if not archived:
+        lines.extend(daily_text(view, now))
     for race in view['races']:
         lines.append(race['meeting']+' R'+str(race['race']))
         result=race['result'];rows=result.get('ordered_selections',[])
@@ -580,7 +588,7 @@ def ticket(view, *, archived=False, now=None):
             lines.append(('PROVISIONAL VALUE WATCH · WIN ONLY · #'+str(value['number'])+' '+value['horse']+' — '+quote_text(value)+' · NO BET') if value else 'VALUE: no supported positive-edge candidate')
         section=result.get('ruffies_to_watch') or {}
         displayed=set(section.get('covered_runner_numbers',[]))
-        for roughie in (diag or result).get('roughies', []):
+        for roughie in (() if daily else (diag or result).get('roughies', [])):
             if str(roughie['number']) in displayed:continue
             book = f" ({roughie['bookmaker']})" if roughie.get('bookmaker') else ''
             lines.append(f"RUFFY / VALUE WATCH · WIN ONLY · #{roughie['number']} {roughie['horse']} — {quote_text(roughie)}{book} · {roughie.get('assessment_engine', 'diagnostic')} · NO BET")
@@ -588,7 +596,7 @@ def ticket(view, *, archived=False, now=None):
         if mode == 'combined' and result.get('freshness_at_retrieval') == 'FRESH AT CHECK TIME':
             for engine, state in result.get('combined_ruffie_assessments', {}).items():
                 lines.append(f"Ruffy research assessment ({engine}): {state}")
-        else:
+        elif not daily:
             from operations.ruffies import text as ruffie_text
             lines.extend(ruffie_text(result))
         lines.append('Limitations: '+', '.join(result.get('no_bet_reasons',[])))
