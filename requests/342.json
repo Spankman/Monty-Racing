@@ -1,0 +1,55 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-11-30",
+  "run_id": "46335252975-1-342",
+  "status": "COMPLETED_ASSESSMENTS",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-11-30/46335252975-1-342/receipt.json",
+  "forecast_path": "runs/2026-11-30/46335252975-1-342/forecast.json",
+  "forecast_sha256": "2d6872f81067762f67ac32bca64d2def4a84e161256c99208f8fdfaee46983a4",
+  "generated_at": "2026-11-30T01:31:06.870431+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/46335252975",
+  "captured_at": "2026-11-30T01:30:56.164826+00:00",
+  "valid_until": "2026-11-30T01:35:56.164826+00:00",
+  "models": {
+    "V6": {
+      "commit": "43d23daca6b28fc922f64ef20ec144360907e2b0",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 9,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 9,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "forecast_integrity_verified": true,
+  "receipt_sha256": "3acf8a67a604ee814ddd81934b1135a42308330e8fd67868d4f92f45eec047e5",
+  "delivery_manifest_path": "runs/2026-11-30/46335252975-1-342/delivery-manifest.json",
+  "delivery_manifest_sha256": "0176ed51427f44a9c0f93c4f1e6e7846cef4e0216c8d2798f94086b4cab052d4",
+  "request": {
+    "command": "RM6",
+    "version": "V6",
+    "view": "official",
+    "date": "2026-11-30",
+    "meeting": null,
+    "race": null,
+    "country": "AU",
+    "provisional_requested": false
+  },
+  "request_id": 342,
+  "request_status": "COMPLETED"
+}
