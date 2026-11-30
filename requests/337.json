@@ -1,0 +1,56 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-11-30",
+  "run_id": "46328682889-1-334",
+  "status": "COMPLETED_ASSESSMENTS",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-11-30/46328682889-1-334/receipt.json",
+  "forecast_path": "runs/2026-11-30/46328682889-1-334/forecast.json",
+  "forecast_sha256": "63efe43a634b040677f52238aed53ce405babe2a18deba8c90a240bb50ef5981",
+  "generated_at": "2026-11-30T00:25:02.971343+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/46328682889",
+  "captured_at": "2026-11-30T00:25:01.643092+00:00",
+  "valid_until": "2026-11-30T00:30:01.643092+00:00",
+  "models": {
+    "V6": {
+      "commit": "a3adae1cec50ff71a17d7cdae5cfab33bbae3a1d",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "forecast_integrity_verified": true,
+  "receipt_sha256": "a563e6c730cf0e345fc3aa59d389386a779e12f400553bbf21e205b89d6a679f",
+  "delivery_manifest_path": "runs/2026-11-30/46328682889-1-334/delivery-manifest.json",
+  "delivery_manifest_sha256": "32deefaa2c2069f655c738d1c404dc32e20defea1fbfd71c5c220181fcf02dfc",
+  "request": {
+    "command": "RM7PS",
+    "version": "V7",
+    "view": "provisional",
+    "date": "2026-11-30",
+    "meeting": null,
+    "race": null,
+    "country": "AU",
+    "provisional_requested": true
+  },
+  "request_id": 337,
+  "request_status": "COMPLETED",
+  "reused_from_request": 334
+}
