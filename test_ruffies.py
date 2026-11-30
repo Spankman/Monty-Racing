@@ -44,7 +44,8 @@ class Ruffies(unittest.TestCase):
         races = []
         for number, probability in enumerate((.14, .15, .13, .16, .08), 1):
             model = deepcopy(self.model)
-            top, _, other, target = model['ranked_runners']
+            by_number = {row['number']: row for row in model['ranked_runners']}
+            top, other, target = (by_number[number] for number in ('1', '3', '4'))
             top['probability'] += target['probability'] - probability
             target.update(odds=10, probability=probability)
             if number == 4:
