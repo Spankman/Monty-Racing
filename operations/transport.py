@@ -154,13 +154,13 @@ def recent_scope_index(req, issue, now):
     from datetime import timedelta
     from operations.client import scope
     since = (now - timedelta(seconds=90)).isoformat().replace('+00:00', 'Z')
-    rows = api(f'issues?state=open&sort=created&direction=desc&per_page=20&since={since}')
+    rows = retry(lambda: api(f'issues?state=open&sort=created&direction=desc&per_page=20&since={since}'))
     for row in rows:
         if row['number'] == issue:
             continue
         other = parse_request(row)
         if other and scope(other) == scope(req):
-            index = read(f"requests/{row['number']}.json")
+            index = retry(lambda: read(f"requests/{row['number']}.json"))
             if index and reusable(index, req, now):
                 return index
     return None
@@ -179,7 +179,7 @@ def requests(*, include_processed=False):
     # Explicit pagination; author identity is checked, not body-supplied approval.
     state = 'all' if include_processed else 'open'
     for page in range(1,101):
-        rows=api(f'issues?state={state}&sort=created&direction=desc&per_page=100&page={page}')
+        rows = retry(lambda: api(f'issues?state={state}&sort=created&direction=desc&per_page=100&page={page}'))
         for issue in rows:
             req = parse_request(issue)
             if req is None:
