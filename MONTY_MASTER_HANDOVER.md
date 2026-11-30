@@ -109,3 +109,7 @@ Owner confirmed the A$9 PuntersEdge upgrade on 30 November. Queue retry PR #339 
 ## Development resumption · 30 November 2026
 
 [Resumption evidence](operations/audit/RESUMPTION_20261130.md). Resume #346 and #347, then source-time field and bookmaker verification through #260. Predictive order: Trainer Intent, Market Movers, Quinella and Trifecta Value, then Race Dynamics and Ruffy Score. Benchmark existing frozen engines and decision-time market before new fits, with separate win and exotic ROI. V8 and V9 remain parked.
+
+## Production upgrades · 30 November 2026
+
+[Deployment and private acceptance](operations/audit/PRODUCTION_UPGRADES_20261130.md). #346 then #347 deployed. All four daily views shared one capture; Kyneton R9 also scored on a separate scoped capture. Earlier full-card coverage and after-lunch rolling coverage are different windows. [Boxed exotic baseline](operations/audit/BOXED_EXOTIC_BASELINE_20261130.md) is research-only. Prioritise matched Trainer Intent and Market Movers evidence before any new fit. Trial reconciliation remains due 2 December.
