@@ -140,3 +140,7 @@ See the [Master Handover](MONTY_MASTER_HANDOVER.md#parallel-reliability-and-pred
 Owner decision, 30 November: V8 review and development are parked and V9 architecture is deferred. Preserve existing branches and findings. The [focused checkpoint](MONTY_MASTER_HANDOVER.md#parallel-reliability-and-predictive-research--30-november-2026) links the Trainer Intent and historical-input audit. No new predictive lift has been established.
 
 [Priority form recovery](MONTY_MASTER_HANDOVER.md#priority-form-recovery--30-november-2026) precedes predictive expansion. Use the exact availability register and staged prior-start bridge. Frozen V6, research V7 and the existing trial remain in place. No new live availability or predictive lift has been verified.
+
+## Queue deployment and matched form replay · 30 November 2026
+
+[Production and archive evidence](operations/audit/FORM_RECOVERY_REPLAY_20261130.md). #353/#354 deployed; production backlog scan 43.961 → 12.166 s, all five commands completed and private hashes verified. One authoritative register. Retained 584-race replay did not demonstrate incremental benefit over sparse models; 13/43 live baseline and zero newly verified live features. Keep #355/#356 in staging and prioritise timestamped retained-history identity evidence.
