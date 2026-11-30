@@ -111,7 +111,8 @@ class Ruffies(unittest.TestCase):
         shadow = dict(deepcopy(model), model_version='V7')
         race = dict(self.race, country='AU', market_integrity=model['market_integrity'],
                     models={'V6': model, 'V7': shadow})
-        forecast = dict(run_id='offline', date='2026-11-26', races=[race])
+        forecast = dict(run_id='offline', date='2026-11-26',
+                        status='COMPLETED_ASSESSMENTS', races=[race])
 
         view = combined(forecast, self.now)
         self.assertEqual(len(view['races']), 1)
