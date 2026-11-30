@@ -585,8 +585,12 @@ def ticket(view, *, archived=False, now=None):
             book = f" ({roughie['bookmaker']})" if roughie.get('bookmaker') else ''
             lines.append(f"RUFFY / VALUE WATCH · WIN ONLY · #{roughie['number']} {roughie['horse']} — {quote_text(roughie)}{book} · {roughie.get('assessment_engine', 'diagnostic')} · NO BET")
             if roughie.get('value_attribution'):lines.append('  '+roughie['value_attribution']+' · diagnostic only')
-        from operations.ruffies import text as ruffie_text
-        lines.extend(ruffie_text(result))
+        if mode == 'combined' and result.get('freshness_at_retrieval') == 'FRESH AT CHECK TIME':
+            for engine, state in result.get('combined_ruffie_assessments', {}).items():
+                lines.append(f"Ruffy research assessment ({engine}): {state}")
+        else:
+            from operations.ruffies import text as ruffie_text
+            lines.extend(ruffie_text(result))
         lines.append('Limitations: '+', '.join(result.get('no_bet_reasons',[])))
         timing = 'Historical quote' if archived else result.get('freshness_at_retrieval', 'UNKNOWN')
         lines.append('Quote '+str(race['captured_at'])+' · '+timing)
