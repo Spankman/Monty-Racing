@@ -111,6 +111,18 @@ def stage_prior_start_features(history, current, day, *, decision_at):
             if pd.isna(observed) or observed.tzinfo is None or observed > cutoff:
                 raise ValueError(f'{label} contains missing or post-cutoff availability')
 
+    if 'scheduled_start' not in current:
+        raise ValueError('Current field requires scheduled start evidence')
+    field_starts = {}
+    for market_id, value in zip(current['WIN_MARKET_ID'], current['scheduled_start'], strict=True):
+        start = pd.Timestamp(value)
+        if pd.isna(start) or start.tzinfo is None or start <= cutoff:
+            raise ValueError('Current field requires a scheduled start after the decision cutoff')
+        if start.tz_convert('Australia/Brisbane').date().isoformat() != day:
+            raise ValueError('Scheduled start does not match the Brisbane race date')
+        if field_starts.setdefault(market_id, start) != start:
+            raise ValueError('Conflicting scheduled starts in the same market')
+
     rows, matrix, names = build(history, current, day)
     mapped = rows[['WIN_MARKET_ID', 'SELECTION_ID']].copy()
     for feature in RECENCY_DISTANCE_FEATURES:
