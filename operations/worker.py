@@ -178,11 +178,13 @@ def main():
                 issue_output = issue_delivery.enabled()
                 try:
                     with timed('request_index_read', run_id):
-                        index = read(f'requests/{number}.json')
-                except issue_delivery.DELIVERY_ERRORS:
+                        index = transport.retry(lambda: read(f'requests/{number}.json'))
+                except (transport.GitHubError, subprocess.TimeoutExpired) as exc:
                     if not issue_output:
                         raise
-                    index = None
+                    print(json.dumps(dict(request_id=number, stage='request_index_deferred',
+                                          error=type(exc).__name__)), file=sys.stderr)
+                    continue
                 state = request_state(index)
                 if issue_output and state in ('QUEUED', 'RUNNING'):
                     try:
@@ -214,8 +216,11 @@ def main():
             if number is not None and issue_output and not source:
                 try:
                     source = transport.recent_scope_index(req, number, utcnow())
-                except issue_delivery.DELIVERY_ERRORS:
-                    pass  # A duplicate lookup failure must not prevent a fresh execution.
+                except (transport.GitHubError, subprocess.TimeoutExpired) as exc:
+                    # An unavailable lookup does not establish that no capture exists.
+                    print(json.dumps(dict(request_id=number, stage='reuse_lookup_deferred',
+                                          error=type(exc).__name__)), file=sys.stderr)
+                    continue
             if (number is not None and source and source.get('request_status') == 'COMPLETED'
                     and (not issue_output or transport.reusable(source, req, utcnow()))):
                 try:

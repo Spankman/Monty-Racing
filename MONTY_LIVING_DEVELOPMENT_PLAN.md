@@ -133,6 +133,10 @@ Issue260/PR262 remain canonical. Reconciled concurrent4171885/e11f85c source upd
 
 Priority: verify hosted Hobby entitlement from the next existing usage receipt, then compare matched free/paid TAB observation ages by refresh tier and time to jump. Keep the 300-second limit and 500-credit reserve. Published 7,500 monthly credits imply a provisional shared cap of 225 credits/day over 31 days (6,975 used; 525 left), including trial, reconciliation, and single-race costs. Reuse shared board captures and test batched live-window coverage against the official card. Ruffies, blackbook and reconciliation require production evidence before declaring acceptance. After reliability, follow owner order: Trainer Intent, pace/track bias, Enhanced Ruffy Score, gear/gelding, trainer/jockey, distance/class/pedigree, regional patterns, dirt/turf, then V9.
 
-## Owner focus · 30 November 2026
+## Parallel reliability and predictive research · 30 November 2026
 
-V8 review and development are parked. Preserve its branches and findings. V9 architectural development is deferred. Continue PuntersEdge reliability and Trainer Intent research through #260. Restore verified as-of inputs before evaluating new prediction effects. Keep the 300-second gate and existing 2 December trial reconciliation. Current pinned predictive evidence has not demonstrated a market advantage.
+See the [Master Handover](MONTY_MASTER_HANDOVER.md#parallel-reliability-and-predictive-research--30-november-2026) for the production coverage reconciliation, queue repair, research priorities and independent V8 evidence. The preserved V8 specimen has no working scorer, so no predictive or latency benefit is established.
+
+Owner decision, 30 November: V8 review and development are parked and V9 architecture is deferred. Preserve existing branches and findings. The [focused checkpoint](MONTY_MASTER_HANDOVER.md#parallel-reliability-and-predictive-research--30-november-2026) links the Trainer Intent and historical-input audit. No new predictive lift has been established.
+
+[Development resumption checkpoint](MONTY_MASTER_HANDOVER.md#development-resumption--30-november-2026) records Trainer Intent, Market Movers, Quinella and Trifecta Value, then race dynamics and Ruffy Score as the active research order. Preserve existing selection rules and the V8/V9 pause.

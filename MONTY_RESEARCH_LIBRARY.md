@@ -108,6 +108,10 @@ Issue260/PR262 remain canonical. Reconciled concurrent4171885/e11f85c source upd
 
 PuntersEdge publicly lists Hobby at 7,500 credits/month and 60 requests/minute, with live racing, results, form and racing price-history endpoints. Its freshness guide distinguishes paid response build age (up to 20 seconds) from underlying quote observation age (card typically refreshed about every 15 minutes; live tier inside three hours, varying by book). A paid response cache improvement does not establish fresh TAB quotes. Compare matched actual poll timestamps and record missing data; isolate plan, tier, time to jump, book and field identity. Sources: https://puntersedge.online/api/pricing?plan=hobby and https://puntersedge.online/developers/freshness. No measured paid improvement in this checkpoint.
 
-## Owner focus · 30 November 2026
+## Parallel reliability and predictive research · 30 November 2026
 
-V8 review and development are parked. Preserve its branches and findings. V9 architectural development is deferred. Continue PuntersEdge reliability and Trainer Intent research through #260. Restore verified as-of inputs before evaluating new prediction effects. Keep the 300-second gate and existing 2 December trial reconciliation. Current pinned predictive evidence has not demonstrated a market advantage.
+See the [Master Handover](MONTY_MASTER_HANDOVER.md#parallel-reliability-and-predictive-research--30-november-2026) for the production coverage reconciliation, queue repair, research priorities and independent V8 evidence. The preserved V8 specimen has no working scorer, so no predictive or latency benefit is established.
+
+Owner decision, 30 November: V8 review and development are parked and V9 architecture is deferred. Preserve existing branches and findings. The [focused checkpoint](MONTY_MASTER_HANDOVER.md#parallel-reliability-and-predictive-research--30-november-2026) links the Trainer Intent and historical-input audit. No new predictive lift has been established.
+
+[Development resumption checkpoint](MONTY_MASTER_HANDOVER.md#development-resumption--30-november-2026) records Trainer Intent, Market Movers, Quinella and Trifecta Value, then race dynamics and Ruffy Score as the active research order. Preserve existing selection rules and the V8/V9 pause.
