@@ -1,0 +1,55 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-01",
+  "run_id": "46537774263-1-369",
+  "status": "COMPLETED_ASSESSMENTS",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-01/46537774263-1-369/receipt.json",
+  "forecast_path": "runs/2026-12-01/46537774263-1-369/forecast.json",
+  "forecast_sha256": "a74214cdbe44ab027421267f0851b71410bafcae3da1d59ab0aeb5df68eabeb6",
+  "generated_at": "2026-11-30T23:35:21.027556+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/46537774263",
+  "captured_at": "2026-11-30T23:35:06.375367+00:00",
+  "valid_until": "2026-11-30T23:40:06.375367+00:00",
+  "models": {
+    "V6": {
+      "commit": "c1d8a3a0d70c9084dbce0b86b01c845933a3de44",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 17,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 17,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "forecast_integrity_verified": true,
+  "receipt_sha256": "412a83d2494cbaab0989b62733b1b6954a21fde208a189f134bdadf0ef89609e",
+  "delivery_manifest_path": "runs/2026-12-01/46537774263-1-369/delivery-manifest.json",
+  "delivery_manifest_sha256": "ae18d90c54f52891002ff4de39cc59c2feb4d2d89710a60616aa2a95c90aaa39",
+  "request": {
+    "command": "RM6",
+    "version": "V6",
+    "view": "official",
+    "date": "2026-12-01",
+    "meeting": null,
+    "race": null,
+    "country": "AU",
+    "provisional_requested": false
+  },
+  "request_id": 369,
+  "request_status": "COMPLETED"
+}
