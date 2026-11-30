@@ -1,0 +1,498 @@
+{
+  "schema": "monty.operations.v1",
+  "date": "2026-11-30",
+  "timezone": "Australia/Brisbane",
+  "run_id": "46328047638-1-328",
+  "generated_at": "2026-11-30T00:19:01.852737+00:00",
+  "receipt": "runs/2026-11-30/46328047638-1-328/receipt.json",
+  "source_mode": "LIVE",
+  "status": "COMPLETED_ASSESSMENTS",
+  "models": {
+    "V6": {
+      "commit": "3a688a162457a64fc90fc921f8ebe7f3da08dcb0",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 16,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 16,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "blockers": [
+    "Betting approval DATA BLOCKED: no independent field/conditions attestation, compatible as-of history or validated prospective approval evaluator",
+    "V7 remains research only"
+  ],
+  "provider": "PuntersEdge",
+  "coverage": {
+    "provider_inventory": {
+      "pages_fetched": null,
+      "meetings": [
+        {
+          "meeting": "Kyneton",
+          "country": "AU",
+          "races": 9
+        },
+        {
+          "meeting": "Globe Derby",
+          "country": "AU",
+          "races": 2
+        },
+        {
+          "meeting": "Tamworth",
+          "country": "AU",
+          "races": 7
+        },
+        {
+          "meeting": "Sapphire Coast",
+          "country": "AU",
+          "races": 7
+        }
+      ],
+      "outside_au_nz_meetings": 0,
+      "provider_condition_observations": 25,
+      "runner_field_availability": {
+        "jockey": 193,
+        "trainer": 193,
+        "weight": 182
+      },
+      "priced_active_runners": 193,
+      "named_selected_price_runners": 193,
+      "unknown_scratching_statuses": 0,
+      "historical_feature_compatibility_verified": false,
+      "limitation": "Presence counts only; form strings, BSP and aggregates are not original V6 residual features"
+    },
+    "provider_meetings": 4,
+    "provider_races": 25,
+    "accepted_races": 16,
+    "scored_both": 16,
+    "independently_verified": 0,
+    "complete_au_nz_coverage_verified": false,
+    "provider_skips": [
+      "Kyneton R1: prohibited race type",
+      "Kyneton R2: prohibited race type",
+      "Kyneton R3: prohibited race type",
+      "Tamworth R2: prohibited race type",
+      "Tamworth R3: prohibited race type",
+      "Tamworth R6: prohibited race type",
+      "Sapphire Coast R1: prohibited race type",
+      "Sapphire Coast R3: prohibited race type",
+      "Sapphire Coast R6: prohibited race type"
+    ],
+    "jurisdictions_observed": [
+      "AU"
+    ],
+    "limitation": "Provider-only AU/NZ card; independent TAB meeting completeness unavailable"
+  },
+  "provider_acquisition_diagnostics": {
+    "board_scope": "AU rolling board; discovery horizon24h; independent TAB national completeness unverified",
+    "board_races": 26,
+    "board_at_limit": false,
+    "discovered_races": [
+      {
+        "race_id": "6c0e293f-d859-4165-9783-f4e14b681098",
+        "meeting": "Kyneton",
+        "race": 1
+      },
+      {
+        "race_id": "18de2d7c-e160-4b0b-bd71-031ed9a098b3",
+        "meeting": "Kyneton",
+        "race": 2
+      },
+      {
+        "race_id": "76ffe472-d1b9-4c02-8977-04e810e0d518",
+        "meeting": "Kyneton",
+        "race": 3
+      },
+      {
+        "race_id": "8a0c4fe7-fb49-423d-88b8-e4372f98fc05",
+        "meeting": "Globe Derby",
+        "race": 1
+      },
+      {
+        "race_id": "8c1c2bfa-ee3f-46a3-a960-16fd61ea2497",
+        "meeting": "Tamworth",
+        "race": 1
+      },
+      {
+        "race_id": "69e5f6b2-a552-4b63-8865-1e92544564b3",
+        "meeting": "Kyneton",
+        "race": 4
+      },
+      {
+        "race_id": "7d17d429-147f-400d-a1b6-e3bc5fa44893",
+        "meeting": "Globe Derby",
+        "race": 2
+      },
+      {
+        "race_id": "e99088ee-f008-4371-83ec-6d4af0e217f2",
+        "meeting": "Sapphire Coast",
+        "race": 1
+      },
+      {
+        "race_id": "f2e8da78-33d3-467a-b0c6-43023249d8d2",
+        "meeting": "Tamworth",
+        "race": 2
+      },
+      {
+        "race_id": "96c9a305-a11f-4329-adbc-230ab8acba03",
+        "meeting": "Kyneton",
+        "race": 5
+      },
+      {
+        "race_id": "8abe8314-ef27-417f-b7f7-6f8993ff7699",
+        "meeting": "Sapphire Coast",
+        "race": 2
+      },
+      {
+        "race_id": "fabb8d55-c683-48c4-aec8-2d38958880b1",
+        "meeting": "Kyneton",
+        "race": 6
+      },
+      {
+        "race_id": "29a1a1e8-8b44-44da-a983-91c67b013d9e",
+        "meeting": "Tamworth",
+        "race": 3
+      },
+      {
+        "race_id": "100aabe5-38bc-4057-a666-cf326002c9e2",
+        "meeting": "Sapphire Coast",
+        "race": 3
+      },
+      {
+        "race_id": "0f60b6b1-b6a1-46a5-9a2d-9733e39aa797",
+        "meeting": "Kyneton",
+        "race": 7
+      },
+      {
+        "race_id": "37461260-0d4f-47a2-ad94-4a75f4504ca0",
+        "meeting": "Tamworth",
+        "race": 4
+      },
+      {
+        "race_id": "8a3063e0-9a02-461f-a256-365c209b54eb",
+        "meeting": "Sapphire Coast",
+        "race": 4
+      },
+      {
+        "race_id": "5dec6b10-a6a6-4d54-8896-80c95cdfeb67",
+        "meeting": "Kyneton",
+        "race": 8
+      },
+      {
+        "race_id": "80e8f9d0-aca9-4552-af00-3e4256e68931",
+        "meeting": "Tamworth",
+        "race": 5
+      },
+      {
+        "race_id": "eb900d51-faa9-478d-9b5f-264986f68071",
+        "meeting": "Kyneton",
+        "race": 9
+      },
+      {
+        "race_id": "dac82e1f-ebd9-4696-b3d8-c15e33ca9cf4",
+        "meeting": "Sapphire Coast",
+        "race": 5
+      },
+      {
+        "race_id": "9a957c5f-d7b2-4bc3-b748-c2e5e4cf9468",
+        "meeting": "Tamworth",
+        "race": 6
+      },
+      {
+        "race_id": "97b463ea-edd6-405a-bb86-23fdbfa1f53b",
+        "meeting": "Kyneton",
+        "race": 10
+      },
+      {
+        "race_id": "4946ca05-1445-4ce6-b5c9-9634830e54d1",
+        "meeting": "Sapphire Coast",
+        "race": 6
+      },
+      {
+        "race_id": "b693a97d-6e93-4c12-b9be-8303c9f3a98e",
+        "meeting": "Tamworth",
+        "race": 7
+      },
+      {
+        "race_id": "56d2113f-ff0c-47ed-8382-2dfd12086747",
+        "meeting": "Sapphire Coast",
+        "race": 7
+      }
+    ],
+    "dated_meeting_count": 3,
+    "dated_race_count": 24,
+    "dated_priced_count": 23,
+    "dated_acceptances_error": null,
+    "tab_clock_counts": {
+      "live/cached/fresh": 7,
+      "card/cached/fresh": 18
+    },
+    "duplicate_board_races": 0,
+    "discovery_error": null,
+    "omissions": [
+      {
+        "race_id": "69e5f6b2-a552-4b63-8865-1e92544564b3",
+        "meeting": "Kyneton",
+        "race": 4,
+        "reason": "Price board and acceptance runner identities disagree"
+      }
+    ],
+    "complete_national_coverage_verified": false,
+    "usage_summary": {
+      "attempts": 4,
+      "measured_credits": 7,
+      "unknown_cost_attempts": 1,
+      "total_credits": null,
+      "remaining_balance_is_not_monty_usage": true
+    }
+  },
+  "captured_at": "2026-11-30T00:18:43.080516+00:00",
+  "valid_until": "2026-11-30T00:23:43.080516+00:00",
+  "provider_snapshot_sha256": "02a4e83598a92d21597f0f7fe9fc48b2154b0520367b2d49b3abad6f1f0325f5",
+  "qualifying_forecasts": 0,
+  "races": [],
+  "evidence": {
+    "schema": "monty.evidence-index.v1",
+    "source": "PuntersEdge",
+    "status": "NOT_CONFIGURED",
+    "complete": false,
+    "raw_http_pages": 0,
+    "errors": [],
+    "encrypted_checkpoints": 0,
+    "checkpoint_errors": []
+  },
+  "private_assessment_count": 16,
+  "delivery_visibility": "PRIVATE_RESULTS_AVAILABLE",
+  "privacy_notice": "Owner-private detailed forecasts available in the authenticated private repository; public price display remains disabled.",
+  "private_delivery": {
+    "race_validity": [
+      {
+        "meeting": "Kyneton",
+        "race": "5",
+        "country": "AU",
+        "captured_at": "2026-11-30T00:18:43.080516+00:00",
+        "price_observed_at": "2026-11-30T00:14:17.868697+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-11-30T00:19:17.868697+00:00"
+      },
+      {
+        "meeting": "Kyneton",
+        "race": "6",
+        "country": "AU",
+        "captured_at": "2026-11-30T00:18:43.080516+00:00",
+        "price_observed_at": "2026-11-30T00:15:09.434298+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-11-30T00:20:09.434298+00:00"
+      },
+      {
+        "meeting": "Kyneton",
+        "race": "7",
+        "country": "AU",
+        "captured_at": "2026-11-30T00:18:43.080516+00:00",
+        "price_observed_at": "2026-11-30T00:14:17.947017+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-11-30T00:19:17.947017+00:00"
+      },
+      {
+        "meeting": "Kyneton",
+        "race": "8",
+        "country": "AU",
+        "captured_at": "2026-11-30T00:18:43.080516+00:00",
+        "price_observed_at": "2026-11-30T00:15:09.348343+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-11-30T00:20:09.348343+00:00"
+      },
+      {
+        "meeting": "Kyneton",
+        "race": "9",
+        "country": "AU",
+        "captured_at": "2026-11-30T00:18:43.080516+00:00",
+        "price_observed_at": "2026-11-30T00:15:09.379637+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-11-30T00:20:09.379637+00:00"
+      },
+      {
+        "meeting": "Kyneton",
+        "race": "10",
+        "country": "AU",
+        "captured_at": "2026-11-30T00:18:43.080516+00:00",
+        "price_observed_at": "2026-11-30T00:15:09.472034+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-11-30T00:20:09.472034+00:00"
+      },
+      {
+        "meeting": "Globe Derby",
+        "race": "1",
+        "country": "AU",
+        "captured_at": "2026-11-30T00:18:43.080516+00:00",
+        "price_observed_at": "2026-11-30T00:18:20.326878+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-11-30T00:23:20.326878+00:00"
+      },
+      {
+        "meeting": "Globe Derby",
+        "race": "2",
+        "country": "AU",
+        "captured_at": "2026-11-30T00:18:43.080516+00:00",
+        "price_observed_at": "2026-11-30T00:18:20.476235+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-11-30T00:23:20.476235+00:00"
+      },
+      {
+        "meeting": "Tamworth",
+        "race": "1",
+        "country": "AU",
+        "captured_at": "2026-11-30T00:18:43.080516+00:00",
+        "price_observed_at": "2026-11-30T00:18:20.408627+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-11-30T00:23:20.408627+00:00"
+      },
+      {
+        "meeting": "Tamworth",
+        "race": "4",
+        "country": "AU",
+        "captured_at": "2026-11-30T00:18:43.080516+00:00",
+        "price_observed_at": "2026-11-30T00:14:17.889981+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-11-30T00:19:17.889981+00:00"
+      },
+      {
+        "meeting": "Tamworth",
+        "race": "5",
+        "country": "AU",
+        "captured_at": "2026-11-30T00:18:43.080516+00:00",
+        "price_observed_at": "2026-11-30T00:14:17.930033+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-11-30T00:19:17.930033+00:00"
+      },
+      {
+        "meeting": "Tamworth",
+        "race": "7",
+        "country": "AU",
+        "captured_at": "2026-11-30T00:18:43.080516+00:00",
+        "price_observed_at": "2026-11-30T00:15:09.323913+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-11-30T00:20:09.323913+00:00"
+      },
+      {
+        "meeting": "Sapphire Coast",
+        "race": "2",
+        "country": "AU",
+        "captured_at": "2026-11-30T00:18:43.080516+00:00",
+        "price_observed_at": "2026-11-30T00:14:17.857885+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-11-30T00:19:17.857885+00:00"
+      },
+      {
+        "meeting": "Sapphire Coast",
+        "race": "4",
+        "country": "AU",
+        "captured_at": "2026-11-30T00:18:43.080516+00:00",
+        "price_observed_at": "2026-11-30T00:14:17.912568+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-11-30T00:19:17.912568+00:00"
+      },
+      {
+        "meeting": "Sapphire Coast",
+        "race": "5",
+        "country": "AU",
+        "captured_at": "2026-11-30T00:18:43.080516+00:00",
+        "price_observed_at": "2026-11-30T00:14:17.918984+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-11-30T00:19:17.918984+00:00"
+      },
+      {
+        "meeting": "Sapphire Coast",
+        "race": "7",
+        "country": "AU",
+        "captured_at": "2026-11-30T00:18:43.080516+00:00",
+        "price_observed_at": "2026-11-30T00:15:09.303856+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-11-30T00:20:09.303856+00:00"
+      }
+    ],
+    "schema": "monty.private-result-index.v1",
+    "repository": "Spankman/Monty-Private-Archive",
+    "ref": "monty-operational-private-results",
+    "run_id": "46328047638-1-328",
+    "date": "2026-11-30",
+    "status": "COMPLETED_ASSESSMENTS",
+    "provider": "PuntersEdge",
+    "captured_at": "2026-11-30T00:18:43.080516+00:00",
+    "valid_until": "2026-11-30T00:23:43.080516+00:00",
+    "forecast_path": "runs/2026-11-30/46328047638-1-328/forecast.json",
+    "forecast_sha256": "59333b2b34d84404d8514b323af8804ee9bf8b31cb1ec9998dfc7ca7a80b96a8",
+    "receipt_path": "runs/2026-11-30/46328047638-1-328/receipt.json",
+    "receipt_sha256": "2b038d9135ed184293badee1cf5db152440f659c6428149b221a8f4b8eb1b688",
+    "tickets": {
+      "v6-official.txt": "runs/2026-11-30/46328047638-1-328/v6-official.txt",
+      "v6-provisional.txt": "runs/2026-11-30/46328047638-1-328/v6-provisional.txt",
+      "v7-shadow.txt": "runs/2026-11-30/46328047638-1-328/v7-shadow.txt",
+      "v7-provisional.txt": "runs/2026-11-30/46328047638-1-328/v7-provisional.txt",
+      "combined-assessments.txt": "runs/2026-11-30/46328047638-1-328/combined-assessments.txt",
+      "combined-qualified.txt": "runs/2026-11-30/46328047638-1-328/combined-qualified.txt"
+    },
+    "commit": "9d7e29e3ffbc594c85b5cb4cf1559e96da6c3d08"
+  }
+}

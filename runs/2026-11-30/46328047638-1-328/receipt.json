@@ -1,0 +1,59 @@
+{
+  "schema": "monty.operations.v1",
+  "run_id": "46328047638-1-328",
+  "date": "2026-11-30",
+  "status": "COMPLETED_ASSESSMENTS",
+  "forecast_sha256": "db0c77d209805b6c58be6e3253527438e63fe5e01d4679cdd0d6a203576188c5",
+  "provider_snapshot_sha256": "02a4e83598a92d21597f0f7fe9fc48b2154b0520367b2d49b3abad6f1f0325f5",
+  "provider": "PuntersEdge",
+  "models": {
+    "V6": {
+      "commit": "3a688a162457a64fc90fc921f8ebe7f3da08dcb0",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 16,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 16,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "generated_at": "2026-11-30T00:19:01.852737+00:00",
+  "source_mode": "LIVE",
+  "operational_outcome": null,
+  "operational_reason": null,
+  "processing_timings": {
+    "frozen_verification_seconds": 0.05363646799999344,
+    "provider_acquisition_seconds": 4.755494472999999,
+    "provider_supplied_by_caller": false,
+    "before_report_seconds": 23.87581010400001,
+    "forecast_write_seconds": 11.103378714000002
+  },
+  "delivery_manifest_sha256": "bdd7b6b5465667b50a366513ae454c41bcc58bc3929b9acac1207d4dd491f513",
+  "provider_usage": null,
+  "qualifying_forecasts": 0,
+  "model_artifacts_unchanged": true,
+  "evidence": {
+    "schema": "monty.evidence-index.v1",
+    "source": "PuntersEdge",
+    "status": "NOT_CONFIGURED",
+    "complete": false,
+    "raw_http_pages": 0,
+    "errors": [],
+    "encrypted_checkpoints": 0,
+    "checkpoint_errors": []
+  },
+  "private_plaintext_cleanup": "REMOVED"
+}
