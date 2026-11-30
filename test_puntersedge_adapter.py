@@ -18,6 +18,11 @@ class Response(BytesIO):
 
 
 class ProviderTests(unittest.TestCase):
+    def test_misclassified_harness_venue_is_quarantined_before_model_inputs(self):
+        for venue in ['Globe Derby','  GLOBE   DERBY PARK ']:
+            with self.subTest(venue=venue), self.assertRaisesRegex(ProviderError,'discipline'):
+                canonical_race(dict(self.race,venue=venue),day='2026-11-25')
+
     def setUp(self):
         self.now=datetime(2026,11,25,8,tzinfo=timezone.utc)
         self.race=dict(race_id='fixture',country='AU',category='horse',venue='Fixture',race_number=1,
