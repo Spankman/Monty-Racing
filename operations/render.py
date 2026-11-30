@@ -21,7 +21,7 @@ def render(view, *, archived=False, now=None):
     if view['view']=='provisional':parts.append('<p><b>PROVISIONAL ASSESSMENT — incomplete verification; not a qualified bet</b></p>')
     if archived:
         parts.append('<p>ARCHIVED SNAPSHOT — check request freshness before use</p>')
-    from operations.ruffies import daily_text
+    from operations.ruffies import daily_text, MIN_ROUGHIE_ODDS
     daily = 'daily_ruffies' in view
     if not archived:
         parts.extend('<p>'+e(line)+'</p>' for line in daily_text(view, now))
@@ -50,7 +50,7 @@ def render(view, *, archived=False, now=None):
             section=result.get('ruffies_to_watch') or {}
             displayed=set(section.get('covered_runner_numbers',[]))
             for roughie in (() if daily else (diag or result).get('roughies', [])):
-                if str(roughie['number']) in displayed:continue
+                if (roughie.get('odds') or 0) < MIN_ROUGHIE_ODDS or str(roughie['number']) in displayed:continue
                 book = f" ({roughie['bookmaker']})" if roughie.get('bookmaker') else ''
                 parts.append('<tr><td>RUFFY / VALUE WATCH · WIN ONLY · #'+e(str(roughie['number']))+' '+e(roughie['horse'])+' · '+e(roughie.get('assessment_engine','diagnostic'))+' · NO BET</td><td>'+e(quote_text(roughie)+book)+'</td></tr>')
                 if roughie.get('value_attribution'):parts.append('<tr><td colspan="2">'+e(roughie['value_attribution'])+' · diagnostic only</td></tr>')

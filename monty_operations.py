@@ -261,11 +261,12 @@ def selection(rows,version='V6'):
             for r in sorted(rows,key=lambda r:-r['probability'])]
     ladder=price_ladder(ranked,short_price=4.0)
     # V7's single value-watch marker is separate from the roughie shortlist.
-    min_odds, min_probability = (6, 0) if version == 'V6' else (4, .06)
-    roughies = [r for r in ranked if r['odds'] >= min_odds
+    from operations.ruffies import MIN_ROUGHIE_ODDS
+    min_probability = 0 if version == 'V6' else .06
+    roughies = [r for r in ranked if r['odds'] >= MIN_ROUGHIE_ODDS
                 and r['probability'] >= min_probability
                 and r['probability'] * r['odds'] > 1]
-    # Owner27Nov: one strongest existing-gate roughie per race; no new quota or lower floor.
+    # Scoped selections retain one strongest standard roughie per race.
     total=sum(1/r['odds'] for r in ranked)
     roughies=sorted(roughies,key=lambda r:(r['probability']-(1/r['odds'])/total,r['probability']*r['odds']-1),reverse=True)[:1]
     return dict(ranked_runners=ranked,ordered_selections=ladder['selections'],progression_bet_type=ladder['bet_type'],
@@ -552,7 +553,7 @@ def ticket(view, *, archived=False, now=None):
     if archived:
         lines.insert(2, 'ARCHIVED SNAPSHOT — check request freshness before use')
     from operations.single_race import quote_text
-    from operations.ruffies import daily_text
+    from operations.ruffies import daily_text, MIN_ROUGHIE_ODDS
     daily = 'daily_ruffies' in view
     if not archived:
         lines.extend(daily_text(view, now))
@@ -589,7 +590,7 @@ def ticket(view, *, archived=False, now=None):
         section=result.get('ruffies_to_watch') or {}
         displayed=set(section.get('covered_runner_numbers',[]))
         for roughie in (() if daily else (diag or result).get('roughies', [])):
-            if str(roughie['number']) in displayed:continue
+            if (roughie.get('odds') or 0) < MIN_ROUGHIE_ODDS or str(roughie['number']) in displayed:continue
             book = f" ({roughie['bookmaker']})" if roughie.get('bookmaker') else ''
             lines.append(f"RUFFY / VALUE WATCH · WIN ONLY · #{roughie['number']} {roughie['horse']} — {quote_text(roughie)}{book} · {roughie.get('assessment_engine', 'diagnostic')} · NO BET")
             if roughie.get('value_attribution'):lines.append('  '+roughie['value_attribution']+' · diagnostic only')
