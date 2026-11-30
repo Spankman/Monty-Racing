@@ -2,7 +2,7 @@
 
 ## Baseline and staged result
 
-The [55-row register](FORM_RECOVERY_REGISTER_20261130.csv) retains the prior exact definitions, lookbacks, sparse ablation statistics and historical source notes, and adds both engines' frozen standardized coefficients (value and missingness), live provenance status and acquisition constraints. Model source: frozen V6 linear_1.0 on main and pinned V7 efc51abb1595ef1eb8417e2d4e0d591f6d3c9378. The current market log probability is a separate offset in both engines. Coefficients are model terms, not evidence of feature benefit.
+The authoritative [55-row register](https://github.com/Spankman/Monty-Racing/blob/4f6f07fd0c08da63ce953477d0a9d29ded498a42/operations/audit/FORM_FEATURE_AVAILABILITY_20261130.csv) retains the prior exact definitions, lookbacks, sparse ablation statistics and historical source notes, and adds both engines' frozen standardized coefficients (value and missingness), live provenance status and acquisition constraints. Model source: frozen V6 linear_1.0 on main and pinned V7 efc51abb1595ef1eb8417e2d4e0d591f6d3c9378. The current market log probability is a separate offset in both engines. Coefficients are model terms, not evidence of feature benefit.
 
 Verified V6 audit denominator: 55 inputs, 43 active, 13 observed (30.2%), 30 missing. V7: 42 active numerical correction inputs, 12 observed, the same 30 missing; market offset is separate. The restored June 2025 feature matrix already exists and is historical, with 6,004 runners and only 492 complete active vectors per engine. It does not establish observed live coverage.
 
