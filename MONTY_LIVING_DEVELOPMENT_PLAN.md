@@ -140,3 +140,5 @@ See the [Master Handover](MONTY_MASTER_HANDOVER.md#parallel-reliability-and-pred
 Owner decision, 30 November: V8 review and development are parked and V9 architecture is deferred. Preserve existing branches and findings. The [focused checkpoint](MONTY_MASTER_HANDOVER.md#parallel-reliability-and-predictive-research--30-november-2026) links the Trainer Intent and historical-input audit. No new predictive lift has been established.
 
 [Production acceptance checkpoint](MONTY_MASTER_HANDOVER.md#production-acceptance--30-november-2026) records the #346/#347 deployment, real command acceptance, private delivery and resource evidence. Trainer Intent, Market Movers and exotic value remain research, with no established incremental gain. V8/V9 remain parked.
+
+The [post-deployment checkpoint](MONTY_MASTER_HANDOVER.md#post-deployment-reliability-and-research--30-november-2026) records queue latency evidence and the current order of research: Market Movers, quinella/trifecta, Trainer Intent, and race dynamics/Ruffy Score. No predictive improvement has been established.

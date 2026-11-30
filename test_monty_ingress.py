@@ -15,6 +15,21 @@ def opened(title, body='', author='Spankman'):
 
 
 class IngressContracts(unittest.TestCase):
+    def test_queue_index_reads_overlap_without_changing_order(self):
+        from threading import Barrier
+
+        candidates = [dict(opened('RM6'), number=n) for n in (302, 301)]
+        readers = Barrier(2, timeout=5)
+
+        def read(path):
+            readers.wait()
+            return None
+
+        with patch.object(transport, 'api', return_value=candidates), \
+             patch.object(transport, 'read', side_effect=read) as index_read:
+            self.assertEqual([number for number, _ in transport.requests()], [302, 301])
+        self.assertEqual(index_read.call_count, 2)
+
     def test_worker_defers_unknown_request_index_after_retries(self):
         from operations import worker
 
