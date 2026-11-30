@@ -18,7 +18,10 @@
     "only_distance_change_km": 13.566955363091273,
     "only_up_200m": 13.567121918720852,
     "only_down_200m": 13.567121918720852,
-    "only_benchmark_class": 13.45819453697535
+    "only_benchmark_class": 13.45819453697535,
+    "joint_horse_suitability": 27,
+    "joint_connections_class": 19.986675549633578,
+    "joint_prior_class": 17.389240506329113
   },
   "archive_finite": {
     "observed_starts_log": 6004,
@@ -238,6 +241,42 @@
       "brier_per_race": 0.8092674252458295,
       "top_pick_strike": 0.3202054794520548,
       "average_winner_rank": 3.191780821917808
+    },
+    "v6_joint_horse_suitability": {
+      "log_loss": 1.9076400529283613,
+      "brier_per_race": 0.8103160897964307,
+      "top_pick_strike": 0.3219178082191781,
+      "average_winner_rank": 3.190068493150685
+    },
+    "v7_joint_horse_suitability": {
+      "log_loss": 1.9047388819669233,
+      "brier_per_race": 0.8092321295709293,
+      "top_pick_strike": 0.3202054794520548,
+      "average_winner_rank": 3.1969178082191783
+    },
+    "v6_joint_connections_class": {
+      "log_loss": 1.9071445255807336,
+      "brier_per_race": 0.810392100232932,
+      "top_pick_strike": 0.3236301369863014,
+      "average_winner_rank": 3.1952054794520546
+    },
+    "v7_joint_connections_class": {
+      "log_loss": 1.9048350764459128,
+      "brier_per_race": 0.809401196514711,
+      "top_pick_strike": 0.3219178082191781,
+      "average_winner_rank": 3.2054794520547945
+    },
+    "v6_joint_prior_class": {
+      "log_loss": 1.907544552080835,
+      "brier_per_race": 0.8102269453605678,
+      "top_pick_strike": 0.3150684931506849,
+      "average_winner_rank": 3.1986301369863015
+    },
+    "v7_joint_prior_class": {
+      "log_loss": 1.9046288325269012,
+      "brier_per_race": 0.8091874194727438,
+      "top_pick_strike": 0.3167808219178082,
+      "average_winner_rank": 3.202054794520548
     }
   },
   "log_loss_delta_day_bootstrap": {
@@ -520,6 +559,126 @@
       0,
       0,
       0
+    ],
+    "v6_joint_horse_suitability_minus_market": [
+      -0.0011424210644698327,
+      -0.0029344648915257837,
+      0.000615231859157432
+    ],
+    "v6_joint_horse_suitability_minus_v6_sparse": [
+      -0.0009891223923992924,
+      -0.002554492968347806,
+      0.0005397211405387408
+    ],
+    "v6_joint_horse_suitability_minus_v6_block_retained_form": [
+      -0.00045638618602557833,
+      -0.0013566195881813876,
+      0.00046523934868082986
+    ],
+    "v6_joint_horse_suitability_minus_v6_block_track_distance_going": [
+      -0.0004636508938718371,
+      -0.0012826005228225527,
+      0.00028077765719130047
+    ],
+    "v7_joint_horse_suitability_minus_market": [
+      -0.004043592025907783,
+      -0.008027025443705718,
+      -0.00036955653600274533
+    ],
+    "v7_joint_horse_suitability_minus_v7_sparse": [
+      -0.00019487483649766236,
+      -0.0008820186172715876,
+      0.00046417141336928947
+    ],
+    "v7_joint_horse_suitability_minus_v7_block_retained_form": [
+      -0.00015522563098588438,
+      -0.0004137915486877407,
+      0.00011898962405725463
+    ],
+    "v7_joint_horse_suitability_minus_v7_block_track_distance_going": [
+      -0.00003255863513565015,
+      -0.0006078814615781898,
+      0.0004759875133345836
+    ],
+    "v6_joint_connections_class_minus_market": [
+      -0.0016379484120972569,
+      -0.006264868990978106,
+      0.002888849616849453
+    ],
+    "v6_joint_connections_class_minus_v6_sparse": [
+      -0.001484649740026717,
+      -0.005853114561927142,
+      0.002790334847089585
+    ],
+    "v6_joint_connections_class_minus_v6_block_connection_residuals": [
+      -0.000830562167366525,
+      -0.0035950314107625935,
+      0.001920723347162563
+    ],
+    "v6_joint_connections_class_minus_v6_block_class_connection_changes": [
+      -0.0006009968451533909,
+      -0.0032605340309614646,
+      0.0022250630127440434
+    ],
+    "v7_joint_connections_class_minus_market": [
+      -0.003947397546918326,
+      -0.00881006326738803,
+      0.0009866978538261616
+    ],
+    "v7_joint_connections_class_minus_v7_sparse": [
+      -0.00009868035750820484,
+      -0.004338758483417655,
+      0.00415881833189806
+    ],
+    "v7_joint_connections_class_minus_v7_block_connection_residuals": [
+      -0.0000032887677568978944,
+      -0.0030287576826729342,
+      0.0030464926745197166
+    ],
+    "v7_joint_connections_class_minus_v7_block_class_connection_changes": [
+      -0.00003063491359963429,
+      -0.002276294384922714,
+      0.0022172300042337554
+    ],
+    "v6_joint_prior_class_minus_market": [
+      -0.0012379219119959181,
+      -0.004787675175858255,
+      0.002447534160994867
+    ],
+    "v6_joint_prior_class_minus_v6_sparse": [
+      -0.0010846232399253778,
+      -0.004352701296701038,
+      0.0021455713059961687
+    ],
+    "v6_joint_prior_class_minus_v6_prior": [
+      -0.0010832135576086446,
+      -0.0038809151493870656,
+      0.0017039374795527
+    ],
+    "v6_joint_prior_class_minus_v6_block_class_connection_changes": [
+      -0.0002009703450520519,
+      -0.0022723678210938496,
+      0.0017182943600724903
+    ],
+    "v7_joint_prior_class_minus_market": [
+      -0.004153641465929719,
+      -0.008700025509022977,
+      0.0003120289236221297
+    ],
+    "v7_joint_prior_class_minus_v7_sparse": [
+      -0.0003049242765195987,
+      -0.003826604712470357,
+      0.0029900411073242863
+    ],
+    "v7_joint_prior_class_minus_v7_prior": [
+      -0.00009125123677671083,
+      -0.0031655188136232577,
+      0.003011646019248189
+    ],
+    "v7_joint_prior_class_minus_v7_block_class_connection_changes": [
+      -0.00023687883261102818,
+      -0.0018639404260716562,
+      0.0012812441345073904
     ]
   },
   "benchmark_increment_max": {
