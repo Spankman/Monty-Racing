@@ -132,3 +132,7 @@ Issue260/PR262 remain canonical. Reconciled concurrent4171885/e11f85c source upd
 ## PuntersEdge Hobby checkpoint · 30 November 2026
 
 Priority: verify hosted Hobby entitlement from the next existing usage receipt, then compare matched free/paid TAB observation ages by refresh tier and time to jump. Keep the 300-second limit and 500-credit reserve. Published 7,500 monthly credits imply a provisional shared cap of 225 credits/day over 31 days (6,975 used; 525 left), including trial, reconciliation, and single-race costs. Reuse shared board captures and test batched live-window coverage against the official card. Ruffies, blackbook and reconciliation require production evidence before declaring acceptance. After reliability, follow owner order: Trainer Intent, pace/track bias, Enhanced Ruffy Score, gear/gelding, trainer/jockey, distance/class/pedigree, regional patterns, dirt/turf, then V9.
+
+## V8 independent review · 30 November 2026
+
+[Source comparison and smoke evidence](research/v8/INDEPENDENT_REVIEW.md). Retain the preserved transcription for research. Consider a V6-only V9 profile only after parity and latency validation. Unedited Grok artifact remains unverified. No production or trial changes.
