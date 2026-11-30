@@ -100,6 +100,29 @@ class Ruffies(unittest.TestCase):
         self.assertIsNone(result['place_strike']);self.assertEqual(result['quote_roi_no_fee'],4)
         self.assertEqual(result['roi_if_top3_winner_payouts_removed'],-1)
         self.assertEqual(BANDS[:3],((10,20),(20,40),(40,60)))
+    def test_combined_preserves_engine_assessment_without_full_field_on_ticket(self):
+        from operations.tickets import combined
+
+        model = deepcopy(self.model)
+        rows = {row['number']: row for row in model['ranked_runners']}
+        rows['4']['probability'] = .08
+        rows['1']['probability'] += .06
+        model['roughies'] = []
+        shadow = dict(deepcopy(model), model_version='V7')
+        race = dict(self.race, country='AU', models={'V6': model, 'V7': shadow})
+        forecast = dict(run_id='offline', date='2026-11-26', races=[race])
+
+        view = combined(forecast, self.now)
+        self.assertEqual(len(view['races']), 1)
+        self.assertNotIn('ranked_runners', view['races'][0]['result'])
+        rendered = ops.ticket(view, now=self.now)
+        for engine in ('V6', 'V7'):
+            self.assertIn(f'Ruffy research assessment ({engine}): NO RUFFIES IDENTIFIED', rendered)
+        self.assertNotIn('INSUFFICIENT DATA TO ASSESS RUFFIES', rendered)
+        expired = ops.ticket(view, now=self.now + timedelta(seconds=300))
+        self.assertNotIn('Ruffy research assessment (', expired)
+        self.assertIn('EXPIRED', expired)
+
     def test_all_four_commands_and_ps_aliases_retain_research_section(self):
         v7=deepcopy(self.model);v7['model_version']='V7'
         f=dict(run_id='offline',date='2026-11-26',status='COMPLETED_ASSESSMENTS',races=[dict(self.race,country='AU',market_integrity=self.model['market_integrity'],models={'V6':self.model,'V7':v7})])

@@ -48,6 +48,13 @@ def combined(forecast, now=None):
         result = dict(race['result'])
         result.pop('ranked_runners', None)
         result.pop('ruffies_to_watch', None)
+        # The ticket omits the full scored field. Carry the engine statuses
+        # forward rather than trying to assess the shortened ticket again.
+        result['combined_ruffie_assessments'] = {
+            engine: section['assessment_state']
+            for engine, candidate in entries.items()
+            if (section := candidate['result'].get('ruffies_to_watch'))
+        }
         numbers = {str(row['number']) for row in result.get('ordered_selections', [])}
         roughy = next((row for candidate in watches for row in candidate['result']['roughies']
                        if str(row['number']) not in numbers), None)
