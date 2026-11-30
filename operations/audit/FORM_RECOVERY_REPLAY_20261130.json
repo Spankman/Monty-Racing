@@ -1,0 +1,90 @@
+{
+  "races": 584,
+  "runners": 6004,
+  "days": 15,
+  "v6_hashes": 55,
+  "mean_observed_v6_active": {
+    "sparse": 13,
+    "prior": 16.402564956695535,
+    "seven": 16.860759493670887
+  },
+  "archive_finite": {
+    "days_since_run_log": 3405,
+    "resuming_60d": 3405,
+    "quick_backup_7d": 3405,
+    "distance_change_km": 3404,
+    "up_200m": 3405,
+    "down_200m": 3405,
+    "benchmark_class": 2751
+  },
+  "scores": {
+    "market": {
+      "log_loss": 1.908782473992831,
+      "brier_per_race": 0.810597729365647,
+      "top_pick_strike": 0.3236301369863014,
+      "average_winner_rank": 3.1952054794520546
+    },
+    "v6_sparse": {
+      "log_loss": 1.908629175320761,
+      "brier_per_race": 0.8105530351948562,
+      "top_pick_strike": 0.3167808219178082,
+      "average_winner_rank": 3.202054794520548
+    },
+    "v7_sparse": {
+      "log_loss": 1.9049337568034208,
+      "brier_per_race": 0.8092674252458295,
+      "top_pick_strike": 0.3202054794520548,
+      "average_winner_rank": 3.191780821917808
+    },
+    "v6_prior": {
+      "log_loss": 1.9086277656384436,
+      "brier_per_race": 0.8103626032396155,
+      "top_pick_strike": 0.3150684931506849,
+      "average_winner_rank": 3.1952054794520546
+    },
+    "v7_prior": {
+      "log_loss": 1.9047200837636777,
+      "brier_per_race": 0.809100822223125,
+      "top_pick_strike": 0.3167808219178082,
+      "average_winner_rank": 3.1934931506849313
+    },
+    "v6_seven": {
+      "log_loss": 1.9086277656384436,
+      "brier_per_race": 0.8103626032396155,
+      "top_pick_strike": 0.3150684931506849,
+      "average_winner_rank": 3.1952054794520546
+    },
+    "v7_seven": {
+      "log_loss": 1.9047200837636777,
+      "brier_per_race": 0.809100822223125,
+      "top_pick_strike": 0.3167808219178082,
+      "average_winner_rank": 3.1934931506849313
+    }
+  },
+  "log_loss_delta_day_bootstrap": {
+    "v6_seven_minus_market": [
+      -0.0001547083543872733,
+      -0.0024712959462390763,
+      0.0019748709291984978
+    ],
+    "v6_seven_minus_v6_sparse": [
+      -0.0000014096823167332405,
+      -0.002083306524123461,
+      0.0019284440776146327
+    ],
+    "v7_seven_minus_market": [
+      -0.004062390229153018,
+      -0.008050842742773592,
+      -0.0003409747687075302
+    ],
+    "v7_seven_minus_v7_sparse": [
+      -0.00021367303974289688,
+      -0.001846272494770678,
+      0.0013125300122710274
+    ]
+  },
+  "benchmark_increment_max": {
+    "v6": 5.551115123125783e-17,
+    "v7": 1.1102230246251565e-16
+  }
+}
