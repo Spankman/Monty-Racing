@@ -31,3 +31,7 @@ Ferg's instruction, confirmed 17 November 2026:
 Default presentation: concise best-bet and roughie lists, including race,
 saddlecloth, horse and captured fixed-win price. Group by meeting only when
 useful; grouping must never determine how many selections are made.
+
+## Daily best roughies · owner directive
+
+Rank up to three valid daily roughies by the existing model-minus-normalized-market score, breaking ties by captured-price expected value. Use unchanged odds eligibility (V6 $6+, V7 $4+), named-book, field integrity and expiry checks. Select the highest three by the preserved score, lowering the selection cutoff as needed. Mark picks below the former qualification rules LOWER CONFIDENCE / RELAXED. Use separate standalone WIN lines. V6 supplies the combined ticket; V7 lists remain research only. Daily ranking does not qualify wagers, change single-race rules, modify frozen weights or alter the $4 progression. If fewer than three valid candidates exist, report the available count. Use the receipt’s daily_roughie_tracking records to settle separately by model and original STANDARD/RELAXED status, with independently verified stakes and payouts only. Coordinate through Issue #260.

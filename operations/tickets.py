@@ -18,7 +18,7 @@ def paired(forecast,now=None):
 
 
 
-def combined(forecast, now=None):
+def combined(forecast, now=None, *, private_daily_ruffies=False):
     """Deduplicate shared forecasts while preserving the selected model's ladder."""
     now = now or utcnow()
     views = [projection(forecast, dict(version=version, view=mode), now)
@@ -68,4 +68,8 @@ def combined(forecast, now=None):
         races.append(dict(race, result=result))
 
     races.sort(key=lambda race: (race['meeting'].casefold(), int(race['race'])))
-    return dict(views[0], version='Combined', view='combined', races=races)
+    combined_view = dict(views[0], version='Combined', view='combined', races=races)
+    if private_daily_ruffies and not any(r.get('single_race_assessment') for r in forecast.get('races', [])):
+        from operations.ruffies import daily_shortlist
+        combined_view['daily_ruffies'] = daily_shortlist(forecast.get('races', []), 'V6', now)
+    return combined_view

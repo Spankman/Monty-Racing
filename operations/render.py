@@ -21,6 +21,10 @@ def render(view, *, archived=False, now=None):
     if view['view']=='provisional':parts.append('<p><b>PROVISIONAL ASSESSMENT — incomplete verification; not a qualified bet</b></p>')
     if archived:
         parts.append('<p>ARCHIVED SNAPSHOT — check request freshness before use</p>')
+    from operations.ruffies import daily_text
+    daily = 'daily_ruffies' in view
+    if not archived:
+        parts.extend('<p>'+e(line)+'</p>' for line in daily_text(view, now))
     for meeting in dict.fromkeys(r['meeting'] for r in view['races']):
         parts.append('<h2>'+e(meeting)+'</h2>')
         for race in [r for r in view['races'] if r['meeting']==meeting]:
@@ -45,7 +49,7 @@ def render(view, *, archived=False, now=None):
                 parts.append('<tr><td>'+text+'</td><td>'+e(quote_text(row)+((' ('+row['bookmaker']+')') if row.get('bookmaker') else ''))+'</td></tr>')
             section=result.get('ruffies_to_watch') or {}
             displayed=set(section.get('covered_runner_numbers',[]))
-            for roughie in (diag or result).get('roughies', []):
+            for roughie in (() if daily else (diag or result).get('roughies', [])):
                 if str(roughie['number']) in displayed:continue
                 book = f" ({roughie['bookmaker']})" if roughie.get('bookmaker') else ''
                 parts.append('<tr><td>RUFFY / VALUE WATCH · WIN ONLY · #'+e(str(roughie['number']))+' '+e(roughie['horse'])+' · '+e(roughie.get('assessment_engine','diagnostic'))+' · NO BET</td><td>'+e(quote_text(roughie)+book)+'</td></tr>')
@@ -54,7 +58,7 @@ def render(view, *, archived=False, now=None):
             if race.get('single_race_assessment') and result.get('ordered_selections'):
                 parts.append('<tr><td>VALUE WATCH · WIN ONLY · '+e('#'+str(value['number'])+' '+value['horse'])+'</td><td>'+e(quote_text(value))+'</td></tr>' if value else '<tr><td colspan="2">VALUE: no supported positive-edge candidate</td></tr>')
             from operations.ruffies import text as ruffie_text
-            details=ruffie_text(result)
+            details=[] if daily else ruffie_text(result)
             if details:parts.append('</table><h3>'+e(details[0])+'</h3>'+''.join('<p>'+e(line)+'</p>' for line in details[1:])+'<table>')
             parts.append('</table><p>'+e('; '.join(result.get('no_bet_reasons',[])))+'</p><p>Captured '+e(str(race['captured_at']))+' · '+e('Historical quote' if archived else result.get('freshness_at_retrieval','UNKNOWN'))+'</p></section>')
     parts+=['<footer>IN MONTY WE TRUST</footer><h2>Copy plain text</h2><textarea readonly aria-label="Copyable Monty ticket">'+e(ticket(view, archived=archived, now=now))+'</textarea></main></html>']
