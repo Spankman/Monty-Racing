@@ -9,7 +9,7 @@ import subprocess
 import sys
 from time import monotonic, sleep
 
-from monty_operations import MAX_AGE_SECONDS, TZ, command, projection, ticket, timestamp, utcnow
+from monty_operations import MAX_AGE_SECONDS, TZ, command, freshness, projection, ticket, timestamp, utcnow
 from operations import transport
 from operations.render import render
 from operations.single_race import handoffs, research_request
@@ -276,6 +276,76 @@ def handle(text, *, date=None, country=None, request_id=None, now=None):
     return retrieve(None,number,now=now)
 
 
+def read_private_bytes(path, commit):
+    """Read an immutable owner-private blob with the caller's gh credentials."""
+    from operations.private_delivery import REPO
+    endpoint = f'repos/{REPO}/contents/{path}?ref={commit}'
+    response = subprocess.run(
+        ['gh', 'api', endpoint, '--method', 'GET', '-H', 'Accept: application/vnd.github.raw+json'],
+        capture_output=True, timeout=10)
+    if response.returncode:
+        raise RuntimeError('Private archive read failed')
+    return response.stdout
+
+
+def retrieve_combined_private(result, *, reader=read_private_bytes, clock=utcnow):
+    """Materialize a combined ticket from verified private bytes at read time."""
+    from operations.private_delivery import REPO
+    from operations.tickets import combined
+
+    pointer = result.get('private_delivery')
+    if not pointer or result.get('request_status') != 'COMPLETED' or not result.get('selections_available'):
+        return result
+    try:
+        run, day, commit = pointer['run_id'], pointer['date'], pointer['commit']
+        if (pointer['repository'] != REPO or run != result['run_id']
+                or not re.fullmatch(r'[A-Za-z0-9_-]{1,100}', run)
+                or not re.fullmatch(r'\d{4}-\d{2}-\d{2}', day)
+                or not re.fullmatch(r'[0-9a-f]{40}', commit)):
+            raise ValueError('Invalid private locator')
+        prefix = f'runs/{day}/{run}/'
+        if (pointer['receipt_path'], pointer['forecast_path']) != (
+                prefix + 'receipt.json', prefix + 'forecast.json'):
+            raise ValueError('Invalid private paths')
+        raw = reader(pointer['receipt_path'], commit)
+        if hashlib.sha256(raw).hexdigest() != pointer['receipt_sha256']:
+            raise ValueError('Invalid private receipt hash')
+        receipt = json.loads(raw)
+        raw = reader(pointer['forecast_path'], commit)
+        digest = hashlib.sha256(raw).hexdigest()
+        if digest != pointer['forecast_sha256'] or digest != receipt['files']['forecast.json']:
+            raise ValueError('Invalid private forecast hash')
+        forecast = json.loads(raw)
+        for record in (receipt, forecast):
+            if (record['run_id'], record['date'], record['provider'], record['status']) != (
+                    run, day, 'PuntersEdge', pointer['status']):
+                raise ValueError('Private run metadata mismatch')
+        if not receipt.get('personal_owner_only') or forecast['source_mode'] != 'LIVE':
+            raise ValueError('Invalid private delivery scope')
+        now = clock()
+        validity = {(row['country'], row['meeting'].casefold(), str(row['race']))
+                    for row in pointer['race_validity']
+                    if timestamp(row['captured_at']) <= now < timestamp(row['valid_until'])}
+        request = result.get('requested_view') or {}
+        races = [row for row in forecast['races']
+                 if (row['country'], row['meeting'].casefold(), str(row['race'])) in validity
+                 and freshness(row, now) == 'FRESH AT CHECK TIME'
+                 and request.get('country') in (None, row['country'])
+                 and (not request.get('meeting') or (row['meeting'].casefold(), str(row['race'])) ==
+                      (request['meeting'].casefold(), str(request['race'])))]
+        view = combined(dict(forecast, races=races), now, private_daily_ruffies=True)
+        if not races:
+            return dict(result, freshness='EXPIRED', delivery_status='PRIVATE_RESULTS_EXPIRED',
+                        selections_available=False, fresh_race_assessments=0)
+        if not view['races'] and not view.get('daily_ruffies'):
+            return dict(result, delivery_status='PRIVATE_NO_CURRENT_ASSESSMENTS',
+                        selections_available=False, fresh_race_assessments=0)
+        return dict(result, combined_ticket=ticket(view, now=now),
+                    fresh_race_assessments=len(view['races']), combined_retrieved_at=now.isoformat())
+    except (RuntimeError, OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError):
+        return dict(result, delivery_status='PRIVATE_COMBINED_READ_FAILED', selections_available=False)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command')
@@ -283,13 +353,18 @@ def main():
     parser.add_argument('--country', choices=['AU', 'NZ'])
     parser.add_argument('--request-id', type=int)
     parser.add_argument('--no-wait', action='store_true')
+    parser.add_argument('--combined-private', action='store_true', help='Render a private combined ticket using read-only C')
     args = parser.parse_args()
+    if args.combined_private and args.command.strip().upper() != 'C':
+        parser.error('--combined-private requires read-only C')
     result = handle(args.command, date=args.date, country=args.country, request_id=args.request_id)
     req = command(args.command, args.date, args.country)
     if (req['view'] != 'status' and not args.no_wait and result['request_id'] is not None
             and result['request_status'] in transport.PENDING):
         print(f"Monty request #{result['request_id']} — {result['request_status']}", file=sys.stderr, flush=True)
         result = wait_for_request(result['request_id'], req)
+    if args.combined_private:
+        result = retrieve_combined_private(result)
     print(json.dumps(result, indent=2, ensure_ascii=False))
 
 

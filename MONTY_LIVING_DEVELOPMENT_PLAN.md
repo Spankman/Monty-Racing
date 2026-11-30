@@ -146,3 +146,5 @@ The [post-deployment checkpoint](MONTY_MASTER_HANDOVER.md#post-deployment-reliab
 ## Daily best roughies · owner directive
 
 A roughie must have captured fixed-win odds of $10.00 or higher in every engine. Across all eligible races, keep the highest-ranked standard qualifier per race. Keep every qualifying race. If fewer than three races qualify, fill only the remaining places with the highest-ranked valid relaxed candidates from other races. Rank the final list globally by the original score and expected-value tiebreaker. Preserve freshness, field and named-book integrity. Mark relaxed entries lower confidence and present standalone WIN assessments separately from qualified wagers. Keep V6 as the combined source, V7 research-only, and track both settlement cohorts separately.
+
+See the [private combined retrieval checkpoint](MONTY_MASTER_HANDOVER.md#private-combined-retrieval-and-price-timing--1-december-2026) for the #369 timing and staged read-only delivery. Independent and prospective approval gates remain in effect.

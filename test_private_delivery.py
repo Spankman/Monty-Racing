@@ -20,6 +20,38 @@ class PrivateDeliveryTests(unittest.TestCase):
         for name,digest in receipt['files'].items():self.assertEqual(sha(files['runs/2026-11-27/fixture-1/'+name]),digest)
         self.assertNotIn('MUST_NOT_PUBLISH',files[index['forecast_path']].decode())
         self.assertIn('PROVISIONAL',files[index['tickets']['v6-provisional.txt']].decode())
+    def test_combined_readback_verifies_and_rechecks_each_race(self):
+        from copy import deepcopy
+        from operations.client import retrieve_combined_private
+
+        other = deepcopy(self.f['races'][0])
+        other.update(meeting='Expired fixture', race='2',
+                     price_observed_at=(self.now - timedelta(seconds=280)).isoformat())
+        self.f['races'].append(other)
+        files, pointer = bundle(self.f, self.now)
+        pointer['commit'] = 'a' * 40
+        result = dict(private_delivery=pointer, run_id=self.f['run_id'],
+                      request_status='COMPLETED', selections_available=True)
+        reader = unittest.mock.Mock(side_effect=lambda path, commit: files[path])
+        checked = retrieve_combined_private(result, reader=reader,
+                                            clock=lambda: self.now + timedelta(seconds=30))
+        self.assertEqual(reader.call_args_list, [
+            unittest.mock.call(pointer['receipt_path'], 'a' * 40),
+            unittest.mock.call(pointer['forecast_path'], 'a' * 40)])
+        self.assertIn('Synthetic', checked['combined_ticket'])
+        self.assertNotIn('Expired fixture', checked['combined_ticket'])
+        self.assertEqual(checked['fresh_race_assessments'], 1)
+
+        after = retrieve_combined_private(result, reader=reader,
+                                          clock=lambda: self.now + timedelta(seconds=300))
+        self.assertEqual(after['delivery_status'], 'PRIVATE_RESULTS_EXPIRED')
+        self.assertNotIn('combined_ticket', after)
+
+        tampered = retrieve_combined_private(result, reader=lambda path, commit: b'corrupt')
+        self.assertEqual(tampered['delivery_status'], 'PRIVATE_COMBINED_READ_FAILED')
+        self.assertFalse(tampered['selections_available'])
+        self.assertNotIn('combined_ticket', tampered)
+
     def test_expired_bundle_never_renders_current_runner_prices(self):
         files,index=bundle(self.f,self.now+timedelta(seconds=301))
         self.assertNotIn('Synthetic 1',files[index['tickets']['v6-provisional.txt']].decode())

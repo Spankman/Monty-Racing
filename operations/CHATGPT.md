@@ -150,3 +150,9 @@ historical display safeguards above.
 ## Daily best roughies · owner directive
 
 A roughie must have captured fixed-win odds of $10.00 or higher in every engine. Across all eligible races, keep the highest-ranked standard qualifier per race. Keep every qualifying race. If fewer than three races qualify, fill only the remaining places with the highest-ranked valid relaxed candidates from other races. Rank the final list globally by the original score and expected-value tiebreaker. Preserve freshness, field and named-book integrity. Mark relaxed entries lower confidence and present standalone WIN assessments separately from qualified wagers. Keep V6 as the combined source, V7 research-only, and track both settlement cohorts separately.
+
+## Owner-authenticated combined readback
+
+On a client with an authenticated GitHub CLI and runtime, run `python -m operations.client C --request-id 369 --combined-private` with the desired request ID. It reads the exact private commit, validates both hashes, and renders only the still-fresh races. This option has no enqueue behavior and does not grant access to the archive. It writes private ticket text to the caller only. Do not use it in public logs. Existing C/P status and R refresh behavior are preserved.
+
+ChatGPT clients without runtime execution can read the exact private receipt and forecast with an authorised GitHub connector. If they cannot run the freshness-aware re-render, they may use the stored ticket only while every included race still passes its verified expiry. For partial expiry, missing access, or unavailable inspection show verified status and the private link. Repository changes cannot install client buttons, grant archive permissions or push a ticket into an idle chat.
