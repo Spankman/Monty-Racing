@@ -14,6 +14,20 @@ MANIFEST = "99485842dc4d120f9c6f930889d42a6a317cfe9b6db2c6b5799a3e1063948c20"
 V7_MODEL = "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324"
 PRIOR = ("days_since_run_log", "resuming_60d", "quick_backup_7d",
          "distance_change_km", "up_200m", "down_200m")
+GROUPS = {
+    "retained_form": ("observed_starts_log", "observed_win_rate", "observed_market_residual",
+                      "year_starts_log", "year_win_rate", "year_market_residual",
+                      "last3_win_rate", "last5_win_rate", "last3_market_residual",
+                      "last5_market_residual"),
+    "track_distance_going": ("track_win_residual", "distance_win_residual",
+                             "track_distance_residual", "going_win_residual"),
+    "connection_residuals": ("jockey_year_residual", "jockey_90d_residual",
+                             "trainer_year_residual", "trainer_90d_residual",
+                             "jockey_trainer_residual", "horse_jockey_residual"),
+    "prior_start": PRIOR,
+    "class_connection_changes": ("benchmark_class", "benchmark_class_change",
+                                 "jockey_changed", "trainer_changed"),
+}
 
 
 def run(archive, v7_model, register):
@@ -76,7 +90,17 @@ def run(archive, v7_model, register):
         seen_counts = {}
         model6 = json.loads((root / "results/frozen_model.json").read_text())
         active6 = model6["numeric_feature_names"][:43]
-        for name, additions in (("sparse", ()), ("prior", PRIOR), ("seven", all_seven)):
+        missing = [feature for fields in GROUPS.values() for feature in fields]
+        expected = {row["feature"] for row in rows
+                    if row["v6_active"] == "True" and row["live_snapshot_observed"] == "False"}
+        if len(missing) != len(set(missing)) or set(missing) != expected:
+            raise ValueError("Active missing feature groups do not match register")
+        experiments = {
+            "sparse": (), "prior": PRIOR, "seven": all_seven, "all_missing": missing,
+            **{f"block_{name}": fields for name, fields in GROUPS.items() if fields != PRIOR},
+            **{f"only_{name}": (name,) for name in all_seven},
+        }
+        for name, additions in experiments.items():
             fields = observed.union(additions)
             inputs = np.where([f in fields for f in names], X, np.nan)
             seen_counts[name] = float(np.isfinite(inputs[:, [names.index(f) for f in active6]]).sum(axis=1).mean())
@@ -100,8 +124,11 @@ def run(archive, v7_model, register):
         rng = np.random.default_rng(20261130)
         samples = rng.integers(len(blocks), size=(5000, len(blocks)))
         intervals = {}
-        for name in ("v6_seven", "v7_seven"):
-            for comparator in ("market", name.replace("seven", "sparse")):
+        for name in predictions:
+            if name == "market" or name.endswith("_sparse"):
+                continue
+            engine = name.split("_", 1)[0]
+            for comparator in ("market", f"{engine}_sparse"):
                 delta = per_race_loss[name] - per_race_loss[comparator]
                 sums = np.array([delta[dates == day].sum() for day in blocks])
                 counts = np.array([(dates == day).sum() for day in blocks])
@@ -109,7 +136,7 @@ def run(archive, v7_model, register):
                 intervals[f"{name}_minus_{comparator}"] = [float(delta.mean()), *np.quantile(boot, [.025, .975]).tolist()]
         return dict(races=int(wins.sum()), runners=len(y), days=len(blocks),
                     v6_hashes=len(manifest), mean_observed_v6_active=seen_counts,
-                    archive_finite={f: int(np.isfinite(X[:, names.index(f)]).sum()) for f in all_seven},
+                    archive_finite={f: int(np.isfinite(X[:, names.index(f)]).sum()) for f in missing},
                     scores=scores, log_loss_delta_day_bootstrap=intervals,
                     benchmark_increment_max={v: float(np.abs(predictions[v+"_prior"]-predictions[v+"_seven"]).max()) for v in ("v6", "v7")})
 
