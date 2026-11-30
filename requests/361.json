@@ -1,0 +1,55 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-11-30",
+  "run_id": "46364400702-1-361",
+  "status": "COMPLETED_ASSESSMENTS",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-11-30/46364400702-1-361/receipt.json",
+  "forecast_path": "runs/2026-11-30/46364400702-1-361/forecast.json",
+  "forecast_sha256": "99ea3b301cab9aa530e2832139cd1c86b329683f990fb56794ccfaa7b2267825",
+  "generated_at": "2026-11-30T06:11:16.812039+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/46364400702",
+  "captured_at": "2026-11-30T06:11:15.609331+00:00",
+  "valid_until": "2026-11-30T06:16:15.609331+00:00",
+  "models": {
+    "V6": {
+      "commit": "70f3bfbd3654864f42eb0ef932d085072e1e2673",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "forecast_integrity_verified": true,
+  "receipt_sha256": "c8610e1c38593b6b412fb99b7ff8ca54343fd4a82e61c363b6099f7dff73f510",
+  "delivery_manifest_path": "runs/2026-11-30/46364400702-1-361/delivery-manifest.json",
+  "delivery_manifest_sha256": "4a17419724432f7c5d57e4bac69598f9efa99fad2bec0161f13bb87085a6b229",
+  "request": {
+    "command": "RM6 TAMWORTH 7",
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-11-30",
+    "meeting": "Tamworth",
+    "race": "7",
+    "country": "AU",
+    "provisional_requested": false
+  },
+  "request_id": 361,
+  "request_status": "COMPLETED"
+}
