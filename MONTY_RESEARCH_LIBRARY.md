@@ -107,3 +107,7 @@ Issue260/PR262 remain canonical. Reconciled concurrent4171885/e11f85c source upd
 ## PuntersEdge Hobby checkpoint · 30 November 2026
 
 PuntersEdge publicly lists Hobby at 7,500 credits/month and 60 requests/minute, with live racing, results, form and racing price-history endpoints. Its freshness guide distinguishes paid response build age (up to 20 seconds) from underlying quote observation age (card typically refreshed about every 15 minutes; live tier inside three hours, varying by book). A paid response cache improvement does not establish fresh TAB quotes. Compare matched actual poll timestamps and record missing data; isolate plan, tier, time to jump, book and field identity. Sources: https://puntersedge.online/api/pricing?plan=hobby and https://puntersedge.online/developers/freshness. No measured paid improvement in this checkpoint.
+
+## V8 independent review · 30 November 2026
+
+[Source comparison and smoke evidence](research/v8/INDEPENDENT_REVIEW.md). Retain the preserved transcription for research. Consider a V6-only V9 profile only after parity and latency validation. Unedited Grok artifact remains unverified. No production or trial changes.
