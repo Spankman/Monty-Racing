@@ -23,6 +23,15 @@ class KrokAdapterTests(unittest.TestCase):
     s,a=normalize(f,'2026-11-14',allow_restricted_classes=True)
     self.assertEqual(len(s['races']),1)
     self.assertEqual(len(s['runners']),2)
+ def test_structured_race_class_abbreviations(self):
+  for race_class in ('MDN-SW', '3-F MDN', '2-Y-O Handicap'):
+   with self.subTest(race_class=race_class):
+    f=self.fixture()
+    f['data'][0]['races'][0]['race_class']=race_class
+    with self.assertRaisesRegex(ValueError, 'No complete'):
+     normalize(f,'2026-11-14')
+    s,_=normalize(f,'2026-11-14',allow_restricted_classes=True)
+    self.assertEqual(len(s['races']),1)
  def test_uncertain_scratching_rejected(self):
   f=self.fixture();f['data'][0]['races'][0]['runners'][1].pop('is_scratched')
   with self.assertRaises(ValueError):normalize(f,'2026-11-14')
