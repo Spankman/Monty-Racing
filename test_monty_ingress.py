@@ -15,6 +15,25 @@ def opened(title, body='', author='Spankman'):
 
 
 class IngressContracts(unittest.TestCase):
+    def test_worker_defers_unknown_request_index_after_retries(self):
+        from operations import worker
+
+        req = command('RM6', '2026-11-30')
+        items = [(342, req), (343, req)]
+        unavailable = transport.GitHubError(503)
+        with patch.dict('os.environ', GITHUB_RUN_ID='1', OPERATIONS_MODE='queue'), \
+             patch.object(worker, 'work_items', return_value=iter(items)), \
+             patch.object(worker, 'read', side_effect=[unavailable, unavailable, unavailable, None]) as read, \
+             patch.object(transport, 'sleep'), \
+             patch.object(issue_delivery, 'enabled', return_value=True), \
+             patch.object(issue_delivery, 'find', return_value=None), \
+             patch.object(transport, 'recent_scope_index', return_value=None), \
+             patch.object(worker, 'operate', return_value={}) as operate:
+            worker.main()
+        self.assertEqual([call.args[0] for call in read.call_args_list],
+                         ['requests/342.json'] * 3 + ['requests/343.json'])
+        self.assertEqual([call.args[1] for call in operate.call_args_list], [343])
+
     def test_worker_defers_unknown_reuse_lookup_and_continues_queue(self):
         from operations import worker
 

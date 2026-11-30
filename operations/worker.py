@@ -178,11 +178,13 @@ def main():
                 issue_output = issue_delivery.enabled()
                 try:
                     with timed('request_index_read', run_id):
-                        index = read(f'requests/{number}.json')
-                except issue_delivery.DELIVERY_ERRORS:
+                        index = transport.retry(lambda: read(f'requests/{number}.json'))
+                except (transport.GitHubError, subprocess.TimeoutExpired) as exc:
                     if not issue_output:
                         raise
-                    index = None
+                    print(json.dumps(dict(request_id=number, stage='request_index_deferred',
+                                          error=type(exc).__name__)), file=sys.stderr)
+                    continue
                 state = request_state(index)
                 if issue_output and state in ('QUEUED', 'RUNNING'):
                     try:
