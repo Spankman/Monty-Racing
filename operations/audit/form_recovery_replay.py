@@ -100,6 +100,15 @@ def run(archive, v7_model, register):
             **{f"block_{name}": fields for name, fields in GROUPS.items() if fields != PRIOR},
             **{f"only_{name}": (name,) for name in all_seven},
         }
+        # Joint masks test complementarity of existing frozen inputs, without
+        # adding interaction terms or selecting a new fit on this cohort.
+        joint_blocks = {
+            "joint_horse_suitability": ("block_retained_form", "block_track_distance_going"),
+            "joint_connections_class": ("block_connection_residuals", "block_class_connection_changes"),
+            "joint_prior_class": ("prior", "block_class_connection_changes"),
+        }
+        for name, (first, second) in joint_blocks.items():
+            experiments[name] = (*experiments[first], *experiments[second])
         for name, additions in experiments.items():
             fields = observed.union(additions)
             inputs = np.where([f in fields for f in names], X, np.nan)
@@ -128,7 +137,10 @@ def run(archive, v7_model, register):
             if name == "market" or name.endswith("_sparse"):
                 continue
             engine = name.split("_", 1)[0]
-            for comparator in ("market", f"{engine}_sparse"):
+            experiment = name.removeprefix(f"{engine}_")
+            comparators = ["market", f"{engine}_sparse"]
+            comparators.extend(f"{engine}_{part}" for part in joint_blocks.get(experiment, ()))
+            for comparator in comparators:
                 delta = per_race_loss[name] - per_race_loss[comparator]
                 sums = np.array([delta[dates == day].sum() for day in blocks])
                 counts = np.array([(dates == day).sum() for day in blocks])
