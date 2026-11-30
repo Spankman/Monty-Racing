@@ -178,6 +178,8 @@ def reconcile_field(card, declaration):
     observed = {str(row['number']): row for row in card['runners']}
     for number, row in observed.items():
         prior = declared.get(number)
+        if prior is None and not row['is_scratched']:
+            raise ProviderError('Active TAB runner absent from dated acceptance')
         if prior and (' '.join(str(prior.get('runner_name') or '').casefold().split())
                       != ' '.join(row['name'].casefold().split())):
             raise ProviderError('Price board and acceptance runner identities disagree')
