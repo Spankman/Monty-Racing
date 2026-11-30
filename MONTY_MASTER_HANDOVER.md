@@ -101,3 +101,7 @@ Issue260/PR262 remain canonical. Reconciled concurrent4171885/e11f85c source upd
 ## PuntersEdge Hobby checkpoint · 30 November 2026
 
 Owner confirmed the A$9 PuntersEdge upgrade on 30 November. Queue retry PR #339 merged as `5522946776b0bd6ebfce8e06ff9c42da7cbf7e47`; main had zero file differences from the green tested head `d50e19249d13d852d77e21b54354e5056251c32d`. Coordinate via #260. Hobby entitlements are published; the hosted key and paid quote-age improvement still require matching usage/capture receipts. Preserve the existing 2 December final trial reconciliation and distinguish plan periods by recorded entitlement.
+
+## Owner focus · 30 November 2026
+
+V8 review and development are parked. Preserve its branches and findings. V9 architectural development is deferred. Continue PuntersEdge reliability and Trainer Intent research through #260. Restore verified as-of inputs before evaluating new prediction effects. Keep the 300-second gate and existing 2 December trial reconciliation. Current pinned predictive evidence has not demonstrated a market advantage.
