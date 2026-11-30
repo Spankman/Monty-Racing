@@ -142,3 +142,5 @@ Owner decision, 30 November: V8 review and development are parked and V9 archite
 ## Priority form feature recovery · 30 November 2026
 
 [Exact register and staging evidence](operations/audit/FORM_RECOVERY_20261130.md). Restore existing inputs before expanding the model. One benchmark mapping staged; production remains 13/43 observed, 30 missing. Match prior retained starts before using recency and distance; preserve frozen definitions, as-of evidence and research-only validation. Coordinate through #260.
+
+See the [1 December coverage checkpoint](MONTY_MASTER_HANDOVER.md#1-december-coverage-and-ticket-checkpoint). Preserve the seven staged form inputs, existing ruffy and ticket rules, and chronological validation. No live coverage or uplift established.

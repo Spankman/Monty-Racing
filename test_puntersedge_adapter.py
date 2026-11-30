@@ -19,7 +19,7 @@ class Response(BytesIO):
 
 class ProviderTests(unittest.TestCase):
     def test_misclassified_harness_venue_is_quarantined_before_model_inputs(self):
-        for venue in ['Globe Derby','  GLOBE   DERBY PARK ']:
+        for venue in ['Globe Derby', '  GLOBE   DERBY PARK ', 'Albion Park', '  ALBION   PARK ']:
             with self.subTest(venue=venue), self.assertRaisesRegex(ProviderError,'discipline'):
                 canonical_race(dict(self.race,venue=venue),day='2026-11-25')
 

@@ -146,3 +146,9 @@ and blocker. Never substitute manual form analysis, outside tips, another model
 or fabricated selections. Treat any legacy form_assessment_request content as
 provider/diagnostic metadata only. For closed or stale races, follow the
 historical display safeguards above.
+
+### Combined daily request and controls
+
+For a combined daily request, submit four separate exact commands: RM6, RM7, RM6PS and RM7PS. Reuse matching existing request IDs for the date and scope. Poll those IDs and verify that the terminal indices share the exact private forecast and receipt before retrieving the automatically produced combined ticket. Keep qualified and provisional outputs separate. Read both from the private archive and recheck each price and jump at retrieval. Report expired output as historical and omit prices and betting selections.
+
+On clients with supported actions, expose Copy for the rendered ticket and C check for existing read-only status. P progress is a UI label for the same read-only status check while the batch is pending. On text-only clients, show copyable text and the existing C command. Do not issue another acquisition or send an unsupported P command to the worker.

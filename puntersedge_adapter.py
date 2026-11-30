@@ -95,8 +95,11 @@ def canonical_race(race,*,day,book='tab',acceptance=None):
     if race.get('country')!='AU' or race.get('category')!='horse':raise ProviderError('Confirmed AU thoroughbred race required')
     # Live production returned this harness venue under category=horse. Do not
     # treat that broad provider category as independent thoroughbred evidence.
-    if ' '.join(str(race.get('venue','')).casefold().split()) in ('globe derby','globe derby park'):
-        raise ProviderError('Venue discipline unverified for thoroughbred inference; Globe Derby quarantined')
+    venue_key = ' '.join(str(race.get('venue', '')).casefold().split())
+    quarantine = {'globe derby': 'Globe Derby', 'globe derby park': 'Globe Derby',
+                  'albion park': 'Albion Park'}
+    if venue_key in quarantine:
+        raise ProviderError(f'Venue discipline unverified for thoroughbred inference; {quarantine[venue_key]} quarantined')
     if (race.get('market_closed_at') or race.get('inplay_at') or race.get('inplay') is True
             or str(race.get('status','')).casefold() in ('closed','final','resulted','abandoned','cancelled','canceled')):
         raise ProviderError('Race explicitly closed or in play')
