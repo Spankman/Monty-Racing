@@ -121,3 +121,7 @@ Owner decision, 30 November: V8 review and development are parked and V9 archite
 [Production and archive evidence](operations/audit/FORM_RECOVERY_REPLAY_20261130.md). #353/#354 deployed; production backlog scan 43.961 → 12.166 s, all five commands completed and private hashes verified. One authoritative register. Retained 584-race replay did not demonstrate incremental benefit over sparse models; 13/43 live baseline and zero newly verified live features. Keep #355/#356 in staging and prioritise timestamped retained-history identity evidence.
 
 [Extended form ablation](operations/audit/FORM_RECOVERY_REPLAY_20261130.md#extended-ablation--30-november-2026) tested the seven staged fields individually and all 30 missing fields in blocks. On 584 retained races, all available inputs raised historical V6 coverage to 37.39/43 per runner, without established incremental lift. Live remains 13/43. No purchase, deployment or trial change. Prioritise timestamped identity and matching data before additional fitting.
+
+### Joint form and latency checkpoint · 30 November 2026
+
+Three joint feature masks were tested on 584 retained races and 6,004 runners using frozen V6 and pinned V7. Every day-block interval versus the sparse model and each constituent comparison included zero. Market Movers, Trainer Intent and exotic ROI remain evidence-blocked in this archive. [Evidence and reproducible results](https://github.com/Spankman/Monty-Racing/blob/6cff5a30c73f50f51cb3130e745f2fb862710cec/operations/audit/FORM_RECOVERY_REPLAY_20261130.md).
