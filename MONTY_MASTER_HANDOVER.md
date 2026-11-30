@@ -125,3 +125,7 @@ Isolated staging maps six prior-start inputs through the existing formulas, test
 ### Joint form and latency checkpoint · 30 November 2026
 
 PR #355 records the joint frozen replay and hosted latency breakdown. Production form coverage remains 13/43, with zero of seven staged fields live-verified. Runner startup and dependency installation warrant measurement in the next already-budgeted isolated request. This checkpoint used zero PuntersEdge calls. [Evidence and reproducible results](https://github.com/Spankman/Monty-Racing/blob/6cff5a30c73f50f51cb3130e745f2fb862710cec/operations/audit/FORM_RECOVERY_REPLAY_20261130.md).
+
+### Daily race coverage and ruffy audit · 1 December 2026
+
+Run #363 reconciled to 30 scheduled races, 17 scored, 11 policy skips and two identity rejections. Bendigo R5 was the sole otherwise eligible omission. All four requests shared one private bundle. Owner-facing automatic C handoff remains open. [Evidence and reproducible reconciliation](https://github.com/Spankman/Monty-Racing/blob/1cc0b3f29bc8a5fde640a574c93a375a3bbf9c76/operations/audit/DAILY_COVERAGE_20261201.md).
