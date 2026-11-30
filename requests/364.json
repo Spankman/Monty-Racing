@@ -1,0 +1,56 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-01",
+  "run_id": "46530571176-1-363",
+  "status": "COMPLETED_ASSESSMENTS",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-01/46530571176-1-363/receipt.json",
+  "forecast_path": "runs/2026-12-01/46530571176-1-363/forecast.json",
+  "forecast_sha256": "56333cb48bb9c11015cbf337aaaf349f1fa844b1b455a42c18226143b270eb96",
+  "generated_at": "2026-11-30T22:48:40.803922+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/46530571176",
+  "captured_at": "2026-11-30T22:48:25.415170+00:00",
+  "valid_until": "2026-11-30T22:53:25.415170+00:00",
+  "models": {
+    "V6": {
+      "commit": "70f3bfbd3654864f42eb0ef932d085072e1e2673",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 17,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 17,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "forecast_integrity_verified": true,
+  "receipt_sha256": "37d16710efeb1af551f9ca7efa5cdec163db37e9d665504d7f975e160016f14e",
+  "delivery_manifest_path": "runs/2026-12-01/46530571176-1-363/delivery-manifest.json",
+  "delivery_manifest_sha256": "09601bde125385596e646d9adb79b824a0d6720d419555b09c1350be0684cca3",
+  "request": {
+    "command": "RM7",
+    "version": "V7",
+    "view": "shadow",
+    "date": "2026-12-01",
+    "meeting": null,
+    "race": null,
+    "country": "AU",
+    "provisional_requested": false
+  },
+  "request_id": 364,
+  "request_status": "COMPLETED",
+  "reused_from_request": 363
+}
