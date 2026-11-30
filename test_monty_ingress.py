@@ -15,6 +15,26 @@ def opened(title, body='', author='Spankman'):
 
 
 class IngressContracts(unittest.TestCase):
+    def test_transient_queue_listing_failure_retries_same_page(self):
+        issue = opened('RM6')
+        with patch.object(transport, 'api', side_effect=[transport.GitHubError(503), [issue]]) as api, \
+             patch.object(transport, 'read', return_value=None), \
+             patch.object(transport, 'sleep'):
+            self.assertEqual([number for number, _ in transport.requests()], [issue['number']])
+        self.assertEqual(api.call_count, 2)
+        self.assertEqual(api.call_args_list[0], api.call_args_list[1])
+
+    def test_recent_scope_does_not_treat_failed_read_as_missing(self):
+        issue = opened('RM6')
+        now = timestamp(issue['created_at'])
+        req = transport.parse_request(issue)
+        with patch.object(transport, 'api', return_value=[issue]), \
+             patch.object(transport, 'read', side_effect=transport.GitHubError(503)) as read, \
+             patch.object(transport, 'sleep'):
+            with self.assertRaises(transport.GitHubError):
+                transport.recent_scope_index(req, 999, now)
+        self.assertEqual(read.call_count, 3)
+
     def test_failed_queue_index_never_becomes_a_duplicate_request(self):
         first=dict(opened('RM6'),number=300)
         second=dict(opened('RM7'),number=301)
