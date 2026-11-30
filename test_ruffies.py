@@ -38,6 +38,24 @@ class Ruffies(unittest.TestCase):
         races[2]['models']['V6']['market_integrity']['warnings'].append('identity_conflict')
         self.assertNotIn('3', [row['race'] for row in daily_shortlist(races, 'V6', self.now)])
 
+    def test_roughie_roi_keeps_threshold_cohorts_separate(self):
+        from operations.audit.daily_roughie_roi import report
+
+        row = dict(country='AU', meeting='Synthetic Track', race='1', number='1',
+                   horse='Test', bookmaker='TAB')
+        other = dict(row, race='2')
+        receipt = dict(run_id='fixture', daily_roughie_tracking={'V6': [
+            dict(row, qualification='STANDARD'), dict(other, qualification='RELAXED')]})
+        settlement = dict(run_id='fixture', model_version='V6', verified=True,
+                          evidence_reference='synthetic', bet_type='WIN', stake=2)
+        settled = [dict(row, **settlement, gross_return=6), dict(other, **settlement, gross_return=0)]
+        totals = report(receipt, settled)['V6']
+        self.assertEqual(totals['STANDARD']['roi'], '2')
+        self.assertEqual(totals['RELAXED']['roi'], '-1')
+        self.assertIsNone(report(receipt, settled[:1])['V6']['RELAXED']['roi'])
+        with self.assertRaisesRegex(ValueError, 'duplicate'):
+            report(receipt, settled * 2)
+
     def test_valid_research_survives_missing_independent_verification(self):
         section=audit(self.race,self.model,'V6',self.now);r=section['rows'][0]
         self.assertEqual(section['research_candidates'],1);self.assertEqual(r['status'],'PROVISIONAL RESEARCH')
