@@ -1,0 +1,451 @@
+{
+  "schema": "monty.operations.v1",
+  "date": "2026-12-01",
+  "timezone": "Australia/Brisbane",
+  "run_id": "46531611668-1-daily",
+  "generated_at": "2026-11-30T22:55:06.279760+00:00",
+  "receipt": "runs/2026-12-01/46531611668-1-daily/receipt.json",
+  "source_mode": "LIVE",
+  "status": "DATA_BLOCKED",
+  "models": {
+    "V6": {
+      "commit": "70f3bfbd3654864f42eb0ef932d085072e1e2673",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "NOT_RUN",
+      "research_only": false
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "NOT_RUN",
+      "research_only": true
+    }
+  },
+  "blockers": [
+    "snapshot_validation: IncompleteFields"
+  ],
+  "provider": "PuntersEdge",
+  "coverage": {},
+  "provider_acquisition_diagnostics": {
+    "board_scope": "AU rolling board; discovery horizon24h; independent TAB national completeness unverified",
+    "board_races": 32,
+    "board_at_limit": false,
+    "discovered_races": [
+      {
+        "race_id": "f288aadb-f1d4-44da-a7e0-27dfcdc3e487",
+        "meeting": "Albion Park",
+        "race": 1
+      },
+      {
+        "race_id": "a63da8d4-ed1e-47da-a05a-0e78a4012e25",
+        "meeting": "Albion Park",
+        "race": 2
+      },
+      {
+        "race_id": "2033fe46-149e-4e30-8b33-97b016637b6c",
+        "meeting": "Bendigo",
+        "race": 1
+      },
+      {
+        "race_id": "7a66452d-d97d-44ff-abda-8ea983347d4a",
+        "meeting": "Narromine",
+        "race": 1
+      },
+      {
+        "race_id": "f159f13f-b6d1-4321-b5f1-01273c2a552e",
+        "meeting": "Taree",
+        "race": 1
+      },
+      {
+        "race_id": "0341fdac-6a9f-4bae-b145-e0ef881bdd1d",
+        "meeting": "Bendigo",
+        "race": 2
+      },
+      {
+        "race_id": "fc66056c-1d3e-45f4-89ec-a4f75a19bb33",
+        "meeting": "Narromine",
+        "race": 2
+      },
+      {
+        "race_id": "51b83051-af64-46ec-a620-670b1cdbc87b",
+        "meeting": "Taree",
+        "race": 2
+      },
+      {
+        "race_id": "2033df00-beca-46ba-8168-2d8be9722754",
+        "meeting": "Bendigo",
+        "race": 3
+      },
+      {
+        "race_id": "3727d05e-639b-4a4a-9e65-2e4f77ce3baf",
+        "meeting": "Mackay",
+        "race": 1
+      },
+      {
+        "race_id": "85107f1d-d4bc-494c-928c-b02319cd0a0f",
+        "meeting": "Narromine",
+        "race": 3
+      },
+      {
+        "race_id": "e23f242f-9ebf-4fed-b6b8-67d6bb2ed28c",
+        "meeting": "Bendigo",
+        "race": 4
+      },
+      {
+        "race_id": "9309bf2e-744b-4c3d-9af1-2e00247d2103",
+        "meeting": "Taree",
+        "race": 3
+      },
+      {
+        "race_id": "5d65a211-6cfd-41b2-afec-094f814918f7",
+        "meeting": "Mackay",
+        "race": 2
+      },
+      {
+        "race_id": "22b9dec7-364d-43ad-a63b-7398fc55f7ac",
+        "meeting": "Narromine",
+        "race": 4
+      },
+      {
+        "race_id": "6b164256-02d8-4e71-aad3-f72be7b9eca0",
+        "meeting": "Bendigo",
+        "race": 5
+      },
+      {
+        "race_id": "df2310ff-0593-4eb0-86f4-397f16e92a0c",
+        "meeting": "Taree",
+        "race": 4
+      },
+      {
+        "race_id": "9ab7d37f-4a90-4937-9433-63a27a146f75",
+        "meeting": "Mackay",
+        "race": 3
+      },
+      {
+        "race_id": "921517d0-9abb-4939-8e26-f9a6ea84ff6f",
+        "meeting": "Bendigo",
+        "race": 6
+      },
+      {
+        "race_id": "f9f775e3-3458-4728-af20-7758b305a26f",
+        "meeting": "Narromine",
+        "race": 5
+      },
+      {
+        "race_id": "c7283585-c204-458c-8b22-fb2a4032daa4",
+        "meeting": "Taree",
+        "race": 5
+      },
+      {
+        "race_id": "74d0da7d-7054-4cc5-9ffc-3abb6a5a8e5c",
+        "meeting": "Mackay",
+        "race": 4
+      },
+      {
+        "race_id": "1bcbfa52-f1f2-4b1a-a697-41e404a4ddab",
+        "meeting": "Bendigo",
+        "race": 7
+      },
+      {
+        "race_id": "1ed4c5b6-286f-410c-b88f-bec9c6086570",
+        "meeting": "Narromine",
+        "race": 6
+      },
+      {
+        "race_id": "69184753-5cd0-4b93-b280-2fc6ddf38e91",
+        "meeting": "Taree",
+        "race": 6
+      },
+      {
+        "race_id": "2148e62e-d64f-417f-a787-d90a698ba37c",
+        "meeting": "Bendigo",
+        "race": 8
+      },
+      {
+        "race_id": "c351df2f-dfc2-4e6d-ab3f-0e1653c045a9",
+        "meeting": "Mackay",
+        "race": 5
+      },
+      {
+        "race_id": "c150a449-4bd0-4399-b7bf-fa043debcf13",
+        "meeting": "Narromine",
+        "race": 7
+      },
+      {
+        "race_id": "00d59ead-923d-4e16-a2a8-ae316f3ee9af",
+        "meeting": "Taree",
+        "race": 7
+      },
+      {
+        "race_id": "17d44168-78e0-4159-9810-7cf0cf345192",
+        "meeting": "Mackay",
+        "race": 6
+      },
+      {
+        "race_id": "6f188878-4a57-43b8-83d3-68cbbc1c719e",
+        "meeting": "Narromine",
+        "race": 8
+      },
+      {
+        "race_id": "c6d9527e-7e33-415f-aff0-327859c2ef08",
+        "meeting": "Mackay",
+        "race": 7
+      }
+    ],
+    "dated_meeting_count": 4,
+    "dated_race_count": 30,
+    "dated_priced_count": 0,
+    "dated_acceptances_error": null,
+    "tab_clock_counts": {
+      "card/cached/expired": 30
+    },
+    "duplicate_board_races": 0,
+    "discovery_error": null,
+    "omissions": [
+      {
+        "race_id": "f288aadb-f1d4-44da-a7e0-27dfcdc3e487",
+        "meeting": "Albion Park",
+        "race": 1,
+        "reason": "At least two active runners required"
+      },
+      {
+        "race_id": "a63da8d4-ed1e-47da-a05a-0e78a4012e25",
+        "meeting": "Albion Park",
+        "race": 2,
+        "reason": "At least two active runners required"
+      },
+      {
+        "race_id": "2033fe46-149e-4e30-8b33-97b016637b6c",
+        "meeting": "Bendigo",
+        "race": 1,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "7a66452d-d97d-44ff-abda-8ea983347d4a",
+        "meeting": "Narromine",
+        "race": 1,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "f159f13f-b6d1-4321-b5f1-01273c2a552e",
+        "meeting": "Taree",
+        "race": 1,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "0341fdac-6a9f-4bae-b145-e0ef881bdd1d",
+        "meeting": "Bendigo",
+        "race": 2,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "fc66056c-1d3e-45f4-89ec-a4f75a19bb33",
+        "meeting": "Narromine",
+        "race": 2,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "51b83051-af64-46ec-a620-670b1cdbc87b",
+        "meeting": "Taree",
+        "race": 2,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "2033df00-beca-46ba-8168-2d8be9722754",
+        "meeting": "Bendigo",
+        "race": 3,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "3727d05e-639b-4a4a-9e65-2e4f77ce3baf",
+        "meeting": "Mackay",
+        "race": 1,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "85107f1d-d4bc-494c-928c-b02319cd0a0f",
+        "meeting": "Narromine",
+        "race": 3,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "e23f242f-9ebf-4fed-b6b8-67d6bb2ed28c",
+        "meeting": "Bendigo",
+        "race": 4,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "9309bf2e-744b-4c3d-9af1-2e00247d2103",
+        "meeting": "Taree",
+        "race": 3,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "5d65a211-6cfd-41b2-afec-094f814918f7",
+        "meeting": "Mackay",
+        "race": 2,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "22b9dec7-364d-43ad-a63b-7398fc55f7ac",
+        "meeting": "Narromine",
+        "race": 4,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "6b164256-02d8-4e71-aad3-f72be7b9eca0",
+        "meeting": "Bendigo",
+        "race": 5,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "df2310ff-0593-4eb0-86f4-397f16e92a0c",
+        "meeting": "Taree",
+        "race": 4,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "9ab7d37f-4a90-4937-9433-63a27a146f75",
+        "meeting": "Mackay",
+        "race": 3,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "921517d0-9abb-4939-8e26-f9a6ea84ff6f",
+        "meeting": "Bendigo",
+        "race": 6,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "f9f775e3-3458-4728-af20-7758b305a26f",
+        "meeting": "Narromine",
+        "race": 5,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "c7283585-c204-458c-8b22-fb2a4032daa4",
+        "meeting": "Taree",
+        "race": 5,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "74d0da7d-7054-4cc5-9ffc-3abb6a5a8e5c",
+        "meeting": "Mackay",
+        "race": 4,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "1bcbfa52-f1f2-4b1a-a697-41e404a4ddab",
+        "meeting": "Bendigo",
+        "race": 7,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "1ed4c5b6-286f-410c-b88f-bec9c6086570",
+        "meeting": "Narromine",
+        "race": 6,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "69184753-5cd0-4b93-b280-2fc6ddf38e91",
+        "meeting": "Taree",
+        "race": 6,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "2148e62e-d64f-417f-a787-d90a698ba37c",
+        "meeting": "Bendigo",
+        "race": 8,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "c351df2f-dfc2-4e6d-ab3f-0e1653c045a9",
+        "meeting": "Mackay",
+        "race": 5,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "c150a449-4bd0-4399-b7bf-fa043debcf13",
+        "meeting": "Narromine",
+        "race": 7,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "00d59ead-923d-4e16-a2a8-ae316f3ee9af",
+        "meeting": "Taree",
+        "race": 7,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "17d44168-78e0-4159-9810-7cf0cf345192",
+        "meeting": "Mackay",
+        "race": 6,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "6f188878-4a57-43b8-83d3-68cbbc1c719e",
+        "meeting": "Narromine",
+        "race": 8,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "c6d9527e-7e33-415f-aff0-327859c2ef08",
+        "meeting": "Mackay",
+        "race": 7,
+        "reason": "TAB poll observation expired"
+      }
+    ],
+    "complete_national_coverage_verified": false,
+    "usage_summary": {
+      "attempts": 4,
+      "measured_credits": 7,
+      "unknown_cost_attempts": 1,
+      "total_credits": null,
+      "remaining_balance_is_not_monty_usage": true
+    }
+  },
+  "captured_at": "2026-11-30T22:55:06.275333+00:00",
+  "valid_until": "2026-11-30T23:00:06.275333+00:00",
+  "provider_snapshot_sha256": "ef8200782e606ecbfeb33ad3be8e2c51d7d6bd85ce70b0bfa8541543cb8459cd",
+  "operational_outcome": "DATA BLOCKED",
+  "qualifying_forecasts": 0,
+  "races": [],
+  "evidence": {
+    "schema": "monty.evidence-index.v1",
+    "source": "PuntersEdge",
+    "status": "NOT_CONFIGURED",
+    "complete": false,
+    "raw_http_pages": 0,
+    "errors": [],
+    "encrypted_checkpoints": 0,
+    "checkpoint_errors": []
+  },
+  "private_assessment_count": 0,
+  "delivery_visibility": "PRIVATE_RESULTS_AVAILABLE",
+  "privacy_notice": "Owner-private detailed forecasts available in the authenticated private repository; public price display remains disabled.",
+  "private_delivery": {
+    "race_validity": [],
+    "schema": "monty.private-result-index.v1",
+    "repository": "Spankman/Monty-Private-Archive",
+    "ref": "monty-operational-private-results",
+    "run_id": "46531611668-1-daily",
+    "date": "2026-12-01",
+    "status": "DATA_BLOCKED",
+    "provider": "PuntersEdge",
+    "captured_at": "2026-11-30T22:55:06.275333+00:00",
+    "valid_until": "2026-11-30T23:00:06.275333+00:00",
+    "forecast_path": "runs/2026-12-01/46531611668-1-daily/forecast.json",
+    "forecast_sha256": "4150a183ee06e1c2228e3ca85a5721b76e5558f70ad82878eae514346ea976f7",
+    "receipt_path": "runs/2026-12-01/46531611668-1-daily/receipt.json",
+    "receipt_sha256": "165dcbcdc1853bfd96eb709ee2a2b26dd7923096ef17a886607d9c62980b5a5d",
+    "tickets": {
+      "v6-official.txt": "runs/2026-12-01/46531611668-1-daily/v6-official.txt",
+      "v6-provisional.txt": "runs/2026-12-01/46531611668-1-daily/v6-provisional.txt",
+      "v7-shadow.txt": "runs/2026-12-01/46531611668-1-daily/v7-shadow.txt",
+      "v7-provisional.txt": "runs/2026-12-01/46531611668-1-daily/v7-provisional.txt",
+      "combined-assessments.txt": "runs/2026-12-01/46531611668-1-daily/combined-assessments.txt",
+      "combined-qualified.txt": "runs/2026-12-01/46531611668-1-daily/combined-qualified.txt"
+    },
+    "commit": "222c025e41273ec6577848baea174d0323e54cad"
+  }
+}
