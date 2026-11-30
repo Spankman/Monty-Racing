@@ -109,7 +109,8 @@ class Ruffies(unittest.TestCase):
         rows['1']['probability'] += .06
         model['roughies'] = []
         shadow = dict(deepcopy(model), model_version='V7')
-        race = dict(self.race, country='AU', models={'V6': model, 'V7': shadow})
+        race = dict(self.race, country='AU', market_integrity=model['market_integrity'],
+                    models={'V6': model, 'V7': shadow})
         forecast = dict(run_id='offline', date='2026-11-26', races=[race])
 
         view = combined(forecast, self.now)
