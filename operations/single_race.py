@@ -37,6 +37,23 @@ def prepare(payload,day,request):
     meta = payload.get('meta', {})
     if not isinstance(meta, dict) or any(meta.get(k) for k in ['truncated', 'has_more', 'next_cursor', 'next_page', 'next']):
         raise RaceUnavailable('DATA BLOCKED', 'incomplete_provider_envelope')
+    if meta.get('provider') == 'PuntersEdge':
+        matches = [row for row in meta.get('omissions', [])
+                   if str(row.get('meeting') or '').strip().casefold() == request['meeting'].strip().casefold()
+                   and str(row.get('race')) == str(request['race'])]
+        outcomes = {
+            'Race inside pre-jump freeze': ('EXPIRED', 'provider_pre_jump_freeze'),
+            'TAB poll observation expired': ('EXPIRED', 'provider_tab_observation_expired'),
+            'Race explicitly closed or in play': ('DATA BLOCKED', 'provider_market_closed_or_in_play'),
+            'Price board and acceptance runner identities disagree':
+                ('DATA BLOCKED', 'provider_acceptance_runner_identity_mismatch'),
+            'Dated acceptance absent from priced rolling board':
+                ('FIELD UNAVAILABLE', 'provider_dated_race_unpriced'),
+            'Discovered event absent from priced rolling board':
+                ('FIELD UNAVAILABLE', 'provider_discovered_race_unpriced'),
+        }
+        if len(matches) == 1 and matches[0].get('reason') in outcomes:
+            raise RaceUnavailable(*outcomes[matches[0]['reason']])
     from krok_adapter import price
     meetings = [meeting for meeting in payload['data'] if isinstance(meeting, dict)
                 and str(meeting.get('date', ''))[:10] == day

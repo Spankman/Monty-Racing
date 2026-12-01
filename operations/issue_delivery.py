@@ -95,6 +95,11 @@ def result_body(request, forecast, receipt, index):
         private=forecast['private_delivery']
         lines += ['Private results: https://github.com/'+private['repository']+'/blob/'+private['ref']+'/'+private['receipt_path'],
                   'Private receipt SHA-256: `'+private['receipt_sha256']+'`']
+        png = private.get('tickets', {}).get('combined-assessments.png')
+        expiry = private.get('png_valid_until')
+        if png and expiry and private.get('commit') and utcnow() < timestamp(expiry):
+            url = 'https://github.com/'+private['repository']+'/raw/'+private['commit']+'/'+png
+            lines.append(f'[Download private Monty Smart Betting Ticket PNG]({url}) · expires {expiry}.')
     if index.get('forecast_path'):
         lines += ['', links(index)]
     else:
