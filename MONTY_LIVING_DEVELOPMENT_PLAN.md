@@ -182,3 +182,7 @@ Keep the existing $9 PuntersEdge subscription and all other sources free. Priori
 ### Historical predictive intelligence · 1 December 2026
 
 Do not promote the exchange-only index. Verify authoritative dates, fields and offers on the 84 timestamped candidate races, and reserve a genuinely new cohort for compatible form, movement and settlement testing. Free data only; existing $9 PuntersEdge subscription. [Protocol, audited results and implementation](operations/audit/HISTORICAL_PREDICTIVE_INTELLIGENCE_20261201.md).
+
+### Work backup, provider trial and feature handover · 2 December 2026
+
+Verified the owner-private restore of all 16 Betfair files, the PE open archive and full SQLite. Trial enrolment shortfall and verified 26 November subset recorded; remaining scheduled reconciliation pending. Live features remain 13/43. [Evidence and ranked handover](operations/audit/WORK_BACKUP_TRIAL_FEATURES_20261202.md).

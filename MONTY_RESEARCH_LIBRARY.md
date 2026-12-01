@@ -157,3 +157,7 @@ Acquired 82 months of free Betfair exchange history with separate AU/NZ partitio
 ### Historical predictive intelligence · 1 December 2026
 
 Broad AU chronological replay found no incremental value from the tested exchange-only horse histories. Positive apparent market roughie ROI was wholly underround-dependent. Fixed and expanding-window results include null and negative findings. [Protocol, audited results and implementation](operations/audit/HISTORICAL_PREDICTIVE_INTELLIGENCE_20261201.md).
+
+### Work backup, provider trial and feature handover · 2 December 2026
+
+Verified the owner-private restore of all 16 Betfair files, the PE open archive and full SQLite. Trial enrolment shortfall and verified 26 November subset recorded; remaining scheduled reconciliation pending. Live features remain 13/43. [Evidence and ranked handover](operations/audit/WORK_BACKUP_TRIAL_FEATURES_20261202.md).
