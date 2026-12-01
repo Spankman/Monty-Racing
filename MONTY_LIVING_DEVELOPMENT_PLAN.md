@@ -154,3 +154,7 @@ Prioritise a permitted timestamped live form sample with canonical horse identit
 ### Daily race coverage and ruffy audit · 1 December 2026
 
 Use the preregistered trial windows to seek permitted as-of field and form evidence, prioritising Bendigo R5 identity and the seven staged features. Reuse an isolated existing-budget single-race window for startup measurement. Preserve 2 December reconciliation. [Evidence and reproducible reconciliation](https://github.com/Spankman/Monty-Racing/blob/1cc0b3f29bc8a5fde640a574c93a375a3bbf9c76/operations/audit/DAILY_COVERAGE_20261201.md).
+
+### Work overnight handover · 1 December 2026
+
+The daily best-bet target is a minimum of three when enough valid candidates exist. Retain all further standard qualifiers. Preserve T−1, independent approval and existing trial schedule. [Handover and acceptance cases](operations/audit/OVERNIGHT_HANDOVER_20261201.md).

@@ -31,3 +31,7 @@ Ferg's instruction, confirmed 17 November 2026:
 Default presentation: concise best-bet and roughie lists, including race,
 saddlecloth, horse and captured fixed-win price. Group by meeting only when
 useful; grouping must never determine how many selections are made.
+
+### Work overnight handover · 1 December 2026
+
+The daily best-bet target is a minimum of three candidates when sufficient valid candidates exist. Retain every additional standard-qualified best bet. Never fill the shortfall from invalid or expired data. [Handover and acceptance cases](operations/audit/OVERNIGHT_HANDOVER_20261201.md).

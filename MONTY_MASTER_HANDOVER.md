@@ -129,3 +129,7 @@ PR #355 records the joint frozen replay and hosted latency breakdown. Production
 ### Daily race coverage and ruffy audit · 1 December 2026
 
 Run #363 reconciled to 30 scheduled races, 17 scored, 11 policy skips and two identity rejections. Bendigo R5 was the sole otherwise eligible omission. All four requests shared one private bundle. Owner-facing automatic C handoff remains open. [Evidence and reproducible reconciliation](https://github.com/Spankman/Monty-Racing/blob/1cc0b3f29bc8a5fde640a574c93a375a3bbf9c76/operations/audit/DAILY_COVERAGE_20261201.md).
+
+### Work overnight handover · 1 December 2026
+
+Work traced #377 to the existing T−1 deadline and a misleading generic not-found result. Repair status propagation and deadline handling first, then automate private PNG delivery. [Handover and acceptance cases](operations/audit/OVERNIGHT_HANDOVER_20261201.md).

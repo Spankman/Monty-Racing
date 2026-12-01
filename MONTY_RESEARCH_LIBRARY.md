@@ -129,3 +129,7 @@ Three joint feature masks were tested on 584 retained races and 6,004 runners us
 ### Daily race coverage and ruffy audit · 1 December 2026
 
 Both engines inspected 66 captured $10+ runners and none had positive captured-price expected value. This is a one-card diagnostic. Market Movers, Trainer Intent and exotic value still require matched timestamped historical data and independent validation. Live V6 coverage remains 13/43. [Evidence and reproducible reconciliation](https://github.com/Spankman/Monty-Racing/blob/1cc0b3f29bc8a5fde640a574c93a375a3bbf9c76/operations/audit/DAILY_COVERAGE_20261201.md).
+
+### Work overnight handover · 1 December 2026
+
+Post-#371 #372 production receipts matched original frozen model probability and roughie score fields, existing ladders and exact master artwork. No new dominance, exotic ROI or trial acceptance finding. [Handover and acceptance cases](operations/audit/OVERNIGHT_HANDOVER_20261201.md).
