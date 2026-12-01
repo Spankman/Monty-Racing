@@ -149,3 +149,7 @@ Recovered a checksum-verified CC BY 4.0 September closing-line dataset and measu
 ### Historical data expansion · 1 December 2026
 
 Official public catalogue confirms one free PuntersEdge month. September exchange reconciliation admitted 906 historical matches with 84 timestamp-screened candidate markets, sparse prior-day features and two additional exotic settlement fixtures. [Source and reproducible report](operations/audit/HISTORICAL_EXPANSION_20261201.md).
+
+### Multi-source historical acquisition · 1 December 2026
+
+Acquired 82 months of free Betfair exchange history with separate AU/NZ partitions and verified raw source hashes, plus licence-separated PandaVision context. The TAB extractor fails the retained scratching and synthetic dead-heat checks. [Acquisition, joins, provenance and limits](operations/audit/MULTISOURCE_HISTORICAL_ACQUISITION_20261201.md).
