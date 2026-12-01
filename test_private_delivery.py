@@ -12,6 +12,51 @@ class PrivateDeliveryTests(unittest.TestCase):
         model=dict(selection(rows,'V6'),status='SCORED',no_bet_reasons=['historical evidence missing'],betting_decision='DATA BLOCKED',prediction_classification='PROVISIONAL',model_version='V6',score_trace={'private_raw_feature':'MUST_NOT_PUBLISH'})
         self.f=dict(schema='fixture',date='2026-11-27',run_id='fixture-1',provider='PuntersEdge',source_mode='LIVE',status='COMPLETED_ASSESSMENTS',models={},blockers=[],captured_at=self.now.isoformat(),valid_until=(self.now+timedelta(seconds=300)).isoformat(),
             races=[dict(meeting='Synthetic',race='1',country='AU',captured_at=self.now.isoformat(),scheduled_start=(self.now+timedelta(hours=1)).isoformat(),models={'V6':model,'V7':dict(model,model_version='V7',prediction_classification='RESEARCH ONLY')})])
+    def complete_best_bet_race(self, number, meeting, probabilities, odds):
+        from copy import deepcopy
+        race = deepcopy(self.f['races'][0])
+        race.update(race=str(number), meeting=meeting, price_observed_at=self.now.isoformat(),
+                    data_completeness={'active_runners': len(odds)},
+                    market_integrity=dict(status='QUARANTINED', warnings=['independent_field_unverified'],
+                        oldest_quote_at=self.now.isoformat(), complete_price_vector=True,
+                        book_percentage=110.0, market_only_numerical_edge=1/1.1-1))
+        runners = [dict(number=str(i), horse='Synthetic '+str(i), probability=p, odds=o,
+                        bookmaker='TAB') for i, (p,o) in enumerate(zip(probabilities, odds), 1)]
+        for model in race['models'].values():
+            model.update(selection(runners, model['model_version']), betting_decision='DATA BLOCKED')
+        return race
+
+    def test_daily_selects_across_meetings_and_preserves_progression(self):
+        from operations.tickets import combined
+        from operations.daily_best_bets import select
+        from monty_operations import ticket
+
+        races = [
+            self.complete_best_bet_race(1, 'Zulu', [.65,.2,.1,.05], [4,5,6,7]),
+            self.complete_best_bet_race(2, 'Alpha', [.55,.25,.1,.1], [3,4,6,7]),
+            self.complete_best_bet_race(3, 'Bravo', [.45,.25,.2,.1], [3,3,4,7]),
+            self.complete_best_bet_race(4, 'Charlie', [.4,.27,.23,.1], [3,3,3,7]),
+            self.complete_best_bet_race(5, 'Bad field', [.68,.12,.1,.1], [3,4,5,7]),
+        ]
+        races[4]['market_integrity']['warnings'].append('identity_conflict')
+        self.f['races'] = races
+        view = combined(self.f, self.now, private_daily_ruffies=True)
+        self.assertEqual([row['race'] for row in view['daily_best_bets']], ['1','2','3'])
+        self.assertEqual([row['assessment_type'] for row in view['daily_best_bets']],
+                         ['WIN','QUINELLA BOXED','TRIFECTA BOXED'])
+        self.assertEqual({row['meeting'] for row in view['races']}, {'Zulu','Alpha','Bravo'})
+        self.assertIn('RELAXED PROVISIONAL', ticket(view,now=self.now))
+        self.assertNotIn('Charlie', ticket(view,now=self.now))
+        for race in races[:4]:
+            race['models']['V6']['best_bets'] = [race['models']['V6']['ranked_runners'][0]]
+        choices = list(select(self.f,'V6',self.now).values())
+        self.assertEqual(len(choices),4)
+        self.assertTrue(all(row['qualification']=='STANDARD' for row in choices))
+        self.assertEqual(choices[-1]['assessment_type'],'FIRST FOUR BOXED')
+        self.assertFalse(select(self.f,'V6',self.now+timedelta(seconds=300)))
+        self.assertEqual(len(select(self.f,'V7',self.now)),3)
+        self.assertFalse(races[0]['models']['V6']['betting_authorised'])
+
     def test_private_bundle_receipt_binds_exact_views_and_excludes_raw_features(self):
         self.f['races'][0]['models']['V6']['ranked_runners'][0]['score_trace']={'raw_feature':'MUST_NOT_PUBLISH_ROW'}
         files,index=bundle(self.f,self.now)
@@ -24,6 +69,7 @@ class PrivateDeliveryTests(unittest.TestCase):
         from copy import deepcopy
         from operations.client import retrieve_combined_private
 
+        self.f['races'] = [self.complete_best_bet_race(1, 'Synthetic', [.5,.3,.2], [2,3,4])]
         other = deepcopy(self.f['races'][0])
         other.update(meeting='Expired fixture', race='2',
                      price_observed_at=(self.now - timedelta(seconds=280)).isoformat())

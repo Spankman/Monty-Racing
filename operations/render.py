@@ -1,4 +1,5 @@
 """White/black/gold tickets from the normalized forecast; no scoring decisions."""
+from base64 import b64encode
 import html
 import json
 from pathlib import Path
@@ -15,6 +16,12 @@ def render(view, *, archived=False, now=None):
     parts=['<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
       '<title>'+e(title)+'</title><style>body{background:white;color:#111;font:16px Arial;margin:0;padding:24px}main{max-width:760px;margin:auto;border-top:6px solid #b29446;padding-top:12px}h1{font-size:22px}h2{font-size:18px;color:#715917;margin-top:24px}table{width:100%;border-collapse:collapse}td{padding:6px 0;vertical-align:top}td:last-child{text-align:right;white-space:nowrap}p{line-height:1.5}textarea{box-sizing:border-box;width:100%;min-height:240px}section{border-bottom:1px solid #ded5bc;padding-bottom:12px}footer{color:#715917;margin-top:24px;font-weight:bold}</style><main>',
       '<h1>'+e(title)+'</h1><p>'+e(view['date'])+' · Australia/Brisbane</p><p><b>No qualified wagers — prediction and betting decisions are separate. Diagnostic rankings are not betting recommendations.</b></p>']
+    if view['view'] == 'combined':
+        master = Path(__file__).parent / 'assets' / 'Monty-Vision-Official-Master.jpeg'
+        if master.is_file():
+            original = b64encode(master.read_bytes()).decode('ascii')
+            parts.insert(1, '<img alt="Monty Vision" style="max-width:100%;height:auto" '
+                         'src="data:image/jpeg;base64,' + original + '">')
     if view.get('provider'):
         parts.append('<p>Provider '+e(str(view['provider']))+' · Capture '+e(str(view.get('captured_at') or 'UNVERIFIED'))+'</p>')
     if view.get('privacy_notice'):parts.append('<p><b>'+e(view['privacy_notice'])+'</b></p>')
@@ -30,6 +37,9 @@ def render(view, *, archived=False, now=None):
         for race in [r for r in view['races'] if r['meeting']==meeting]:
             result=race['result'];diag=result.get('diagnostic_assessment');parts.append('<section><p>R'+e(str(race['race']))+' · '+e(diag['progression_bet_type'] if diag else result.get('progression_bet_type','NO BET'))+' assessment · <b>'+e(result.get('betting_decision',result.get('official_classification','UNKNOWN')))+'</b></p>')
             parts.append('<p>Prediction: '+e(result.get('prediction_classification',result.get('status','UNKNOWN')))+' · Betting: '+e(result.get('betting_decision',result.get('official_classification','UNKNOWN')))+'</p>')
+            if result.get('daily_best_bet') and result.get('freshness_at_retrieval') == 'FRESH AT CHECK TIME':
+                from operations.daily_best_bets import label
+                parts.append('<p>'+e(label(result['daily_best_bet']))+'</p>')
             if result.get('assessment_engine'):
                 parts.append('<p>'+e(result['assessment_engine'])+'</p>')
             diag=result.get('diagnostic_assessment')

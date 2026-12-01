@@ -86,22 +86,25 @@ def bundle(forecast,now=None):
     data=derived_forecast(forecast);files={'forecast.json':encoded(data)}
     scoped = any(r.get('single_race_assessment') for r in data['races'])
     tracking = {}
+    best_bet_tracking = {}
     for version,mode in [('V6','official'),('V6','provisional'),('V7','shadow'),('V7','provisional')]:
         view=projection(data,dict(version=version,view=mode,private_daily_ruffies=not scoped),now)
         if 'daily_ruffies' in view:
             tracking[version] = view['daily_ruffies']
+            best_bet_tracking[version] = view['daily_best_bets']
         base=version.lower()+'-'+mode
         files[base+'.txt']=ticket(view,now=now).encode();files[base+'.html']=render(view,now=now).encode()
     combined=combined_ticket(data,now,private_daily_ruffies=not scoped)
     text='MONTY — COMBINED PROVISIONAL ASSESSMENTS\nNOT A QUALIFIED DAILY BETTING TICKET\n'+ticket(combined,now=now)
     files['combined-assessments.txt']=text.encode()
+    files['combined-assessments.html']=render(combined,now=now).encode()
     decisions=sorted({r['models']['V6'].get('betting_decision','DATA BLOCKED') for r in data['races']})
     files['combined-qualified.txt']=('MONTY — COMBINED DAILY TICKET\nNo qualified wagers published. Betting status: '+', '.join(decisions)+'\nSee separate provisional/research assessments and missing-evidence reasons.\nIN MONTY WE TRUST.\n').encode()
     receipt=dict(schema='monty.private-delivery-receipt.v1',run_id=run,date=day,provider='PuntersEdge',
         captured_at=data.get('captured_at'),valid_until=data.get('valid_until'),status=data['status'],
         forecast_sha256=sha(files['forecast.json']),provider_snapshot_sha256=data.get('provider_snapshot_sha256'),models=data['models'],
         permission_reference=PERMISSION,reviewed_terms_sha256=TERMS_SHA,personal_owner_only=True,raw_provider_responses_retained=False,feature_matrices_retained=False,contains_attributed_prices=True,
-        daily_roughie_tracking=tracking, files={name:sha(raw) for name,raw in files.items()})
+        daily_roughie_tracking=tracking, daily_best_bet_tracking=best_bet_tracking, files={name:sha(raw) for name,raw in files.items()})
     files['receipt.json']=encoded(receipt)
     if sum(map(len,files.values()))>10_000_000:raise PrivateDeliveryError('private_derived_bundle_bound')
     prefix='runs/'+day+'/'+run+'/'
@@ -112,7 +115,7 @@ def bundle(forecast,now=None):
         status=data['status'],provider='PuntersEdge',captured_at=data.get('captured_at'),valid_until=data.get('valid_until'),
         forecast_path=prefix+'forecast.json',forecast_sha256=receipt['forecast_sha256'],
         receipt_path=prefix+'receipt.json',receipt_sha256=sha(files['receipt.json']),
-        tickets={name:prefix+name for name in files if name.endswith('.txt')})
+        tickets={name:prefix+name for name in files if name.endswith('.txt') or name == 'combined-assessments.html'})
     return {prefix+name:raw for name,raw in files.items()},index
 
 def publish(forecast,*,sink=None,now=None):

@@ -23,6 +23,9 @@ def combined(forecast, now=None, *, private_daily_ruffies=False):
     now = now or utcnow()
     views = [projection(forecast, dict(version=version, view=mode), now)
              for version, mode in [('V6', 'provisional'), ('V7', 'shadow')]]
+    selective = private_daily_ruffies and not any(r.get('single_race_assessment') for r in forecast.get('races', []))
+    from operations.daily_best_bets import annotate, select
+    choices = select(forecast, 'V6', now) if selective else {}
     by_race = {}
     for view in views:
         for race in view['races']:
@@ -36,13 +39,15 @@ def combined(forecast, now=None, *, private_daily_ruffies=False):
             entries[view['version']] = race
 
     races = []
-    for entries in by_race.values():
+    for key, entries in by_race.items():
+        if selective and (key not in choices or 'V6' not in entries):
+            continue
         # Keep V6's current ranked combination intact when the models overlap.
         ranked = [race for race in entries.values() if race['result'].get('ordered_selections')]
         watches = [race for race in entries.values() if race['result'].get('roughies')]
-        if not ranked and not watches:
+        if not selective and not ranked and not watches:
             continue
-        race = (ranked or watches)[0]
+        race = entries['V6'] if selective else (ranked or watches)[0]
         version = race['result'].get('model_version') or next(
             model for model, candidate in entries.items() if candidate is race)
         result = dict(race['result'])
@@ -65,11 +70,14 @@ def combined(forecast, now=None, *, private_daily_ruffies=False):
             roughy = dict(roughy, assessment_engine=engine + (' research only' if engine == 'V7' else ' provisional'))
         result.update(assessment_engine=version + (' research only' if version == 'V7' else ' provisional'),
                       roughies=[roughy] if roughy else [])
+        if selective:
+            result = annotate(result, choices[key])
         races.append(dict(race, result=result))
 
     races.sort(key=lambda race: (race['meeting'].casefold(), int(race['race'])))
     combined_view = dict(views[0], version='Combined', view='combined', races=races)
-    if private_daily_ruffies and not any(r.get('single_race_assessment') for r in forecast.get('races', [])):
+    if selective:
+        combined_view['daily_best_bets'] = list(choices.values())
         from operations.ruffies import daily_shortlist
         combined_view['daily_ruffies'] = daily_shortlist(forecast.get('races', []), 'V6', now)
     return combined_view
