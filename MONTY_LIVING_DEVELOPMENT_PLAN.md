@@ -178,3 +178,7 @@ Validate the 84 candidate markets and extend exchange-only history using the exi
 ### Multi-source historical acquisition · 1 December 2026
 
 Keep the existing $9 PuntersEdge subscription and all other sources free. Prioritise authority joins and genuinely timestamped form on the existing 84 named markets; no full-day weather, inferred finishing order or new predictors admitted. [Acquisition, joins, provenance and limits](operations/audit/MULTISOURCE_HISTORICAL_ACQUISITION_20261201.md).
+
+### Historical predictive intelligence · 1 December 2026
+
+Do not promote the exchange-only index. Verify authoritative dates, fields and offers on the 84 timestamped candidate races, and reserve a genuinely new cohort for compatible form, movement and settlement testing. Free data only; existing $9 PuntersEdge subscription. [Protocol, audited results and implementation](operations/audit/HISTORICAL_PREDICTIVE_INTELLIGENCE_20261201.md).

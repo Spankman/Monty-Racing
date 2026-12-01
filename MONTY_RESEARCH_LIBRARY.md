@@ -153,3 +153,7 @@ Official public catalogue confirms one free PuntersEdge month. September exchang
 ### Multi-source historical acquisition · 1 December 2026
 
 Acquired 82 months of free Betfair exchange history with separate AU/NZ partitions and verified raw source hashes, plus licence-separated PandaVision context. The TAB extractor fails the retained scratching and synthetic dead-heat checks. [Acquisition, joins, provenance and limits](operations/audit/MULTISOURCE_HISTORICAL_ACQUISITION_20261201.md).
+
+### Historical predictive intelligence · 1 December 2026
+
+Broad AU chronological replay found no incremental value from the tested exchange-only horse histories. Positive apparent market roughie ROI was wholly underround-dependent. Fixed and expanding-window results include null and negative findings. [Protocol, audited results and implementation](operations/audit/HISTORICAL_PREDICTIVE_INTELLIGENCE_20261201.md).
