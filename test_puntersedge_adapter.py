@@ -62,8 +62,14 @@ class ProviderTests(unittest.TestCase):
         payload = dict(success=True, data=[dict(venue='Fixture', date='2026-11-25',
             country='AU', type='T', races=[{'number':2}])], meta=dict(provider='PuntersEdge',
             omissions=[dict(meeting='Fixture', race=1, reason='Race inside pre-jump freeze')]))
+        scope = {'meeting':'Fixture','race':'1','country':'AU'}
         with self.assertRaisesRegex(RaceUnavailable, 'provider_pre_jump_freeze'):
-            prepare(payload, '2026-11-25', {'meeting':'Fixture','race':'1','country':'AU'})
+            prepare(payload, '2026-11-25', scope)
+        payload['meta']['omissions'][0]['reason'] = 'Discovered event absent from priced rolling board'
+        with self.assertRaises(RaceUnavailable) as caught:
+            prepare(payload, '2026-11-25', scope)
+        self.assertEqual((caught.exception.outcome, caught.exception.code),
+                         ('FIELD UNAVAILABLE', 'provider_discovered_race_unpriced'))
 
     def test_auth_header_only_and_safe_usage_output(self):
         captured=[]
