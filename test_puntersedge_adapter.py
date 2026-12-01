@@ -31,6 +31,40 @@ class ProviderTests(unittest.TestCase):
             runners=[dict(number=i,name='Fixture '+str(i),barrier=i,weight=56,
                 bookmakers=[dict(key='tab',win_price=p,last_update=self.now.isoformat(),age_basis='poll')]) for i,p in [(1,3.),(2,4.),(3,6.)]])
 
+    def test_scoped_freeze_preserves_reason_without_priced_calls(self):
+        from puntersedge_adapter import fetch_board
+        from operations.single_race import prepare, RaceUnavailable
+
+        calls = []
+        event = dict(self.race, start_time=(self.now + timedelta(seconds=51.787)).isoformat())
+
+        def open(req, timeout):
+            path = req.full_url.split('?')[0].rsplit('/', 1)[-1]
+            calls.append(path)
+            if path == 'usage':
+                return Response({'credits_remaining': 1000})
+            if path == 'events':
+                return Response([event])
+            self.fail('A frozen scope must not fetch acceptances or prices')
+
+        scope = {'meeting': 'Fixture', 'race': '1', 'country': 'AU'}
+        payload, _ = fetch_board('2026-11-25', 'test-key', scope=scope, clock=lambda: self.now,
+                                 client=Client('test-key', opener=open))
+        self.assertEqual(calls, ['usage', 'events'])
+        with self.assertRaises(RaceUnavailable) as caught:
+            prepare(payload, '2026-11-25', scope)
+        self.assertEqual((caught.exception.outcome, caught.exception.code),
+                         ('EXPIRED', 'provider_pre_jump_freeze'))
+
+    def test_scoped_accepted_board_omission_preserves_freeze_reason(self):
+        from operations.single_race import prepare, RaceUnavailable
+
+        payload = dict(success=True, data=[dict(venue='Fixture', date='2026-11-25',
+            country='AU', type='T', races=[{'number':2}])], meta=dict(provider='PuntersEdge',
+            omissions=[dict(meeting='Fixture', race=1, reason='Race inside pre-jump freeze')]))
+        with self.assertRaisesRegex(RaceUnavailable, 'provider_pre_jump_freeze'):
+            prepare(payload, '2026-11-25', {'meeting':'Fixture','race':'1','country':'AU'})
+
     def test_auth_header_only_and_safe_usage_output(self):
         captured=[]
         def open(req,timeout):captured.append(req);return Response({'plan':'free'})

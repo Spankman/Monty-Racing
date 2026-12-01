@@ -37,6 +37,14 @@ def prepare(payload,day,request):
     meta = payload.get('meta', {})
     if not isinstance(meta, dict) or any(meta.get(k) for k in ['truncated', 'has_more', 'next_cursor', 'next_page', 'next']):
         raise RaceUnavailable('DATA BLOCKED', 'incomplete_provider_envelope')
+    if meta.get('provider') == 'PuntersEdge':
+        matches = [row for row in meta.get('omissions', [])
+                   if str(row.get('meeting') or '').strip().casefold() == request['meeting'].strip().casefold()
+                   and str(row.get('race')) == str(request['race'])]
+        if len(matches) == 1 and matches[0].get('reason') == 'Race inside pre-jump freeze':
+            raise RaceUnavailable('EXPIRED', 'provider_pre_jump_freeze')
+        if len(matches) == 1 and matches[0].get('reason') == 'TAB poll observation expired':
+            raise RaceUnavailable('EXPIRED', 'provider_tab_observation_expired')
     from krok_adapter import price
     meetings = [meeting for meeting in payload['data'] if isinstance(meeting, dict)
                 and str(meeting.get('date', ''))[:10] == day

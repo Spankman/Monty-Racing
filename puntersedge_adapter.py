@@ -221,7 +221,7 @@ def board_quote_clocks(source, card, now, cutoff, clock_counts):
 
 
 
-def fetch_board(day, key, *, country=None, clock=None, meter=None, command='MONTY_LIVE', observer=None, client=None):
+def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, command='MONTY_LIVE', observer=None, client=None):
     """One bounded live AU board plus independent discovery inventory.
 
     Missing/bad races are accounted for individually; no automatic provider or
@@ -250,19 +250,37 @@ def fetch_board(day, key, *, country=None, clock=None, meter=None, command='MONT
             try:
                 if (event.get('country')=='AU' and event.get('category')=='horse'
                     and timestamp(event['start_time']).astimezone(ZoneInfo('Australia/Brisbane')).date().isoformat()==day):
-                    inventory.append(dict(race_id=event.get('race_id'),meeting=event.get('venue'),race=event.get('race_number')))
+                    inventory.append(dict(race_id=event.get('race_id'),meeting=event.get('venue'),race=event.get('race_number'),
+                                          scheduled_start=event['start_time']))
             except (ValueError,TypeError,KeyError,AttributeError):inventory_error='Incomplete discovery identities'
     except ProviderError:inventory_error='Independent provider discovery unavailable'
+    scoped_events = [event for event in inventory if scope
+                     and str(event.get('meeting') or '').strip().casefold() == scope['meeting'].strip().casefold()
+                     and str(event.get('race')) == str(scope['race'])]
+    scoped_event = scoped_events[0] if len(scoped_events) == 1 else None
+    if scoped_event is not None:
+        now = clock()
+        if timestamp(scoped_event['scheduled_start']) <= now + timedelta(minutes=1):
+            from operations.data_acquisition import usage_summary
+            return dict(success=True, data=[], meta=dict(
+                provider='PuntersEdge', has_more=False, board_races=0, eligible_races=0,
+                discovered_races=inventory, discovery_error=inventory_error,
+                omissions=[dict(scoped_event, reason='Race inside pre-jump freeze')],
+                usage_summary=usage_summary(client.usage[before:]))), now
+
     acceptance_error = None
     try:
         declarations, acceptance_ids = dated_acceptances(client, day, command)
     except (ProviderError, ValueError, TypeError, KeyError, AttributeError):
         declarations, acceptance_ids = {}, {}
         acceptance_error = 'Dated acceptance inventory unavailable'
-    board=client.get('/v1/racing/next-to-go',dict(num_races=200,categories='horse',country='AU',include_unresolved='true'),command=command)
+    query = dict(num_races=200, categories='horse', country='AU', include_unresolved='true')
+    if scoped_event is not None:
+        query.update(venue=scoped_event['meeting'], num_races=20)
+    board=client.get('/v1/racing/next-to-go',query,command=command)
     if not isinstance(board,list):raise ProviderError('Unexpected PuntersEdge board')
     # Do not call a capped board complete; continue safe observed races explicitly.
-    capped=len(board)>=200
+    capped=len(board)>=query['num_races']
     now=clock();cutoff=now-timedelta(seconds=MAX_AGE_SECONDS)
     meetings, priced, duplicates, omissions = {}, {}, set(), []
     seen_ids, seen_keys = set(), set()
@@ -306,6 +324,8 @@ def fetch_board(day, key, *, country=None, clock=None, meter=None, command='MONT
 
     omitted_ids = set()
     for key, (meeting, race) in declarations.items():
+        if scoped_event is not None and key[0] != str(scoped_event['meeting']).strip().casefold():
+            continue
         race_id = race.get('race_id')
         if key not in seen_keys and race_id not in seen_ids:
             omissions.append(dict(race_id=race_id, meeting=meeting, race=race['race_number'],
@@ -313,7 +333,8 @@ def fetch_board(day, key, *, country=None, clock=None, meter=None, command='MONT
             if race_id:
                 omitted_ids.add(race_id)
     absent = [dict(race, reason='Discovered event absent from priced rolling board')
-              for race in inventory if race['race_id'] and race['race_id'] not in seen_ids | omitted_ids]
+              for race in inventory if race['race_id'] and race['race_id'] not in seen_ids | omitted_ids
+              and (scoped_event is None or race['meeting'] == scoped_event['meeting'])]
     payload=dict(success=True,data=list(meetings.values()),meta=dict(has_more=False,provider='PuntersEdge',
         board_scope='AU rolling board; discovery horizon24h; independent TAB national completeness unverified',
         board_races=len(board),eligible_races=len(priced),board_at_limit=capped,discovered_races=inventory,

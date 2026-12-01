@@ -57,6 +57,25 @@ class PrivateDeliveryTests(unittest.TestCase):
         self.assertEqual(len(select(self.f,'V7',self.now)),3)
         self.assertFalse(races[0]['models']['V6']['betting_authorised'])
 
+    def test_png_is_private_hash_bound_mobile_and_expiry_limited(self):
+        from io import BytesIO
+        from PIL import Image
+        from operations.ticket_png import MASTER_SHA256
+
+        self.f['races'] = [self.complete_best_bet_race(1, 'Fixture', [.5,.3,.2], [2,3,4])]
+        files, index = bundle(self.f,self.now)
+        png = files[index['tickets']['combined-assessments.png']]
+        receipt = json.loads(files[index['receipt_path']])
+        self.assertEqual(sha(png), receipt['files']['combined-assessments.png'])
+        with Image.open(BytesIO(png)) as image:
+            self.assertEqual(image.format, 'PNG')
+            self.assertEqual(image.width, 960)
+            self.assertEqual(image.info['Monty-master-sha256'], MASTER_SHA256)
+            image.verify()
+        self.assertEqual(index['png_valid_until'], (self.now + timedelta(seconds=300)).isoformat())
+        _, expired = bundle(self.f,self.now + timedelta(seconds=300))
+        self.assertNotIn('combined-assessments.png', expired['tickets'])
+
     def test_private_bundle_receipt_binds_exact_views_and_excludes_raw_features(self):
         self.f['races'][0]['models']['V6']['ranked_runners'][0]['score_trace']={'raw_feature':'MUST_NOT_PUBLISH_ROW'}
         files,index=bundle(self.f,self.now)

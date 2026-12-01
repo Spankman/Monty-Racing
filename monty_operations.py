@@ -339,7 +339,7 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
                 result['provider_usage']=[]
                 if provider=='PuntersEdge':
                     from puntersedge_adapter import fetch_board
-                    payload,captured=fetch_board(day,key,meter=result['provider_usage'],command=request['command'],country=request.get('country'),observer=recorder.raw if recorder.enabled else None)
+                    payload,captured=fetch_board(day,key,meter=result['provider_usage'],command=request['command'],country=request.get('country'),scope=request if request.get('meeting') else None,observer=recorder.raw if recorder.enabled else None)
                 else:
                     from krok_adapter import fetch
                     payload=fetch(day,key,meter=result['provider_usage'],command=request['command'],country=request.get('country'),**({'observer':recorder.raw} if recorder.enabled else {}))
