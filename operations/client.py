@@ -341,7 +341,8 @@ def retrieve_combined_private(result, *, reader=read_private_bytes, clock=utcnow
             return dict(result, delivery_status='PRIVATE_NO_CURRENT_ASSESSMENTS',
                         selections_available=False, fresh_race_assessments=0)
         return dict(result, combined_ticket=ticket(view, now=now),
-                    fresh_race_assessments=len(view['races']), combined_retrieved_at=now.isoformat())
+                    fresh_race_assessments=len(races), displayed_best_bet_races=len(view['races']),
+                    combined_retrieved_at=now.isoformat())
     except (RuntimeError, OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError):
         return dict(result, delivery_status='PRIVATE_COMBINED_READ_FAILED', selections_available=False)
 
