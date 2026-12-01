@@ -133,3 +133,7 @@ Both engines inspected 66 captured $10+ runners and none had positive captured-p
 ### Work overnight handover · 1 December 2026
 
 Post-#371 #372 production receipts matched original frozen model probability and roughie score fields, existing ladders and exact master artwork. No new dominance, exotic ROI or trial acceptance finding. [Handover and acceptance cases](operations/audit/OVERNIGHT_HANDOVER_20261201.md).
+
+### Best-bet dominance replay · 1 December 2026
+
+Research outcome: neither frozen engine improved when ranking leaders by the probability gap on the 584-race replay. All adjusted contrasts included zero. Roughie interaction coverage and matched exotic settlement limitations are recorded. [Research report](operations/audit/DOMINANCE_REPLAY_20261201.md).

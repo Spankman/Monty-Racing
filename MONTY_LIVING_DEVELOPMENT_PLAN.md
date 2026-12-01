@@ -158,3 +158,7 @@ Use the preregistered trial windows to seek permitted as-of field and form evide
 ### Work overnight handover · 1 December 2026
 
 The daily best-bet target is a minimum of three when enough valid candidates exist. Retain all further standard qualifiers. Preserve T−1, independent approval and existing trial schedule. [Handover and acceptance cases](operations/audit/OVERNIGHT_HANDOVER_20261201.md).
+
+### Best-bet dominance replay · 1 December 2026
+
+Use frozen probability ordering while the dominance evidence is inconclusive. Require a fresh timestamped cohort for opposition/form interactions, and complete finishing order and product dividends for exotic validation. [Research report](operations/audit/DOMINANCE_REPLAY_20261201.md).
