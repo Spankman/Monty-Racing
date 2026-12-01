@@ -1,20 +1,20 @@
 {
   "schema": "monty.operations.index.v1",
   "date": "2026-12-01",
-  "run_id": "46531611668-1-daily",
+  "run_id": "46630410350-1-daily",
   "status": "DATA_BLOCKED",
   "source_mode": "LIVE",
   "provider": "PuntersEdge",
-  "receipt_path": "runs/2026-12-01/46531611668-1-daily/receipt.json",
-  "forecast_path": "runs/2026-12-01/46531611668-1-daily/forecast.json",
-  "forecast_sha256": "91906d014b6aab0c0637695feca95fe10585cdc6bc73d2a606003ac803d78a27",
-  "generated_at": "2026-11-30T22:55:06.279760+00:00",
-  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/46531611668",
-  "captured_at": "2026-11-30T22:55:06.275333+00:00",
-  "valid_until": "2026-11-30T23:00:06.275333+00:00",
+  "receipt_path": "runs/2026-12-01/46630410350-1-daily/receipt.json",
+  "forecast_path": "runs/2026-12-01/46630410350-1-daily/forecast.json",
+  "forecast_sha256": "2799b1775c186fba73a59fc508dcec8f3c3f19e9269241ae2cdeca0a9da9c696",
+  "generated_at": "2026-12-01T10:49:56.118935+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/46630410350",
+  "captured_at": "2026-12-01T10:49:56.117639+00:00",
+  "valid_until": "2026-12-01T10:54:56.117639+00:00",
   "models": {
     "V6": {
-      "commit": "70f3bfbd3654864f42eb0ef932d085072e1e2673",
+      "commit": "5e84a980c5364978588dc16ea9a6585dc08fd62a",
       "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
       "status": "NOT_RUN",
       "research_only": false
@@ -27,9 +27,9 @@
     }
   },
   "forecast_integrity_verified": true,
-  "receipt_sha256": "0eb4608c8f95f53e582552f4d54d156fd918ef355adf4640121e030bf3e4c26d",
-  "delivery_manifest_path": "runs/2026-12-01/46531611668-1-daily/delivery-manifest.json",
-  "delivery_manifest_sha256": "5d9bb474be177c2edc9e943c1082655ba25959e390ad16e0f2447ceb5aa19a2e",
+  "receipt_sha256": "997ec170b4d0e393219a860096a8816ddd714425f3cedf28b0db231f258c9023",
+  "delivery_manifest_path": "runs/2026-12-01/46630410350-1-daily/delivery-manifest.json",
+  "delivery_manifest_sha256": "7a44273ef936e5fbfebf689ea42b495914e8af77091b07cedee49f43d024c719",
   "request": {
     "command": "RM6",
     "version": "V6",
