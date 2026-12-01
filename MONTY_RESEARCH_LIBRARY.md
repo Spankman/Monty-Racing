@@ -141,3 +141,7 @@ Research outcome: neither frozen engine improved when ranking leaders by the pro
 ### Opposition depth and market agreement · 1 December 2026
 
 Neither alternative improved same-engine win probability ranking in the retained 584-race replay. Agreement reproduced all or nearly all of the archived market picks. [Test, code and uncertainty](operations/audit/DOMINANCE_RANK_EXTENSION_20261201.md).
+
+### Historical form recovery · 1 December 2026
+
+Recovered a checksum-verified CC BY 4.0 September closing-line dataset and measured legacy 55-field coverage. Quarantined conflicting identities, identified 117 candidate market-movement races and validated one retained TAB settlement join. [Report, provenance and reproducible audits](operations/audit/HISTORICAL_FORM_RECOVERY_20261201.md).

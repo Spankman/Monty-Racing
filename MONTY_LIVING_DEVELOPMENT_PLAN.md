@@ -166,3 +166,7 @@ Use frozen probability ordering while the dominance evidence is inconclusive. Re
 ### Opposition depth and market agreement · 1 December 2026
 
 Keep the production ranking. Reserve additional depth and agreement testing for an independent timestamped cohort. [Test, code and uncertainty](operations/audit/DOMINANCE_RANK_EXTENSION_20261201.md).
+
+### Historical form recovery · 1 December 2026
+
+Prioritise dated authoritative field verification and a stable prior-start join for the recovered market cohort. No additional live features are verified. Keep model promotion and exotic ROI pending suitable chronological evidence. [Report, provenance and reproducible audits](operations/audit/HISTORICAL_FORM_RECOVERY_20261201.md).

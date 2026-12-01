@@ -1,0 +1,30 @@
+{
+  "source_rows": 234230,
+  "au_thoroughbred_book_runner_rows": 55420,
+  "conflicting_runner_keys_by_field": {
+    "runner_number": 4,
+    "horse_ref": 0,
+    "meeting_date_aet": 0,
+    "finish_position": 0
+  },
+  "quarantined_races": 3,
+  "usable_book_runner_rows": 55312,
+  "race_ids": 1280,
+  "observed_race_runners": 12398,
+  "date_range": [
+    "2026-09-01",
+    "2026-09-30"
+  ],
+  "distinct_name_based_horse_refs": 8483,
+  "observed_runners_without_finishing_position": 173,
+  "races_with_exactly_one_position_1": 1271,
+  "contiguous_finish_orders_among_observed_runners": 1149,
+  "contiguous_finish_orders_on_or_after_14_september": 643,
+  "book_runner_valid_baseline_pairs_before_t_minus_60": 23961,
+  "races_with_observed_union_covered_by_a_single_pre_freeze_book": 120,
+  "races_with_observed_union_covered_by_a_single_baseline_pair_book": 117,
+  "races_with_baseline_pair_and_unique_winner": 117,
+  "runners_with_three_prior_day_starts_in_release": 18,
+  "runners_with_five_prior_day_starts_in_release": 0,
+  "same_name_references_with_multiple_rows_on_same_day": 14
+}
