@@ -158,6 +158,14 @@ def projection(forecast, request, now=None):
     if request.get('private_daily_ruffies') and not request.get('meeting') and not request.get('race'):
         from operations.ruffies import daily_shortlist
         daily_ruffies['daily_ruffies'] = daily_shortlist(forecast.get('races', []), request['version'], now)
+        from operations.daily_best_bets import annotate, race_key, select
+        eligible = [race for race in forecast.get('races', [])
+                    if request.get('country') in (None, race['country'])]
+        choices = select(dict(forecast, races=eligible), request['version'], now)
+        selected = [dict(race, result=annotate(race['result'], choices[race_key(race)]))
+                    for race in selected if race_key(race) in choices]
+        selected.sort(key=lambda race: (race['meeting'].casefold(), int(race['race'])))
+        daily_ruffies['daily_best_bets'] = list(choices.values())
     return dict(**daily_ruffies, schema=SCHEMA,run_id=forecast['run_id'],date=forecast['date'],view=request['view'],
                 version=request['version'],status=forecast['status'],races=selected,
                 receipt=forecast.get('receipt'),blockers=forecast.get('blockers',[]),
@@ -560,6 +568,9 @@ def ticket(view, *, archived=False, now=None):
     for race in view['races']:
         lines.append(race['meeting']+' R'+str(race['race']))
         result=race['result'];rows=result.get('ordered_selections',[])
+        if result.get('daily_best_bet') and result.get('freshness_at_retrieval') == 'FRESH AT CHECK TIME':
+            from operations.daily_best_bets import label
+            lines.append(label(result['daily_best_bet']))
         if result.get('assessment_engine'):
             lines.append(result['assessment_engine'])
         market=result.get('market_integrity') or race.get('market_integrity')

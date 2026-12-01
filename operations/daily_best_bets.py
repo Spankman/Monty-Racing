@@ -1,0 +1,79 @@
+"""Presentation-only daily best bets from existing frozen model outputs."""
+import math
+
+from monty_single_race_ladder import price_ladder
+from operations.market_integrity import refresh
+
+
+def race_key(race):
+    return race['country'], race['meeting'].casefold(), str(race['race'])
+
+
+def select(forecast, version, now):
+    from monty_operations import freshness
+
+    candidates = {}
+    for race in forecast.get('races', []):
+        if race.get('single_race_assessment') or freshness(race, now) != 'FRESH AT CHECK TIME':
+            continue
+        model = race['models'].get(version, {})
+        market = model.get('market_integrity') or race.get('market_integrity') or {}
+        if (model.get('status') != 'SCORED' or not market.get('complete_price_vector')
+                or not market.get('oldest_quote_at') or not isinstance(market.get('warnings'), list)
+                or set(refresh(market, now)['warnings']) - {'independent_field_unverified'}):
+            continue
+        ranked = model.get('ranked_runners', [])
+        if (len(ranked) < 2 or len(ranked) != race.get('data_completeness', {}).get('active_runners')
+                or len({str(row['number']) for row in ranked}) != len(ranked)
+                or len({row.get('bookmaker') for row in ranked}) != 1
+                or not all(row.get('bookmaker') and type(row.get('odds')) in (int, float)
+                           and type(row.get('probability')) in (int, float) and math.isfinite(row['odds']) and row['odds'] > 1
+                           and math.isfinite(row['probability']) and 0 < row['probability'] <= 1
+                           for row in ranked)
+                or not math.isclose(sum(row['probability'] for row in ranked), 1, abs_tol=1e-6)):
+            continue
+        standard = {str(row['number']) for row in model.get('best_bets', [])}
+        ranked = sorted(ranked, key=lambda row: -row['probability'])
+        primary = next((row for row in ranked if str(row['number']) in standard), ranked[0])
+        ladder = price_ladder([primary] + [row for row in ranked if row is not primary], short_price=4.0)
+        kind = 'WIN' if ladder['bet_type'] == 'BB' else ladder['bet_type']
+        favourite = min(ranked, key=lambda row: row['odds'])
+        candidate = dict(country=race['country'], meeting=race['meeting'], race=str(race['race']),
+                         model_version=version, primary_number=str(primary['number']),
+                         probability=primary['probability'], odds=primary['odds'],
+                         qualification='STANDARD' if str(primary['number']) in standard else 'RELAXED',
+                         assessment_type=kind, selections=ladder['selections'],
+                         market_favourite_number=str(favourite['number']),
+                         market_favourite_odds=favourite['odds'],
+                         market_favourite_probability=favourite.get('market_probability'),
+                         actual_wager=False)
+        key = race_key(race)
+        if key in candidates and candidates[key] != candidate:
+            raise ValueError('Conflicting daily best-bet race')
+        candidates[key] = candidate
+
+    def rank(row):
+        return (-row['probability'], row['country'], row['meeting'].casefold(), int(row['race']))
+
+    ranked = sorted(candidates.values(), key=rank)
+    standards = [row for row in ranked if row['qualification'] == 'STANDARD']
+    relaxed = [row for row in ranked if row['qualification'] == 'RELAXED']
+    selected = sorted(standards + relaxed[:max(0, 3 - len(standards))], key=rank)
+    return {race_key(row): dict(row, daily_rank=i) for i, row in enumerate(selected, 1)}
+
+
+def annotate(result, candidate):
+    result = dict(result, daily_best_bet=candidate,
+                  progression_bet_type=candidate['assessment_type'],
+                  ordered_selections=candidate['selections'])
+    if result.get('diagnostic_assessment'):
+        result['diagnostic_assessment'] = dict(result['diagnostic_assessment'],
+            ordered_selections=candidate['selections'],
+            progression_bet_type=candidate['assessment_type'])
+    return result
+
+
+def label(candidate):
+    tier = 'STANDARD QUALIFIER' if candidate['qualification'] == 'STANDARD' else 'RELAXED PROVISIONAL'
+    engine = 'V7 RESEARCH ONLY' if candidate['model_version'] == 'V7' else 'V6'
+    return f"Daily best-bet rank {candidate['daily_rank']} · {tier} · {engine} · assessment"
