@@ -17,7 +17,7 @@ class PrivateDeliveryTests(unittest.TestCase):
         race = deepcopy(self.f['races'][0])
         race.update(race=str(number), meeting=meeting, price_observed_at=self.now.isoformat(),
                     data_completeness={'active_runners': len(odds)},
-                    market_integrity=dict(warnings=['independent_field_unverified'],
+                    market_integrity=dict(status='QUARANTINED', warnings=['independent_field_unverified'],
                         oldest_quote_at=self.now.isoformat(), complete_price_vector=True,
                         book_percentage=110.0, market_only_numerical_edge=1/1.1-1))
         runners = [dict(number=str(i), horse='Synthetic '+str(i), probability=p, odds=o,
