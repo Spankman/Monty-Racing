@@ -137,3 +137,7 @@ Post-#371 #372 production receipts matched original frozen model probability and
 ### Best-bet dominance replay · 1 December 2026
 
 Research outcome: neither frozen engine improved when ranking leaders by the probability gap on the 584-race replay. All adjusted contrasts included zero. Roughie interaction coverage and matched exotic settlement limitations are recorded. [Research report](operations/audit/DOMINANCE_REPLAY_20261201.md).
+
+### Opposition depth and market agreement · 1 December 2026
+
+Neither alternative improved same-engine win probability ranking in the retained 584-race replay. Agreement reproduced all or nearly all of the archived market picks. [Test, code and uncertainty](operations/audit/DOMINANCE_RANK_EXTENSION_20261201.md).

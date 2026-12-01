@@ -1,0 +1,186 @@
+{
+  "days": 15,
+  "races": 584,
+  "alternatives": {
+    "V6_opposition": {
+      "picks": 45,
+      "wins": 24,
+      "strike_rate": 0.5333333333333333,
+      "proxy_roi": -0.1284666666666667,
+      "mean_unmodified_win_probability": 0.6016107448116951,
+      "leader_brier": 0.2581588594485345,
+      "bsp_at_least_4_count": 0,
+      "comparisons": {
+        "V6_p": {
+          "identical_race_and_runner_picks": 38,
+          "strike_and_proxy_roi_delta": [
+            -0.02222222222222223,
+            -0.017788888888888875
+          ],
+          "familywise_95pct_intervals": [
+            [
+              -0.17777777777777778,
+              0.1111111111111111
+            ],
+            [
+              -0.2857128125,
+              0.24580000000000002
+            ]
+          ]
+        },
+        "market_probability_p": {
+          "identical_race_and_runner_picks": 38,
+          "strike_and_proxy_roi_delta": [
+            -0.02222222222222223,
+            -0.017788888888888875
+          ],
+          "familywise_95pct_intervals": [
+            [
+              -0.17777777777777778,
+              0.1111111111111111
+            ],
+            [
+              -0.28571281249999997,
+              0.24580000000000002
+            ]
+          ]
+        }
+      }
+    },
+    "V6_agreement": {
+      "picks": 45,
+      "wins": 25,
+      "strike_rate": 0.5555555555555556,
+      "proxy_roi": -0.1106777777777778,
+      "mean_unmodified_win_probability": 0.6104069620045449,
+      "leader_brier": 0.25690884642780853,
+      "bsp_at_least_4_count": 0,
+      "comparisons": {
+        "V6_p": {
+          "identical_race_and_runner_picks": 44,
+          "strike_and_proxy_roi_delta": [
+            0.0,
+            -1.4802973661668754e-17
+          ],
+          "familywise_95pct_intervals": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -7.401486830834377e-17,
+              0.0
+            ]
+          ]
+        },
+        "market_probability_p": {
+          "identical_race_and_runner_picks": 45,
+          "strike_and_proxy_roi_delta": [
+            0.0,
+            0.0
+          ],
+          "familywise_95pct_intervals": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ]
+        }
+      }
+    },
+    "V7_opposition": {
+      "picks": 45,
+      "wins": 24,
+      "strike_rate": 0.5333333333333333,
+      "proxy_roi": -0.12572222222222226,
+      "mean_unmodified_win_probability": 0.5705114786298509,
+      "leader_brier": 0.25512658989096315,
+      "bsp_at_least_4_count": 0,
+      "comparisons": {
+        "V7_p": {
+          "identical_race_and_runner_picks": 34,
+          "strike_and_proxy_roi_delta": [
+            -0.02222222222222223,
+            -0.018844444444444428
+          ],
+          "familywise_95pct_intervals": [
+            [
+              -0.17777777777777778,
+              0.1111111111111111
+            ],
+            [
+              -0.2837550868055556,
+              0.24347909722222041
+            ]
+          ]
+        },
+        "market_probability_p": {
+          "identical_race_and_runner_picks": 37,
+          "strike_and_proxy_roi_delta": [
+            -0.02222222222222223,
+            -0.015044444444444431
+          ],
+          "familywise_95pct_intervals": [
+            [
+              -0.17777777777777778,
+              0.1111111111111111
+            ],
+            [
+              -0.2836501909722221,
+              0.24854444444444448
+            ]
+          ]
+        }
+      }
+    },
+    "V7_agreement": {
+      "picks": 45,
+      "wins": 25,
+      "strike_rate": 0.5555555555555556,
+      "proxy_roi": -0.1106777777777778,
+      "mean_unmodified_win_probability": 0.5802522226115917,
+      "leader_brier": 0.25486761727079815,
+      "bsp_at_least_4_count": 0,
+      "comparisons": {
+        "V7_p": {
+          "identical_race_and_runner_picks": 43,
+          "strike_and_proxy_roi_delta": [
+            0.0,
+            -0.003800000000000018
+          ],
+          "familywise_95pct_intervals": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -0.015200000000000073,
+              0.0
+            ]
+          ]
+        },
+        "market_probability_p": {
+          "identical_race_and_runner_picks": 44,
+          "strike_and_proxy_roi_delta": [
+            0.0,
+            0.0
+          ],
+          "familywise_95pct_intervals": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

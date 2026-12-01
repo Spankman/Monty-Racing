@@ -162,3 +162,7 @@ The daily best-bet target is a minimum of three when enough valid candidates exi
 ### Best-bet dominance replay · 1 December 2026
 
 Use frozen probability ordering while the dominance evidence is inconclusive. Require a fresh timestamped cohort for opposition/form interactions, and complete finishing order and product dividends for exotic validation. [Research report](operations/audit/DOMINANCE_REPLAY_20261201.md).
+
+### Opposition depth and market agreement · 1 December 2026
+
+Keep the production ranking. Reserve additional depth and agreement testing for an independent timestamped cohort. [Test, code and uncertainty](operations/audit/DOMINANCE_RANK_EXTENSION_20261201.md).
