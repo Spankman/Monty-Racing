@@ -1,0 +1,59 @@
+{
+  "schema": "monty.operations.v1",
+  "run_id": "46576876482-1-376",
+  "date": "2026-12-01",
+  "status": "COMPLETED_ASSESSMENTS",
+  "forecast_sha256": "11a97a5c44be4510b9b14e5b915d6c7e65e17af342a738769aae5b887b0c0237",
+  "provider_snapshot_sha256": "3bef81ada9a8cd9663bd3b6e4a6687088fcc7e2fb2323ff7f2e76816f97d4329",
+  "provider": "PuntersEdge",
+  "models": {
+    "V6": {
+      "commit": "5e84a980c5364978588dc16ea9a6585dc08fd62a",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "generated_at": "2026-12-01T04:36:36.216379+00:00",
+  "source_mode": "LIVE",
+  "operational_outcome": null,
+  "operational_reason": null,
+  "processing_timings": {
+    "frozen_verification_seconds": 0.0412009010000034,
+    "provider_acquisition_seconds": 4.8348593059999985,
+    "provider_supplied_by_caller": false,
+    "before_report_seconds": 6.165224829000003,
+    "forecast_write_seconds": 8.440270089000002
+  },
+  "delivery_manifest_sha256": "8887ec6bef1f2ecf5e72a2f30222d45cac3ab34c54389790ae5714a3977609fe",
+  "provider_usage": null,
+  "qualifying_forecasts": 0,
+  "model_artifacts_unchanged": true,
+  "evidence": {
+    "schema": "monty.evidence-index.v1",
+    "source": "PuntersEdge",
+    "status": "NOT_CONFIGURED",
+    "complete": false,
+    "raw_http_pages": 0,
+    "errors": [],
+    "encrypted_checkpoints": 0,
+    "checkpoint_errors": []
+  },
+  "private_plaintext_cleanup": "REMOVED"
+}

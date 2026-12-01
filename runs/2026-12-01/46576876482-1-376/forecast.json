@@ -1,0 +1,363 @@
+{
+  "schema": "monty.operations.v1",
+  "date": "2026-12-01",
+  "timezone": "Australia/Brisbane",
+  "run_id": "46576876482-1-376",
+  "generated_at": "2026-12-01T04:36:36.216379+00:00",
+  "receipt": "runs/2026-12-01/46576876482-1-376/receipt.json",
+  "source_mode": "LIVE",
+  "status": "COMPLETED_ASSESSMENTS",
+  "models": {
+    "V6": {
+      "commit": "5e84a980c5364978588dc16ea9a6585dc08fd62a",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "blockers": [
+    "Betting approval DATA BLOCKED: no independent field/conditions attestation, compatible as-of history or validated prospective approval evaluator",
+    "V7 remains research only"
+  ],
+  "provider": "PuntersEdge",
+  "coverage": {
+    "provider_inventory": {
+      "pages_fetched": null,
+      "meetings": [
+        {
+          "meeting": "Taree",
+          "country": "AU",
+          "races": 1
+        }
+      ],
+      "outside_au_nz_meetings": 0,
+      "provider_condition_observations": 1,
+      "runner_field_availability": {
+        "jockey": 9,
+        "trainer": 9,
+        "weight": 9
+      },
+      "priced_active_runners": 9,
+      "named_selected_price_runners": 9,
+      "unknown_scratching_statuses": 0,
+      "historical_feature_compatibility_verified": false,
+      "limitation": "Presence counts only; form strings, BSP and aggregates are not original V6 residual features"
+    },
+    "provider_meetings": 1,
+    "provider_races": 1,
+    "accepted_races": 1,
+    "scored_both": 1,
+    "independently_verified": 0,
+    "complete_au_nz_coverage_verified": false,
+    "provider_skips": [],
+    "jurisdictions_observed": [
+      "AU"
+    ],
+    "limitation": "Provider-only AU/NZ card; independent TAB meeting completeness unavailable"
+  },
+  "provider_acquisition_diagnostics": {
+    "board_scope": "AU rolling board; discovery horizon24h; independent TAB national completeness unverified",
+    "board_races": 22,
+    "board_at_limit": false,
+    "discovered_races": [
+      {
+        "race_id": "df2310ff-0593-4eb0-86f4-397f16e92a0c",
+        "meeting": "Taree",
+        "race": 4
+      },
+      {
+        "race_id": "9ab7d37f-4a90-4937-9433-63a27a146f75",
+        "meeting": "Mackay",
+        "race": 3
+      },
+      {
+        "race_id": "921517d0-9abb-4939-8e26-f9a6ea84ff6f",
+        "meeting": "Bendigo",
+        "race": 6
+      },
+      {
+        "race_id": "f9f775e3-3458-4728-af20-7758b305a26f",
+        "meeting": "Narromine",
+        "race": 5
+      },
+      {
+        "race_id": "c7283585-c204-458c-8b22-fb2a4032daa4",
+        "meeting": "Taree",
+        "race": 5
+      },
+      {
+        "race_id": "74d0da7d-7054-4cc5-9ffc-3abb6a5a8e5c",
+        "meeting": "Mackay",
+        "race": 4
+      },
+      {
+        "race_id": "1bcbfa52-f1f2-4b1a-a697-41e404a4ddab",
+        "meeting": "Bendigo",
+        "race": 7
+      },
+      {
+        "race_id": "1ed4c5b6-286f-410c-b88f-bec9c6086570",
+        "meeting": "Narromine",
+        "race": 6
+      },
+      {
+        "race_id": "69184753-5cd0-4b93-b280-2fc6ddf38e91",
+        "meeting": "Taree",
+        "race": 6
+      },
+      {
+        "race_id": "2148e62e-d64f-417f-a787-d90a698ba37c",
+        "meeting": "Bendigo",
+        "race": 8
+      },
+      {
+        "race_id": "c351df2f-dfc2-4e6d-ab3f-0e1653c045a9",
+        "meeting": "Mackay",
+        "race": 5
+      },
+      {
+        "race_id": "c150a449-4bd0-4399-b7bf-fa043debcf13",
+        "meeting": "Narromine",
+        "race": 7
+      },
+      {
+        "race_id": "00d59ead-923d-4e16-a2a8-ae316f3ee9af",
+        "meeting": "Taree",
+        "race": 7
+      },
+      {
+        "race_id": "17d44168-78e0-4159-9810-7cf0cf345192",
+        "meeting": "Mackay",
+        "race": 6
+      },
+      {
+        "race_id": "6f188878-4a57-43b8-83d3-68cbbc1c719e",
+        "meeting": "Narromine",
+        "race": 8
+      },
+      {
+        "race_id": "c6d9527e-7e33-415f-aff0-327859c2ef08",
+        "meeting": "Mackay",
+        "race": 7
+      }
+    ],
+    "dated_meeting_count": 4,
+    "dated_race_count": 30,
+    "dated_priced_count": 15,
+    "dated_acceptances_error": null,
+    "tab_clock_counts": {
+      "live/cached/fresh": 15
+    },
+    "duplicate_board_races": 0,
+    "discovery_error": null,
+    "omissions": [
+      {
+        "race_id": "9ab7d37f-4a90-4937-9433-63a27a146f75",
+        "meeting": "Mackay",
+        "race": 3,
+        "reason": "Price board and acceptance runner identities disagree"
+      },
+      {
+        "race_id": "d5442e77-a4d1-4fde-9947-e69f35910b66",
+        "meeting": "Warwick Farm",
+        "race": 1,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "a70b9dce-7773-4c38-b7ba-bc12ac5e6d74",
+        "meeting": "Warwick Farm",
+        "race": 2,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "ceeaf4ba-c547-4053-9b6a-7dc238cca19d",
+        "meeting": "Sandown",
+        "race": 1,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "5fabc6bb-a95d-41bc-b709-fc24ee813ef2",
+        "meeting": "Ipswich",
+        "race": 1,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "f6e6b2eb-292b-41f5-a270-546854a09929",
+        "meeting": "Balaklava",
+        "race": 1,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "3936d046-9378-4771-8768-54249fdf8ac0",
+        "meeting": "Warwick Farm",
+        "race": 3,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "2033fe46-149e-4e30-8b33-97b016637b6c",
+        "meeting": "Bendigo",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "0341fdac-6a9f-4bae-b145-e0ef881bdd1d",
+        "meeting": "Bendigo",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "2033df00-beca-46ba-8168-2d8be9722754",
+        "meeting": "Bendigo",
+        "race": 3,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "e23f242f-9ebf-4fed-b6b8-67d6bb2ed28c",
+        "meeting": "Bendigo",
+        "race": 4,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "6b164256-02d8-4e71-aad3-f72be7b9eca0",
+        "meeting": "Bendigo",
+        "race": 5,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "3727d05e-639b-4a4a-9e65-2e4f77ce3baf",
+        "meeting": "Mackay",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "5d65a211-6cfd-41b2-afec-094f814918f7",
+        "meeting": "Mackay",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "7a66452d-d97d-44ff-abda-8ea983347d4a",
+        "meeting": "Narromine",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "fc66056c-1d3e-45f4-89ec-a4f75a19bb33",
+        "meeting": "Narromine",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "85107f1d-d4bc-494c-928c-b02319cd0a0f",
+        "meeting": "Narromine",
+        "race": 3,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "22b9dec7-364d-43ad-a63b-7398fc55f7ac",
+        "meeting": "Narromine",
+        "race": 4,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "f159f13f-b6d1-4321-b5f1-01273c2a552e",
+        "meeting": "Taree",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "51b83051-af64-46ec-a620-670b1cdbc87b",
+        "meeting": "Taree",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "9309bf2e-744b-4c3d-9af1-2e00247d2103",
+        "meeting": "Taree",
+        "race": 3,
+        "reason": "Dated acceptance absent from priced rolling board"
+      }
+    ],
+    "complete_national_coverage_verified": false,
+    "usage_summary": {
+      "attempts": 4,
+      "measured_credits": 7,
+      "unknown_cost_attempts": 1,
+      "total_credits": null,
+      "remaining_balance_is_not_monty_usage": true
+    }
+  },
+  "captured_at": "2026-12-01T04:36:35.173139+00:00",
+  "valid_until": "2026-12-01T04:41:35.173139+00:00",
+  "provider_snapshot_sha256": "3bef81ada9a8cd9663bd3b6e4a6687088fcc7e2fb2323ff7f2e76816f97d4329",
+  "qualifying_forecasts": 0,
+  "races": [],
+  "evidence": {
+    "schema": "monty.evidence-index.v1",
+    "source": "PuntersEdge",
+    "status": "NOT_CONFIGURED",
+    "complete": false,
+    "raw_http_pages": 0,
+    "errors": [],
+    "encrypted_checkpoints": 0,
+    "checkpoint_errors": []
+  },
+  "private_assessment_count": 1,
+  "delivery_visibility": "PRIVATE_RESULTS_AVAILABLE",
+  "privacy_notice": "Owner-private detailed forecasts available in the authenticated private repository; public price display remains disabled.",
+  "private_delivery": {
+    "race_validity": [
+      {
+        "meeting": "Taree",
+        "race": "4",
+        "country": "AU",
+        "captured_at": "2026-12-01T04:36:35.173139+00:00",
+        "price_observed_at": "2026-12-01T04:36:23.822351+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-01T04:39:00+00:00"
+      }
+    ],
+    "schema": "monty.private-result-index.v1",
+    "repository": "Spankman/Monty-Private-Archive",
+    "ref": "monty-operational-private-results",
+    "run_id": "46576876482-1-376",
+    "date": "2026-12-01",
+    "status": "COMPLETED_ASSESSMENTS",
+    "provider": "PuntersEdge",
+    "captured_at": "2026-12-01T04:36:35.173139+00:00",
+    "valid_until": "2026-12-01T04:41:35.173139+00:00",
+    "forecast_path": "runs/2026-12-01/46576876482-1-376/forecast.json",
+    "forecast_sha256": "133b4ae1a08dbfc30c686467f33d32ee7b9b4b387614293299c7486a8b60745e",
+    "receipt_path": "runs/2026-12-01/46576876482-1-376/receipt.json",
+    "receipt_sha256": "2d647d896b6af84c3845dd74e0856da01e2f80ee3912c0b7d4972b45561fd767",
+    "tickets": {
+      "v6-official.txt": "runs/2026-12-01/46576876482-1-376/v6-official.txt",
+      "v6-provisional.txt": "runs/2026-12-01/46576876482-1-376/v6-provisional.txt",
+      "v7-shadow.txt": "runs/2026-12-01/46576876482-1-376/v7-shadow.txt",
+      "v7-provisional.txt": "runs/2026-12-01/46576876482-1-376/v7-provisional.txt",
+      "combined-assessments.txt": "runs/2026-12-01/46576876482-1-376/combined-assessments.txt",
+      "combined-assessments.html": "runs/2026-12-01/46576876482-1-376/combined-assessments.html",
+      "combined-qualified.txt": "runs/2026-12-01/46576876482-1-376/combined-qualified.txt"
+    },
+    "commit": "d76fb84e8fbd2b76391dcbb8a16a10569032b92d"
+  }
+}
