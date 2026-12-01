@@ -170,3 +170,7 @@ Keep the production ranking. Reserve additional depth and agreement testing for 
 ### Historical form recovery · 1 December 2026
 
 Prioritise dated authoritative field verification and a stable prior-start join for the recovered market cohort. No additional live features are verified. Keep model promotion and exotic ROI pending suitable chronological evidence. [Report, provenance and reproducible audits](operations/audit/HISTORICAL_FORM_RECOVERY_20261201.md).
+
+### Historical data expansion · 1 December 2026
+
+Validate the 84 candidate markets and extend exchange-only history using the existing Betfair pins; leave 12-month named-book history, genuine form and exotic ROI pending permissions and independent settlement coverage. Do not purchase or deploy. [Source and reproducible report](operations/audit/HISTORICAL_EXPANSION_20261201.md).

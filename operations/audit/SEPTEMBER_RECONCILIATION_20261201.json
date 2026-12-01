@@ -1,0 +1,52 @@
+{
+  "excluded_cross_book_identity_races": 3,
+  "betfair_exact_duplicate_rows_removed": 0,
+  "betfair_duplicate_selection_markets_quarantined": 3,
+  "betfair_au_thoroughbred_runners": 12292,
+  "betfair_au_thoroughbred_win_markets": 1275,
+  "matched_rows": 8600,
+  "reconciliation_counts": {
+    "exact_field_joins": 1164,
+    "matched_fields_winners_and_schedule": 906,
+    "matched_pre_freeze_market_candidates": 84,
+    "complete_exchange_quote_with_unique_favourite": 898,
+    "scheduled_start_difference_over_5m": 257,
+    "absent_exact_venue_date_race": 21,
+    "field_or_runner_mismatch": 95,
+    "missing_tied_or_conflicting_winners": 1
+  },
+  "candidate_prior_day_features": {
+    "has_prior_matched_day": 304,
+    "has_last_three_matched": 0,
+    "has_last_five_matched": 0,
+    "previous_distance_known": 304,
+    "last_start_favourite_known": 297,
+    "beaten_last_start_favourite": 20
+  },
+  "matched_races_on_22_to_29_september": 252,
+  "maximum_schedule_gap_before_quarantine_seconds": 7380.0,
+  "doomben_settlement_fixtures": {
+    "1": {
+      "field_size": 9,
+      "top_four": [
+        1,
+        6,
+        8,
+        4
+      ],
+      "full_order": true,
+      "matching_tabtouch_top_four": true
+    },
+    "2": {
+      "field_size": 6,
+      "top_four": [
+        3,
+        6,
+        1,
+        5
+      ],
+      "full_order": true,
+      "matching_tabtouch_top_four": true
+    }
+  }
+}

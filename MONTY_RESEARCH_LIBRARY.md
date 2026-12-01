@@ -145,3 +145,7 @@ Neither alternative improved same-engine win probability ranking in the retained
 ### Historical form recovery · 1 December 2026
 
 Recovered a checksum-verified CC BY 4.0 September closing-line dataset and measured legacy 55-field coverage. Quarantined conflicting identities, identified 117 candidate market-movement races and validated one retained TAB settlement join. [Report, provenance and reproducible audits](operations/audit/HISTORICAL_FORM_RECOVERY_20261201.md).
+
+### Historical data expansion · 1 December 2026
+
+Official public catalogue confirms one free PuntersEdge month. September exchange reconciliation admitted 906 historical matches with 84 timestamp-screened candidate markets, sparse prior-day features and two additional exotic settlement fixtures. [Source and reproducible report](operations/audit/HISTORICAL_EXPANSION_20261201.md).
