@@ -144,6 +144,23 @@ def stage_prior_start_features(history, current, day, *, decision_at):
     mapped = rows[['WIN_MARKET_ID', 'SELECTION_ID']].copy()
     for feature in RECENCY_DISTANCE_FEATURES:
         mapped[feature] = matrix[:, names.index(feature)]
+    # The caller supplies a decision-time official last-start date only after
+    # resolving the horse identity. Until a discrepancy is reconciled against
+    # frozen retained eligibility, an older archive row is unsafe as a proxy.
+    if 'official_last_start_date' in current:
+        supplied = current.loc[current['official_last_start_date'].notna(),
+                               ['WIN_MARKET_ID', 'SELECTION_ID', 'official_last_start_date']].copy()
+        supplied[['WIN_MARKET_ID', 'SELECTION_ID']] = supplied[['WIN_MARKET_ID', 'SELECTION_ID']].astype(str)
+        dates = pd.to_datetime(supplied['official_last_start_date'], format='%Y-%m-%d', errors='coerce')
+        if dates.isna().any() or dates.ge(pd.Timestamp(day)).any():
+            raise ValueError('Official last-start evidence requires a valid earlier date')
+        official = dates.dt.strftime('%Y-%m-%d')
+        retained = history.assign(SELECTION_ID=history['SELECTION_ID'].astype(str))
+        latest = retained.groupby('SELECTION_ID')['date'].max()
+        matches = supplied['SELECTION_ID'].map(latest).eq(official)
+        conflicts = pd.MultiIndex.from_frame(supplied.loc[~matches, ['WIN_MARKET_ID', 'SELECTION_ID']])
+        mapped.loc[pd.MultiIndex.from_frame(mapped[['WIN_MARKET_ID', 'SELECTION_ID']]).isin(conflicts),
+                   list(RECENCY_DISTANCE_FEATURES)] = np.nan
     mapped['populated_prior_start_inputs'] = mapped[list(RECENCY_DISTANCE_FEATURES)].notna().sum(axis=1)
     coverage = mapped.groupby('WIN_MARKET_ID')['populated_prior_start_inputs'].agg(
         runners='size', populated_inputs='sum', minimum_per_runner='min', maximum_per_runner='max')

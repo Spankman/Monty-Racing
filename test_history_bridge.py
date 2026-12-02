@@ -38,6 +38,24 @@ class HistoryBridgeTests(unittest.TestCase):
         self.assertEqual(coverage.iloc[0]['populated_inputs'], 6)
         self.assertEqual(coverage.iloc[0]['minimum_per_runner'], 0)
 
+    def test_official_intervening_start_quarantines_only_affected_runner(self):
+        from history_bridge import stage_prior_start_features
+
+        rows = self.fixture()
+        history = rows.iloc[:2].assign(date='2025-11-25', DISTANCE=1250,
+                                       scheduled_start='2025-11-25T04:00:00Z',
+                                       available_at='2025-11-25T05:00:00Z')
+        current = rows.iloc[2:].assign(date='2026-02-16', DISTANCE=950,
+                                       scheduled_start='2026-02-16T05:00:00Z',
+                                       available_at='2026-02-16T03:00:00Z',
+                                       official_last_start_date=['2026-01-17', '2025-11-25'])
+        result, coverage = stage_prior_start_features(
+            history, current, '2026-02-16', decision_at='2026-02-16T04:00:00Z')
+        by_horse = result.set_index('SELECTION_ID')
+        self.assertEqual(by_horse.at['1', 'populated_prior_start_inputs'], 0)
+        self.assertEqual(by_horse.at['2', 'populated_prior_start_inputs'], 6)
+        self.assertEqual(coverage.iloc[0]['populated_inputs'], 6)
+
     def test_staging_rejects_late_and_naive_availability(self):
         from history_bridge import stage_prior_start_features
 

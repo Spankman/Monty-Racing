@@ -199,3 +199,8 @@ The staging bridge now rejects result-bearing history dated at or before its sch
 ### Seven staged form inputs · 2 December 2026
 
 Keep 13/43 verified live until the seven staged inputs pass. Start with the explicit benchmark and dated prior-start evidence from an already-budgeted capture. [Acceptance criteria and comparisons](operations/audit/SEVEN_FORM_INPUTS_ASOF_20261202.md).
+
+
+### Official prior-start integration checkpoint · 2 December
+
+The existing staged bridge quarantines all six prior-start features for a runner when a decision-time official last-start date disagrees with the retained series. The Tipped Off regression leaves six inputs missing for the affected runner and preserves six for the matched runner. Fourteen targeted tests passed. [Official-form handover](operations/audit/OFFICIAL_PRIOR_START_SAMPLE_20261202.md). Historical benchmark corroboration is recorded there. Keep 13/43 live until a retained decision-time capture supports identity and publication gates. Coordinate through #260 and #355.
