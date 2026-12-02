@@ -165,3 +165,7 @@ Verified the owner-private restore of all 16 Betfair files, the PE open archive 
 ### Horse identity and provider trial reconciliation · 2 December 2026
 
 Archive identity audit found 74,687 folded names mapping to multiple exchange IDs. A strict quarantine leaves 120 three-start and 42 five-start target rows, without changing live coverage. [Verified results and Cody handover](operations/audit/FEATURE_RECOVERY_AND_TRIAL_FINAL_20261202.md).
+
+### Seven staged form inputs · 2 December 2026
+
+Earlier-day exchange audit found 458,820 runner rows where the previous same-ID record predates a different-ID same-name record. The 124,480 unique prior-day agreements are coverage candidates only. [Reproduction and per-feature evidence](operations/audit/SEVEN_FORM_INPUTS_ASOF_20261202.md).
