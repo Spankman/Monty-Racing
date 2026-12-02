@@ -99,7 +99,9 @@ def result_body(request, forecast, receipt, index):
         expiry = private.get('png_valid_until')
         if png and expiry and private.get('commit') and utcnow() < timestamp(expiry):
             url = 'https://github.com/'+private['repository']+'/raw/'+private['commit']+'/'+png
-            lines.append(f'[Download private Monty Smart Betting Ticket PNG]({url}) · expires {expiry}.')
+            text = private['tickets']['combined-assessments.txt']
+            text_url = 'https://github.com/'+private['repository']+'/raw/'+private['commit']+'/'+text
+            lines.append(f'[Download private Monty Racing Smart Tipping Slip PNG]({url}) · [Copyable text]({text_url}) · expires {expiry}.')
     if index.get('forecast_path'):
         lines += ['', links(index)]
     else:
