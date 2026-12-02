@@ -1,0 +1,534 @@
+{
+  "schema": "monty.operations.v1",
+  "date": "2026-12-03",
+  "timezone": "Australia/Brisbane",
+  "run_id": "46992484363-1-409",
+  "generated_at": "2026-12-02T23:13:36.189539+00:00",
+  "receipt": "runs/2026-12-03/46992484363-1-409/receipt.json",
+  "source_mode": "LIVE",
+  "status": "DATA_BLOCKED",
+  "models": {
+    "V6": {
+      "commit": "26b94450b0487310774cef554fd225afa2dd1d14",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "NOT_RUN",
+      "research_only": false
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "NOT_RUN",
+      "research_only": true
+    }
+  },
+  "blockers": [
+    "snapshot_validation: IncompleteFields"
+  ],
+  "provider": "PuntersEdge",
+  "coverage": {},
+  "provider_acquisition_diagnostics": {
+    "board_scope": "AU rolling board; discovery horizon24h; independent TAB national completeness unverified",
+    "board_races": 36,
+    "board_at_limit": false,
+    "discovered_races": [
+      {
+        "race_id": "1b7f4ddb-8164-426f-97f7-c9e27e127970",
+        "meeting": "Gosford",
+        "race": 1,
+        "scheduled_start": "2026-12-03T02:15:00Z"
+      },
+      {
+        "race_id": "926f2204-2de4-47e9-96ad-e0c76032ccb4",
+        "meeting": "Coffs Harbour",
+        "race": 1,
+        "scheduled_start": "2026-12-03T02:35:00Z"
+      },
+      {
+        "race_id": "a62bad34-88ea-445d-b225-d716f9670466",
+        "meeting": "Gosford",
+        "race": 2,
+        "scheduled_start": "2026-12-03T02:50:00Z"
+      },
+      {
+        "race_id": "d52fc1d5-b10e-4bbf-aebb-0bb0c1fb1bfd",
+        "meeting": "Coffs Harbour",
+        "race": 2,
+        "scheduled_start": "2026-12-03T03:10:00Z"
+      },
+      {
+        "race_id": "959fbac6-f917-46bc-a185-54824d7a2220",
+        "meeting": "Gosford",
+        "race": 3,
+        "scheduled_start": "2026-12-03T03:25:00Z"
+      },
+      {
+        "race_id": "ec7d841a-d1a3-4986-8f8a-594c0afaf472",
+        "meeting": "Coffs Harbour",
+        "race": 3,
+        "scheduled_start": "2026-12-03T03:45:00Z"
+      },
+      {
+        "race_id": "b7f1dce1-6071-4ef6-8d35-7bfe560f1495",
+        "meeting": "Gosford",
+        "race": 4,
+        "scheduled_start": "2026-12-03T04:00:00Z"
+      },
+      {
+        "race_id": "816dec7d-9d9d-47e0-be56-97b3e82c0047",
+        "meeting": "Townsville",
+        "race": 1,
+        "scheduled_start": "2026-12-03T04:07:00Z"
+      },
+      {
+        "race_id": "61c7c0e2-84fd-4102-8e54-b3f34df66c09",
+        "meeting": "Coffs Harbour",
+        "race": 4,
+        "scheduled_start": "2026-12-03T04:20:00Z"
+      },
+      {
+        "race_id": "12fcb17a-ffb7-4a63-bd58-6f7b41cd6246",
+        "meeting": "Geelong",
+        "race": 1,
+        "scheduled_start": "2026-12-03T04:25:00Z"
+      },
+      {
+        "race_id": "1ca25ed5-e479-41b0-86fe-27df2e1d2ed9",
+        "meeting": "Gosford",
+        "race": 5,
+        "scheduled_start": "2026-12-03T04:35:00Z"
+      },
+      {
+        "race_id": "2e6c1821-1fdc-4676-b21c-e3a0a0a38df2",
+        "meeting": "Townsville",
+        "race": 2,
+        "scheduled_start": "2026-12-03T04:42:00Z"
+      },
+      {
+        "race_id": "936ae14c-02ae-4edf-8ac8-d923918db33d",
+        "meeting": "Coffs Harbour",
+        "race": 5,
+        "scheduled_start": "2026-12-03T04:55:00Z"
+      },
+      {
+        "race_id": "ac9da3f5-74ed-4755-b3c6-a098503d1905",
+        "meeting": "Geelong",
+        "race": 2,
+        "scheduled_start": "2026-12-03T05:00:00Z"
+      },
+      {
+        "race_id": "3b77f391-932e-47b6-bc20-50badc9bffd0",
+        "meeting": "Gosford",
+        "race": 6,
+        "scheduled_start": "2026-12-03T05:10:00Z"
+      },
+      {
+        "race_id": "eab945ea-f353-4c6a-ae07-430084b48bd0",
+        "meeting": "Townsville",
+        "race": 3,
+        "scheduled_start": "2026-12-03T05:17:00Z"
+      },
+      {
+        "race_id": "b25b4153-697f-45ff-a027-168f987c7d1d",
+        "meeting": "Geelong",
+        "race": 3,
+        "scheduled_start": "2026-12-03T05:30:00Z"
+      },
+      {
+        "race_id": "360b8521-7e7e-4f41-9e4a-661e172461cd",
+        "meeting": "Coffs Harbour",
+        "race": 6,
+        "scheduled_start": "2026-12-03T05:35:00Z"
+      },
+      {
+        "race_id": "b1d9523b-0965-4536-8e12-007aa19daafd",
+        "meeting": "Albany",
+        "race": 1,
+        "scheduled_start": "2026-12-03T05:42:00Z"
+      },
+      {
+        "race_id": "241524aa-ccd1-495a-811a-9813682d6b32",
+        "meeting": "Gosford",
+        "race": 7,
+        "scheduled_start": "2026-12-03T05:50:00Z"
+      },
+      {
+        "race_id": "fbcc85b6-48f5-42da-baa8-7aa8143b2874",
+        "meeting": "Townsville",
+        "race": 4,
+        "scheduled_start": "2026-12-03T05:57:00Z"
+      },
+      {
+        "race_id": "a9ce39ed-7399-4563-a0dd-911c3cddf3a1",
+        "meeting": "Geelong",
+        "race": 4,
+        "scheduled_start": "2026-12-03T06:00:00Z"
+      },
+      {
+        "race_id": "c7fb2de6-384f-44b8-b14e-d95bfb561e06",
+        "meeting": "Coffs Harbour",
+        "race": 7,
+        "scheduled_start": "2026-12-03T06:10:00Z"
+      },
+      {
+        "race_id": "fa40fd31-82b6-4d6e-9cc3-f7cf04db2f19",
+        "meeting": "Albany",
+        "race": 2,
+        "scheduled_start": "2026-12-03T06:17:00Z"
+      },
+      {
+        "race_id": "df1e0b9a-31f1-42fb-a140-3f986d54851e",
+        "meeting": "Geelong",
+        "race": 5,
+        "scheduled_start": "2026-12-03T06:30:00Z"
+      },
+      {
+        "race_id": "e87995ea-ccbe-48ae-a64d-5c010023c89f",
+        "meeting": "Townsville",
+        "race": 5,
+        "scheduled_start": "2026-12-03T06:37:00Z"
+      },
+      {
+        "race_id": "d7b9d1c4-cb39-4467-b314-97be36951c5d",
+        "meeting": "Albany",
+        "race": 3,
+        "scheduled_start": "2026-12-03T06:54:00Z"
+      },
+      {
+        "race_id": "53f71212-fa0f-476c-88b2-32cc1910fd9f",
+        "meeting": "Geelong",
+        "race": 6,
+        "scheduled_start": "2026-12-03T07:00:00Z"
+      },
+      {
+        "race_id": "3731a8e8-5295-4d83-8725-515a28f82b6e",
+        "meeting": "Townsville",
+        "race": 6,
+        "scheduled_start": "2026-12-03T07:10:00Z"
+      },
+      {
+        "race_id": "2c81fcbd-cf82-4f58-be5a-5f7491799cbd",
+        "meeting": "Geelong",
+        "race": 7,
+        "scheduled_start": "2026-12-03T07:30:00Z"
+      },
+      {
+        "race_id": "71883e55-e952-471e-80c6-131a22b3b40b",
+        "meeting": "Albany",
+        "race": 4,
+        "scheduled_start": "2026-12-03T07:34:00Z"
+      },
+      {
+        "race_id": "57b48e1c-ee6d-4194-9ea9-0a93d46a946c",
+        "meeting": "Townsville",
+        "race": 7,
+        "scheduled_start": "2026-12-03T07:45:00Z"
+      },
+      {
+        "race_id": "fd43a9a4-41fc-473e-803c-144da8c6732f",
+        "meeting": "Geelong",
+        "race": 8,
+        "scheduled_start": "2026-12-03T08:00:00Z"
+      },
+      {
+        "race_id": "49544ed7-1f84-4ef1-be16-4f11c5bf8217",
+        "meeting": "Albany",
+        "race": 5,
+        "scheduled_start": "2026-12-03T08:13:00Z"
+      },
+      {
+        "race_id": "2afcc853-d88f-4e15-a6d9-10432979ff7a",
+        "meeting": "Albany",
+        "race": 6,
+        "scheduled_start": "2026-12-03T08:52:00Z"
+      },
+      {
+        "race_id": "7cfff01f-081a-4f4f-bab1-069215295006",
+        "meeting": "Albany",
+        "race": 7,
+        "scheduled_start": "2026-12-03T09:28:00Z"
+      }
+    ],
+    "dated_meeting_count": 5,
+    "dated_race_count": 36,
+    "dated_priced_count": 0,
+    "dated_acceptances_error": null,
+    "tab_clock_counts": {
+      "card/cached/expired": 30
+    },
+    "duplicate_board_races": 0,
+    "discovery_error": null,
+    "omissions": [
+      {
+        "race_id": "1b7f4ddb-8164-426f-97f7-c9e27e127970",
+        "meeting": "Gosford",
+        "race": 1,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "926f2204-2de4-47e9-96ad-e0c76032ccb4",
+        "meeting": "Coffs Harbour",
+        "race": 1,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "a62bad34-88ea-445d-b225-d716f9670466",
+        "meeting": "Gosford",
+        "race": 2,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "d52fc1d5-b10e-4bbf-aebb-0bb0c1fb1bfd",
+        "meeting": "Coffs Harbour",
+        "race": 2,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "959fbac6-f917-46bc-a185-54824d7a2220",
+        "meeting": "Gosford",
+        "race": 3,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "ec7d841a-d1a3-4986-8f8a-594c0afaf472",
+        "meeting": "Coffs Harbour",
+        "race": 3,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "b7f1dce1-6071-4ef6-8d35-7bfe560f1495",
+        "meeting": "Gosford",
+        "race": 4,
+        "reason": "Price board and acceptance runner identities disagree"
+      },
+      {
+        "race_id": "816dec7d-9d9d-47e0-be56-97b3e82c0047",
+        "meeting": "Townsville",
+        "race": 1,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "61c7c0e2-84fd-4102-8e54-b3f34df66c09",
+        "meeting": "Coffs Harbour",
+        "race": 4,
+        "reason": "Price board and acceptance runner identities disagree"
+      },
+      {
+        "race_id": "12fcb17a-ffb7-4a63-bd58-6f7b41cd6246",
+        "meeting": "Geelong",
+        "race": 1,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "1ca25ed5-e479-41b0-86fe-27df2e1d2ed9",
+        "meeting": "Gosford",
+        "race": 5,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "2e6c1821-1fdc-4676-b21c-e3a0a0a38df2",
+        "meeting": "Townsville",
+        "race": 2,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "936ae14c-02ae-4edf-8ac8-d923918db33d",
+        "meeting": "Coffs Harbour",
+        "race": 5,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "ac9da3f5-74ed-4755-b3c6-a098503d1905",
+        "meeting": "Geelong",
+        "race": 2,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "3b77f391-932e-47b6-bc20-50badc9bffd0",
+        "meeting": "Gosford",
+        "race": 6,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "eab945ea-f353-4c6a-ae07-430084b48bd0",
+        "meeting": "Townsville",
+        "race": 3,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "b25b4153-697f-45ff-a027-168f987c7d1d",
+        "meeting": "Geelong",
+        "race": 3,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "360b8521-7e7e-4f41-9e4a-661e172461cd",
+        "meeting": "Coffs Harbour",
+        "race": 6,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "b1d9523b-0965-4536-8e12-007aa19daafd",
+        "meeting": "Albany",
+        "race": 1,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "241524aa-ccd1-495a-811a-9813682d6b32",
+        "meeting": "Gosford",
+        "race": 7,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "fbcc85b6-48f5-42da-baa8-7aa8143b2874",
+        "meeting": "Townsville",
+        "race": 4,
+        "reason": "Price board and acceptance runner identities disagree"
+      },
+      {
+        "race_id": "a9ce39ed-7399-4563-a0dd-911c3cddf3a1",
+        "meeting": "Geelong",
+        "race": 4,
+        "reason": "Price board and acceptance runner identities disagree"
+      },
+      {
+        "race_id": "c7fb2de6-384f-44b8-b14e-d95bfb561e06",
+        "meeting": "Coffs Harbour",
+        "race": 7,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "fa40fd31-82b6-4d6e-9cc3-f7cf04db2f19",
+        "meeting": "Albany",
+        "race": 2,
+        "reason": "Price board and acceptance runner identities disagree"
+      },
+      {
+        "race_id": "df1e0b9a-31f1-42fb-a140-3f986d54851e",
+        "meeting": "Geelong",
+        "race": 5,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "e87995ea-ccbe-48ae-a64d-5c010023c89f",
+        "meeting": "Townsville",
+        "race": 5,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "d7b9d1c4-cb39-4467-b314-97be36951c5d",
+        "meeting": "Albany",
+        "race": 3,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "53f71212-fa0f-476c-88b2-32cc1910fd9f",
+        "meeting": "Geelong",
+        "race": 6,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "3731a8e8-5295-4d83-8725-515a28f82b6e",
+        "meeting": "Townsville",
+        "race": 6,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "2c81fcbd-cf82-4f58-be5a-5f7491799cbd",
+        "meeting": "Geelong",
+        "race": 7,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "71883e55-e952-471e-80c6-131a22b3b40b",
+        "meeting": "Albany",
+        "race": 4,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "57b48e1c-ee6d-4194-9ea9-0a93d46a946c",
+        "meeting": "Townsville",
+        "race": 7,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "fd43a9a4-41fc-473e-803c-144da8c6732f",
+        "meeting": "Geelong",
+        "race": 8,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "49544ed7-1f84-4ef1-be16-4f11c5bf8217",
+        "meeting": "Albany",
+        "race": 5,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "2afcc853-d88f-4e15-a6d9-10432979ff7a",
+        "meeting": "Albany",
+        "race": 6,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "7cfff01f-081a-4f4f-bab1-069215295006",
+        "meeting": "Albany",
+        "race": 7,
+        "reason": "Price board and acceptance runner identities disagree"
+      }
+    ],
+    "complete_national_coverage_verified": false,
+    "usage_summary": {
+      "attempts": 4,
+      "measured_credits": 7,
+      "unknown_cost_attempts": 1,
+      "total_credits": null,
+      "remaining_balance_is_not_monty_usage": true
+    }
+  },
+  "captured_at": "2026-12-02T23:13:36.184504+00:00",
+  "valid_until": "2026-12-02T23:18:36.184504+00:00",
+  "provider_snapshot_sha256": "d7c62afaf9705994722719c7bb18af8b08cc1a6a41a6a7bf6453e688c1ffd6c9",
+  "operational_outcome": "DATA BLOCKED",
+  "qualifying_forecasts": 0,
+  "races": [],
+  "evidence": {
+    "schema": "monty.evidence-index.v1",
+    "source": "PuntersEdge",
+    "status": "NOT_CONFIGURED",
+    "complete": false,
+    "raw_http_pages": 0,
+    "errors": [],
+    "encrypted_checkpoints": 0,
+    "checkpoint_errors": []
+  },
+  "private_assessment_count": 0,
+  "delivery_visibility": "PRIVATE_RESULTS_AVAILABLE",
+  "privacy_notice": "Owner-private detailed forecasts available in the authenticated private repository; public price display remains disabled.",
+  "private_delivery": {
+    "race_validity": [],
+    "schema": "monty.private-result-index.v1",
+    "repository": "Spankman/Monty-Private-Archive",
+    "ref": "monty-operational-private-results",
+    "run_id": "46992484363-1-409",
+    "date": "2026-12-03",
+    "status": "DATA_BLOCKED",
+    "provider": "PuntersEdge",
+    "captured_at": "2026-12-02T23:13:36.184504+00:00",
+    "valid_until": "2026-12-02T23:18:36.184504+00:00",
+    "forecast_path": "runs/2026-12-03/46992484363-1-409/forecast.json",
+    "forecast_sha256": "35e10cae2cb89b9e4076e069e560f4d693fdb57137e63c47f5e700c05959d188",
+    "receipt_path": "runs/2026-12-03/46992484363-1-409/receipt.json",
+    "receipt_sha256": "98c88c91f76751b12df456a42b7120efaa8cea36311ef32625855a2c9f58b24b",
+    "png_delivery_status": "NOT_APPLICABLE",
+    "png_valid_until": null,
+    "tickets": {
+      "v6-official.txt": "runs/2026-12-03/46992484363-1-409/v6-official.txt",
+      "v6-provisional.txt": "runs/2026-12-03/46992484363-1-409/v6-provisional.txt",
+      "v7-shadow.txt": "runs/2026-12-03/46992484363-1-409/v7-shadow.txt",
+      "v7-provisional.txt": "runs/2026-12-03/46992484363-1-409/v7-provisional.txt",
+      "combined-assessments.txt": "runs/2026-12-03/46992484363-1-409/combined-assessments.txt",
+      "combined-assessments.html": "runs/2026-12-03/46992484363-1-409/combined-assessments.html",
+      "combined-qualified.txt": "runs/2026-12-03/46992484363-1-409/combined-qualified.txt"
+    },
+    "commit": "ca074ec9173c59919bbc1a65104cad3278f10165"
+  }
+}

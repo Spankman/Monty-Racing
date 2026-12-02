@@ -1,0 +1,49 @@
+{
+  "schema": "monty.operations.v1",
+  "run_id": "46992484363-1-409",
+  "date": "2026-12-03",
+  "status": "DATA_BLOCKED",
+  "forecast_sha256": "fb3bbb315b0a39dcb0376c0324114bfc417b4373d4ed3b70a1dffa03554855b3",
+  "provider_snapshot_sha256": "d7c62afaf9705994722719c7bb18af8b08cc1a6a41a6a7bf6453e688c1ffd6c9",
+  "provider": "PuntersEdge",
+  "models": {
+    "V6": {
+      "commit": "26b94450b0487310774cef554fd225afa2dd1d14",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "NOT_RUN",
+      "research_only": false
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "NOT_RUN",
+      "research_only": true
+    }
+  },
+  "generated_at": "2026-12-02T23:13:36.189539+00:00",
+  "source_mode": "LIVE",
+  "operational_outcome": "DATA BLOCKED",
+  "operational_reason": null,
+  "processing_timings": {
+    "frozen_verification_seconds": 0.04890321599999936,
+    "provider_acquisition_seconds": 5.323831816000002,
+    "provider_supplied_by_caller": false,
+    "before_report_seconds": 5.667018678999995,
+    "forecast_write_seconds": 10.080521168000004
+  },
+  "delivery_manifest_sha256": "7d8addfa1052f2ebf57d31645ae6c56279283346e1629cab01193cb5f609673d",
+  "provider_usage": null,
+  "qualifying_forecasts": 0,
+  "model_artifacts_unchanged": true,
+  "evidence": {
+    "schema": "monty.evidence-index.v1",
+    "source": "PuntersEdge",
+    "status": "NOT_CONFIGURED",
+    "complete": false,
+    "raw_http_pages": 0,
+    "errors": [],
+    "encrypted_checkpoints": 0,
+    "checkpoint_errors": []
+  },
+  "private_plaintext_cleanup": "NOT_CREATED"
+}
