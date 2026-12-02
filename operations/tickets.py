@@ -79,5 +79,6 @@ def combined(forecast, now=None, *, private_daily_ruffies=False):
     if selective:
         combined_view['daily_best_bets'] = list(choices.values())
         from operations.ruffies import daily_shortlist
-        combined_view['daily_ruffies'] = daily_shortlist(forecast.get('races', []), 'V6', now)
+        combined_view['daily_ruffies'] = daily_shortlist(
+            forecast.get('races', []), 'V6', now, excluded_races=choices)
     return combined_view
