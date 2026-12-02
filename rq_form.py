@@ -85,7 +85,9 @@ def parse(text):
             # Class ends at "(Race N)" or, when the class wraps, at a wide gap.
             cls = re.split(r'\(Race|\s{3,}', rest)[0].strip()
             number = (re.search(r'\(Race\s*(\d+)\)', rest) or [None, 0])[1]
+            price = re.search(r'\$(\d+(?:\.\d+)?)(F?)\s*$', line)
             runner['starts'].append(dict(
+                sp=float(price.group(1)) if price else None, was_fav=bool(price and price.group(2)),
                 finish=int(finish) if finish.isdigit() else None, field=int(field), venue=venue.strip(),
                 distance_m=int(distance), going=going, date=date(int(y), int(m), int(d)).isoformat(),
                 class_text=cls.strip(), race=int(number)))
