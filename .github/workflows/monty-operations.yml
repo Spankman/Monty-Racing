@@ -120,6 +120,12 @@ jobs:
       - name: Reconcile interrupted private evidence and remove plaintext
         if: always() && steps.event.outputs.settled != 'true'
         run: python -m operations.evidence.interrupted operations_output
+      - name: Store sealed evidence in the private archive only (never a public artifact)
+        if: always() && steps.event.outputs.settled != 'true'
+        continue-on-error: true
+        env:
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: python -m operations.evidence.private_archive operations_output
       - name: Derived receipt and forecast artifact (no private snapshots)
         if: always() && steps.event.outputs.settled != 'true'
         uses: actions/upload-artifact@v4
@@ -131,17 +137,6 @@ jobs:
             operations_output/private-transport-probe/
           if-no-files-found: warn
           retention-days: 90
-      - name: Licence-approved encrypted inference evidence only
-        if: always() && steps.event.outputs.settled != 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: monty-inference-evidence-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            operations_output/*/evidence-sealed/
-            operations_output/*/evidence-checkpoints/
-            operations_output/*/evidence-recovery.json
-          if-no-files-found: ignore
-          retention-days: 7
   report_failure:
     needs: [operate, acknowledge]
     if: always() && github.event_name == 'issues' && (needs.operate.result == 'failure' || needs.operate.result == 'cancelled' || needs.acknowledge.result == 'failure')

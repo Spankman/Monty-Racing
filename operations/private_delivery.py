@@ -44,7 +44,7 @@ class Sink:
         if not item.get('content'):
             item=self.api('git/blobs/'+item['sha'])
         return base64.b64decode(item['content'])
-    def commit(self,files):
+    def commit(self,files,deletions=(),message='Private Monty derived forecasts [skip ci]'):
         repo=self.api('')
         if repo.get('private') is not True:raise PrivateDeliveryError('private_repository_required')
         head=self.api('git/ref/heads/'+BRANCH)['object']['sha']
@@ -53,8 +53,10 @@ class Sink:
         for name,raw in files.items():
             blob=self.api('git/blobs','POST',dict(content=base64.b64encode(raw).decode(),encoding='base64'))
             tree.append(dict(path=name,mode='100644',type='blob',sha=blob['sha']))
+        # A null SHA removes a path from the new tree (expired evidence pruning).
+        tree.extend(dict(path=name,mode='100644',type='blob',sha=None) for name in deletions)
         made_tree=self.api('git/trees','POST',dict(base_tree=parent['tree']['sha'],tree=tree))
-        made=self.api('git/commits','POST',dict(message='Private Monty derived forecasts [skip ci]',tree=made_tree['sha'],parents=[head]))
+        made=self.api('git/commits','POST',dict(message=message,tree=made_tree['sha'],parents=[head]))
         self.api('git/refs/heads/'+BRANCH,'PATCH',dict(sha=made['sha'],force=False))
         return made['sha']
 
