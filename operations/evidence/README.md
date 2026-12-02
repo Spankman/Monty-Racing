@@ -51,3 +51,17 @@ The new CI runs genuine frozen V6 and V7 on explicitly synthetic seven-runner fi
 `python -m operations.evidence.interrupted operations_output` is an always-step reconciler for this implementation’s intent-marked directories. It preserves completed receipts, records verified partial checkpoint hashes without manufacturing selections, and cleans remaining plaintext. `recover_checkpoint(...)` checks the anchored interruption receipt, cipher, manifest, expiry and file hashes into a new private directory. It never returns a completed forecast. Runner destruction before upload can still lose local checkpoints; no WORM or external crash journal is claimed.
 
 Review the [permanent master](../../MONTY_MASTER_HANDOVER.md), [current terms/private delivery assessment](../governance/PROVIDER_PERMISSIONS_AND_DELIVERY.md) and [owner custody procedure](../governance/RECOVERY_KEY_CUSTODY.md). Earlier blanket Krok-retention uncertainty is superseded by the documented permitted retention clause; specific cloud/AI/display scope and owner policy remain separately reviewed. No live policy enabled.
+
+
+## Owner setup for the hosted recorder
+
+Keep the `MONTY_EVIDENCE_POLICY` Actions variable unset pending provider permission and security review.
+
+1. Save the matching private recovery key in two separate owner-controlled encrypted locations. Restore a backup and decrypt a synthetic packet privately. Match and record the public certificate fingerprint, result and date. The current repository certificate expires 25 November 2027. GitHub Actions needs only the public certificate.
+2. After Work confirms the licensed scope and activation is approved, open **Settings → Secrets and variables → Actions → Variables**. Set `MONTY_EVIDENCE_POLICY` to the reviewed policy JSON itself. Keep keys, credentials and licensed data out of the variable. A file path still works for local runs. Work supplies the provider permission reference, review expiry and approved limits.
+3. Verify the GitHub artifact audience and seven-day hosted expiry against the approval. If private-repository-only ciphertext or a shorter hosted limit is required, keep retention disabled until storage or workflow expiry matches. The derived results archive serves a separate purpose.
+4. Use the next already-budgeted capture. Verify the complete encrypted receipt and nonzero raw pages, recover in the authorised private environment, then validate the seven features against official decision-time evidence. Remove the variable to disable collection if a security or recovery check fails.
+
+## Private-archive storage · 3 December 2026 (Claude)
+
+PuntersEdge permission (#260 comment 7334002237) covers encrypted storage in a **private** repository. Public-repo Actions artifacts can be downloaded by any signed-in GitHub user, so `monty-operations.yml` no longer uploads `evidence-sealed/` or checkpoints as artifacts. `python -m operations.evidence.private_archive operations_output` copies only ciphertext and hash indices to `Spankman/Monty-Private-Archive` branch `monty-operational-private-results` under `evidence/<expiry-date>/<run>/`. It refuses any repository that is not private. It prunes expired folders from the branch head on each archive, which is not erasure of Git history. It makes no API call when nothing was sealed and never fails the run. A synthetic encrypt → private-archive → restore round trip is tested in `test_private_evidence_archive.py`. Activation still requires owner key custody and the `MONTY_EVIDENCE_POLICY` variable.
