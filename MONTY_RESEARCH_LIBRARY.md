@@ -169,3 +169,7 @@ Archive identity audit found 74,687 folded names mapping to multiple exchange ID
 ### Seven staged form inputs · 2 December 2026
 
 Earlier-day exchange audit found 458,820 runner rows where the previous same-ID record predates a different-ID same-name record. The 124,480 unique prior-day agreements are coverage candidates only. [Reproduction and per-feature evidence](operations/audit/SEVEN_FORM_INPUTS_ASOF_20261202.md).
+
+### Consolidated free-source validation · 2 December 2026
+
+[Source register, 30-feature matrix and acquisition receipt](operations/audit/CONSOLIDATED_FREE_FORM_RECOVERY_20261202.md). Official Eagle Farm sectional CSV restored with matching hash. All 61 exchange starters matched across seven races. R6's layout code differs from its declared distance. FormFav's previous jockey-change experiment was recovered without calls. No new live features or training. Live coverage remains 13/43.
