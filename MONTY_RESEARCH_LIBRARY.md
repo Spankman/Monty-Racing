@@ -147,3 +147,7 @@ Owner directives [#260 7337754277](https://github.com/Spankman/Monty-Racing/issu
 | Beaten favourite stepping up / returning 31–59 days | — | — | 0 | No verified as-of prior starts in forecasts; disabled |
 
 Class 2 alone is negative in the larger later cohort; Class 1 drives the combined estimate. Earlier exploratory figures could not be located in the repository and are not treated as validated. Private archive evidence was inaccessible to this session. Retire or replace signals as prospective baseline/overlay tracking accrues.
+
+### 3 December 2026 additions (Claude)
+- benchmark_class: confirmed analytically that V6 `model_math.probabilities` normalises within race with no benchmark interactions, so the race-constant input cannot change rankings (agrees with #356).
+- Possible PI evidence source: #355 `HISTORICAL_PREDICTIVE_REPLAY_20261201.json` holds field-size, odds-band and distance aggregates from the 82-month exchange archive. Candidate for reproducing the moderate-favourite and small-field signals; not yet used.

@@ -162,3 +162,16 @@ Keep every existing standard qualifying race, with at most one primary runner pe
 ## Provisional Intelligence overlay · 3 December 2026 (Claude) — STAGED, NOT DEPLOYED
 
 Branch `feat/provisional-intelligence-20261203`. `operations/provisional_intelligence.py` and `.json` (version PI-2026-12-03.1) add a separately identified `pi_probability` per runner, p ∝ p_frozen·exp(strength·Σ weight·signal), without changing frozen probabilities, ruffy scores, exotic legs or V6/V7 artifacts. Overlay affects only (a) relaxed best-bet leaders and global ranking, never displacing standard qualifiers, and (b) daily roughie ranking via `pi_ruffy_score`. The $10 floor, one-per-race, best-bet precedence, freshness and data-integrity gates are unchanged. Baseline selections run alongside (`daily_best_bets_baseline`, `daily_ruffies_baseline`, receipt `baseline_selection_tracking`). Rollback: `"enabled": false` or env `MONTY_PROVISIONAL_INTELLIGENCE=off`. Race class/distance are recorded from the provider card at capture as overlay-only inputs. Evidence-derived weights are small (see Research Library register); `strength` scales them if the owner wants more influence. Tests: `test_provisional_intelligence.py` (10) and full local suite 488 passed. Pre-existing environment failures in test_intake_only (3), test_v04 (1) and monty_v6 integrity (artifacts absent in shallow clone) are identical on main. Deployment needs push access, CI on the PR and merge.
+
+## Claude assignment checkpoint · 3 December 2026 06:40 Brisbane
+
+| Priority | Status | Evidence |
+| --- | --- | --- |
+| PI overlay fix | Done | [#394](https://github.com/Spankman/Monty-Racing/pull/394) `98596e4`: private slip kept race class/distance; before this the overlay was inert in private delivery |
+| P1 secure recorder | Code merged, **not activated** | [#395](https://github.com/Spankman/Monty-Racing/pull/395) `67b3eb6` (includes #386). Sealed ciphertext goes only to Monty-Private-Archive and the public artifact upload is removed. 7-day expiry pruning, never blocks selections, no API calls when off. Synthetic encrypt → archive → restore tested. Blockers: owner recovery-key custody (no matching private key reachable) and owner setting `MONTY_EVIDENCE_POLICY` |
+| P2 benchmark_class | Code merged, live observation pending | [#396](https://github.com/Spankman/Monty-Racing/pull/396) `34fc26f` (port of #356). Race-constant, so V6 probabilities are unchanged. Counts toward coverage only after a live receipt shows it observed |
+| P2 six prior-start inputs | Blocked | Need verified durable identity plus timestamped prior start (#355 audits). Only identified decision-time source is PE horse form at 3 credits/horse, which needs an owner spend decision. No duplicate audits run |
+| P3 five history inputs | Blocked | Same identity/history prerequisite as P2 |
+| P4 PI live verification | Pending | First post-merge scheduled run 22:10 UTC |
+
+Coverage: 13/43 verified live (unchanged until a live receipt is checked). Resource use: zero provider calls, zero credits, A$0; GitHub CI runs only.
