@@ -12,6 +12,34 @@ BOT = 'github-actions[bot]'
 DELIVERY_ERRORS = (RuntimeError, ValueError, OSError, KeyError, TypeError, subprocess.SubprocessError)
 
 
+PLAIN = [
+    ('TAB poll observation expired', 'PuntersEdge prices were out of date (older than 5 minutes)'),
+    ('TAB poll observation future', 'PuntersEdge price times were in the future (provider clock problem)'),
+    ('TAB poll observation unavailable', 'PuntersEdge gave no price time for some runners'),
+    ('Declared runner absent', "runner list didn't match the official acceptances"),
+    ('runner gap', "runner list didn't match the official acceptances"),
+    ('Acceptance field mismatch', "runner list didn't match the official acceptances"),
+    ('identit', "runner list didn't match the official acceptances"),
+    ('closed or in play', 'race already closed or running'),
+    ('quarantined', 'venue is not a confirmed thoroughbred track'),
+]
+
+
+def plain_reasons(forecast):
+    """One line explaining, in plain words, why races were not scored."""
+    from collections import Counter
+    diagnostics = forecast.get('provider_acquisition_diagnostics') or {}
+    counts = Counter()
+    for item in diagnostics.get('omissions') or []:
+        reason = str(item.get('reason', ''))
+        counts[next((text for key, text in PLAIN if key.lower() in reason.lower()), reason or 'unspecified')] += 1
+    if counts:
+        return 'Why: ' + '; '.join(f'{n} race{"s" if n != 1 else ""}: {text}' for text, n in counts.most_common()) + '.'
+    if any('IncompleteFields' in str(b) for b in forecast.get('blockers') or []):
+        return 'Why: no race had a complete, current field with prices, so nothing could be scored safely.'
+    return None
+
+
 def enabled():
     return os.getenv('OPERATIONS_ISSUE_COMMENTS') == '1'
 
@@ -89,6 +117,8 @@ def result_body(request, forecast, receipt, index):
         lines.append(f"Operational outcome: {outcome}" + (f" · {evidence}" if evidence else ''))
     if forecast.get('blockers'):
         lines.append('Outcome details: ' + '; '.join(forecast['blockers']))
+    if forecast.get('blockers') and (reason := plain_reasons(forecast)):
+        lines.append(reason)
     if forecast.get('delivery_visibility') not in ('PRIVATE_EVIDENCE_ONLY','PRIVATE_RESULTS_AVAILABLE') and request.get('meeting') and not any(r['result'].get('ordered_selections') for r in view['races']):
         lines.append('No current Monty model selections for this race. See the model status and blockers above.')
     if forecast.get('private_delivery'):
