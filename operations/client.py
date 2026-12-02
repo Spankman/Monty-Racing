@@ -292,6 +292,7 @@ def retrieve_combined_private(result, *, reader=read_private_bytes, clock=utcnow
     """Materialize a combined ticket from verified private bytes at read time."""
     from operations.private_delivery import REPO
     from operations.tickets import combined
+    from operations.ticket_png import render_text
 
     pointer = result.get('private_delivery')
     if not pointer or result.get('request_status') != 'COMPLETED' or not result.get('selections_available'):
@@ -333,14 +334,21 @@ def retrieve_combined_private(result, *, reader=read_private_bytes, clock=utcnow
                  and request.get('country') in (None, row['country'])
                  and (not request.get('meeting') or (row['meeting'].casefold(), str(row['race'])) ==
                       (request['meeting'].casefold(), str(request['race'])))]
-        view = combined(dict(forecast, races=races), now, private_daily_ruffies=True)
+        scoped = request.get('meeting') or any(race.get('single_race_assessment') for race in races)
+        source = dict(forecast, races=races)
+        if scoped:
+            research = request.get('version') == 'V7'
+            view = projection(source, dict(version='V7' if research else 'V6',
+                                           view='shadow' if research else 'provisional'), now)
+        else:
+            view = combined(source, now, private_daily_ruffies=True)
         if not races:
             return dict(result, freshness='EXPIRED', delivery_status='PRIVATE_RESULTS_EXPIRED',
                         selections_available=False, fresh_race_assessments=0)
         if not view['races'] and not view.get('daily_ruffies'):
             return dict(result, delivery_status='PRIVATE_NO_CURRENT_ASSESSMENTS',
                         selections_available=False, fresh_race_assessments=0)
-        return dict(result, combined_ticket=ticket(view, now=now),
+        return dict(result, combined_ticket=render_text(view, now),
                     fresh_race_assessments=len(races), displayed_best_bet_races=len(view['races']),
                     combined_retrieved_at=now.isoformat())
     except (RuntimeError, OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError):

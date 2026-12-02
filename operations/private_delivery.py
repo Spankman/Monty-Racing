@@ -77,6 +77,7 @@ def bundle(forecast,now=None):
     from monty_operations import projection,ticket,utcnow
     from operations.render import render
     from operations.tickets import combined as combined_ticket
+    from operations.ticket_png import render_html, render_png, render_text, slip
     now=now or utcnow()
     if forecast.get('source_mode')!='LIVE' or forecast.get('provider')!='PuntersEdge':
         raise PrivateDeliveryError('personal_puntersedge_delivery_scope_required')
@@ -94,20 +95,28 @@ def bundle(forecast,now=None):
             best_bet_tracking[version] = view['daily_best_bets']
         base=version.lower()+'-'+mode
         files[base+'.txt']=ticket(view,now=now).encode();files[base+'.html']=render(view,now=now).encode()
-    combined=combined_ticket(data,now,private_daily_ruffies=not scoped)
-    text='MONTY — COMBINED PROVISIONAL ASSESSMENTS\nNOT A QUALIFIED DAILY BETTING TICKET\n'+ticket(combined,now=now)
-    files['combined-assessments.txt']=text.encode()
-    files['combined-assessments.html']=render(combined,now=now).encode()
+    combined = (projection(data, dict(version='V6', view='provisional'), now)
+                if scoped else combined_ticket(data, now, private_daily_ruffies=True))
+    files['combined-audit.txt']=ticket(combined,now=now).encode()
+    files['combined-assessments.txt']=render_text(combined,now).encode()
+    files['combined-assessments.html']=render_html(combined,now).encode()
     decisions=sorted({r['models']['V6'].get('betting_decision','DATA BLOCKED') for r in data['races']})
     files['combined-qualified.txt']=('MONTY — COMBINED DAILY TICKET\nNo qualified wagers published. Betting status: '+', '.join(decisions)+'\nSee separate provisional/research assessments and missing-evidence reasons.\nIN MONTY WE TRUST.\n').encode()
     png_status = 'NOT_APPLICABLE'
-    if not scoped and (combined['races'] or combined.get('daily_ruffies')):
-        from operations.ticket_png import render_png
+    if slip(combined, now)[2]:
         try:
             files['combined-assessments.png'] = render_png(combined, now)
             png_status = 'AVAILABLE'
         except (ImportError, OSError, ValueError):
             png_status = 'RENDER_FAILED'
+    if scoped:
+        research = projection(data, dict(version='V7', view='shadow'), now)
+        if slip(research, now)[2]:
+            files['research-slip.txt'] = render_text(research, now).encode()
+            try:
+                files['research-slip.png'] = render_png(research, now)
+            except (ImportError, OSError, ValueError):
+                pass
     receipt=dict(schema='monty.private-delivery-receipt.v1',run_id=run,date=day,provider='PuntersEdge',
         captured_at=data.get('captured_at'),valid_until=data.get('valid_until'),status=data['status'],
         forecast_sha256=sha(files['forecast.json']),provider_snapshot_sha256=data.get('provider_snapshot_sha256'),models=data['models'],
@@ -125,13 +134,16 @@ def bundle(forecast,now=None):
     limits = [timestamp(r['valid_until']) for r in validity
               if (r['country'], r['meeting'].casefold(), str(r['race'])) in displayed]
     limits.extend(timestamp(r['price_valid_until']) for r in combined.get('daily_ruffies', []))
-    png_valid_until = min(limits).isoformat() if png_status == 'AVAILABLE' and limits else None
+    if scoped and 'research-slip.png' in files:
+        limits.extend(timestamp(r['valid_until']) for r in validity)
+    png_valid_until = min(limits).isoformat() if limits and (
+        png_status == 'AVAILABLE' or 'research-slip.png' in files) else None
     index=dict(race_validity=validity,schema='monty.private-result-index.v1',repository=REPO,ref=BRANCH,run_id=run,date=day,
         status=data['status'],provider='PuntersEdge',captured_at=data.get('captured_at'),valid_until=data.get('valid_until'),
         forecast_path=prefix+'forecast.json',forecast_sha256=receipt['forecast_sha256'],
         receipt_path=prefix+'receipt.json',receipt_sha256=sha(files['receipt.json']),
         png_delivery_status=png_status, png_valid_until=png_valid_until,
-        tickets={name:prefix+name for name in files if name.endswith('.txt') or name in ('combined-assessments.html','combined-assessments.png')})
+        tickets={name:prefix+name for name in files if (name.endswith('.txt') and name != 'combined-audit.txt') or name in ('combined-assessments.html','combined-assessments.png','research-slip.png')})
     return {prefix+name:raw for name,raw in files.items()},index
 
 def publish(forecast,*,sink=None,now=None):

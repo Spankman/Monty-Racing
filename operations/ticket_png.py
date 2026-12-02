@@ -1,55 +1,157 @@
-"""Render the existing approved private ticket as a mobile-width PNG."""
+"""Render the private Smart Tipping Slip from already-selected Monty rows."""
+from datetime import date
 from hashlib import sha256
+from html import escape
 from io import BytesIO
+from itertools import groupby
 from pathlib import Path
 
 MASTER_SHA256 = '869edf57280ab071c42b7abee44c8fc9267ab71f793b9722787ead1a60076125'
+TITLE = 'MONTY RACING'
+SUBTITLE = 'SMART TIPPING SLIP'
+FOOTER = 'IN MONTY WE TRUST'
+BET_TYPES = {'WIN': 'BB', 'QUINELLA BOXED': 'Q', 'TRIFECTA BOXED': 'T', 'FIRST FOUR BOXED': 'FF'}
 
 
-def render_png(view, now):
+def slip(view, now, *, historical=False):
+    """Return display sections, preserving saved selections and exotic legs."""
+    if not historical:
+        from monty_operations import freshness, timestamp
+
+    def current(race):
+        return historical or freshness(race, now) == 'FRESH AT CHECK TIME'
+
+    races = []
+    roughies = []
+    expired = False
+    seen = set()
+    for race in sorted(view['races'], key=lambda r: (r['meeting'].casefold(), int(r['race']))):
+        key = race['meeting'].casefold(), str(race['race'])
+        if key in seen:
+            continue
+        seen.add(key)
+        if not current(race):
+            expired = True
+            continue
+        result = race['result']
+        assessment = result.get('diagnostic_assessment') or result
+        runners = assessment.get('ordered_selections', [])
+        bet_type = BET_TYPES.get(assessment.get('progression_bet_type'))
+        if runners and bet_type:
+            races.append((race['meeting'], (f"R{race['race']}  {bet_type}", runners)))
+        if 'daily_ruffies' not in view:
+            roughie = next((row for row in assessment.get('roughies', []) if (row.get('odds') or 0) >= 10), None)
+            if roughie:
+                roughies.append((f"R{race['race']}  R  {race['meeting']}", [roughie]))
+
+    ranked_races = set()
+    for row in view.get('daily_ruffies', []):
+        key = row['meeting'].casefold(), str(row['race'])
+        if key in ranked_races or (row.get('odds') or 0) < 10:
+            continue
+        if not historical and (now >= timestamp(row['price_valid_until']) or
+                               not current(dict(row, price_observed_at=row['race_price_observed_at']))):
+            expired = True
+            continue
+        ranked_races.add(key)
+        roughies.append((f"R{row['race']}  R  {row['meeting']}", [row]))
+
+    sections = [(meeting, [row for _, row in group]) for meeting, group in groupby(races, key=lambda x: x[0])]
+    if roughies:
+        sections.append(('RUFFIES', roughies))
+    if historical:
+        status = 'Historical provisional selections — expired prices'
+    elif sections:
+        status = ('Research selections — no approved wagers' if view.get('version') == 'V7'
+                  else 'Provisional selections — no approved wagers')
+        if expired:
+            status += ' · Expired prices omitted'
+    elif expired:
+        status = 'Prices expired — no current selections'
+    else:
+        status = 'No current selections'
+    racing_date = date.fromisoformat(view['date'])
+    return f"{racing_date.day} {racing_date:%B %Y}", status, sections
+
+
+def runner_text(runner):
+    odds = runner.get('odds')
+    return f"#{runner['number']} {runner['horse']}", f'${odds:.2f}' if odds is not None else '—'
+
+
+def render_text(view, now, *, historical=False):
+    racing_date, status, sections = slip(view, now, historical=historical)
+    lines = [TITLE, SUBTITLE, racing_date, status]
+    for meeting, races in sections:
+        lines.extend(('', meeting.upper()))
+        for label, runners in races:
+            lines.append(label)
+            lines.extend('  ' + '  '.join(runner_text(row)) for row in runners)
+    return '\n'.join([*lines, '', FOOTER, ''])
+
+
+def render_html(view, now):
+    text = escape(render_text(view, now))
+    return '<!doctype html><html lang="en"><meta charset="utf-8"><title>Monty Racing Smart Tipping Slip</title><pre>' + text + '</pre></html>'
+
+
+def render_png(view, now, *, historical=False):
     from PIL import Image, ImageDraw, ImageFont, PngImagePlugin
-    from monty_operations import ticket
 
+    racing_date, status, sections = slip(view, now, historical=historical)
     source = Path(__file__).parent / 'assets' / 'Monty-Vision-Official-Master.jpeg'
     raw = source.read_bytes()
     if sha256(raw).hexdigest() != MASTER_SHA256:
         raise ValueError('Approved master artwork hash mismatch')
     with Image.open(BytesIO(raw)) as original:
         logo = original.convert('RGB')
-        logo.thumbnail((680, 280), Image.Resampling.LANCZOS)
+        logo.thumbnail((194, 148), Image.Resampling.LANCZOS)
 
-    width, margin = 960, 48
-    normal = ImageFont.truetype('DejaVuSans.ttf', 30)
-    bold = ImageFont.truetype('DejaVuSans-Bold.ttf', 32)
-    body = []
-    for line in ticket(view, now=now).splitlines():
-        if line.startswith(('Limitations:', 'Quote ', 'LEGEND:')):
-            continue
-        font = bold if line.startswith(('MONTY', 'DAILY ROUGHIES', 'Daily best-bet', '**',
-                                       'IN MONTY WE TRUST')) else normal
-        color = '#715917' if font is bold else '#111111'
-        words = line.replace('**', '').split()
-        current = ''
-        for word in words:
-            trial = (current + ' ' + word).strip()
-            if current and font.getlength(trial) > width - 2 * margin:
-                body.append((current, font, color))
-                current = word
-            else:
-                current = trial
-        body.append((current, font, color))
-    if len(body) > 450:
-        raise ValueError('Private PNG exceeds mobile ticket bound')
-    canvas = Image.new('RGB', (width, logo.height + 118 + 45 * len(body)), 'white')
-    canvas.paste(logo, ((width - logo.width) // 2, margin))
+    width, margin = 960, 42
+    gold, ink, gold_ink = '#D4AF37', '#101010', '#735716'
+    canvas = Image.new('RGB', (width, 266 + sum(
+        66 + sum(48 + 42 * len(runners) for _, runners in races) for _, races in sections)), 'white')
     draw = ImageDraw.Draw(canvas)
-    draw.rectangle((0, 0, width, 8), fill='#b29446')
-    y = logo.height + 78
-    for line, font, color in body:
-        draw.text((margin, y), line, font=font, fill=color)
-        y += 45
+    normal = ImageFont.truetype('DejaVuSans.ttf', 30)
+    bold = ImageFont.truetype('DejaVuSans-Bold.ttf', 30)
+    small = ImageFont.truetype('DejaVuSans.ttf', 25)
+    title = ImageFont.truetype('DejaVuSans-Bold.ttf', 50)
+
+    def fitted(text, font, bound):
+        while font.getlength(text) > bound:
+            font = font.font_variant(size=font.size - 1)
+        return font
+
+    canvas.paste(logo, (margin, 36))
+    heading_x = margin + 220
+    draw.text((heading_x, 38), TITLE, font=title, fill=ink)
+    draw.text((heading_x, 101), SUBTITLE, font=bold, fill=ink)
+    draw.text((heading_x, 145), racing_date, font=small, fill=ink)
+    draw.text((margin, 195), status, font=small, fill=ink)
+    y = 240
+    for meeting, races in sections:
+        draw.rectangle((margin, y, width - margin, y + 48), fill=gold)
+        heading = meeting.upper()
+        draw.text((margin + 16, y + 6), heading, font=fitted(heading, bold, 840), fill=ink)
+        y += 57
+        for label, runners in races:
+            draw.text((margin + 16, y), label, font=fitted(label, bold, 840), fill=gold_ink)
+            y += 41
+            for i, runner in enumerate(runners):
+                name, odds = runner_text(runner)
+                font = normal if i else bold
+                draw.text((margin + 52, y), name, font=fitted(name, font, 655), fill=ink)
+                draw.text((width - margin - 16, y), odds, font=font, fill=ink, anchor='ra')
+                y += 42
+            y += 7
+        y += 9
+    # Leave room for the footer independently of the number of selections.
+    padded = Image.new('RGB', (width, canvas.height + 54), 'white')
+    padded.paste(canvas, (0, 0))
+    draw = ImageDraw.Draw(padded)
+    draw.text((width // 2, y + 17), FOOTER, font=bold, fill=ink, anchor='ma')
     info = PngImagePlugin.PngInfo()
     info.add_text('Monty-master-sha256', MASTER_SHA256)
     output = BytesIO()
-    canvas.save(output, format='PNG', pnginfo=info)
+    padded.save(output, format='PNG', pnginfo=info)
     return output.getvalue()

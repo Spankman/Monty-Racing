@@ -76,6 +76,25 @@ class PrivateDeliveryTests(unittest.TestCase):
         _, expired = bundle(self.f,self.now + timedelta(seconds=300))
         self.assertNotIn('combined-assessments.png', expired['tickets'])
 
+    def test_scoped_slip_has_complete_exotic_and_matching_copy(self):
+        race = self.complete_best_bet_race(2, 'Fixture', [.5,.3,.15,.05], [2,3,3.5,7])
+        race['single_race_assessment'] = True
+        self.f['races'] = [race]
+        files, index = bundle(self.f, self.now)
+        self.assertIn('combined-assessments.png', index['tickets'])
+        copy = files[index['tickets']['combined-assessments.txt']].decode()
+        self.assertIn('MONTY RACING\nSMART TIPPING SLIP', copy)
+        self.assertIn('R2  FF', copy)
+        for leg in ('#1 Synthetic 1  $2.00', '#2 Synthetic 2  $3.00',
+                    '#3 Synthetic 3  $3.50', '#4 Synthetic 4  $7.00'):
+            self.assertIn(leg, copy)
+        for diagnostic in ('PuntersEdge', 'DATA BLOCKED', 'TAB', 'V6'):
+            self.assertNotIn(diagnostic, copy)
+        self.assertIn('research-slip.png', index['tickets'])
+        research = files[index['tickets']['research-slip.txt']].decode()
+        self.assertIn('Research selections — no approved wagers', research)
+        self.assertIn('combined-audit.txt', json.loads(files[index['receipt_path']])['files'])
+
     def test_private_bundle_receipt_binds_exact_views_and_excludes_raw_features(self):
         self.f['races'][0]['models']['V6']['ranked_runners'][0]['score_trace']={'raw_feature':'MUST_NOT_PUBLISH_ROW'}
         files,index=bundle(self.f,self.now)
