@@ -11,6 +11,17 @@ def report(receipt, settlements):
                 str(row['number']), row['horse'], row['bookmaker'])
 
     tracking = receipt['daily_roughie_tracking']
+    if receipt.get('daily_selection_rule') == 'best_bet_race_precedence.v1':
+        from operations.daily_best_bets import race_key
+        from operations.ruffies import MIN_ROUGHIE_ODDS
+        for version, rows in tracking.items():
+            excluded = {race_key(row) for row in receipt['daily_best_bet_tracking'][version]}
+            seen = set()
+            for row in rows:
+                key = race_key(row)
+                if key in excluded or key in seen or row['odds'] < MIN_ROUGHIE_ODDS:
+                    raise ValueError('Invalid daily roughie race exclusion, duplicate race or odds floor')
+                seen.add(key)
     candidates = {identity(version, row): row['qualification']
                   for version, rows in tracking.items() for row in rows}
     totals = {version: {tier: {'settled': 0, 'stake': Decimal(0), 'gross': Decimal(0)}

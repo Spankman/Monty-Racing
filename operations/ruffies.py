@@ -159,12 +159,19 @@ def refresh(section,model,now):
     return out
 
 
-def daily_shortlist(races, version, now):
-    """Rank eligible daily WIN watches on the existing roughie ordering."""
+def daily_shortlist(races, version, now, *, excluded_races):
+    """Exclude final best-bet races before auditing/ranking daily WIN watches.
+
+    Callers must first finalise best bets, including provisional/exotic races.
+    Raw research rankings and exotic legs are deliberately left untouched.
+    """
     candidates = {}
     from monty_operations import freshness
+    from operations.daily_best_bets import race_key
+    excluded_races = set(excluded_races)
     for race in races:
-        if race.get('single_race_assessment') or freshness(race, now) != 'FRESH AT CHECK TIME':
+        if (race_key(race) in excluded_races or race.get('single_race_assessment')
+                or freshness(race, now) != 'FRESH AT CHECK TIME'):
             continue
         model = race['models'].get(version, {})
         for row in audit(race, model, version, now)['rows']:
@@ -182,9 +189,6 @@ def daily_shortlist(races, version, now):
     def rank(row):
         return (-row['ruffy_score'], -row['numerical_expected_value'], row['country'],
                 row['meeting'].casefold(), int(row['race']), int(row['number']))
-
-    def race_key(row):
-        return row['country'], row['meeting'].casefold(), str(row['race'])
 
     ranked = sorted(candidates.values(), key=rank)
     selected = {}

@@ -28,7 +28,7 @@ class Ruffies(unittest.TestCase):
             if number == 5:
                 race['captured_at'] = (self.now - timedelta(seconds=300)).isoformat()
             races.append(race)
-        selected = daily_shortlist(races, 'V6', self.now)
+        selected = daily_shortlist(races, 'V6', self.now, excluded_races=())
         self.assertEqual([row['race'] for row in selected], ['2', '3', '1'])
         self.assertEqual([row['qualification'] for row in selected], ['STANDARD', 'RELAXED', 'RELAXED'])
         self.assertTrue(all(row['ruffy_score'] == row['predictive_advantage'] for row in selected))
@@ -36,7 +36,7 @@ class Ruffies(unittest.TestCase):
         self.assertNotIn('TEST RUNNER', '\n'.join(daily_text(
             {'daily_ruffies': selected}, self.now + timedelta(seconds=300))))
         races[2]['models']['V6']['market_integrity']['warnings'].append('identity_conflict')
-        self.assertNotIn('3', [row['race'] for row in daily_shortlist(races, 'V6', self.now)])
+        self.assertNotIn('3', [row['race'] for row in daily_shortlist(races, 'V6', self.now, excluded_races=())])
 
     def test_daily_retains_all_standard_races_and_best_per_race(self):
         from operations.ruffies import daily_shortlist
@@ -51,7 +51,7 @@ class Ruffies(unittest.TestCase):
             if number == 4:
                 other['odds'] = 12
             races.append(dict(self.race, race=str(number), country='AU', models={'V6': model}))
-        selected = daily_shortlist(races, 'V6', self.now)
+        selected = daily_shortlist(races, 'V6', self.now, excluded_races=())
         self.assertEqual(len(selected), 4)
         self.assertEqual({r['race'] for r in selected}, {'1', '2', '3', '4'})
         self.assertEqual(next(row['number'] for row in selected if row['race'] == '4'), '4')
@@ -70,9 +70,9 @@ class Ruffies(unittest.TestCase):
                 row['odds'] = odds
                 model['model_version'] = version
                 races.append(dict(self.race, country='AU', race=str(number), models={version: model}))
-            selected = daily_shortlist(races, version, self.now)
+            selected = daily_shortlist(races, version, self.now, excluded_races=())
             self.assertEqual({r['odds'] for r in selected}, {10, 10.01})
-            self.assertEqual(len(daily_shortlist(races, version, self.now + timedelta(seconds=300))), 0)
+            self.assertEqual(len(daily_shortlist(races, version, self.now + timedelta(seconds=300), excluded_races=())), 0)
 
     def test_roughie_roi_keeps_threshold_cohorts_separate(self):
         from operations.audit.daily_roughie_roi import report

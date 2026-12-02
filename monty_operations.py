@@ -157,11 +157,12 @@ def projection(forecast, request, now=None):
     daily_ruffies = {}
     if request.get('private_daily_ruffies') and not request.get('meeting') and not request.get('race'):
         from operations.ruffies import daily_shortlist
-        daily_ruffies['daily_ruffies'] = daily_shortlist(forecast.get('races', []), request['version'], now)
         from operations.daily_best_bets import annotate, race_key, select
         eligible = [race for race in forecast.get('races', [])
                     if request.get('country') in (None, race['country'])]
         choices = select(dict(forecast, races=eligible), request['version'], now)
+        daily_ruffies['daily_ruffies'] = daily_shortlist(
+            eligible, request['version'], now, excluded_races=choices)
         selected = [dict(race, result=annotate(race['result'], choices[race_key(race)]))
                     for race in selected if race_key(race) in choices]
         selected.sort(key=lambda race: (race['meeting'].casefold(), int(race['race'])))
