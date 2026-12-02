@@ -190,3 +190,8 @@ Verified the owner-private restore of all 16 Betfair files, the PE open archive 
 ### Horse identity and provider trial reconciliation · 2 December 2026
 
 Retain 13/43 live until the seven staged fields pass independent as-of checks. Trial closed incomplete, with 9/12 races and zero independently admitted forecasts. Prioritise canonical identities and timestamped operator/authority evidence without duplicate acquisitions. [Verified results and Cody handover](operations/audit/FEATURE_RECOVERY_AND_TRIAL_FINAL_20261202.md).
+
+
+### Seven staged form inputs · Cody checkpoint, 2 December
+
+The staging bridge now rejects result-bearing history dated at or before its scheduled start and inconsistent historical market clocks. The frozen builder and weights are preserved. All 13 history-bridge tests passed locally. Seven inputs remain staged, with 13/43 production coverage and zero new live-verified inputs. The [source and trial handover](operations/audit/FEATURE_RECOVERY_AND_TRIAL_FINAL_20261202.md) records the missing durable horse crosswalk and same-snapshot class pair, and the [matched frozen replay](operations/audit/FORM_RECOVERY_REPLAY_20261130.md) records no established incremental lift. Use the existing approved capture budget for the first attested field and prior-start pair. Keep production activation gated on genuine source evidence and validation. Coordinate through #260 and #355.

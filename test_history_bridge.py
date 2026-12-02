@@ -24,7 +24,8 @@ class HistoryBridgeTests(unittest.TestCase):
         from history_bridge import stage_prior_start_features
 
         rows = self.fixture()
-        history = rows.iloc[:2].assign(available_at='2026-11-15T05:00:00Z')
+        history = rows.iloc[:2].assign(available_at='2026-11-15T05:00:00Z',
+                                      scheduled_start='2026-11-15T04:00:00Z')
         current = rows.iloc[2:].assign(available_at='2026-11-16T03:00:00Z', scheduled_start='2026-11-16T05:00:00Z', DISTANCE=1400)
         current.loc[current.index[1], 'SELECTION_ID'] = 'new-horse'
         result, coverage = stage_prior_start_features(
@@ -47,11 +48,33 @@ class HistoryBridgeTests(unittest.TestCase):
                 stage_prior_start_features(rows.iloc[:2].assign(available_at=value),
                     current, '2026-11-16', decision_at='2026-11-16T04:00:00Z')
 
+    def test_staging_rejects_pre_race_result_timestamps(self):
+        from history_bridge import stage_prior_start_features
+
+        rows = self.fixture()
+        current = rows.iloc[2:].assign(available_at='2026-11-16T03:00:00Z',
+                                       scheduled_start='2026-11-16T05:00:00Z')
+        history = rows.iloc[:2].assign(available_at='2026-11-15T05:00:00Z',
+                                       scheduled_start='2026-11-15T04:00:00Z')
+        for start, reason in (
+                ('2026-11-15T05:00:00Z', 'must follow'),
+                ('2026-11-15T05:01:00Z', 'must follow'),
+                ('2026-11-15T04:00:00', 'must follow'),
+                ('2026-11-14T04:00:00Z', 'does not match')):
+            with self.subTest(start=start), self.assertRaisesRegex(ValueError, reason):
+                stage_prior_start_features(history.assign(scheduled_start=start),
+                    current, '2026-11-16', decision_at='2026-11-16T04:00:00Z')
+        with self.assertRaisesRegex(ValueError, 'Conflicting historical scheduled starts'):
+            stage_prior_start_features(
+                history.assign(scheduled_start=['2026-11-15T04:00:00Z', '2026-11-15T04:01:00Z']),
+                current, '2026-11-16', decision_at='2026-11-16T04:00:00Z')
+
     def test_staging_requires_consistent_pre_jump_decision(self):
         from history_bridge import stage_prior_start_features
 
         rows = self.fixture()
-        history = rows.iloc[:2].assign(available_at='2026-11-15T05:00:00Z')
+        history = rows.iloc[:2].assign(available_at='2026-11-15T05:00:00Z',
+                                      scheduled_start='2026-11-15T04:00:00Z')
         current = rows.iloc[2:].assign(available_at='2026-11-16T03:00:00Z')
         for start in ('2026-11-16T03:59:00Z', '2026-11-16T04:00:00Z',
                       '2026-11-16T05:00:00', None, '2026-11-17T05:00:00Z'):

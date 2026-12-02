@@ -111,6 +111,23 @@ def stage_prior_start_features(history, current, day, *, decision_at):
             if pd.isna(observed) or observed.tzinfo is None or observed > cutoff:
                 raise ValueError(f'{label} contains missing or post-cutoff availability')
 
+    # Historical availability is when the result-bearing field was usable.
+    # A pre-race card timestamp cannot attest to the outcome it contains.
+    if 'scheduled_start' not in history:
+        raise ValueError('History requires scheduled start evidence')
+    history_starts = {}
+    for market, day_value, value, available in zip(
+            history['WIN_MARKET_ID'], history['date'], history['scheduled_start'],
+            history['available_at'], strict=True):
+        start = pd.Timestamp(value)
+        if (pd.isna(start) or start.tzinfo is None
+                or start >= pd.Timestamp(available)):
+            raise ValueError('Historical result availability must follow the scheduled start')
+        if start.tz_convert('Australia/Brisbane').date().isoformat() != str(day_value):
+            raise ValueError('Historical scheduled start does not match the Brisbane race date')
+        if history_starts.setdefault(market, start) != start:
+            raise ValueError('Conflicting historical scheduled starts in the same market')
+
     if 'scheduled_start' not in current:
         raise ValueError('Current field requires scheduled start evidence')
     field_starts = {}
