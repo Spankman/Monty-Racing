@@ -1,0 +1,59 @@
+{
+  "schema": "monty.operations.v1",
+  "run_id": "46849272662-1-daily",
+  "date": "2026-12-02",
+  "status": "COMPLETED_ASSESSMENTS",
+  "forecast_sha256": "5023551818f08ef610e49238f53cbf3713b672864795bffb7be93e665b41f4be",
+  "provider_snapshot_sha256": "f0683dc9ad6db93983d8f66d62035c04cd32dc3dc744003cce64199a1574d8dc",
+  "provider": "PuntersEdge",
+  "models": {
+    "V6": {
+      "commit": "967f20150a7382301a8656f216d9080ebc4febfd",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 5,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 5,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "generated_at": "2026-12-02T09:16:57.100148+00:00",
+  "source_mode": "LIVE",
+  "operational_outcome": null,
+  "operational_reason": null,
+  "processing_timings": {
+    "frozen_verification_seconds": 0.04211629600000322,
+    "provider_acquisition_seconds": 5.422556011999994,
+    "provider_supplied_by_caller": false,
+    "before_report_seconds": 10.475844860999992,
+    "forecast_write_seconds": 11.694645649999998
+  },
+  "delivery_manifest_sha256": "a35da7274de07ca643c47b30951c86732c18d55110a0a7886445930dc9577043",
+  "provider_usage": null,
+  "qualifying_forecasts": 0,
+  "model_artifacts_unchanged": true,
+  "evidence": {
+    "schema": "monty.evidence-index.v1",
+    "source": "PuntersEdge",
+    "status": "NOT_CONFIGURED",
+    "complete": false,
+    "raw_http_pages": 0,
+    "errors": [],
+    "encrypted_checkpoints": 0,
+    "checkpoint_errors": []
+  },
+  "private_plaintext_cleanup": "REMOVED"
+}
