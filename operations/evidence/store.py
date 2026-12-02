@@ -45,7 +45,13 @@ class Recorder:
         if policy is None:policy=os.getenv('MONTY_EVIDENCE_POLICY') or None
         if policy is None:return
         try:
-            p=json.loads(Path(policy).read_text()) if not isinstance(policy,dict) else dict(policy)
+            if isinstance(policy, dict):
+                p = dict(policy)
+            elif isinstance(policy, str) and policy.lstrip().startswith('{'):
+                # Actions supplies repository variables as text, never as files.
+                p = json.loads(policy)
+            else:
+                p = json.loads(Path(policy).read_text())
             allow=p['sources'].get(source,{})
             if (p.get('schema')!='monty.evidence-policy.v1' or p.get('enabled') is not True
                 or allow.get('private_retention_permitted') is not True or not allow.get('permission_reference')
