@@ -90,6 +90,9 @@ class PrivateDeliveryTests(unittest.TestCase):
             self.assertIn(leg, copy)
         for diagnostic in ('PuntersEdge', 'DATA BLOCKED', 'TAB', 'V6'):
             self.assertNotIn(diagnostic, copy)
+        self.assertIn('research-slip.png', index['tickets'])
+        research = files[index['tickets']['research-slip.txt']].decode()
+        self.assertIn('Research selections — no approved wagers', research)
         self.assertIn('combined-audit.txt', json.loads(files[index['receipt_path']])['files'])
 
     def test_private_bundle_receipt_binds_exact_views_and_excludes_raw_features(self):

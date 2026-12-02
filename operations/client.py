@@ -334,8 +334,14 @@ def retrieve_combined_private(result, *, reader=read_private_bytes, clock=utcnow
                  and request.get('country') in (None, row['country'])
                  and (not request.get('meeting') or (row['meeting'].casefold(), str(row['race'])) ==
                       (request['meeting'].casefold(), str(request['race'])))]
-        scoped = any(race.get('single_race_assessment') for race in races)
-        view = combined(dict(forecast, races=races), now, private_daily_ruffies=not scoped)
+        scoped = request.get('meeting') or any(race.get('single_race_assessment') for race in races)
+        source = dict(forecast, races=races)
+        if scoped:
+            research = request.get('version') == 'V7'
+            view = projection(source, dict(version='V7' if research else 'V6',
+                                           view='shadow' if research else 'provisional'), now)
+        else:
+            view = combined(source, now, private_daily_ruffies=True)
         if not races:
             return dict(result, freshness='EXPIRED', delivery_status='PRIVATE_RESULTS_EXPIRED',
                         selections_available=False, fresh_race_assessments=0)

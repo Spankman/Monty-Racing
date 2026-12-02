@@ -62,7 +62,8 @@ def slip(view, now, *, historical=False):
     if historical:
         status = 'Historical provisional selections — expired prices'
     elif sections:
-        status = 'Provisional selections — no approved wagers'
+        status = ('Research selections — no approved wagers' if view.get('version') == 'V7'
+                  else 'Provisional selections — no approved wagers')
         if expired:
             status += ' · Expired prices omitted'
     elif expired:

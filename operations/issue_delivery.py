@@ -95,11 +95,13 @@ def result_body(request, forecast, receipt, index):
         private=forecast['private_delivery']
         lines += ['Private results: https://github.com/'+private['repository']+'/blob/'+private['ref']+'/'+private['receipt_path'],
                   'Private receipt SHA-256: `'+private['receipt_sha256']+'`']
-        png = private.get('tickets', {}).get('combined-assessments.png')
+        tickets = private.get('tickets', {})
+        stem = 'research-slip' if request.get('meeting') and request['version'] == 'V7' else 'combined-assessments'
+        png = tickets.get(stem + '.png')
         expiry = private.get('png_valid_until')
         if png and expiry and private.get('commit') and utcnow() < timestamp(expiry):
             url = 'https://github.com/'+private['repository']+'/raw/'+private['commit']+'/'+png
-            text = private['tickets']['combined-assessments.txt']
+            text = tickets[stem + '.txt']
             text_url = 'https://github.com/'+private['repository']+'/raw/'+private['commit']+'/'+text
             lines.append(f'[Download private Monty Racing Smart Tipping Slip PNG]({url}) · [Copyable text]({text_url}) · expires {expiry}.')
     if index.get('forecast_path'):
