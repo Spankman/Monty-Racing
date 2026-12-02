@@ -56,7 +56,8 @@ class Recorder:
             if (p.get('schema')!='monty.evidence-policy.v1' or p.get('enabled') is not True
                 or allow.get('private_retention_permitted') is not True or not allow.get('permission_reference')
                 or timestamp(allow['review_expires_at'])<=self.created):raise ValueError('Retention policy not approved/current')
-            if type(p['retention_days']) is not int or not 1<=p['retention_days']<=7:raise ValueError('Retention outside reviewed cap')
+            cap=3650 if p.get('long_term_owner_approved') is True and p.get('long_term_approval_reference') else 7
+            if type(p['retention_days']) is not int or not 1<=p['retention_days']<=cap:raise ValueError('Retention outside reviewed cap')
             if type(p['max_bundle_bytes']) is not int or not 1<=p['max_bundle_bytes']<=100_000_000:raise ValueError('Bundle bound invalid')
             if not self.cert.is_file() or b'PRIVATE KEY' in self.cert.read_bytes():raise ValueError('Public-only recipient certificate required')
             self.policy=p;self.enabled=True;self.status='COLLECTING'

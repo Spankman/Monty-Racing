@@ -1,0 +1,20 @@
+{
+  "schema": "monty.evidence-policy.v1",
+  "enabled": true,
+  "retention_days": 3650,
+  "max_bundle_bytes": 100000000,
+  "sources": {
+    "PuntersEdge": {
+      "private_retention_permitted": true,
+      "permission_reference": "Owner-supplied written PuntersEdge reply, 2 Dec 2026, Hobby personal licence s8.1/s3.4/s8.4: private encrypted retention in a private GitHub repository for personal research. https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7334002237",
+      "review_expires_at": "2027-06-30T00:00:00Z"
+    },
+    "Krok": {
+      "private_retention_permitted": false,
+      "permission_reference": "Not reviewed for this recorder; no fallback",
+      "review_expires_at": "2027-06-30T00:00:00Z"
+    }
+  },
+  "long_term_owner_approved": true,
+  "long_term_approval_reference": "PENDING owner approval in #260"
+}
