@@ -1,0 +1,55 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-02",
+  "run_id": "46842024726-1-392",
+  "status": "COMPLETED_ASSESSMENTS",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-02/46842024726-1-392/receipt.json",
+  "forecast_path": "runs/2026-12-02/46842024726-1-392/forecast.json",
+  "forecast_sha256": "9036a8b22dd1112569478e743d357cf4faa683458f93150e180acc7b448698de",
+  "generated_at": "2026-12-02T08:32:04.380927+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/46842024726",
+  "captured_at": "2026-12-02T08:32:03.326226+00:00",
+  "valid_until": "2026-12-02T08:37:03.326226+00:00",
+  "models": {
+    "V6": {
+      "commit": "967f20150a7382301a8656f216d9080ebc4febfd",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "forecast_integrity_verified": true,
+  "receipt_sha256": "d8cfd8e1d7232bc31d56a54941cd79820a6244078bc40eb0ad7be21fc2f67831",
+  "delivery_manifest_path": "runs/2026-12-02/46842024726-1-392/delivery-manifest.json",
+  "delivery_manifest_sha256": "c726d6dfecb41c3037f2b2a3822e25ca241b126601ac323e5f82dc8dd9b5d928",
+  "request": {
+    "command": "RM6 LAUNCESTON 4",
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-02",
+    "meeting": "Launceston",
+    "race": "4",
+    "country": "AU",
+    "provisional_requested": false
+  },
+  "request_id": 392,
+  "request_status": "COMPLETED"
+}

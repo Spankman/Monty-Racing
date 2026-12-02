@@ -1,0 +1,222 @@
+{
+  "schema": "monty.operations.v1",
+  "date": "2026-12-02",
+  "timezone": "Australia/Brisbane",
+  "run_id": "46842024726-1-392",
+  "generated_at": "2026-12-02T08:32:04.380927+00:00",
+  "receipt": "runs/2026-12-02/46842024726-1-392/receipt.json",
+  "source_mode": "LIVE",
+  "status": "COMPLETED_ASSESSMENTS",
+  "models": {
+    "V6": {
+      "commit": "967f20150a7382301a8656f216d9080ebc4febfd",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "blockers": [
+    "Betting approval DATA BLOCKED: no independent field/conditions attestation, compatible as-of history or validated prospective approval evaluator",
+    "V7 remains research only"
+  ],
+  "provider": "PuntersEdge",
+  "coverage": {
+    "provider_inventory": {
+      "pages_fetched": null,
+      "meetings": [
+        {
+          "meeting": "Launceston",
+          "country": "AU",
+          "races": 1
+        }
+      ],
+      "outside_au_nz_meetings": 0,
+      "provider_condition_observations": 1,
+      "runner_field_availability": {
+        "jockey": 8,
+        "trainer": 8,
+        "weight": 8
+      },
+      "priced_active_runners": 8,
+      "named_selected_price_runners": 8,
+      "unknown_scratching_statuses": 0,
+      "historical_feature_compatibility_verified": false,
+      "limitation": "Presence counts only; form strings, BSP and aggregates are not original V6 residual features"
+    },
+    "provider_meetings": 1,
+    "provider_races": 1,
+    "accepted_races": 1,
+    "scored_both": 1,
+    "independently_verified": 0,
+    "complete_au_nz_coverage_verified": false,
+    "provider_skips": [],
+    "jurisdictions_observed": [
+      "AU"
+    ],
+    "limitation": "Provider-only AU/NZ card; independent TAB meeting completeness unavailable"
+  },
+  "provider_acquisition_diagnostics": {
+    "board_scope": "AU rolling board; discovery horizon24h; independent TAB national completeness unverified",
+    "board_races": 5,
+    "board_at_limit": false,
+    "discovered_races": [
+      {
+        "race_id": "d2a27cc8-1831-40cf-ac94-6da00dceeee0",
+        "meeting": "Launceston",
+        "race": 4,
+        "scheduled_start": "2026-12-02T08:40:00Z"
+      },
+      {
+        "race_id": "d9d98179-790c-4eb2-b096-1a558b49cfff",
+        "meeting": "Belmont",
+        "race": 7,
+        "scheduled_start": "2026-12-02T09:00:00Z"
+      },
+      {
+        "race_id": "32c74cbf-e462-483b-88ec-03b839fed8ba",
+        "meeting": "Launceston",
+        "race": 5,
+        "scheduled_start": "2026-12-02T09:20:00Z"
+      },
+      {
+        "race_id": "5c4a0471-1d0f-480d-973d-b13b9a8cd0d1",
+        "meeting": "Belmont",
+        "race": 8,
+        "scheduled_start": "2026-12-02T09:40:00Z"
+      },
+      {
+        "race_id": "f88609a8-d0ba-412c-ac37-e338bf5517fb",
+        "meeting": "Launceston",
+        "race": 6,
+        "scheduled_start": "2026-12-02T10:00:00Z"
+      },
+      {
+        "race_id": "cd32946a-173c-4c65-b0c0-0f4efe262307",
+        "meeting": "Launceston",
+        "race": 7,
+        "scheduled_start": "2026-12-02T10:30:00Z"
+      },
+      {
+        "race_id": "8c92bb81-0dbc-45b6-b0d9-5e8c4d5bfe1d",
+        "meeting": "Launceston",
+        "race": 8,
+        "scheduled_start": "2026-12-02T11:00:00Z"
+      }
+    ],
+    "dated_meeting_count": 6,
+    "dated_race_count": 45,
+    "dated_priced_count": 5,
+    "dated_acceptances_error": null,
+    "tab_clock_counts": {
+      "live/cache-unreported-or-fresh/fresh": 5
+    },
+    "duplicate_board_races": 0,
+    "discovery_error": null,
+    "omissions": [
+      {
+        "race_id": "027c4c2e-0247-43f4-8f1b-ff19c60f0bd1",
+        "meeting": "Launceston",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "07fcd904-a9cb-45d3-b233-c8c5d5850b7d",
+        "meeting": "Launceston",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "9dd33da0-fec5-42fc-867f-c613e7eef991",
+        "meeting": "Launceston",
+        "race": 3,
+        "reason": "Dated acceptance absent from priced rolling board"
+      }
+    ],
+    "complete_national_coverage_verified": false,
+    "usage_summary": {
+      "attempts": 4,
+      "measured_credits": 5,
+      "unknown_cost_attempts": 1,
+      "total_credits": null,
+      "remaining_balance_is_not_monty_usage": true
+    }
+  },
+  "captured_at": "2026-12-02T08:32:03.326226+00:00",
+  "valid_until": "2026-12-02T08:37:03.326226+00:00",
+  "provider_snapshot_sha256": "1284ea979d897d4a32d324c35dffbfff786808faf298686ac326e73135b3c37f",
+  "qualifying_forecasts": 0,
+  "races": [],
+  "evidence": {
+    "schema": "monty.evidence-index.v1",
+    "source": "PuntersEdge",
+    "status": "NOT_CONFIGURED",
+    "complete": false,
+    "raw_http_pages": 0,
+    "errors": [],
+    "encrypted_checkpoints": 0,
+    "checkpoint_errors": []
+  },
+  "private_assessment_count": 1,
+  "delivery_visibility": "PRIVATE_RESULTS_AVAILABLE",
+  "privacy_notice": "Owner-private detailed forecasts available in the authenticated private repository; public price display remains disabled.",
+  "private_delivery": {
+    "race_validity": [
+      {
+        "meeting": "Launceston",
+        "race": "4",
+        "country": "AU",
+        "captured_at": "2026-12-02T08:32:03.326226+00:00",
+        "price_observed_at": "2026-12-02T08:31:53.035592+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-02T08:36:53.035592+00:00"
+      }
+    ],
+    "schema": "monty.private-result-index.v1",
+    "repository": "Spankman/Monty-Private-Archive",
+    "ref": "monty-operational-private-results",
+    "run_id": "46842024726-1-392",
+    "date": "2026-12-02",
+    "status": "COMPLETED_ASSESSMENTS",
+    "provider": "PuntersEdge",
+    "captured_at": "2026-12-02T08:32:03.326226+00:00",
+    "valid_until": "2026-12-02T08:37:03.326226+00:00",
+    "forecast_path": "runs/2026-12-02/46842024726-1-392/forecast.json",
+    "forecast_sha256": "b7753cde338710da9742070c3de909918f075ceda78079c0192040a06d55034c",
+    "receipt_path": "runs/2026-12-02/46842024726-1-392/receipt.json",
+    "receipt_sha256": "16fbde971704b46615ec26e6a0bcc1ebbedfe7f035178b016a014edfc21ad491",
+    "png_delivery_status": "AVAILABLE",
+    "png_valid_until": "2026-12-02T08:36:53.035592+00:00",
+    "tickets": {
+      "v6-official.txt": "runs/2026-12-02/46842024726-1-392/v6-official.txt",
+      "v6-provisional.txt": "runs/2026-12-02/46842024726-1-392/v6-provisional.txt",
+      "v7-shadow.txt": "runs/2026-12-02/46842024726-1-392/v7-shadow.txt",
+      "v7-provisional.txt": "runs/2026-12-02/46842024726-1-392/v7-provisional.txt",
+      "combined-assessments.txt": "runs/2026-12-02/46842024726-1-392/combined-assessments.txt",
+      "combined-assessments.html": "runs/2026-12-02/46842024726-1-392/combined-assessments.html",
+      "combined-qualified.txt": "runs/2026-12-02/46842024726-1-392/combined-qualified.txt",
+      "combined-assessments.png": "runs/2026-12-02/46842024726-1-392/combined-assessments.png",
+      "research-slip.txt": "runs/2026-12-02/46842024726-1-392/research-slip.txt",
+      "research-slip.png": "runs/2026-12-02/46842024726-1-392/research-slip.png"
+    },
+    "commit": "ff9f071d7b9eb8762365f195a575f85e2bb1645b"
+  }
+}
