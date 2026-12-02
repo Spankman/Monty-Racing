@@ -19,7 +19,7 @@ class Response(BytesIO):
 
 class ProviderTests(unittest.TestCase):
     def test_misclassified_harness_venue_is_quarantined_before_model_inputs(self):
-        for venue in ['Globe Derby','  GLOBE   DERBY PARK ']:
+        for venue in ['Globe Derby', '  GLOBE   DERBY PARK ', 'Albion Park', '  ALBION   PARK ']:
             with self.subTest(venue=venue), self.assertRaisesRegex(ProviderError,'discipline'):
                 canonical_race(dict(self.race,venue=venue),day='2026-11-25')
 
@@ -167,6 +167,28 @@ class ProviderTests(unittest.TestCase):
 
         card['runners'][1]['is_scratched'] = True
         reconcile_field(card, declaration)
+
+    def test_benchmark_requires_matched_explicit_pre_capture_classes(self):
+        from puntersedge_adapter import reconcile_field
+
+        for label, as_of, expected in (
+            ('BenchMark 60', self.now.isoformat(), 60.0),
+            ('BM58', self.now.isoformat(), None),
+            ('BM60', (self.now + timedelta(seconds=1)).isoformat(), None),
+            ('BM60', '2026-11-25T00:00:00', None),
+            ('Class 2', self.now.isoformat(), None),
+        ):
+            with self.subTest(label=label, as_of=as_of):
+                payload = canonical_race(self.race, day='2026-11-25')
+                card = payload['data'][0]['races'][0]
+                card['race_class'] = 'BM60'
+                declaration = dict(race_class=label, acceptance_as_of=as_of, runners=[
+                    dict(number=row['number'], runner_name=row['name'], scratched=row['is_scratched'])
+                    for row in card['runners']
+                ])
+                reconcile_field(card, declaration, captured_at=self.now)
+                normalized, _ = krok_adapter.normalize(payload, '2026-11-25')
+                self.assertTrue(all(row.get('benchmark_class') == expected for row in normalized['runners']))
 
     def test_partial_results_null_field_is_not_an_execution_failure_or_full_result(self):
         from operations.audit.puntersedge_probe import result_inventory
