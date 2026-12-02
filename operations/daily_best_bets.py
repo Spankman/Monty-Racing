@@ -9,8 +9,11 @@ def race_key(race):
     return race['country'], race['meeting'].casefold(), str(race['race'])
 
 
-def select(forecast, version, now):
+def select(forecast, version, now, *, intelligence=True):
     from monty_operations import freshness
+    from operations.provisional_intelligence import active_config, adjust, stamp
+
+    config = active_config() if intelligence else None
 
     candidates = {}
     for race in forecast.get('races', []):
@@ -35,6 +38,11 @@ def select(forecast, version, now):
         standard = {str(row['number']) for row in model.get('best_bets', [])}
         ranked = sorted(ranked, key=lambda row: -row['probability'])
         primary = next((row for row in ranked if str(row['number']) in standard), ranked[0])
+        overlay = adjust(race, ranked, config) if config else None
+        baseline_primary = str(primary['number'])
+        if overlay and str(primary['number']) not in standard:
+            # Standard qualifiers are never displaced; relaxed leaders may be.
+            primary = max(ranked, key=lambda row: (overlay[str(row['number'])]['pi_probability'], row['probability']))
         ladder = price_ladder([primary] + [row for row in ranked if row is not primary], short_price=4.0)
         kind = 'WIN' if ladder['bet_type'] == 'BB' else ladder['bet_type']
         favourite = min(ranked, key=lambda row: row['odds'])
@@ -47,13 +55,20 @@ def select(forecast, version, now):
                          market_favourite_odds=favourite['odds'],
                          market_favourite_probability=favourite.get('market_probability'),
                          actual_wager=False)
+        if overlay:
+            candidate['provisional_intelligence'] = dict(
+                stamp(config), baseline_primary_number=baseline_primary,
+                primary_changed=baseline_primary != str(primary['number']),
+                pi_probability=overlay[str(primary['number'])]['pi_probability'],
+                signals=overlay[str(primary['number'])]['signals'])
         key = race_key(race)
         if key in candidates and candidates[key] != candidate:
             raise ValueError('Conflicting daily best-bet race')
         candidates[key] = candidate
 
     def rank(row):
-        return (-row['probability'], row['country'], row['meeting'].casefold(), int(row['race']))
+        score = row.get('provisional_intelligence', {}).get('pi_probability', row['probability'])
+        return (-score, row['country'], row['meeting'].casefold(), int(row['race']))
 
     ranked = sorted(candidates.values(), key=rank)
     standards = [row for row in ranked if row['qualification'] == 'STANDARD']
@@ -76,4 +91,9 @@ def annotate(result, candidate):
 def label(candidate):
     tier = 'STANDARD QUALIFIER' if candidate['qualification'] == 'STANDARD' else 'RELAXED PROVISIONAL'
     engine = 'V7 RESEARCH ONLY' if candidate['model_version'] == 'V7' else 'V6'
-    return f"Daily best-bet rank {candidate['daily_rank']} · {tier} · {engine} · assessment"
+    text = f"Daily best-bet rank {candidate['daily_rank']} · {tier} · {engine} · assessment"
+    overlay = candidate.get('provisional_intelligence')
+    if overlay:
+        used = ', '.join(s['signal'] for s in overlay['signals'] if s['enabled']) or 'no signal applied'
+        text += f" · {overlay['version']} ({used})"
+    return text

@@ -167,6 +167,11 @@ def projection(forecast, request, now=None):
                     for race in selected if race_key(race) in choices]
         selected.sort(key=lambda race: (race['meeting'].casefold(), int(race['race'])))
         daily_ruffies['daily_best_bets'] = list(choices.values())
+        # Baseline (overlay off) retained for separate performance tracking.
+        baseline = select(dict(forecast, races=eligible), request['version'], now, intelligence=False)
+        daily_ruffies['daily_best_bets_baseline'] = list(baseline.values())
+        daily_ruffies['daily_ruffies_baseline'] = daily_shortlist(
+            eligible, request['version'], now, excluded_races=baseline, intelligence=False)
     return dict(**daily_ruffies, schema=SCHEMA,run_id=forecast['run_id'],date=forecast['date'],view=request['view'],
                 version=request['version'],status=forecast['status'],races=selected,
                 receipt=forecast.get('receipt'),blockers=forecast.get('blockers',[]),
@@ -207,6 +212,9 @@ def metadata(payload, day):
                      scheduled_start=race.get('jump_time'),price_observed_at=race.get('price_observed_at'),provider_status=race.get('status'),
                      provider_track_condition=race.get('track_condition') or meeting.get('track_hint'),
                      provider_surface=race.get('surface') or meeting.get('surface'),
+                     # Card attributes published before capture; overlay input only, never engine input.
+                     provider_race_class=race.get('race_class') or race.get('class'),
+                     provider_distance_m=race.get('distance_m') if race.get('distance_m') is not None else race.get('distance'),
                      market_context=dict(declared_count=race.get('runner_count'),observed_declared_count=len(declared),
                          active_identities=[[str(r.get('number')),r.get('name')] for r in declared if r.get('is_scratched') is False],
                          unknown_scratching_status=invalid_declared or any(type(r.get('is_scratched')) is not bool for r in declared),
@@ -400,6 +408,7 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
             record=dict(**{n:m[n] for n in ['meeting','race','country','scheduled_start','scratchings']},
                         captured_at=captured.isoformat(),price_observed_at=m.get('price_observed_at'),independent_verification=False,
                         provider_track_condition=m.get('provider_track_condition'),provider_surface=m.get('provider_surface'),
+                        provider_race_class=m.get('provider_race_class'),provider_distance_m=m.get('provider_distance_m'),
                         scratching_status='PROVIDER ASSERTION ONLY',models={})
             if single:
                 record['single_race_assessment']=True

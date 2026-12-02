@@ -151,3 +151,7 @@ Preserve shared daily captures, frozen V6, research-only V7, blackbook, selectio
 ### Smart Tipping Slip
 
 Daily combined and scoped private results use the same deterministic Monty Racing slip. The PNG and copyable text show the existing selections and complete exotic legs, with the original Monty Vision artwork on the PNG. Private forecast and audit records retain diagnostic detail. The 2 December #379–382 replay matched the original combined output for three race assessments, seven exotic legs and three ruffies. Its prices are historical. See [Issue #260](https://github.com/Spankman/Monty-Racing/issues/260).
+
+## Provisional Intelligence · 3 December 2026 (Claude)
+
+Claude was appointed collaborator by the owner. Staged overlay on `feat/provisional-intelligence-20261203` from main `967f20150a7382301a8656f216d9080ebc4febfd`. See Living Plan and Research Library registers. Not deployed. 3 December morning selections run on the unchanged baseline unless this branch is merged first. Monty-Private-Archive is inaccessible to Claude, so archive-only evidence was not reviewed.
