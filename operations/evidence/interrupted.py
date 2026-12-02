@@ -4,6 +4,7 @@ Encrypted checkpoints are salvage evidence only. We never fabricate a forecast
 or overwrite a completed receipt after a worker interruption.
 """
 from pathlib import Path
+import os
 import json,shutil,sys
 from operations.evidence.store import encoded,sha,write
 
@@ -61,7 +62,7 @@ def recover_checkpoint(cipher,index_path,recovery_path,expected_recovery_sha,key
     if clock>=timestamp(recovery['expires_at']) or clock>=timestamp(index['expires_at']):raise ValueError('Recovery evidence expired')
     raw=Path(cipher).read_bytes()
     if sha(raw)!=index['cipher_sha256']:raise ValueError('Checkpoint cipher changed')
-    result=subprocess.run(['openssl','cms','-decrypt','-binary','-inform','DER','-inkey',str(key)],input=raw,capture_output=True)
+    result=subprocess.run(['openssl','cms','-decrypt','-binary','-inform','DER','-inkey',str(key)]+(['-passin','env:MONTY_EVIDENCE_KEY_PASSPHRASE'] if os.getenv('MONTY_EVIDENCE_KEY_PASSPHRASE') else []),input=raw,capture_output=True)
     if result.returncode:raise ValueError('Authenticated checkpoint decryption failed')
     z=safe_archive(result.stdout);manifest=json.loads(z.read('manifest.json'))
     if sha(z.read('manifest.json'))!=index['manifest_sha256'] or manifest['run_id']!=recovery['run_id']:raise ValueError('Checkpoint manifest identity mismatch')

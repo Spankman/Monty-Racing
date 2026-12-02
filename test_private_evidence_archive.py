@@ -94,6 +94,29 @@ class PrivateEvidenceArchive(Retention):
                             self.certroot / 'cert', clock=lambda: self.at)
         self.assertEqual(recorder.status, 'COLLECTING')
 
+    def test_passphrase_protected_owner_key_restores_synthetic_packet(self):
+        import os
+        from unittest.mock import patch
+        from operations.evidence.key_setup import setup
+        from operations.evidence.store import Recorder, encoded, sha
+        with TemporaryDirectory() as keys:
+            record = setup(keys, 'synthetic-test-passphrase-0123')
+            self.assertEqual(record['synthetic_restore_test'], 'PASSED')
+            self.assertIn(b'ENCRYPTED PRIVATE KEY', (Path(keys) / 'owner-recovery-key.enc.pem').read_bytes())
+            r = Recorder(self.root / 'run', 'test-run', 'SIMULATED FIXTURE', self.policy,
+                         Path(keys) / 'recipient-public.pem', clock=lambda: self.at)
+            payload = dict(success=True, data=[]); r.snapshot(payload)
+            r.raw(encoded(payload), '/api/v1/racing/meetings')
+            prediction = dict(run_id='test-run', races=[], provider_snapshot_sha256=sha(encoded(payload)))
+            index = r.seal(prediction); forecast = encoded(dict(prediction, evidence=index))
+            receipt = encoded(dict(run_id='test-run', forecast_sha256=sha(forecast), evidence=index))
+            (self.root / 'forecast.json').write_bytes(forecast); (self.root / 'receipt.json').write_bytes(receipt)
+            with patch.dict(os.environ, MONTY_EVIDENCE_KEY_PASSPHRASE='synthetic-test-passphrase-0123'):
+                result = open_bundle(self.root / 'run/evidence-sealed/evidence.cms', Path(keys) / 'owner-recovery-key.enc.pem',
+                                     self.root / 'receipt.json', self.root / 'forecast.json', sha(receipt),
+                                     self.root / 'restored', clock=self.at)
+            self.assertGreater(result['verified_files'], 0)
+
     def test_workflow_never_uploads_evidence_publicly(self):
         text = Path('.github/workflows/monty-operations.yml').read_text()
         self.assertNotIn('evidence-sealed', text)
