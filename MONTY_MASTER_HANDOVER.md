@@ -155,3 +155,7 @@ Daily combined and scoped private results use the same deterministic Monty Racin
 ## Provisional Intelligence · 3 December 2026 (Claude)
 
 Claude was appointed collaborator by the owner. Staged overlay on `feat/provisional-intelligence-20261203` from main `967f20150a7382301a8656f216d9080ebc4febfd`. See Living Plan and Research Library registers. Not deployed. 3 December morning selections run on the unchanged baseline unless this branch is merged first. Monty-Private-Archive is inaccessible to Claude, so archive-only evidence was not reviewed.
+
+## Claude checkpoint · 3 December 2026
+
+Merged today: #393 PI overlay, #394 PI private-slip fix, #395 private-archive-only evidence recorder (supersedes #386; recorder OFF), #396 benchmark_class live input (port of #356; no ranking effect). Recorder activation needs owner key custody and the `MONTY_EVIDENCE_POLICY` variable. Six prior-start and five history inputs remain blocked on verified identity/history. Live coverage 13/43 pending receipt verification. See Living Plan checkpoint.
