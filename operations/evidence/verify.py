@@ -1,5 +1,6 @@
 """Receipt-bound private decryption and numerical replay; no pickle or fitting."""
 from datetime import datetime,timezone
+import os
 from pathlib import Path
 import argparse,io,json,stat,subprocess,zipfile
 import numpy as np
@@ -56,7 +57,7 @@ def open_bundle(cipher,key,receipt_path,forecast_path,expected_receipt_sha,outpu
     if clock>=timestamp(index['expires_at']):raise ValueError('Private retention expired; recovery refused')
     cipher_bytes=Path(cipher).read_bytes()
     if sha(cipher_bytes)!=index['cipher_sha256']:raise ValueError('Cipher digest mismatch')
-    decrypted=subprocess.run(['openssl','cms','-decrypt','-binary','-inform','DER','-inkey',str(key)],input=cipher_bytes,capture_output=True)
+    decrypted=subprocess.run(['openssl','cms','-decrypt','-binary','-inform','DER','-inkey',str(key)]+(['-passin','env:MONTY_EVIDENCE_KEY_PASSPHRASE'] if os.getenv('MONTY_EVIDENCE_KEY_PASSPHRASE') else []),input=cipher_bytes,capture_output=True)
     if decrypted.returncode:raise ValueError('Authenticated decryption failed')
     z=safe_archive(decrypted.stdout);manifest_bytes=z.read('manifest.json');manifest=json.loads(manifest_bytes)
     if sha(manifest_bytes)!=index['manifest_sha256']:raise ValueError('Manifest digest mismatch')

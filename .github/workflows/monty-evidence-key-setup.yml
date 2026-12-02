@@ -1,0 +1,36 @@
+name: Monty evidence recovery key setup (owner-triggered)
+on:
+  workflow_dispatch:
+    inputs:
+      replace_existing: {description: 'Replace an existing key (strands packets made for it)', type: boolean, default: false}
+permissions:
+  contents: read
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create passphrase-protected key, prove synthetic restore, store privately
+        env:
+          MONTY_EVIDENCE_KEY_PASSPHRASE: ${{ secrets.MONTY_EVIDENCE_KEY_PASSPHRASE }}
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          REPLACE: ${{ inputs.replace_existing }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python - <<'PY'
+          import os, sys
+          from pathlib import Path
+          from operations.private_delivery import Sink
+          sink = Sink()
+          if sink.read('keys/key-custody.json') and os.environ.get('REPLACE') != 'true':
+              sys.exit('A recovery key already exists; rerun with replace_existing only if intended.')
+          from operations.evidence.key_setup import setup
+          out = Path(os.environ['RUNNER_TEMP']) / 'keys'
+          record = setup(out, os.environ.get('MONTY_EVIDENCE_KEY_PASSPHRASE', ''))
+          files = {'keys/' + p.name: p.read_bytes() for p in out.iterdir()}
+          sink.commit(files, message='Owner evidence recovery key (encrypted) and restore test [skip ci]')
+          print('fingerprint', record['certificate_fingerprint'], 'restore', record['synthetic_restore_test'])
+          PY
+          rm -rf "$RUNNER_TEMP/keys"
