@@ -105,10 +105,15 @@ def commit(files, message, token):
             args += ['--input', '-']
         result = subprocess.run(args, input=json.dumps(body) if body is not None else None, text=True,
                                 capture_output=True, env=dict(os.environ, GH_TOKEN=token), timeout=60)
+        if result.returncode and not (optional and 'HTTP 404' in result.stderr):
+            # One bounded retry for transient/secondary-rate-limit failures.
+            time.sleep(30)
+            result = subprocess.run(args, input=json.dumps(body) if body is not None else None, text=True,
+                                    capture_output=True, env=dict(os.environ, GH_TOKEN=token), timeout=120)
         if result.returncode:
             if optional and 'HTTP 404' in result.stderr:
                 return None
-            raise RuntimeError('private archive API failure')
+            raise RuntimeError('private archive API failure: ' + result.stderr.strip()[-120:].replace(token, '***'))
         return json.loads(result.stdout)
     if api('').get('private') is not True:
         raise RuntimeError('private repository required')
@@ -139,16 +144,21 @@ def main(argv=None):
     start, end = date.fromisoformat(args.start), date.fromisoformat(args.end)
     if (end - start).days > 400:
         raise SystemExit('Range limited to about 13 months per run')
-    fetched, files = acquire(start, end, delay=args.delay, keep_pdf=args.keep_pdf, limit=args.limit)
     run = os.getenv('GITHUB_RUN_ID', 'local') + '-' + os.getenv('GITHUB_RUN_ATTEMPT', '1')
-    manifest = dict(schema='monty.rq-open-data-manifest.v1', source='Racing Queensland', policy=POLICY,
-                    attribution='Data: Racing Queensland. Personal non-commercial research use.',
-                    range=[args.start, args.end], run=run, items=fetched)
-    files[f'rq/form/manifest/{args.start}_{args.end}_{run}.json'] = json.dumps(manifest, indent=1, sort_keys=True).encode()
-    sha = commit(files, f'RQ form guides {args.start}..{args.end} [skip ci]', os.environ['MONTY_PRIVATE_RESULTS_TOKEN'])
-    stored = sum(1 for item in fetched if item['stored'])
-    print(json.dumps(dict(meetings=len(fetched), stored=stored, missing=len(fetched) - stored, commit=sha[:12])))
-
+    totals = dict(meetings=0, stored=0, commits=0)
+    # Acquire and save one month at a time so progress survives a later failure.
+    for year, month in months(start, end):
+        first = max(start, date(year, month, 1))
+        last = min(end, date(year + (month == 12), month % 12 + 1, 1) - timedelta(days=1))
+        fetched, files = acquire(first, last, delay=args.delay, keep_pdf=args.keep_pdf, limit=args.limit)
+        manifest = dict(schema='monty.rq-open-data-manifest.v1', source='Racing Queensland', policy=POLICY,
+                        attribution='Data: Racing Queensland. Personal non-commercial research use.',
+                        range=[first.isoformat(), last.isoformat()], run=run, items=fetched)
+        files[f'rq/form/manifest/{first}_{last}_{run}.json'] = json.dumps(manifest, indent=1, sort_keys=True).encode()
+        commit(files, f'RQ form guides {first}..{last} [skip ci]', os.environ['MONTY_PRIVATE_RESULTS_TOKEN'])
+        totals['meetings'] += len(fetched); totals['stored'] += sum(1 for i in fetched if i['stored']); totals['commits'] += 1
+        print(json.dumps(dict(month=f'{year}-{month:02}', meetings=len(fetched), stored=sum(1 for i in fetched if i['stored']))), flush=True)
+    print(json.dumps(totals))
 
 if __name__ == '__main__':
     sys.exit(main())
