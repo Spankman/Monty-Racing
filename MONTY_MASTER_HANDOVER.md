@@ -138,3 +138,7 @@ Work traced #377 to the existing T−1 deadline and a misleading generic not-fou
 ### Seven staged form inputs · Cody checkpoint, 2 December
 
 The staging bridge now rejects result-bearing history dated at or before its scheduled start and inconsistent historical market clocks. The frozen builder and weights are preserved. All 13 history-bridge tests passed locally. Seven inputs remain staged, with 13/43 production coverage and zero new live-verified inputs. The [source and trial handover](operations/audit/FEATURE_RECOVERY_AND_TRIAL_FINAL_20261202.md) records the missing durable horse crosswalk and same-snapshot class pair, and the [matched frozen replay](operations/audit/FORM_RECOVERY_REPLAY_20261130.md) records no established incremental lift. Use the existing approved capture budget for the first attested field and prior-start pair. Keep production activation gated on genuine source evidence and validation. Coordinate through #260 and #355.
+
+### Seven staged form inputs · 2 December 2026
+
+Continue #355 and #356 in staging. [Seven-input verdict, earlier-day identity audit and Cody handover](operations/audit/SEVEN_FORM_INPUTS_ASOF_20261202.md). Six fields need a timestamped exact retained-start crosswalk. Benchmark needs an independently corroborated class retained at capture.
