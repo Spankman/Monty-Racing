@@ -1,0 +1,55 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-02",
+  "run_id": "46816058766-1-391",
+  "status": "COMPLETED_ASSESSMENTS",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-02/46816058766-1-391/receipt.json",
+  "forecast_path": "runs/2026-12-02/46816058766-1-391/forecast.json",
+  "forecast_sha256": "19688e88f94c3793aa96cce7c2001bf8a0a413a248ca646a7fb2e079c12f61e3",
+  "generated_at": "2026-12-02T05:18:36.430302+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/46816058766",
+  "captured_at": "2026-12-02T05:18:35.120137+00:00",
+  "valid_until": "2026-12-02T05:23:35.120137+00:00",
+  "models": {
+    "V6": {
+      "commit": "967f20150a7382301a8656f216d9080ebc4febfd",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "forecast_integrity_verified": true,
+  "receipt_sha256": "226082f9a3c606796695ebe04274da34df3eb15689aa22c95de8826f2ca248ea",
+  "delivery_manifest_path": "runs/2026-12-02/46816058766-1-391/delivery-manifest.json",
+  "delivery_manifest_sha256": "371d719a482c404a20b35f11dd69aa6c25f1afa3f38cd2c50ba10fc892d0297d",
+  "request": {
+    "command": "RM6 IPSWICH 3",
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-02",
+    "meeting": "Ipswich",
+    "race": "3",
+    "country": "AU",
+    "provisional_requested": false
+  },
+  "request_id": 391,
+  "request_status": "COMPLETED"
+}
