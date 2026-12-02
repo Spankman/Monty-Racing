@@ -1,0 +1,42 @@
+name: Monty branch cleanup (owner-approved, manual)
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run: {description: 'List only, delete nothing', type: boolean, default: true}
+permissions:
+  contents: write
+  pull-requests: read
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Delete branches of closed/merged PRs only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRY: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, re, subprocess
+          def api(path, method='GET'):
+              r = subprocess.run(['gh', 'api', '--paginate', f'repos/{os.environ["GITHUB_REPOSITORY"]}/{path}', '--method', method],
+                                 capture_output=True, text=True)
+              return r
+          branches = [b for page in api('branches?per_page=100').stdout.replace('][', ',').split('\n') if page.strip()
+                      for b in json.loads(page)]
+          names = {b['name'] for b in branches}
+          pulls = json.loads(api('pulls?state=all&per_page=100').stdout.replace('][', ','))
+          workflow_text = ''.join(open(os.path.join('.github/workflows', f)).read() for f in os.listdir('.github/workflows'))
+          open_heads = {p['head']['ref'] for p in pulls if p['state'] == 'open'}
+          closed_heads = {p['head']['ref'] for p in pulls if p['state'] == 'closed' and p['head']['repo']
+                          and p['head']['repo']['full_name'] == os.environ['GITHUB_REPOSITORY']}
+          keep = {'main'} | open_heads | {n for n in names if n in workflow_text}
+          delete = sorted((closed_heads & names) - keep)
+          print(f'branches={len(names)} keep_open_pr={len(open_heads & names)} workflow_referenced={len({n for n in names if n in workflow_text})} delete={len(delete)}')
+          for name in delete:
+              print(('WOULD DELETE ' if os.environ['DRY'] == 'true' else 'DELETE ') + name)
+              if os.environ['DRY'] != 'true':
+                  api('git/refs/heads/' + name, 'DELETE')
+          PY
