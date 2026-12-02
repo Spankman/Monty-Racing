@@ -40,7 +40,8 @@ class ProvisionalIntelligence(unittest.TestCase):
         with open(pi.CONFIG_PATH.with_name('provisional_intelligence_evidence.json')) as handle:
             self.assertEqual(handle.read(), text)
         for name, spec in self.config['signals'].items():
-            evidence = report['signals'].get(name) or report['unreproduced'][name]
+            evidence = (report['retired'].get(name) or report['signals'].get(name)
+                        or report['unreproduced'][name])
             self.assertAlmostEqual(spec['weight'], evidence['shrunk_log_weight'], places=4)
             if evidence['shrunk_log_weight'] == 0:
                 self.assertFalse(spec['enabled'])
@@ -78,12 +79,12 @@ class ProvisionalIntelligence(unittest.TestCase):
             overlay = row['provisional_intelligence']
             self.assertGreater(overlay['pi_ruffy_score'], row['ruffy_score'])
             self.assertEqual({s['signal'] for s in overlay['signals'] if s['enabled']},
-                             {'class_1_2_roughie', 'distance_1200_1599_roughie'})
+                             {'distance_1200_1599_roughie'})
 
     def test_overlay_can_reorder_roughies_but_keeps_gates(self):
         # Races 4-7 are roughie candidates; give only the weakest a Class 1 card.
         races = self.card()
-        races[6]['provider_race_class'] = 'CL1'
+        races[6]['provider_distance_m'] = 1400
         choices = select(self.fx.forecast(races), 'V6', self.now)
         strong = dict(self.config, strength=40.0)
         with patch.object(pi, 'load_config', return_value=strong):
@@ -94,7 +95,7 @@ class ProvisionalIntelligence(unittest.TestCase):
         self.assertTrue(all(r['odds'] >= MIN_ROUGHIE_ODDS for r in rows))
         self.assertEqual(len({race_key(r) for r in rows}), len(rows))
         self.assertFalse({race_key(r) for r in rows} & set(choices))
-        self.assertIn('PI-2026-12-03.1', '\n'.join(daily_text(dict(daily_ruffies=rows), self.now)))
+        self.assertIn('PI-2026-12-03.2', '\n'.join(daily_text(dict(daily_ruffies=rows), self.now)))
 
     def test_standard_qualifiers_never_displaced(self):
         races = self.card('CL2', 1300)
@@ -123,7 +124,7 @@ class ProvisionalIntelligence(unittest.TestCase):
             self.assertEqual(row['qualification'], 'RELAXED')
             self.assertFalse(row['actual_wager'])
         from operations.daily_best_bets import label
-        self.assertIn('class_1_2_roughie', label(changed[0]))
+        self.assertIn('distance_1200_1599_roughie', label(changed[0]))
 
     def test_disabled_signal_contributes_nothing(self):
         config = deepcopy(self.config)

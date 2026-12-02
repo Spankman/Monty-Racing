@@ -151,3 +151,16 @@ Class 2 alone is negative in the larger later cohort; Class 1 drives the combine
 ### 3 December 2026 additions (Claude)
 - benchmark_class: confirmed analytically that V6 `model_math.probabilities` normalises within race with no benchmark interactions, so the race-constant input cannot change rankings (agrees with #356).
 - Possible PI evidence source: #355 `HISTORICAL_PREDICTIVE_REPLAY_20261201.json` holds field-size, odds-band and distance aggregates from the 82-month exchange archive. Candidate for reproducing the moderate-favourite and small-field signals; not yet used.
+
+### RQ 12-month Provisional Intelligence study · 3 December 2026 (Claude)
+Data: 884 official RQ form guides (1 Dec 2025–2 Dec 2026, private archive `rq-open-data`), 3,748 complete settled QLD races, 33,051 runners. Benchmark: normalised starting price, which is a post-cutoff price, so these are retrospective calibration checks only. Chronological split at 6 Jun 2026. Script `research/rq_signal_study.py`.
+
+| Condition | Result | Decision |
+| --- | --- | --- |
+| All $10+ runners | 545 wins / 638.8 SP-expected (0.85, favourite–longshot bias) | Baseline for roughie signals |
+| Class 1/2 $10+ (vs all $10+) | 0.77 (CI 0.54–1.11), halves 0.66/0.90 | **Retired** in PI-2026-12-03.2 (contradicts exchange 1.10) |
+| 1201–1600m $10+ (vs all $10+) | 1.05 (CI 0.89–1.23), halves 1.04/1.05 | Kept (+0.0272), agrees with exchange 1.03 |
+| Field ≤8, $10+ (vs all $10+) | 0.94 (CI 0.79–1.14) | Stays off |
+| Moderate favourite $2.50–3.99 itself | 1.06 (CI 0.97–1.16), halves 1.03/1.09 | No favourite vulnerability; stays off |
+| Beaten last-start favourite stepping up ≥200m | 1.15 (CI 0.90–1.40), halves 1.17/1.13 | Promising, not established; monitor (decision-time available for QLD from RQ guides) |
+| Returning 31–59 days | 0.98 (CI 0.86–1.09) | Null |
