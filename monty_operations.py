@@ -391,6 +391,10 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
             model_ready=False
             snapshot=dict(runners=[],races=[dict(meeting=facts['meeting'],race=facts['race'])])
             audit={'skipped':['Requested field lacks complete valid active identities/prices or is closed']}
+        if not fixture:
+            # Official RQ form inputs for matched Queensland races; never blocks scoring.
+            from operations.rq_enrichment import enrich
+            result['rq_form_enrichment']=enrich(snapshot,day)
         result['coverage']=dict(provider_inventory=provider_inventory(source,day),provider_meetings=len({(r['country'],r['meeting']) for r in meta.values()}),provider_races=len(meta),
             accepted_races=len(snapshot['races']),scored_both=0,independently_verified=0,
             complete_au_nz_coverage_verified=False,provider_skips=audit['skipped'],

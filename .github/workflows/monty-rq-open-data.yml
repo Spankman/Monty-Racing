@@ -1,0 +1,28 @@
+name: Monty RQ open-data form acquisition (private archive only)
+on:
+  workflow_dispatch:
+    inputs:
+      start: {description: 'First date YYYY-MM-DD', required: true}
+      end: {description: 'Last date YYYY-MM-DD', required: true}
+      keep_pdf: {description: 'Also store original PDFs', type: boolean, default: false}
+  push:
+    branches: ['acq/rq-open-data-*']
+permissions:
+  contents: read
+concurrency:
+  group: monty-rq-open-data
+  cancel-in-progress: false
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - name: Acquire official RQ form guides to the private archive
+        env:
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          START: ${{ inputs.start || '2026-11-26' }}
+          END: ${{ inputs.end || '2026-12-04' }}
+          KEEP: ${{ (inputs.keep_pdf || github.event_name == 'push') && '--keep-pdf' || '' }}
+        run: python operations/acquire_rq_form.py --start "$START" --end "$END" $KEEP
