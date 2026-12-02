@@ -26,6 +26,12 @@ STRATA = {
     'class_1_2_roughie': ('class', ('CL1', 'CL2')),
     'distance_1200_1599_roughie': ('distance', ('1200-1599',)),
 }
+# Signals retired after later, larger evidence contradicted them.
+RETIRED = {
+    'class_1_2_roughie': 'RQ 12-month study (3,748 settled QLD races, Dec 2025-Dec 2026): Class 1/2 $10+ runners won '
+                         '0.77x the rate of all $10+ runners vs normalised SP (CI 0.54-1.11; both halves below 1). '
+                         'Contradicts the exchange estimate (1.10, CI incl. 1). Retired to neutral, PI-2026-12-03.2.',
+}
 UNREPRODUCED = {
     'moderate_favourite': 'No favourite-price stratum in committed evidence; prior exploratory figure not reproducible here.',
     'small_field': 'No field-size stratum in committed evidence.',
@@ -66,6 +72,7 @@ def main(write=False):
                   prior_expected_wins=PRIOR_EXPECTED_WINS, odds_scope='$10+ runners only (bands 10-20..60-inf)',
                   signals={name: stratum(data, *spec) for name, spec in STRATA.items()},
                   unreproduced={name: dict(shrunk_log_weight=0.0, reason=reason) for name, reason in UNREPRODUCED.items()},
+                  retired={name: dict(shrunk_log_weight=0.0, reason=reason) for name, reason in RETIRED.items()},
                   note='Bucket 1200-1599m approximates the owner-listed 1201-1600m band.')
     text = json.dumps(report, indent=2, sort_keys=True) + '\n'
     if write:
