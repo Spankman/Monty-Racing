@@ -1,0 +1,15 @@
+{
+  "schema": "monty.provisional_intelligence.v1",
+  "version": "PI-2026-12-03.1",
+  "enabled": true,
+  "strength": 1.0,
+  "evidence": "operations/provisional_intelligence_evidence.json (research/provisional_intelligence_evidence.py)",
+  "signals": {
+    "class_1_2_roughie": {"enabled": true, "weight": 0.0785, "min_odds": 10.0, "status": "EXPLORATORY — CI includes no effect"},
+    "distance_1200_1599_roughie": {"enabled": true, "weight": 0.0272, "min_odds": 10.0, "range_m": [1200, 1599], "status": "EXPLORATORY — CI includes no effect"},
+    "moderate_favourite": {"enabled": false, "weight": 0.0, "favourite_odds_range": [2.5, 3.99], "status": "UNREPRODUCED — no committed evidence"},
+    "small_field": {"enabled": false, "weight": 0.0, "max_runners": 8, "status": "UNREPRODUCED — no committed evidence"},
+    "market_discrepancy": {"enabled": false, "weight": 0.0, "status": "UNREPRODUCED — scheduled-off evidence only", "neutral_reason": "no timestamped pre-cutoff cross-book discrepancy — neutral"},
+    "verified_prior_start": {"enabled": false, "weight": 0.0, "status": "UNAVAILABLE — no verified as-of prior starts", "neutral_reason": "verified prior start unavailable — neutral"}
+  }
+}

@@ -81,4 +81,8 @@ def combined(forecast, now=None, *, private_daily_ruffies=False):
         from operations.ruffies import daily_shortlist
         combined_view['daily_ruffies'] = daily_shortlist(
             forecast.get('races', []), 'V6', now, excluded_races=choices)
+        baseline = select(forecast, 'V6', now, intelligence=False)
+        combined_view['daily_best_bets_baseline'] = list(baseline.values())
+        combined_view['daily_ruffies_baseline'] = daily_shortlist(
+            forecast.get('races', []), 'V6', now, excluded_races=baseline, intelligence=False)
     return combined_view

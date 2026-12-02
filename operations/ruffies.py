@@ -159,7 +159,7 @@ def refresh(section,model,now):
     return out
 
 
-def daily_shortlist(races, version, now, *, excluded_races):
+def daily_shortlist(races, version, now, *, excluded_races, intelligence=True):
     """Exclude final best-bet races before auditing/ranking daily WIN watches.
 
     Callers must first finalise best bets, including provisional/exotic races.
@@ -168,12 +168,15 @@ def daily_shortlist(races, version, now, *, excluded_races):
     candidates = {}
     from monty_operations import freshness
     from operations.daily_best_bets import race_key
+    from operations.provisional_intelligence import active_config, adjust, stamp
+    config = active_config() if intelligence else None
     excluded_races = set(excluded_races)
     for race in races:
         if (race_key(race) in excluded_races or race.get('single_race_assessment')
                 or freshness(race, now) != 'FRESH AT CHECK TIME'):
             continue
         model = race['models'].get(version, {})
+        overlay = adjust(race, model.get('ranked_runners') or [], config) if config else None
         for row in audit(race, model, version, now)['rows']:
             if row['status'] == 'DATA BLOCKED' or row['predictive_advantage'] is None:
                 continue
@@ -183,11 +186,17 @@ def daily_shortlist(races, version, now, *, excluded_races):
                          qualification='STANDARD' if row['research_candidate'] else 'RELAXED',
                          scheduled_start=race['scheduled_start'], captured_at=race['captured_at'],
                          race_price_observed_at=race.get('price_observed_at'))
+            if overlay and row['number'] in overlay and row['normalised_market_probability'] is not None:
+                adjusted = overlay[row['number']]
+                entry['provisional_intelligence'] = dict(
+                    stamp(config), pi_probability=adjusted['pi_probability'], signals=adjusted['signals'],
+                    pi_ruffy_score=adjusted['pi_probability'] - row['normalised_market_probability'])
             if identity in candidates and candidates[identity] != entry:
                 raise ValueError('Conflicting daily roughie identity')
             candidates[identity] = entry
     def rank(row):
-        return (-row['ruffy_score'], -row['numerical_expected_value'], row['country'],
+        score = row.get('provisional_intelligence', {}).get('pi_ruffy_score', row['ruffy_score'])
+        return (-score, -row['numerical_expected_value'], row['country'],
                 row['meeting'].casefold(), int(row['race']), int(row['number']))
 
     ranked = sorted(candidates.values(), key=rank)
@@ -218,7 +227,9 @@ def daily_text(view, now):
         attribution = 'V7 RESEARCH ONLY' if row['model_version'] == 'V7' else 'V6 PROVISIONAL'
         lines.append(f"{rank}. {row['meeting']} R{row['race']} · #{row['number']} {row['horse']} · "
                      f"${row['odds']:.2f} ({row['bookmaker']}) · "
-                     f"Ruffy Score {row['ruffy_score']:+.12g} · {label} · {attribution}")
+                     f"Ruffy Score {row['ruffy_score']:+.12g} · {label} · {attribution}"
+                     + (f" · {overlay['version']} {overlay['pi_ruffy_score']:+.6g}"
+                        if (overlay := row.get('provisional_intelligence')) else ''))
     if not rows:
         lines.append('No current eligible roughies.')
     return lines

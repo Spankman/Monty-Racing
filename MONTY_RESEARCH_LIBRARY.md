@@ -132,3 +132,18 @@ Keep every existing standard qualifying race, with at most one primary runner pe
 ## Daily race exclusion — 2 December 2026
 
 Owner policy implementation, not a predictive experiment: [decision7330521178](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7330521178), plus chat clarification that longshots may remain exotic legs but not separate daily roughies in best-bet races. See [selection policy](SELECTION_RULES.md#daily-best-roughies--owner-directive) and [offline archive replay](operations/recovery/DAILY_RACE_EXCLUSION_ARCHIVE_REPLAY_20261202.json). Base b84f00c25e479814d419a93219dd4698985fdef3; canonical docs8a43754925f1c042e3671d780b51bad53c68a0d3 reviewed. No duplicate modelling/research, provider acquisition, score/weight change or profitability claim. Private raw rankings and historical receipts are preserved; use original archived decision times, not current odds, for replay.
+
+## Provisional Predictive Intelligence Register · 3 December 2026 (Claude)
+
+Owner directives [#260 7337754277](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7337754277), [7337768451](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7337768451), [7337783540](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7337783540), [7337795036](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7337795036). Reproduction script `research/provisional_intelligence_evidence.py`; output `operations/provisional_intelligence_evidence.json`. Source: committed `operations/audit/roughies_240_results/HISTORICAL_RESULTS.json`, market-model strata, $10+ bands, both cohorts. Prices are scheduled-off exchange proxies, used only to estimate retrospective stratum miscalibration and never as a decision-time input. Weight = log((W+30)/(E+30)).
+
+| Signal | Wins / market-expected | Ratio (≈95% CI) | Weight | Status |
+| --- | --- | --- | --- | --- |
+| Class 1/2 roughie ($10+) | 149 / 135.5 | 1.10 (0.92–1.28) | +0.0785 | Exploratory; CI includes no effect; enabled |
+| 1200–1599m roughie ($10+) | 781 / 759.3 | 1.03 (0.96–1.10) | +0.0272 | Exploratory; CI includes no effect; enabled. Bucket approximates owner's 1201–1600m |
+| Moderate favourite $2.50–3.99 | — | — | 0 | Unreproduced: no committed stratum; disabled |
+| Small field | — | — | 0 | Unreproduced: no committed stratum; disabled |
+| Market discrepancy | — | — | 0 | Prior evidence scheduled-off only; no timestamped pre-cutoff cross-book data; disabled |
+| Beaten favourite stepping up / returning 31–59 days | — | — | 0 | No verified as-of prior starts in forecasts; disabled |
+
+Class 2 alone is negative in the larger later cohort; Class 1 drives the combined estimate. Earlier exploratory figures could not be located in the repository and are not treated as validated. Private archive evidence was inaccessible to this session. Retire or replace signals as prospective baseline/overlay tracking accrues.

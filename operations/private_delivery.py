@@ -15,6 +15,12 @@ TERMS_SHA='0933f504bd267d2e4309dc0a6eb36ef1c84614143b66927aebd499ac5618a2c9'
 
 class PrivateDeliveryError(RuntimeError):pass
 
+def _intelligence_stamp():
+    from operations.provisional_intelligence import active_config, stamp
+    config = active_config()
+    return stamp(config) if config else dict(enabled=False, label='BASELINE — overlay disabled')
+
+
 def encoded(v):return (json.dumps(v,sort_keys=True,indent=2,allow_nan=False)+'\n').encode()
 def sha(b):return hashlib.sha256(b).hexdigest()
 
@@ -88,11 +94,14 @@ def bundle(forecast,now=None):
     scoped = any(r.get('single_race_assessment') for r in data['races'])
     tracking = {}
     best_bet_tracking = {}
+    baseline_tracking = {}
     for version,mode in [('V6','official'),('V6','provisional'),('V7','shadow'),('V7','provisional')]:
         view=projection(data,dict(version=version,view=mode,private_daily_ruffies=not scoped),now)
         if 'daily_ruffies' in view:
             tracking[version] = view['daily_ruffies']
             best_bet_tracking[version] = view['daily_best_bets']
+            baseline_tracking[version] = dict(daily_best_bets=view['daily_best_bets_baseline'],
+                                              daily_ruffies=view['daily_ruffies_baseline'])
         base=version.lower()+'-'+mode
         files[base+'.txt']=ticket(view,now=now).encode();files[base+'.html']=render(view,now=now).encode()
     combined = (projection(data, dict(version='V6', view='provisional'), now)
@@ -121,7 +130,8 @@ def bundle(forecast,now=None):
         captured_at=data.get('captured_at'),valid_until=data.get('valid_until'),status=data['status'],
         forecast_sha256=sha(files['forecast.json']),provider_snapshot_sha256=data.get('provider_snapshot_sha256'),models=data['models'],
         permission_reference=PERMISSION,reviewed_terms_sha256=TERMS_SHA,personal_owner_only=True,raw_provider_responses_retained=False,feature_matrices_retained=False,contains_attributed_prices=True,
-        daily_roughie_tracking=tracking, daily_best_bet_tracking=best_bet_tracking, png_delivery_status=png_status, files={name:sha(raw) for name,raw in files.items()})
+        daily_roughie_tracking=tracking, daily_best_bet_tracking=best_bet_tracking, baseline_selection_tracking=baseline_tracking,
+        provisional_intelligence=_intelligence_stamp(), png_delivery_status=png_status, files={name:sha(raw) for name,raw in files.items()})
     if not scoped:
         receipt['daily_selection_rule'] = 'best_bet_race_precedence.v1'
     files['receipt.json']=encoded(receipt)
