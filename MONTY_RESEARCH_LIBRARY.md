@@ -161,3 +161,7 @@ Broad AU chronological replay found no incremental value from the tested exchang
 ### Work backup, provider trial and feature handover · 2 December 2026
 
 Verified the owner-private restore of all 16 Betfair files, the PE open archive and full SQLite. Trial enrolment shortfall and verified 26 November subset recorded; remaining scheduled reconciliation pending. Live features remain 13/43. [Evidence and ranked handover](operations/audit/WORK_BACKUP_TRIAL_FEATURES_20261202.md).
+
+### Horse identity and provider trial reconciliation · 2 December 2026
+
+Archive identity audit found 74,687 folded names mapping to multiple exchange IDs. A strict quarantine leaves 120 three-start and 42 five-start target rows, without changing live coverage. [Verified results and Cody handover](operations/audit/FEATURE_RECOVERY_AND_TRIAL_FINAL_20261202.md).

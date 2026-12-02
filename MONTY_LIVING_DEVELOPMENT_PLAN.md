@@ -186,3 +186,7 @@ Do not promote the exchange-only index. Verify authoritative dates, fields and o
 ### Work backup, provider trial and feature handover · 2 December 2026
 
 Verified the owner-private restore of all 16 Betfair files, the PE open archive and full SQLite. Trial enrolment shortfall and verified 26 November subset recorded; remaining scheduled reconciliation pending. Live features remain 13/43. [Evidence and ranked handover](operations/audit/WORK_BACKUP_TRIAL_FEATURES_20261202.md).
+
+### Horse identity and provider trial reconciliation · 2 December 2026
+
+Retain 13/43 live until the seven staged fields pass independent as-of checks. Trial closed incomplete, with 9/12 races and zero independently admitted forecasts. Prioritise canonical identities and timestamped operator/authority evidence without duplicate acquisitions. [Verified results and Cody handover](operations/audit/FEATURE_RECOVERY_AND_TRIAL_FINAL_20261202.md).
