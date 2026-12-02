@@ -1,0 +1,45 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-03",
+  "run_id": "46998703431-1-411",
+  "status": "DATA_BLOCKED",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-03/46998703431-1-411/receipt.json",
+  "forecast_path": "runs/2026-12-03/46998703431-1-411/forecast.json",
+  "forecast_sha256": "b18e5064d27f83eba8148742cfce3a423eff7f20772d299ac22fb060a546fef2",
+  "generated_at": "2026-12-02T23:54:39.879586+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/46998703431",
+  "captured_at": "2026-12-02T23:54:39.572443+00:00",
+  "valid_until": "2026-12-02T23:59:39.572443+00:00",
+  "models": {
+    "V6": {
+      "commit": "6c80da4f363186b337a0f4bc7f2a66acbb18a152",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "NOT_RUN",
+      "research_only": false
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "NOT_RUN",
+      "research_only": true
+    }
+  },
+  "forecast_integrity_verified": true,
+  "receipt_sha256": "2edde5b5941f1021e9a5e0278fdd0b7371e2b5cb92d50ae148ed062ae53b8184",
+  "delivery_manifest_path": "runs/2026-12-03/46998703431-1-411/delivery-manifest.json",
+  "delivery_manifest_sha256": "2860155e9136f5e9c86fbad5887810c5576fe6a7184bf95ecf333ecae30520a4",
+  "request": {
+    "command": "RM6PS",
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-03",
+    "meeting": null,
+    "race": null,
+    "country": "AU",
+    "provisional_requested": true
+  },
+  "request_id": 411,
+  "request_status": "COMPLETED"
+}
