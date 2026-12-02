@@ -142,6 +142,16 @@ class ProvisionalIntelligence(unittest.TestCase):
                                ('CL3', 0), ('BM64', 0), ('Class 12', 0), ('Maiden', 0)]:
             self.assertEqual(pi._class_1_2_roughie(dict(provider_race_class=text), row, spec)[0], expected, text)
 
+    def test_private_derived_forecast_keeps_overlay_inputs(self):
+        from operations.private_delivery import derived_forecast
+        races = self.card('CL1', 1400)
+        data = derived_forecast(self.fx.forecast(races))
+        self.assertTrue(all(r['provider_race_class'] == 'CL1' and r['provider_distance_m'] == 1400
+                            for r in data['races']))
+        view = combined(data, self.now, private_daily_ruffies=True)
+        self.assertTrue(any(s['enabled'] for row in view['daily_ruffies']
+                            for s in row['provisional_intelligence']['signals']))
+
     def test_combined_ticket_and_projection_carry_baseline(self):
         races = self.card('CL1', 1400)
         view = combined(self.fx.forecast(races), self.now, private_daily_ruffies=True)
