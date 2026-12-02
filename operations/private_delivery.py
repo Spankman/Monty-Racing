@@ -112,8 +112,9 @@ def bundle(forecast,now=None):
         captured_at=data.get('captured_at'),valid_until=data.get('valid_until'),status=data['status'],
         forecast_sha256=sha(files['forecast.json']),provider_snapshot_sha256=data.get('provider_snapshot_sha256'),models=data['models'],
         permission_reference=PERMISSION,reviewed_terms_sha256=TERMS_SHA,personal_owner_only=True,raw_provider_responses_retained=False,feature_matrices_retained=False,contains_attributed_prices=True,
-        daily_selection_rule='best_bet_race_precedence.v1' if not scoped else None,
         daily_roughie_tracking=tracking, daily_best_bet_tracking=best_bet_tracking, png_delivery_status=png_status, files={name:sha(raw) for name,raw in files.items()})
+    if not scoped:
+        receipt['daily_selection_rule'] = 'best_bet_race_precedence.v1'
     files['receipt.json']=encoded(receipt)
     if sum(map(len,files.values()))>10_000_000:raise PrivateDeliveryError('private_derived_bundle_bound')
     prefix='runs/'+day+'/'+run+'/'

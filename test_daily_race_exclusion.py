@@ -117,4 +117,8 @@ class DailyRaceExclusion(unittest.TestCase):
         for version,mode in [('V6','official'),('V6','provisional'),('V7','shadow'),('V7','provisional')]:
             req=dict(version=version,view=mode,meeting='Test Track',race='1')
             self.assertEqual(ops.projection(f,dict(req,private_daily_ruffies=True),self.now),ops.projection(f,req,self.now))
+        scoped=deepcopy(f)
+        scoped['races'][0]['single_race_assessment']=True
+        files,index=bundle(scoped,self.now)
+        self.assertNotIn('daily_selection_rule',json.loads(files[index['receipt_path']]))
         self.assertEqual(f,original)
