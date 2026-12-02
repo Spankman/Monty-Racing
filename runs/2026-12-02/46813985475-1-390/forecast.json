@@ -1,0 +1,396 @@
+{
+  "schema": "monty.operations.v1",
+  "date": "2026-12-02",
+  "timezone": "Australia/Brisbane",
+  "run_id": "46813985475-1-390",
+  "generated_at": "2026-12-02T05:01:34.263386+00:00",
+  "receipt": "runs/2026-12-02/46813985475-1-390/receipt.json",
+  "source_mode": "LIVE",
+  "status": "COMPLETED_ASSESSMENTS",
+  "models": {
+    "V6": {
+      "commit": "967f20150a7382301a8656f216d9080ebc4febfd",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "blockers": [
+    "Betting approval DATA BLOCKED: no independent field/conditions attestation, compatible as-of history or validated prospective approval evaluator",
+    "V7 remains research only"
+  ],
+  "provider": "PuntersEdge",
+  "coverage": {
+    "provider_inventory": {
+      "pages_fetched": null,
+      "meetings": [
+        {
+          "meeting": "Warwick Farm",
+          "country": "AU",
+          "races": 1
+        }
+      ],
+      "outside_au_nz_meetings": 0,
+      "provider_condition_observations": 1,
+      "runner_field_availability": {
+        "jockey": 6,
+        "trainer": 6,
+        "weight": 6
+      },
+      "priced_active_runners": 6,
+      "named_selected_price_runners": 6,
+      "unknown_scratching_statuses": 0,
+      "historical_feature_compatibility_verified": false,
+      "limitation": "Presence counts only; form strings, BSP and aggregates are not original V6 residual features"
+    },
+    "provider_meetings": 1,
+    "provider_races": 1,
+    "accepted_races": 1,
+    "scored_both": 1,
+    "independently_verified": 0,
+    "complete_au_nz_coverage_verified": false,
+    "provider_skips": [],
+    "jurisdictions_observed": [
+      "AU"
+    ],
+    "limitation": "Provider-only AU/NZ card; independent TAB meeting completeness unavailable"
+  },
+  "provider_acquisition_diagnostics": {
+    "board_scope": "AU rolling board; discovery horizon24h; independent TAB national completeness unverified",
+    "board_races": 4,
+    "board_at_limit": false,
+    "discovered_races": [
+      {
+        "race_id": "cd902055-fd87-4540-af76-9eca76a814ca",
+        "meeting": "Warwick Farm",
+        "race": 4,
+        "scheduled_start": "2026-12-02T05:05:00Z"
+      },
+      {
+        "race_id": "01fc71d2-024b-46bb-be11-73d38a6f2a80",
+        "meeting": "Sandown",
+        "race": 3,
+        "scheduled_start": "2026-12-02T05:15:00Z"
+      },
+      {
+        "race_id": "6c802aa4-4ec4-442c-b6ae-991a786b43c5",
+        "meeting": "Ipswich",
+        "race": 3,
+        "scheduled_start": "2026-12-02T05:23:00Z"
+      },
+      {
+        "race_id": "18223d49-edc8-416d-8f8d-087777ac77e5",
+        "meeting": "Balaklava",
+        "race": 3,
+        "scheduled_start": "2026-12-02T05:30:00Z"
+      },
+      {
+        "race_id": "ae9d305e-cd88-4d1f-ba8c-564110b0f1aa",
+        "meeting": "Belmont",
+        "race": 1,
+        "scheduled_start": "2026-12-02T05:34:00Z"
+      },
+      {
+        "race_id": "05a4b5a5-e3dc-4226-a8c4-39b06a0dc043",
+        "meeting": "Warwick Farm",
+        "race": 5,
+        "scheduled_start": "2026-12-02T05:40:00Z"
+      },
+      {
+        "race_id": "280ce74f-990a-4fc6-b6d9-871be31038a9",
+        "meeting": "Q1 Lakeside",
+        "race": 9,
+        "scheduled_start": "2026-12-02T05:47:00Z"
+      },
+      {
+        "race_id": "8e564fa1-a167-45d1-8384-ddf7131ccb48",
+        "meeting": "Sandown",
+        "race": 4,
+        "scheduled_start": "2026-12-02T05:50:00Z"
+      },
+      {
+        "race_id": "08aa5ddc-0737-4fc8-986c-71d2cf68a474",
+        "meeting": "Ipswich",
+        "race": 4,
+        "scheduled_start": "2026-12-02T05:58:00Z"
+      },
+      {
+        "race_id": "84824dfe-4dbc-4096-b5ed-e7131305b1eb",
+        "meeting": "Q1 Lakeside",
+        "race": 10,
+        "scheduled_start": "2026-12-02T06:02:00Z"
+      },
+      {
+        "race_id": "57670dfa-1132-4e91-88b6-12969da43cdb",
+        "meeting": "Balaklava",
+        "race": 4,
+        "scheduled_start": "2026-12-02T06:05:00Z"
+      },
+      {
+        "race_id": "b7174b6e-10cc-43e9-a5d1-63d39da9c3c2",
+        "meeting": "Belmont",
+        "race": 2,
+        "scheduled_start": "2026-12-02T06:09:00Z"
+      },
+      {
+        "race_id": "9e90f379-918e-40e9-be70-9ea26640e648",
+        "meeting": "Warwick Farm",
+        "race": 6,
+        "scheduled_start": "2026-12-02T06:15:00Z"
+      },
+      {
+        "race_id": "d5bca3b4-83dc-4609-b1a9-77b397acc7a2",
+        "meeting": "Sandown",
+        "race": 5,
+        "scheduled_start": "2026-12-02T06:25:00Z"
+      },
+      {
+        "race_id": "3f875300-0890-4f42-8e71-ce96a73dcfab",
+        "meeting": "Ipswich",
+        "race": 5,
+        "scheduled_start": "2026-12-02T06:33:00Z"
+      },
+      {
+        "race_id": "ced3ca28-b19d-42b7-8bb0-cb2a7cbdb9a6",
+        "meeting": "Balaklava",
+        "race": 5,
+        "scheduled_start": "2026-12-02T06:40:00Z"
+      },
+      {
+        "race_id": "cbfe44e7-0c0f-4950-993e-eb6491e255ed",
+        "meeting": "Belmont",
+        "race": 3,
+        "scheduled_start": "2026-12-02T06:44:00Z"
+      },
+      {
+        "race_id": "178a2bcf-e3ec-4a1c-a50c-1ced59f4f83c",
+        "meeting": "Warwick Farm",
+        "race": 7,
+        "scheduled_start": "2026-12-02T06:50:00Z"
+      },
+      {
+        "race_id": "16f26608-da01-4cd9-92f3-61310b30e79e",
+        "meeting": "Sandown",
+        "race": 6,
+        "scheduled_start": "2026-12-02T07:00:00Z"
+      },
+      {
+        "race_id": "253e2c65-de95-47ae-a34f-145abaf1dc92",
+        "meeting": "Ipswich",
+        "race": 6,
+        "scheduled_start": "2026-12-02T07:05:00Z"
+      },
+      {
+        "race_id": "027c4c2e-0247-43f4-8f1b-ff19c60f0bd1",
+        "meeting": "Launceston",
+        "race": 1,
+        "scheduled_start": "2026-12-02T07:10:00Z"
+      },
+      {
+        "race_id": "df021a93-8e14-4805-8b13-3419bce05708",
+        "meeting": "Balaklava",
+        "race": 6,
+        "scheduled_start": "2026-12-02T07:15:00Z"
+      },
+      {
+        "race_id": "398a84fc-c82e-4db0-85ed-f4b08bcc5f55",
+        "meeting": "Belmont",
+        "race": 4,
+        "scheduled_start": "2026-12-02T07:20:00Z"
+      },
+      {
+        "race_id": "e92fc5c6-1609-4f9d-b703-427f417f714e",
+        "meeting": "Sandown",
+        "race": 7,
+        "scheduled_start": "2026-12-02T07:30:00Z"
+      },
+      {
+        "race_id": "f0d0d3d1-6edf-492c-a622-cb26d999774a",
+        "meeting": "Ipswich",
+        "race": 7,
+        "scheduled_start": "2026-12-02T07:35:00Z"
+      },
+      {
+        "race_id": "07fcd904-a9cb-45d3-b233-c8c5d5850b7d",
+        "meeting": "Launceston",
+        "race": 2,
+        "scheduled_start": "2026-12-02T07:40:00Z"
+      },
+      {
+        "race_id": "c1d38890-b483-4f09-b442-3c987e46a5bf",
+        "meeting": "Balaklava",
+        "race": 7,
+        "scheduled_start": "2026-12-02T07:45:00Z"
+      },
+      {
+        "race_id": "945f644e-93e6-43cf-bf67-da6a4cc2de3b",
+        "meeting": "Belmont",
+        "race": 5,
+        "scheduled_start": "2026-12-02T07:50:00Z"
+      },
+      {
+        "race_id": "5b4602cf-7ceb-43b0-b43a-1622f8109e86",
+        "meeting": "Sandown",
+        "race": 8,
+        "scheduled_start": "2026-12-02T08:00:00Z"
+      },
+      {
+        "race_id": "9dd33da0-fec5-42fc-867f-c613e7eef991",
+        "meeting": "Launceston",
+        "race": 3,
+        "scheduled_start": "2026-12-02T08:10:00Z"
+      },
+      {
+        "race_id": "9505ca20-d8db-4c1a-872f-453b6fac1486",
+        "meeting": "Belmont",
+        "race": 6,
+        "scheduled_start": "2026-12-02T08:20:00Z"
+      },
+      {
+        "race_id": "d2a27cc8-1831-40cf-ac94-6da00dceeee0",
+        "meeting": "Launceston",
+        "race": 4,
+        "scheduled_start": "2026-12-02T08:40:00Z"
+      },
+      {
+        "race_id": "d9d98179-790c-4eb2-b096-1a558b49cfff",
+        "meeting": "Belmont",
+        "race": 7,
+        "scheduled_start": "2026-12-02T09:00:00Z"
+      },
+      {
+        "race_id": "32c74cbf-e462-483b-88ec-03b839fed8ba",
+        "meeting": "Launceston",
+        "race": 5,
+        "scheduled_start": "2026-12-02T09:20:00Z"
+      },
+      {
+        "race_id": "5c4a0471-1d0f-480d-973d-b13b9a8cd0d1",
+        "meeting": "Belmont",
+        "race": 8,
+        "scheduled_start": "2026-12-02T09:40:00Z"
+      },
+      {
+        "race_id": "f88609a8-d0ba-412c-ac37-e338bf5517fb",
+        "meeting": "Launceston",
+        "race": 6,
+        "scheduled_start": "2026-12-02T10:00:00Z"
+      },
+      {
+        "race_id": "cd32946a-173c-4c65-b0c0-0f4efe262307",
+        "meeting": "Launceston",
+        "race": 7,
+        "scheduled_start": "2026-12-02T10:30:00Z"
+      },
+      {
+        "race_id": "8c92bb81-0dbc-45b6-b0d9-5e8c4d5bfe1d",
+        "meeting": "Launceston",
+        "race": 8,
+        "scheduled_start": "2026-12-02T11:00:00Z"
+      }
+    ],
+    "dated_meeting_count": 6,
+    "dated_race_count": 45,
+    "dated_priced_count": 3,
+    "dated_acceptances_error": null,
+    "tab_clock_counts": {
+      "live/cached/fresh": 3
+    },
+    "duplicate_board_races": 0,
+    "discovery_error": null,
+    "omissions": [
+      {
+        "race_id": "05a4b5a5-e3dc-4226-a8c4-39b06a0dc043",
+        "meeting": "Warwick Farm",
+        "race": 5,
+        "reason": "Price board and acceptance runner identities disagree"
+      }
+    ],
+    "complete_national_coverage_verified": false,
+    "usage_summary": {
+      "attempts": 4,
+      "measured_credits": 5,
+      "unknown_cost_attempts": 1,
+      "total_credits": null,
+      "remaining_balance_is_not_monty_usage": true
+    }
+  },
+  "captured_at": "2026-12-02T05:01:33.261168+00:00",
+  "valid_until": "2026-12-02T05:06:33.261168+00:00",
+  "provider_snapshot_sha256": "8bb73b0cea8063fb02bcef70254abd7ff31140150641bd0114c3467fc935c761",
+  "qualifying_forecasts": 0,
+  "races": [],
+  "evidence": {
+    "schema": "monty.evidence-index.v1",
+    "source": "PuntersEdge",
+    "status": "NOT_CONFIGURED",
+    "complete": false,
+    "raw_http_pages": 0,
+    "errors": [],
+    "encrypted_checkpoints": 0,
+    "checkpoint_errors": []
+  },
+  "private_assessment_count": 1,
+  "delivery_visibility": "PRIVATE_RESULTS_AVAILABLE",
+  "privacy_notice": "Owner-private detailed forecasts available in the authenticated private repository; public price display remains disabled.",
+  "private_delivery": {
+    "race_validity": [
+      {
+        "meeting": "Warwick Farm",
+        "race": "4",
+        "country": "AU",
+        "captured_at": "2026-12-02T05:01:33.261168+00:00",
+        "price_observed_at": "2026-12-02T05:01:29.300445+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-02T05:04:00+00:00"
+      }
+    ],
+    "schema": "monty.private-result-index.v1",
+    "repository": "Spankman/Monty-Private-Archive",
+    "ref": "monty-operational-private-results",
+    "run_id": "46813985475-1-390",
+    "date": "2026-12-02",
+    "status": "COMPLETED_ASSESSMENTS",
+    "provider": "PuntersEdge",
+    "captured_at": "2026-12-02T05:01:33.261168+00:00",
+    "valid_until": "2026-12-02T05:06:33.261168+00:00",
+    "forecast_path": "runs/2026-12-02/46813985475-1-390/forecast.json",
+    "forecast_sha256": "7e5373bd5dfcfaa23ae79e93e0d6ddcf298b8663ebf4b8970391b5ffa11595aa",
+    "receipt_path": "runs/2026-12-02/46813985475-1-390/receipt.json",
+    "receipt_sha256": "1fb1b98268298e8cb96de7fec9c3e5a245bfb7c891764919ab0d7be50fc62c3a",
+    "png_delivery_status": "AVAILABLE",
+    "png_valid_until": "2026-12-02T05:04:00+00:00",
+    "tickets": {
+      "v6-official.txt": "runs/2026-12-02/46813985475-1-390/v6-official.txt",
+      "v6-provisional.txt": "runs/2026-12-02/46813985475-1-390/v6-provisional.txt",
+      "v7-shadow.txt": "runs/2026-12-02/46813985475-1-390/v7-shadow.txt",
+      "v7-provisional.txt": "runs/2026-12-02/46813985475-1-390/v7-provisional.txt",
+      "combined-assessments.txt": "runs/2026-12-02/46813985475-1-390/combined-assessments.txt",
+      "combined-assessments.html": "runs/2026-12-02/46813985475-1-390/combined-assessments.html",
+      "combined-qualified.txt": "runs/2026-12-02/46813985475-1-390/combined-qualified.txt",
+      "combined-assessments.png": "runs/2026-12-02/46813985475-1-390/combined-assessments.png",
+      "research-slip.txt": "runs/2026-12-02/46813985475-1-390/research-slip.txt",
+      "research-slip.png": "runs/2026-12-02/46813985475-1-390/research-slip.png"
+    },
+    "commit": "c6d533557159c9febd27095059a382078cfe2277"
+  }
+}
