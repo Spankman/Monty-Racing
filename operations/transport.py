@@ -154,7 +154,7 @@ def recent_scope_index(req, issue, now):
     # recent result, but the full-day and single-race scopes stay distinct.
     from datetime import timedelta
     from operations.client import scope
-    since = (now - timedelta(seconds=90)).isoformat().replace('+00:00', 'Z')
+    since = (now - timedelta(seconds=BLOCKED_REUSE_SECONDS)).isoformat().replace('+00:00', 'Z')
     rows = retry(lambda: api(f'issues?state=open&sort=created&direction=desc&per_page=20&since={since}'))
     for row in rows:
         if row['number'] == issue:
@@ -162,9 +162,26 @@ def recent_scope_index(req, issue, now):
         other = parse_request(row)
         if other and scope(other) == scope(req):
             index = retry(lambda: read(f"requests/{row['number']}.json"))
-            if index and reusable(index, req, now):
+            if index and (reusable(index, req, now) or blocked_reusable(index, req, now)):
                 return index
     return None
+
+
+BLOCKED_REUSE_SECONDS = 300
+
+
+def blocked_reusable(index, req, now):
+    """A same-scope live capture blocked within the last 5 minutes.
+
+    Re-acquiring would spend provider credits on the same stale board, so the
+    blocked result (with its reasons) is returned instead.
+    """
+    captured = index.get('captured_at')
+    return bool(index.get('request_status') == 'COMPLETED' and index.get('status') == 'DATA_BLOCKED'
+                and index.get('source_mode') == 'LIVE'
+                and index.get('provider') == os.getenv('MONTY_PRICE_PROVIDER', 'PuntersEdge')
+                and index.get('forecast_path') and captured
+                and 0 <= (now - timestamp(captured)).total_seconds() <= BLOCKED_REUSE_SECONDS)
 
 
 def reusable(index, req, now):

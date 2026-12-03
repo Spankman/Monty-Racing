@@ -34,7 +34,16 @@ def plain_reasons(forecast):
         reason = str(item.get('reason', ''))
         counts[next((text for key, text in PLAIN if key.lower() in reason.lower()), reason or 'unspecified')] += 1
     if counts:
-        return 'Why: ' + '; '.join(f'{n} race{"s" if n != 1 else ""}: {text}' for text, n in counts.most_common()) + '.'
+        text = 'Why: ' + '; '.join(f'{n} race{"s" if n != 1 else ""}: {text}' for text, n in counts.most_common()) + '.'
+        stale = {o.get('race_id') for o in diagnostics.get('omissions') or [] if 'expired' in str(o.get('reason', ''))}
+        starts = sorted(r['scheduled_start'] for r in diagnostics.get('discovered_races') or []
+                        if r.get('race_id') in stale and r.get('scheduled_start'))
+        if starts:
+            from datetime import datetime, timedelta, timezone
+            first = datetime.fromisoformat(starts[0].replace('Z', '+00:00')).astimezone(timezone(timedelta(hours=10)))
+            text += (f' Stale prices usually refresh close to the jump: try a single-race request a few minutes '
+                     f'before a race (next affected race {first:%H:%M} Brisbane).')
+        return text
     if any('IncompleteFields' in str(b) for b in forecast.get('blockers') or []):
         return 'Why: no race had a complete, current field with prices, so nothing could be scored safely.'
     return None

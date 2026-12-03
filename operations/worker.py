@@ -221,6 +221,23 @@ def main():
                     print(json.dumps(dict(request_id=number, stage='reuse_lookup_deferred',
                                           error=type(exc).__name__)), file=sys.stderr)
                     continue
+            if (number is not None and issue_output and source
+                    and not transport.reusable(source, req, utcnow())
+                    and transport.blocked_reusable(source, req, utcnow())):
+                # Same board was blocked moments ago: report it, spend no credits.
+                reused = dict(source, request_id=number, request=req, reused_from_request=source.get('request_id'))
+                body = (issue_delivery.archived_result(req, reused) + '\n\nNo new PuntersEdge capture: request #'
+                        + str(source.get('request_id')) + ' was blocked under 5 minutes ago on the same board, '
+                        'so its result is shown instead of buying another snapshot.')
+                try:
+                    transport.retry(lambda: record_request(reused), conflicts=True)
+                except issue_delivery.DELIVERY_ERRORS as exc:
+                    print(json.dumps(dict(request_id=number, stage='blocked_reuse_index',
+                                          github_status=getattr(exc, 'status', None))), file=sys.stderr)
+                if not issue_delivery.report(number, 'terminal', body):
+                    raise RuntimeError('issue_result_delivery_failed')
+                print(json.dumps(dict(request_id=number, stage='blocked_reuse', reused_from_request=source.get('request_id'))))
+                continue
             if (number is not None and source and source.get('request_status') == 'COMPLETED'
                     and (not issue_output or transport.reusable(source, req, utcnow()))):
                 try:
