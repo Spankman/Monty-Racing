@@ -1,0 +1,45 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-03",
+  "run_id": "47033772270-1-416",
+  "status": "DATA_BLOCKED",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-03/47033772270-1-416/receipt.json",
+  "forecast_path": "runs/2026-12-03/47033772270-1-416/forecast.json",
+  "forecast_sha256": "c510326b6ac25686535c7fd6ecf94ce5e6f366dd168602dd2145bebf51a04e4a",
+  "generated_at": "2026-12-03T04:15:43.356364+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/47033772270",
+  "captured_at": "2026-12-03T04:15:43.041980+00:00",
+  "valid_until": "2026-12-03T04:20:43.041980+00:00",
+  "models": {
+    "V6": {
+      "commit": "3fd714cb0dbb8fd8d0013848572dc6a62766f94b",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "NOT_RUN",
+      "research_only": false
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "NOT_RUN",
+      "research_only": true
+    }
+  },
+  "forecast_integrity_verified": true,
+  "receipt_sha256": "cc072db6ca7277270b32b24da062221ccef585031f42a3df22da1f3644180a86",
+  "delivery_manifest_path": "runs/2026-12-03/47033772270-1-416/delivery-manifest.json",
+  "delivery_manifest_sha256": "36007f15b0dee4a96cd597bcc4494de01c05aadac3ab3742acd6e3735d006dbd",
+  "request": {
+    "command": "RM6 NEW PLYMOUTH 6",
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-03",
+    "meeting": "New Plymouth",
+    "race": "6",
+    "country": "AU",
+    "provisional_requested": false
+  },
+  "request_id": 416,
+  "request_status": "COMPLETED"
+}
