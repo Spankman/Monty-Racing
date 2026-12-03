@@ -1,0 +1,146 @@
+"""Add PuntersEdge race form (/v1/racing/form) as V6 history inputs.
+
+Used for races the official RQ guides did not cover. One call per race
+(3 credits) returns up to ten held runs per runner. PuntersEdge holds runs
+only from mid-2025, so career totals are incomplete: career-wide inputs are
+left missing rather than guessed. Inputs computed (frozen V6 formulas):
+  last start: days_since_run_log, resuming_60d, quick_backup_7d,
+              distance_change_km, up_200m, down_200m, benchmark_class_change
+  recent:     last3_win_rate (>=3 held runs), last5_win_rate (>=5)
+  year:       year_starts_log / year_win_rate when the 365-day window is
+              fully held
+Only runs with status 'ran' dated strictly before race day are used.
+
+Economy: responses are cached per race per day in the private archive, so
+repeat requests the same day cost nothing; a per-run race cap bounds spend.
+Opt-in (MONTY_PE_FORM=on). Never raises, never overwrites an existing input.
+"""
+import json
+import math
+import os
+from datetime import date
+
+import rq_form
+
+RUNS = 10
+FEATURES = ('days_since_run_log', 'resuming_60d', 'quick_backup_7d', 'distance_change_km', 'up_200m', 'down_200m',
+            'benchmark_class_change', 'last3_win_rate', 'last5_win_rate', 'year_starts_log', 'year_win_rate')
+
+
+def features(day, distance_m, current_bm, runner, coverage_from=None):
+    day = day if isinstance(day, date) else date.fromisoformat(str(day))
+    held = runner.get('runs') or []
+    ran = sorted((r for r in held if r.get('status') == 'ran' and r.get('date') and r['date'] < day.isoformat()),
+                 key=lambda r: r['date'])
+    out = {}
+    if ran:
+        last = ran[-1]
+        days = (day - date.fromisoformat(last['date'])).days
+        out.update(days_since_run_log=math.log1p(min(days, 730)), resuming_60d=float(days >= 60),
+                   quick_backup_7d=float(days <= 7))
+        if distance_m and last.get('distance_m'):
+            change = distance_m - last['distance_m']
+            out.update(distance_change_km=change / 1000, up_200m=float(change >= 200), down_200m=float(-change >= 200))
+        last_bm = rq_form.numeric_class(last.get('race_class'))
+        if current_bm is not None and math.isfinite(current_bm) and math.isfinite(last_bm):
+            out['benchmark_class_change'] = current_bm - last_bm
+    wins = [1.0 if r.get('position') == 1 else 0.0 for r in ran]
+    if len(wins) >= 3:
+        out['last3_win_rate'] = (sum(wins[-3:]) + .3) / 6
+    if len(wins) >= 5:
+        out['last5_win_rate'] = (sum(wins[-5:]) + .5) / 10
+    # The year is fully known if fewer runs were held than requested (all
+    # returned) and holdings cover the whole year, or the oldest returned run
+    # is already outside the year.
+    year_start = date.fromordinal(day.toordinal() - 365)
+    oldest = date.fromisoformat(min(r['date'] for r in held)) if held else None
+    covered = coverage_from and date.fromisoformat(coverage_from) <= year_start
+    if (len(held) < RUNS and covered) or (oldest and oldest < year_start):
+        within = [w for r, w in zip(ran, wins) if date.fromisoformat(r['date']) >= year_start]
+        out.update(year_starts_log=math.log1p(len(within)), year_win_rate=(sum(within) + .5) / (len(within) + 5))
+    return out
+
+
+def _fetch(race_ids, cap):
+    from puntersedge_adapter import Client
+    client = Client(budget=cap * 3 + 3)
+    return {rid: client.get('/v1/racing/form', dict(race_id=rid, runs=RUNS), command='MONTY_LIVE') for rid in race_ids}
+
+
+def enrich(snapshot, day, discovered, *, fetch=None, cache=None):
+    audit = dict(source='PuntersEdge /v1/racing/form', status='NOT_RUN', races_enriched=[], fetched=0,
+                 cached=0, features_added=0, credits_estimate=0)
+    if os.environ.get('MONTY_PE_FORM', '').strip().lower() != 'on':
+        audit['status'] = 'DISABLED'
+        return audit
+    try:
+        cap = int(os.environ.get('MONTY_PE_FORM_MAX_RACES', '15'))
+        ids = {(str(r.get('meeting', '')).casefold(), str(r.get('race'))): r.get('race_id') for r in discovered or []}
+        groups = {}
+        for row in snapshot.get('runners', []):
+            groups.setdefault((row['meeting'], str(row['race'])), []).append(row)
+        # Skip races that already have history inputs (e.g. from RQ).
+        wanted = {key: ids.get((key[0].casefold(), key[1])) for key, rows in groups.items()
+                  if not any(isinstance(r.get('days_since_run_log'), float) for r in rows)}
+        wanted = {k: v for k, v in wanted.items() if v}
+        store = cache if cache is not None else _ArchiveCache(day)
+        forms, missing = {}, []
+        for key, rid in wanted.items():
+            hit = store.get(rid)
+            if hit is not None:
+                forms[rid] = hit; audit['cached'] += 1
+            else:
+                missing.append(rid)
+        missing = missing[:cap]
+        if missing:
+            fetched = (fetch or _fetch)(missing, cap)
+            for rid, form in fetched.items():
+                forms[rid] = form; store.put(rid, form)
+            audit['fetched'] = len(fetched); audit['credits_estimate'] = 3 * len(fetched)
+            store.flush()
+        for key, rid in wanted.items():
+            form = forms.get(rid)
+            if not form:
+                continue
+            by = {(str(r.get('number')), rq_form.fold(r.get('name', ''))): r for r in form.get('runners', [])}
+            added = 0
+            for row in groups[key]:
+                runner = by.get((str(row['number']), rq_form.fold(row['horse'])))
+                if not runner:
+                    continue
+                distance = round(row['distance_km'] * 1000) if row.get('distance_km') else form.get('distance_m')
+                bm = row.get('benchmark_class') if isinstance(row.get('benchmark_class'), (int, float)) else None
+                values = features(day, distance, bm, runner, (form.get('source') or {}).get('coverage_from'))
+                for name in FEATURES:
+                    value, current = values.get(name), row.get(name)
+                    if value is not None and math.isfinite(value) and not (
+                            isinstance(current, (int, float)) and math.isfinite(current)):
+                        row[name] = value; added += 1
+            audit['features_added'] += added
+            audit['races_enriched'].append(dict(meeting=key[0], race=key[1], features_added=added))
+        audit['status'] = 'ENRICHED' if audit['races_enriched'] else 'NO_RACES'
+    except Exception as error:  # Never block selections.
+        audit.update(status='PE_FORM_UNAVAILABLE', reason=type(error).__name__)
+    return audit
+
+
+class _ArchiveCache:
+    """Per-day form cache in the private archive (licensed data stays private)."""
+    def __init__(self, day):
+        from operations.private_delivery import Sink
+        self.sink, self.day, self.new = Sink(), str(day), {}
+
+    def path(self, rid):
+        return f'pe-form-cache/{self.day}/{rid}.json'
+
+    def get(self, rid):
+        raw = self.sink.read(self.path(rid))
+        return json.loads(raw) if raw else None
+
+    def put(self, rid, form):
+        self.new[self.path(rid)] = json.dumps(form, separators=(',', ':')).encode()
+
+    def flush(self):
+        if self.new:
+            self.sink.commit(self.new, message='PuntersEdge form cache [skip ci]')
+            self.new = {}
