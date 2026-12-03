@@ -1,0 +1,58 @@
+"""Krok research downloader: offline, mocked provider and archive."""
+import gzip
+import json
+import unittest
+from datetime import date
+from unittest.mock import patch
+
+from operations import acquire_krok_history as krok
+from krok_client import ProviderError
+
+
+class KrokHistory(unittest.TestCase):
+    def run_with(self, responder, state=None, max_calls=50):
+        commits = []
+        with patch.object(krok, 'get', side_effect=responder), \
+             patch.object(krok, 'read_state', return_value=state or {}), \
+             patch.object(krok, 'commit_branch', side_effect=lambda f, m, t: commits.append(f)), \
+             patch.object(krok.time, 'sleep'), \
+             patch.dict('os.environ', KROK_API_KEY='k', MONTY_PRIVATE_RESULTS_TOKEN='t'):
+            krok.main(['--max-calls', str(max_calls), '--delay', '0'])
+        return commits
+
+    @staticmethod
+    def responder(path, params, key):
+        if path.endswith('/meetings'):
+            return dict(success=True, data=[dict(venue='Scone', country='AU', type='T', races=[dict(number=1), dict(number=2)]),
+                                            dict(venue='Ellerslie', country='NZ', type='T', races=[dict(number=1)])])
+        return dict(success=True, data=[])
+
+    def test_backfills_dates_and_skips_nz(self):
+        commits = self.run_with(self.responder, dict(next_date='2026-12-02'), max_calls=8)
+        first = commits[0]
+        self.assertIn('krok/2026-12-02/results.json.gz', first)
+        self.assertIn('krok/2026-12-02/form/2026-12-02_scone_T_1.json.gz', first)
+        self.assertFalse(any('ellerslie' in name for name in first))
+        state = json.loads(first['krok/state.json'])
+        self.assertEqual(state['next_date'], '2026-12-01')
+
+    def test_rate_limit_saves_progress_and_resumes_same_date(self):
+        calls = []
+        def limited(path, params, key):
+            calls.append(path)
+            if len(calls) == 3:
+                raise ProviderError(429, '60')
+            return self.responder(path, params, key)
+        commits = self.run_with(limited, dict(next_date='2026-12-02'))
+        state = json.loads(commits[-1]['krok/state.json'])
+        self.assertEqual((state['next_date'], state['partial_date']), ('2026-12-02', '2026-12-02'))
+        self.assertEqual(len(commits), 1)
+
+    def test_no_raw_content_printed(self):
+        with patch('builtins.print') as printed:
+            self.run_with(self.responder, dict(next_date='2026-12-02'), max_calls=4)
+        self.assertNotIn('Scone', ' '.join(str(c) for c in printed.call_args_list))
+
+
+if __name__ == '__main__':
+    unittest.main()

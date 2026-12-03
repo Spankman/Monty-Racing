@@ -1,0 +1,24 @@
+name: Monty Krok research history (until 19 Dec 2026, private archive only)
+on:
+  workflow_dispatch:
+    inputs:
+      max_calls: {description: 'Krok calls this run', default: '400'}
+  schedule:
+    - cron: '23 */2 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: monty-krok-history
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect Krok results, meetings and field form
+        env:
+          KROK_API_KEY: ${{ secrets.KROK_API_KEY }}
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          MAX_CALLS: ${{ inputs.max_calls || '400' }}
+        run: python -m operations.acquire_krok_history --max-calls "$MAX_CALLS"
