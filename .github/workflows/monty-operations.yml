@@ -78,8 +78,9 @@ jobs:
         if: steps.event.outputs.settled != 'true'
         continue-on-error: true
         run: python -m pip install -r requirements-runner.txt
-      - name: Install public authority PDF reader for the isolated pilot
-        if: github.ref_name == 'integration/verified-operations'
+      - name: Install PDF reader for official RQ form guides (never blocks selections)
+        if: steps.event.outputs.settled != 'true'
+        continue-on-error: true
         run: |
           if ! command -v pdftotext >/dev/null; then
             sudo apt-get update -qq
