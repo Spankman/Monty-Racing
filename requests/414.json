@@ -1,0 +1,55 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-03",
+  "run_id": "47017456584-1-414",
+  "status": "COMPLETED_ASSESSMENTS",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-03/47017456584-1-414/receipt.json",
+  "forecast_path": "runs/2026-12-03/47017456584-1-414/forecast.json",
+  "forecast_sha256": "beb3d08bbee83cd2bffa9e7da5fa37c8e6f7939ad2388db4263c28ac0d2bd06d",
+  "generated_at": "2026-12-03T02:11:17.793245+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/47017456584",
+  "captured_at": "2026-12-03T02:11:08.293253+00:00",
+  "valid_until": "2026-12-03T02:16:08.293253+00:00",
+  "models": {
+    "V6": {
+      "commit": "3fd714cb0dbb8fd8d0013848572dc6a62766f94b",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 6,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 6,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "forecast_integrity_verified": true,
+  "receipt_sha256": "739d82e90292a7fa346913cf633f5db2f1c5e3e3e49e14cd0fefea907ce4cc87",
+  "delivery_manifest_path": "runs/2026-12-03/47017456584-1-414/delivery-manifest.json",
+  "delivery_manifest_sha256": "dbfaf85a1731d7a0af115e2af3b6503b087e35bcee2d88d7667857f7b610c84e",
+  "request": {
+    "command": "RM6PS",
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-03",
+    "meeting": null,
+    "race": null,
+    "country": "AU",
+    "provisional_requested": true
+  },
+  "request_id": 414,
+  "request_status": "COMPLETED"
+}
