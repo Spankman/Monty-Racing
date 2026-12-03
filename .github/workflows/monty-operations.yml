@@ -104,6 +104,8 @@ jobs:
           KROK_API_KEY: ${{ secrets.KROK_API_KEY }}
           MONTY_EVIDENCE_POLICY: ${{ vars.MONTY_EVIDENCE_POLICY }}
           MONTY_RQ_FORM: 'on'
+          MONTY_PE_FORM: 'on'
+          MONTY_PE_FORM_MAX_RACES: '15'
           OPERATIONS_COMMAND: ${{ github.event_name == 'push' && (github.ref_name == 'fix/single-race-fallback' && 'RM6 Ballina 7' || 'RMV6PS') || inputs.command }}
           OPERATIONS_ISSUE_COMMENTS: ${{ (github.ref_name == github.event.repository.default_branch || github.ref_name == 'recovery/puntersedge-operations-20261127') && '1' || '0' }}
           OPERATIONS_DATE: ${{ inputs.date }}
