@@ -1,0 +1,55 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-04",
+  "run_id": "47216289151-1-428",
+  "status": "COMPLETED_ASSESSMENTS",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-04/47216289151-1-428/receipt.json",
+  "forecast_path": "runs/2026-12-04/47216289151-1-428/forecast.json",
+  "forecast_sha256": "76a0077d3f278a976973f0cde7251e01a3fda4a310389367a925c5af94e70cd6",
+  "generated_at": "2026-12-03T22:23:26.232085+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/47216289151",
+  "captured_at": "2026-12-03T22:21:47.983318+00:00",
+  "valid_until": "2026-12-03T22:26:47.983318+00:00",
+  "models": {
+    "V6": {
+      "commit": "566afccb3b3ec9e68d19828fb4e48a6f3af5ac0b",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 43,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 43,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "forecast_integrity_verified": true,
+  "receipt_sha256": "6f807a3b1d74629a8e2a47ca74b458d5b7d226255cddbd1b50e8db14813d0559",
+  "delivery_manifest_path": "runs/2026-12-04/47216289151-1-428/delivery-manifest.json",
+  "delivery_manifest_sha256": "073afc76d50c003393d749866a594fb7f21f171e2d5087e4843fb112b826dc12",
+  "request": {
+    "command": "RM6PS",
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-04",
+    "meeting": null,
+    "race": null,
+    "country": "AU",
+    "provisional_requested": true
+  },
+  "request_id": 428,
+  "request_status": "COMPLETED"
+}
