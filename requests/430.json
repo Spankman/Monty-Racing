@@ -1,0 +1,55 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-04",
+  "run_id": "47216289151-1-430",
+  "status": "COMPLETED_ASSESSMENTS",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-04/47216289151-1-430/receipt.json",
+  "forecast_path": "runs/2026-12-04/47216289151-1-430/forecast.json",
+  "forecast_sha256": "55504cd062d4b6992b0c7b452197a22dc99d7db5a47b3f60f03b94ae12634a18",
+  "generated_at": "2026-12-03T22:26:02.042303+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/47216289151",
+  "captured_at": "2026-12-03T22:25:49.894902+00:00",
+  "valid_until": "2026-12-03T22:30:49.894902+00:00",
+  "models": {
+    "V6": {
+      "commit": "566afccb3b3ec9e68d19828fb4e48a6f3af5ac0b",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 7,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 7,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "forecast_integrity_verified": true,
+  "receipt_sha256": "362e8162440d0cfec83d2f8f037aa0d6c80135b16337e248e55f9d0ae3b00432",
+  "delivery_manifest_path": "runs/2026-12-04/47216289151-1-430/delivery-manifest.json",
+  "delivery_manifest_sha256": "ce66c833495c0a5d348b666b15e8ca6e8aa1f64972103e89a3df78056734a17b",
+  "request": {
+    "command": "RM7",
+    "version": "V7",
+    "view": "shadow",
+    "date": "2026-12-04",
+    "meeting": null,
+    "race": null,
+    "country": "AU",
+    "provisional_requested": false
+  },
+  "request_id": 430,
+  "request_status": "COMPLETED"
+}
