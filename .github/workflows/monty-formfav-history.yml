@@ -1,0 +1,23 @@
+name: Monty FormFav research collection (private archive only)
+on:
+  workflow_dispatch:
+    inputs:
+      max_requests: {description: 'FormFav requests this run (Pro limit 20,000/day)', default: '6000'}
+  schedule:
+    - cron: '41 18 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: monty-formfav-history
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          FORMFAV_API_KEY: ${{ secrets.FORMFAV_API_KEY }}
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          MAX_REQUESTS: ${{ inputs.max_requests || '6000' }}
+        run: python -m operations.acquire_formfav_history --max-requests "$MAX_REQUESTS"
