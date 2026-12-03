@@ -1,0 +1,55 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-03",
+  "run_id": "47042147406-1-420",
+  "status": "COMPLETED_ASSESSMENTS",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-03/47042147406-1-420/receipt.json",
+  "forecast_path": "runs/2026-12-03/47042147406-1-420/forecast.json",
+  "forecast_sha256": "9fc5560d377daf34490c8ff4f2651cf4cc1c4a643c255fae3b6048f4db83e63c",
+  "generated_at": "2026-12-03T05:23:46.663757+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/47042147406",
+  "captured_at": "2026-12-03T05:23:42.156952+00:00",
+  "valid_until": "2026-12-03T05:28:42.156952+00:00",
+  "models": {
+    "V6": {
+      "commit": "3fd714cb0dbb8fd8d0013848572dc6a62766f94b",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "forecast_integrity_verified": true,
+  "receipt_sha256": "1a66c8ec4717f96fd9cbd1c86158af687fe22cc6843f91989ae56e87b60bb035",
+  "delivery_manifest_path": "runs/2026-12-03/47042147406-1-420/delivery-manifest.json",
+  "delivery_manifest_sha256": "2287a5d4fc44a6755ddbc7df25913899362bf2ea40ce88f464ec90af781836ac",
+  "request": {
+    "command": "RM6 GEELONG 3",
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-03",
+    "meeting": "Geelong",
+    "race": "3",
+    "country": "AU",
+    "provisional_requested": false
+  },
+  "request_id": 420,
+  "request_status": "COMPLETED"
+}
