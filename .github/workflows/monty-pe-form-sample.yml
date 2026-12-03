@@ -1,0 +1,17 @@
+name: Monty PuntersEdge form sample (manual, ~5 credits)
+on:
+  workflow_dispatch:
+  push:
+    branches: ['probe/pe-form-sample']
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          PUNTERSEDGE_API_KEY: ${{ secrets.PUNTERSEDGE_API_KEY }}
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: python -m operations.audit.pe_form_sample
