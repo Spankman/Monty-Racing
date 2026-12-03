@@ -6,16 +6,13 @@ public output beyond counts.
 """
 import json
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timezone  # noqa
 
 from puntersedge_adapter import Client
 from operations.private_delivery import Sink
 
 client = Client(budget=3)
-events = client.get('/v1/racing/events', dict(hours_ahead=48, categories='horse', country='AU'))
-races = sorted((r for r in events if r.get('country') == 'AU' and r.get('category') == 'horse'
-                and r.get('start_time', '') > datetime.now(timezone.utc).isoformat()), key=lambda r: r['start_time'])
-race = races[0]
+race = dict(race_id=os.environ.get('PE_RACE_ID', '241524aa-ccd1-495a-811a-9813682d6b32'))
 form = client.get('/v1/racing/form', dict(race_id=race['race_id'], runs=10))
 stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
 Sink().commit({f'pe-samples/form-{stamp}.json': json.dumps(dict(race=race, form=form), indent=1).encode()},
