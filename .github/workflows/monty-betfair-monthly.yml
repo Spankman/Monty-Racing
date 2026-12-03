@@ -1,0 +1,16 @@
+name: Monty Betfair monthly ANZ thoroughbred files (private archive only)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 19 5 * *'
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: python -m operations.acquire_betfair_monthly
