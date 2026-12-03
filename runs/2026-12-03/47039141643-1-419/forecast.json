@@ -1,0 +1,251 @@
+{
+  "schema": "monty.operations.v1",
+  "date": "2026-12-03",
+  "timezone": "Australia/Brisbane",
+  "run_id": "47039141643-1-419",
+  "generated_at": "2026-12-03T04:59:46.558681+00:00",
+  "receipt": "runs/2026-12-03/47039141643-1-419/receipt.json",
+  "source_mode": "LIVE",
+  "status": "EXPIRED",
+  "models": {
+    "V6": {
+      "commit": "3fd714cb0dbb8fd8d0013848572dc6a62766f94b",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "NOT_RUN",
+      "research_only": false
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "NOT_RUN",
+      "research_only": true
+    }
+  },
+  "blockers": [
+    "EXPIRED — provider_pre_jump_freeze"
+  ],
+  "provider": "PuntersEdge",
+  "coverage": {},
+  "provider_acquisition_diagnostics": {
+    "board_races": 0,
+    "discovered_races": [
+      {
+        "race_id": "ac9da3f5-74ed-4755-b3c6-a098503d1905",
+        "meeting": "Geelong",
+        "race": 2,
+        "scheduled_start": "2026-12-03T05:00:00Z"
+      },
+      {
+        "race_id": "3b77f391-932e-47b6-bc20-50badc9bffd0",
+        "meeting": "Gosford",
+        "race": 6,
+        "scheduled_start": "2026-12-03T05:10:00Z"
+      },
+      {
+        "race_id": "eab945ea-f353-4c6a-ae07-430084b48bd0",
+        "meeting": "Townsville",
+        "race": 3,
+        "scheduled_start": "2026-12-03T05:17:00Z"
+      },
+      {
+        "race_id": "b25b4153-697f-45ff-a027-168f987c7d1d",
+        "meeting": "Geelong",
+        "race": 3,
+        "scheduled_start": "2026-12-03T05:30:00Z"
+      },
+      {
+        "race_id": "360b8521-7e7e-4f41-9e4a-661e172461cd",
+        "meeting": "Coffs Harbour",
+        "race": 6,
+        "scheduled_start": "2026-12-03T05:35:00Z"
+      },
+      {
+        "race_id": "b1d9523b-0965-4536-8e12-007aa19daafd",
+        "meeting": "Albany",
+        "race": 1,
+        "scheduled_start": "2026-12-03T05:42:00Z"
+      },
+      {
+        "race_id": "241524aa-ccd1-495a-811a-9813682d6b32",
+        "meeting": "Gosford",
+        "race": 7,
+        "scheduled_start": "2026-12-03T05:50:00Z"
+      },
+      {
+        "race_id": "fbcc85b6-48f5-42da-baa8-7aa8143b2874",
+        "meeting": "Townsville",
+        "race": 4,
+        "scheduled_start": "2026-12-03T05:57:00Z"
+      },
+      {
+        "race_id": "a9ce39ed-7399-4563-a0dd-911c3cddf3a1",
+        "meeting": "Geelong",
+        "race": 4,
+        "scheduled_start": "2026-12-03T06:00:00Z"
+      },
+      {
+        "race_id": "c7fb2de6-384f-44b8-b14e-d95bfb561e06",
+        "meeting": "Coffs Harbour",
+        "race": 7,
+        "scheduled_start": "2026-12-03T06:10:00Z"
+      },
+      {
+        "race_id": "fa40fd31-82b6-4d6e-9cc3-f7cf04db2f19",
+        "meeting": "Albany",
+        "race": 2,
+        "scheduled_start": "2026-12-03T06:17:00Z"
+      },
+      {
+        "race_id": "df1e0b9a-31f1-42fb-a140-3f986d54851e",
+        "meeting": "Geelong",
+        "race": 5,
+        "scheduled_start": "2026-12-03T06:30:00Z"
+      },
+      {
+        "race_id": "e87995ea-ccbe-48ae-a64d-5c010023c89f",
+        "meeting": "Townsville",
+        "race": 5,
+        "scheduled_start": "2026-12-03T06:37:00Z"
+      },
+      {
+        "race_id": "d7b9d1c4-cb39-4467-b314-97be36951c5d",
+        "meeting": "Albany",
+        "race": 3,
+        "scheduled_start": "2026-12-03T06:54:00Z"
+      },
+      {
+        "race_id": "53f71212-fa0f-476c-88b2-32cc1910fd9f",
+        "meeting": "Geelong",
+        "race": 6,
+        "scheduled_start": "2026-12-03T07:00:00Z"
+      },
+      {
+        "race_id": "3731a8e8-5295-4d83-8725-515a28f82b6e",
+        "meeting": "Townsville",
+        "race": 6,
+        "scheduled_start": "2026-12-03T07:10:00Z"
+      },
+      {
+        "race_id": "2c81fcbd-cf82-4f58-be5a-5f7491799cbd",
+        "meeting": "Geelong",
+        "race": 7,
+        "scheduled_start": "2026-12-03T07:30:00Z"
+      },
+      {
+        "race_id": "71883e55-e952-471e-80c6-131a22b3b40b",
+        "meeting": "Albany",
+        "race": 4,
+        "scheduled_start": "2026-12-03T07:34:00Z"
+      },
+      {
+        "race_id": "57b48e1c-ee6d-4194-9ea9-0a93d46a946c",
+        "meeting": "Townsville",
+        "race": 7,
+        "scheduled_start": "2026-12-03T07:45:00Z"
+      },
+      {
+        "race_id": "fd43a9a4-41fc-473e-803c-144da8c6732f",
+        "meeting": "Geelong",
+        "race": 8,
+        "scheduled_start": "2026-12-03T08:00:00Z"
+      },
+      {
+        "race_id": "49544ed7-1f84-4ef1-be16-4f11c5bf8217",
+        "meeting": "Albany",
+        "race": 5,
+        "scheduled_start": "2026-12-03T08:13:00Z"
+      },
+      {
+        "race_id": "2afcc853-d88f-4e15-a6d9-10432979ff7a",
+        "meeting": "Albany",
+        "race": 6,
+        "scheduled_start": "2026-12-03T08:52:00Z"
+      },
+      {
+        "race_id": "7cfff01f-081a-4f4f-bab1-069215295006",
+        "meeting": "Albany",
+        "race": 7,
+        "scheduled_start": "2026-12-03T09:28:00Z"
+      }
+    ],
+    "discovery_error": null,
+    "omissions": [
+      {
+        "race_id": "ac9da3f5-74ed-4755-b3c6-a098503d1905",
+        "meeting": "Geelong",
+        "race": 2,
+        "scheduled_start": "2026-12-03T05:00:00Z",
+        "reason": "Race inside pre-jump freeze"
+      }
+    ],
+    "usage_summary": {
+      "attempts": 2,
+      "measured_credits": 1,
+      "unknown_cost_attempts": 1,
+      "total_credits": null,
+      "remaining_balance_is_not_monty_usage": true
+    }
+  },
+  "captured_at": "2026-12-03T04:59:46.548783+00:00",
+  "valid_until": "2026-12-03T05:04:46.548783+00:00",
+  "provider_snapshot_sha256": "dcde4ec8eafcafec229e1dc955f665022e34a9c487e5737bad9e3c72f5fe64a6",
+  "operational_outcome": "EXPIRED",
+  "operational_reason": "provider_pre_jump_freeze",
+  "qualifying_forecasts": 0,
+  "races": [],
+  "evidence": {
+    "schema": "monty.evidence-index.v1",
+    "source": "PuntersEdge",
+    "status": "SEALED",
+    "complete": true,
+    "raw_http_pages": 1,
+    "errors": [],
+    "encrypted_checkpoints": 2,
+    "checkpoint_errors": [],
+    "cipher_sha256": "50eef413f345ae10705b10437472b64cee9255a14cfc24d3d581b9c3fa317511",
+    "manifest_sha256": "ede18be036fc7e1fd4b7dbbe60abd77e346de36247f724ccdf8eaf30754599b0",
+    "prediction_sha256": "b6ababd738db220363addd0f159befef12f0b3c6e8def48c06ef25e1026c47fd",
+    "policy_sha256": "cb7f6290ac49df5f2a8df01ad7bb6a9859f316f9350a69917a9efba001b58f4b",
+    "recipient_certificate_sha256": "d257c615b3d7195cbea4f99c167bc0664f29da4b65c4acf9d7ce13696b15b5b4",
+    "source_code_commit": "3fd714cb0dbb8fd8d0013848572dc6a62766f94b",
+    "source_checkout_clean": true,
+    "expires_at": "2026-12-10T04:59:44.658928+00:00",
+    "retention_days": 7,
+    "private_files": 7,
+    "model_diagnostics": [],
+    "original_capture": "RAW_HTTP_PAGES_AND_CANONICAL_SNAPSHOT",
+    "artifact_name": "monty-inference-evidence-47039141643-1",
+    "artifact_file": "evidence.cms"
+  },
+  "private_assessment_count": 0,
+  "delivery_visibility": "PRIVATE_RESULTS_AVAILABLE",
+  "privacy_notice": "Owner-private detailed forecasts available in the authenticated private repository; public price display remains disabled.",
+  "private_delivery": {
+    "race_validity": [],
+    "schema": "monty.private-result-index.v1",
+    "repository": "Spankman/Monty-Private-Archive",
+    "ref": "monty-operational-private-results",
+    "run_id": "47039141643-1-419",
+    "date": "2026-12-03",
+    "status": "EXPIRED",
+    "provider": "PuntersEdge",
+    "captured_at": "2026-12-03T04:59:46.548783+00:00",
+    "valid_until": "2026-12-03T05:04:46.548783+00:00",
+    "forecast_path": "runs/2026-12-03/47039141643-1-419/forecast.json",
+    "forecast_sha256": "6ab9d8dd3705e9d6e63f42356353c518d7a73d31ad720c69e6588f16e916f465",
+    "receipt_path": "runs/2026-12-03/47039141643-1-419/receipt.json",
+    "receipt_sha256": "8d7214d36dd06eb1fa94b0d1715bbdfdfb0758f5e045b86c79e19bd35666daf0",
+    "png_delivery_status": "NOT_APPLICABLE",
+    "png_valid_until": null,
+    "tickets": {
+      "v6-official.txt": "runs/2026-12-03/47039141643-1-419/v6-official.txt",
+      "v6-provisional.txt": "runs/2026-12-03/47039141643-1-419/v6-provisional.txt",
+      "v7-shadow.txt": "runs/2026-12-03/47039141643-1-419/v7-shadow.txt",
+      "v7-provisional.txt": "runs/2026-12-03/47039141643-1-419/v7-provisional.txt",
+      "combined-assessments.txt": "runs/2026-12-03/47039141643-1-419/combined-assessments.txt",
+      "combined-assessments.html": "runs/2026-12-03/47039141643-1-419/combined-assessments.html",
+      "combined-qualified.txt": "runs/2026-12-03/47039141643-1-419/combined-qualified.txt"
+    },
+    "commit": "1c498a0365cddcc56b88cf7320e01c84599f5f1a"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-03",
+  "run_id": "47039141643-1-419",
+  "status": "EXPIRED",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-03/47039141643-1-419/receipt.json",
+  "forecast_path": "runs/2026-12-03/47039141643-1-419/forecast.json",
+  "forecast_sha256": "2a222a53daf7ce78b035f6a142b9bcaede6cb5878c79fdb474b742e73c665e08",
+  "generated_at": "2026-12-03T04:59:46.558681+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/47039141643",
+  "captured_at": "2026-12-03T04:59:46.548783+00:00",
+  "valid_until": "2026-12-03T05:04:46.548783+00:00",
+  "models": {
+    "V6": {
+      "commit": "3fd714cb0dbb8fd8d0013848572dc6a62766f94b",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "NOT_RUN",
+      "research_only": false
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "NOT_RUN",
+      "research_only": true
+    }
+  },
+  "forecast_integrity_verified": true,
+  "receipt_sha256": "2c4c699ff43a11e428f3c72348aacde3345a35a7201fb5819b0b7d6915182f18",
+  "delivery_manifest_path": "runs/2026-12-03/47039141643-1-419/delivery-manifest.json",
+  "delivery_manifest_sha256": "9f1960b9043734f3ad65472e62775717aeb30d0139d5c34240ece2cdbb95e042",
+  "request": {
+    "command": "RM6 GEELONG 2",
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-03",
+    "meeting": "Geelong",
+    "race": "2",
+    "country": "AU",
+    "provisional_requested": false
+  },
+  "request_id": 419,
+  "request_status": "COMPLETED"
+}
