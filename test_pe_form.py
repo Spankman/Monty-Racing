@@ -50,6 +50,14 @@ class PEForm(unittest.TestCase):
         self.assertNotIn('observed_win_rate', row)   # career totals incomplete: left missing
         self.assertNotIn('days_since_run_log', snap['runners'][1])
 
+    def test_jockey_and_trainer_changed(self):
+        runner = dict(jockey='Dylan Caboche', trainer='Brent Hull',
+                      runs=[dict(run('2026-11-26', 3, 1200), jockey='Caitlin Tootell', trainer='Hull Brent')])
+        out = pe.features('2026-12-03', 1200, None, runner)
+        self.assertEqual((out['jockey_changed'], out['trainer_changed']), (1.0, 0.0))   # name order ignored
+        runner['jockey'] = 'NOT NOTIFIED'
+        self.assertNotIn('jockey_changed', pe.features('2026-12-03', 1200, None, runner))
+
     def test_beaten_fav_step_up_from_pe_runs(self):
         fav_lost = dict(runs=[dict(run('2026-11-26', 3, 1200), sp=2.6, sp_note='F')])
         fav_won = dict(runs=[dict(run('2026-11-26', 1, 1200), sp=2.6, sp_note='F')])

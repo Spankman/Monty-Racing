@@ -93,6 +93,18 @@ jobs:
           V6_ARCHIVE_URL: ${{ secrets.V6_ARCHIVE_URL }}
           V6_ARCHIVE_TOKEN: ${{ secrets.V6_ARCHIVE_TOKEN }}
         run: python operations/restore_private.py
+      - name: Fetch Betfair horse-history store (private; never blocks selections)
+        if: steps.event.outputs.settled != 'true'
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: betfair-research
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: private-betfair
+          sparse-checkout: |
+            betfair/history_events.csv.gz
+          sparse-checkout-cone-mode: false
       - name: Process authenticated commands or shared daily card
         if: steps.event.outputs.settled != 'true'
         env:
@@ -106,6 +118,8 @@ jobs:
           MONTY_RQ_FORM: 'on'
           MONTY_PE_FORM: 'on'
           MONTY_PE_FORM_MAX_RACES: '15'
+          MONTY_BETFAIR_HISTORY: 'on'
+          MONTY_BETFAIR_HISTORY_PATH: private-betfair/betfair/history_events.csv.gz
           OPERATIONS_COMMAND: ${{ github.event_name == 'push' && (github.ref_name == 'fix/single-race-fallback' && 'RM6 Ballina 7' || 'RMV6PS') || inputs.command }}
           OPERATIONS_ISSUE_COMMENTS: ${{ (github.ref_name == github.event.repository.default_branch || github.ref_name == 'recovery/puntersedge-operations-20261127') && '1' || '0' }}
           OPERATIONS_DATE: ${{ inputs.date }}
