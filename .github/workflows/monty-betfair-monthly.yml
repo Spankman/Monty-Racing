@@ -14,3 +14,19 @@ jobs:
       - env:
           MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
         run: python -m operations.acquire_betfair_monthly
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: betfair-research
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: private-betfair
+          sparse-checkout: betfair
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Rebuild the horse-history store used for V6 inputs
+        env:
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: |
+          python -m pip install -q -r requirements-runner.txt
+          python -m operations.betfair_history_enrichment private-betfair/betfair --publish

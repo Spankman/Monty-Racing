@@ -68,7 +68,7 @@ def derived_forecast(forecast):
         'quote_capture_at','quoted_at','market_integrity','ruffies_to_watch','value_selection','most_likely',
         'provisional_classification','feature_evidence','input_evidence','model_inference'}
     value={k:forecast[k] for k in ('schema','date','timezone','run_id','generated_at','receipt','source_mode','status',
-        'provider','captured_at','valid_until','provider_snapshot_sha256','models','blockers','coverage','rq_form_enrichment','pe_form_enrichment') if k in forecast}
+        'provider','captured_at','valid_until','provider_snapshot_sha256','models','blockers','coverage','rq_form_enrichment','pe_form_enrichment','betfair_history_enrichment') if k in forecast}
     value['races']=[]
     for race in forecast.get('races',[]):
         row={k:v for k,v in race.items() if k in ('meeting','race','country','captured_at','scheduled_start','scratchings',

@@ -5,7 +5,8 @@ Used for races the official RQ guides did not cover. One call per race
 only from mid-2025, so career totals are incomplete: career-wide inputs are
 left missing rather than guessed. Inputs computed (frozen V6 formulas):
   last start: days_since_run_log, resuming_60d, quick_backup_7d,
-              distance_change_km, up_200m, down_200m, benchmark_class_change
+              distance_change_km, up_200m, down_200m, benchmark_class_change,
+              jockey_changed, trainer_changed (today's rider/trainer vs last run)
   recent:     last3_win_rate (>=3 held runs), last5_win_rate (>=5)
   year:       year_starts_log / year_win_rate when the 365-day window is
               fully held
@@ -29,7 +30,20 @@ import rq_form
 
 RUNS = 10
 FEATURES = ('days_since_run_log', 'resuming_60d', 'quick_backup_7d', 'distance_change_km', 'up_200m', 'down_200m',
-            'benchmark_class_change', 'last3_win_rate', 'last5_win_rate', 'year_starts_log', 'year_win_rate')
+            'benchmark_class_change', 'last3_win_rate', 'last5_win_rate', 'year_starts_log', 'year_win_rate',
+            'jockey_changed', 'trainer_changed')
+UNKNOWN_PEOPLE = {'', 'notnotified', 'tba', 'unknown', 'nonrider', 'nan', 'none', '0', 'vacant'}
+
+
+def person(name):
+    """V6 clean_person, made order-insensitive: PuntersEdge writes some names surname-first."""
+    if not isinstance(name, str):
+        return ''
+    flat = ''.join(ch for ch in name.lower() if ch.isalnum())
+    if flat in UNKNOWN_PEOPLE:
+        return ''
+    return ' '.join(sorted(''.join(ch for ch in tok if ch.isalnum()) for tok in name.lower().replace('&', ' ').split()
+                           if any(ch.isalnum() for ch in tok)))
 
 
 def features(day, distance_m, current_bm, runner, coverage_from=None):
@@ -46,6 +60,10 @@ def features(day, distance_m, current_bm, runner, coverage_from=None):
         if distance_m and last.get('distance_m'):
             change = distance_m - last['distance_m']
             out.update(distance_change_km=change / 1000, up_200m=float(change >= 200), down_200m=float(-change >= 200))
+        for role in ('jockey', 'trainer'):
+            now, before = person(runner.get(role)), person(last.get(role))
+            if now and before:
+                out[role + '_changed'] = float(now != before)
         last_bm = rq_form.numeric_class(last.get('race_class'))
         if current_bm is not None and math.isfinite(current_bm) and math.isfinite(last_bm):
             out['benchmark_class_change'] = current_bm - last_bm
@@ -133,6 +151,7 @@ def enrich(snapshot, day, discovered, *, fetch=None, cache=None):
                     if value is not None and math.isfinite(value) and not (
                             isinstance(current, (int, float)) and math.isfinite(current)):
                         row[name] = value; added += 1
+                row['_pe_runs_held'] = len(runner.get('runs') or [])
                 if 'pi_beaten_fav_step_up' not in row:
                     flag = beaten_fav_step_up(day, distance, runner)
                     if flag is not None:
