@@ -181,3 +181,12 @@ Data: RQ official guides 2025-12-03 → 2026-12-02, 3,748 complete QLD races, 33
 - Class change: guide classes are mostly non-benchmark text, so 289/372 are "unknown"; inconclusive.
 
 Decision: keep weight +0.0971 EXPERIMENTAL and unchanged (no new signals activated). It currently fires only where RQ inputs exist (QLD); other states neutral. Revisit with the live scorecard (overlay vs baseline) and a possible "today < $6" restriction once out-of-sample live evidence exists.
+
+## 2026-12-04 — Expert tipping research framework (OLBG)
+
+Status: collection live (#434, #441), analysis pending data. Permissions: OLBG terms 7.1/9.2 personal non-commercial use; Just Horse Racing excluded until written permission (terms §8).
+- Record per tip: source, course, race, horse, tip count/share, value rating, page `fetched_at` (each page's own time). A tip counts only if captured before the race's scheduled start; later captures are ignored (no retrospective leakage).
+- Course pages give consensus (most-tipped runner, share of tips). Individual tipster records need race pages; add only if consensus shows value, to keep requests polite.
+- Tests (chronological halves, same races): consensus top pick vs market favourite; wins vs market-expected wins and ROI by tip share, odds band, track, distance and class; agreement/disagreement with Monty's rating; best-bet and roughie overlap.
+- Gate before any production use: ≥300 settled tips, CI on ratio excluding 1 in both halves, benefit beyond market and Monty, owner approval. Expert weight stays 0 until then.
+- 4 Dec: all 16 captured AU pages showed "No tips found" at 12:26 Brisbane; OLBG says tips are added from field release to ~15 min before the race, so Saturday captures (19:17, 23:17, 08:17, 11:17 Brisbane) are the first real test.

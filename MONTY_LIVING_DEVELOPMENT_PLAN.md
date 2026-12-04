@@ -175,3 +175,41 @@ Branch `feat/provisional-intelligence-20261203`. `operations/provisional_intelli
 | P4 PI live verification | Pending | First post-merge scheduled run 22:10 UTC |
 
 Coverage: 13/43 verified live (unchanged until a live receipt is checked). Resource use: zero provider calls, zero credits, A$0; GitHub CI runs only.
+
+## Claude consolidated checkpoint · 4 December 2026 (afternoon)
+
+Main `3748214`. Owner assignment "Consolidation and predictive intelligence" (4 Dec afternoon). Hypothetical returns are $1 level-stake research figures, never wagers.
+
+| Work | Status | Evidence |
+| --- | --- | --- |
+| Self-continuing downloaders: RQ (12 mo), Krok, FormFav, Betfair monthly | Live | #401, #424, #425, #426, #427 |
+| PuntersEdge form for non-QLD (15 new races/day cap, cached) | **Live-verified** 4 Dec | #423; enriched races 23–27 of 55 V6 inputs in ACT/NSW/NT/QLD/SA/VIC/WA; uncapped races 15–16 |
+| Blocked-capture reuse + plain-English reasons | Live-verified | #410, #422 |
+| PI-2026-12-04.1 beaten-fav step-up | **Experimental, live** | #433; deep dive #442 (1.15× SP-expected, CI 0.89–1.40, n=372) |
+| Nightly scorecard: V6/V7, best/roughie, standard/relaxed, win/QN/TF/FF, PI vs baseline, favourite benchmark, unsettled, paging | Live; 3 Dec re-settled | #432, #439 |
+| Krok timeout/5xx crash loop | Fixed | #440 (stuck on 6 Nov since ~11:00; 10 races skipped earlier by 503s) |
+| OLBG tip capture | Live; parser pending populated pages | #434, #441; all 16 AU pages "No tips found" at 12:26 Brisbane |
+| Just Horse Racing | **Awaiting owner** (permission email drafted) | Terms §8 forbid reuse without written permission |
+| Retire 9 unused workflows | Awaiting owner merge | #406 |
+| Long-term evidence retention | Awaiting owner approval | #400 |
+| Betting approval | Blocked (by design) | No independent attestation / validated evaluator |
+
+### Today's run audit (receipts only, no extra requests)
+| Run | Captured (Bris) | Races | V6 scored |
+| --- | --- | --- | --- |
+| daily | 07:32 | 40 | 19 |
+| #428 RM6PS | 08:21 | 43 | 43 |
+| #429 RM6 | 08:24 | 46 | 38 |
+| #430 RM7 (+#431) | 08:25 | 7 | 7 (55 stale) |
+| #435 RM6PS | 12:07 | 40 | 12 |
+| #436 RM6 (+#437/#438) | 12:08 | 8 | 8 (45 stale) |
+
+Findings: (1) price freshness varies capture-to-capture, not by time of day; (2) requests filed while a capture is still running get their own capture (3 captures for 4 morning requests); (3) PE form ≈123 credits today; price/event credits per capture are not recorded — gap; (4) all slips delivered, rule `best_bet_race_precedence.v1`.
+
+### Historical archive (private)
+RQ guides 3 Dec 2025–4 Dec 2026 (921 files, 3,748 complete races); Krok 7 Nov–2 Dec (1,318 race forms, continuing to 19 Dec); FormFav 3 Nov–5 Dec (33 days, maximum window; to 24 Dec); Betfair monthly Jan 2020–Nov 2026 (83/83 months); PE form cache (live days); OLBG from 4 Dec. Gzip + SHA-256 manifests; single private GitHub copy (no second backup).
+
+### Prioritised backlog
+**Claude (next):** 1. automatic re-capture when most races are stale; 2. one shared capture for requests filed together; 3. record PuntersEdge `/v1/usage` before/after each run; 4. OLBG parser once tips appear (expert weight stays 0); 5. form-pattern betting-systems batch test (next week); 6. beaten-fav signal from PE form so it works outside QLD; 7. Krok re-fetch of 10 skipped races.
+**Work / Codex (when available):** independent check of the scorecard against official dividends; second backup of the private archive; review #400 retention design.
+**Owner:** send Just Horse Racing email; merge #406; decide #400.
