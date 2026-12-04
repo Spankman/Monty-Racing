@@ -269,3 +269,13 @@ Script `research/p4_exotic_structures.py`, results `research/results/p4_exotic_s
 | QN favourite + place-roughie | 4,844 | −1,690 | −34.9% (−53…−17) | 1,794 |
 
 Place-roughie = the $10+ runner with the highest place-market/win-market ratio. Only the standout structure beats its baseline, and its interval is wide (76 winning races); the favourite-swap and roughie quinella are clearly worse. Improved order probabilities do not by themselves make exotics profitable. The $4 progression rule is unchanged.
+
+## 2026-12-04 — Form ranking vs market ranking under the owner's $4 ladder (real dividends)
+
+Owner question: rank Monty's best, next best and third best on form, not the market. Scripts `research/p6_form_value_ranking.py` (national) and `research/p6_qld_full_form_ladder.py` (QLD full form); dividends PuntersEdge 2026-07-09..12-03.
+
+- **Short favourites (<$4, 3,749 races, market ranking):** current ladder −17% (CI −26…−7%); quinella favourite + 2nd pick −9%; "fav-out" trifecta box of picks 2–4 +3.8% (CI −13…+25%; +2.3% Jul–Sep, +4.9% Oct–Dec; 12 structures tested, unproven).
+- **National, horse-history form only (4,741 races):** form adds nothing to the market (fitted form exponent −0.05); every ranking's ladder loses 14–17%; market top pick to win at BSP +0.3%.
+- **QLD with full form (barrier, rider, weight, going, class, connections; 872 races):** fitted blend gives form real weight (market 0.87, form 0.48). Ladder: form-only ranking −10.7% (CI −31…+14%), blend −15%, market −25% (CI −43…−5%). Top pick to win at BSP: form-only +10.7% (CI −8…+34%), market +3%.
+
+Reading: once full form is available, ranking on form looks better than ranking on the market for the owner's ladder, but 872 races cannot prove it. Monty now has full form nationally (4 Dec top-up), so a form-ranked ladder can be tracked live alongside the current one.
