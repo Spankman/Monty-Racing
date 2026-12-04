@@ -54,6 +54,7 @@ def select(forecast, version, now, *, intelligence=True):
                          market_favourite_number=str(favourite['number']),
                          market_favourite_odds=favourite['odds'],
                          market_favourite_probability=favourite.get('market_probability'),
+                         scheduled_start=race.get('scheduled_start'),
                          actual_wager=False)
         if overlay:
             candidate['provisional_intelligence'] = dict(

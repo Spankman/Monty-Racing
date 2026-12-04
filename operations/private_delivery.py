@@ -161,6 +161,31 @@ def bundle(forecast,now=None):
         tickets={name:prefix+name for name in files if (name.endswith('.txt') and name != 'combined-audit.txt') or name in ('combined-assessments.html','combined-assessments.png','research-slip.png')})
     return {prefix+name:raw for name,raw in files.items()},index
 
+def day_board(forecast, files, index, sink, now):
+    """Add today's merged, globally reranked best bets and roughies (whole-day runs only). Never blocks delivery."""
+    receipt = json.loads(files[index['receipt_path']])
+    if receipt.get('daily_selection_rule') != 'best_bet_race_precedence.v1':
+        return
+    try:
+        from operations import day_board as board_mod
+        from operations.ticket_png import render_png, render_text
+        from monty_operations import utcnow
+        now = now or utcnow()
+        day = forecast['date']
+        runs = board_mod.gather(sink, day, (index['run_id'], receipt, forecast.get('races', [])), branch=BRANCH)
+        board = board_mod.merge(runs, now, current_run=index['run_id'])
+        view = board_mod.view(day, board)
+        prefix = 'runs/' + day + '/' + index['run_id'] + '/'
+        files[prefix + 'day-board.json'] = encoded(dict(schema='monty.day-board.v1', runs=[r['run_id'] for r in runs], **board))
+        files[prefix + 'day-board.txt'] = render_text(view, now, historical=True).encode()
+        files[prefix + 'day-board.png'] = render_png(view, now, historical=True)
+        index['tickets'].update({name: prefix + name for name in ('day-board.txt', 'day-board.png')})
+        index['day_board'] = dict(runs=len(runs), best_bets=len(board['best_bets']), roughies=len(board['roughies']),
+                                  earlier_prices=board['earlier_prices'])
+    except Exception as error:  # the per-run slip is still delivered
+        index['day_board'] = dict(status='UNAVAILABLE', reason=type(error).__name__)
+
+
 def publish(forecast,*,sink=None,now=None):
     from operations.evidence.store import no_secrets
     no_secrets(forecast)
@@ -172,6 +197,7 @@ def publish(forecast,*,sink=None,now=None):
         if saved.get('forecast_sha256')!=index['forecast_sha256']:raise PrivateDeliveryError('private_forecast_conflict')
         index['receipt_sha256']=sha(old)  # Preserve the original timestamped previews.
         return index
+    day_board(forecast, files, index, sink, now)
     # Private derived records remain immutable; only the latest pointer advances.
     files['daily/'+forecast['date']+'/latest.json']=encoded(index)
     commit=sink.commit(files)
