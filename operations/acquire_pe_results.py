@@ -14,6 +14,7 @@ import gzip
 import hashlib
 import json
 import os
+import time
 import subprocess
 from datetime import date, timedelta
 
@@ -45,6 +46,9 @@ def main(argv=None):
         print('coverage unavailable', type(error).__name__)
     have = stored_days(token)
     day, start = date.fromisoformat(args.end), date.fromisoformat(args.start)
+    from operations import metered
+    todo = sum(1 for n in range((day - start).days + 1) if str(day - timedelta(days=n)) not in have)
+    metered.estimate('puntersedge results + exotic dividends', todo * 2, args.budget)  # ~2 pages a day
     files, manifest, spent = {}, [], 0
     while day >= start:
         if str(day) in have:
@@ -55,6 +59,7 @@ def main(argv=None):
             for page in range(4):
                 if client.reserved + 2 > args.budget:
                     raise StopIteration
+                time.sleep(1.2)  # stay under 60 requests/minute (HTTP 429 cost a duplicate run on 4 Dec)
                 batch = client.get('/v1/racing/results', dict(date=str(day), categories='horse', country='AU',
                                                               limit=50, offset=50 * page))
                 batch = batch if isinstance(batch, list) else []
@@ -66,6 +71,9 @@ def main(argv=None):
         except StopIteration:
             print('budget reached at', day)
             break
+        except Exception as error:  # noqa: BLE001 - provider error: keep what is stored and stop
+            print('stopped at', day, type(error).__name__, str(error)[:80])
+            break
         raw = gzip.compress(json.dumps(races, separators=(',', ':')).encode(), mtime=0)
         files[f'pe-results/{day}.json.gz'] = raw
         manifest.append(dict(day=str(day), races=len(races), sha256=hashlib.sha256(raw).hexdigest()))
@@ -76,6 +84,7 @@ def main(argv=None):
         day -= timedelta(days=1)
     files['pe-results/manifest-last-run.json'] = json.dumps(dict(credits=client.reserved, days=manifest), indent=1).encode()
     commit(files, 'PuntersEdge results batch [skip ci]', token)
+    metered.spent(client, 'puntersedge results + exotic dividends')
     print(json.dumps(dict(credits_reserved=client.reserved, days=len(manifest))))
 
 

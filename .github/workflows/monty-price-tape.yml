@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: monty-price-tape
+  group: monty-metered-research
   cancel-in-progress: false
 jobs:
   tape:

@@ -33,6 +33,8 @@ def main(argv=None, sleep=time.sleep, now=lambda: datetime.now(timezone.utc)):
     rq.BRANCH = BRANCH
     token = os.environ['MONTY_PRIVATE_RESULTS_TOKEN']
     client = Client(budget=args.budget)
+    from operations import metered
+    metered.estimate('puntersedge next-to-go price tape', int(args.hours * 60 / args.every) + 1, args.budget)
     end = now() + timedelta(hours=args.hours)
     reads = []
     while now() < end and client.reserved + 2 <= args.budget:
@@ -49,6 +51,7 @@ def main(argv=None, sleep=time.sleep, now=lambda: datetime.now(timezone.utc)):
         sleep(args.every * 60)
     if reads:
         flush(reads, token)
+    metered.spent(client, 'puntersedge next-to-go price tape')
     print(json.dumps(dict(credits_reserved=client.reserved)))
 
 
