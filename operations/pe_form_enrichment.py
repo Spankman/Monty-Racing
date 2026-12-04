@@ -157,6 +157,7 @@ def enrich(snapshot, day, discovered, *, fetch=None, cache=None):
                                      for r in runner.get('runs') or []
                                      if r.get('status') == 'ran' and r.get('date') and r['date'] < str(day)]
                 row['_pe_jockey'] = runner.get('jockey') or ''
+                row['_pe_trainer'] = runner.get('trainer') or ''
                 if 'pi_beaten_fav_step_up' not in row:
                     flag = beaten_fav_step_up(day, distance, runner)
                     if flag is not None:

@@ -1,0 +1,51 @@
+name: Monty rider/trainer ride table (private archive only, no provider calls)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 15 * * 0,3'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -q -r requirements-runner.txt
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: betfair-research
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: p-betfair
+          sparse-checkout: |
+            betfair/history_events.csv.gz
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: formfav-research
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: p-formfav
+          sparse-checkout: formfav
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: rq-open-data
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: p-rq
+          sparse-checkout: rq
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: monty-operational-private-results
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: p-pe
+          sparse-checkout: pe-form-cache
+      - name: Build and publish the ride table
+        env:
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: python -m operations.connections_rides p-betfair/betfair/history_events.csv.gz p-formfav p-rq p-pe --publish

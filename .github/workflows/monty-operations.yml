@@ -104,6 +104,7 @@ jobs:
           path: private-betfair
           sparse-checkout: |
             betfair/history_events.csv.gz
+            connections/rides.csv.gz
           sparse-checkout-cone-mode: false
       - name: Process authenticated commands or shared daily card
         if: steps.event.outputs.settled != 'true'
@@ -120,6 +121,8 @@ jobs:
           MONTY_PE_FORM_MAX_RACES: '15'
           MONTY_BETFAIR_HISTORY: 'on'
           MONTY_BETFAIR_HISTORY_PATH: private-betfair/betfair/history_events.csv.gz
+          MONTY_CONNECTIONS: 'on'
+          MONTY_CONNECTIONS_PATH: private-betfair/connections/rides.csv.gz
           OPERATIONS_COMMAND: ${{ github.event_name == 'push' && (github.ref_name == 'fix/single-race-fallback' && 'RM6 Ballina 7' || 'RMV6PS') || inputs.command }}
           OPERATIONS_ISSUE_COMMENTS: ${{ (github.ref_name == github.event.repository.default_branch || github.ref_name == 'recovery/puntersedge-operations-20261127') && '1' || '0' }}
           OPERATIONS_DATE: ${{ inputs.date }}

@@ -96,6 +96,10 @@ def normalize(payload,date,*,allow_restricted_classes=False):
                 if p is None or r.get('number') is None or not r.get('name'):
                     break
                 item={'meeting':venue,'race':str(n),'number':str(r['number']), 'horse':r['name'],'odds':p}
+                # Today's rider/trainer names (not model inputs) for the connections step.
+                for source in ('jockey','trainer'):
+                    if isinstance(r.get(source),str) and r[source].strip():
+                        item['_'+source]=r[source]
                 for source,target in [('barrier','barrier'),('weight','allocated_weight'),('age','age'),('claim_kg','claim_kg')]:
                     v=r.get(source)
                     if isinstance(v,(int,float)) and not isinstance(v,bool) and math.isfinite(v):
