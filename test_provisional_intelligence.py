@@ -23,7 +23,13 @@ class ProvisionalIntelligence(unittest.TestCase):
         fixture.setUp()
         self.fx = fixture
         self.now = fixture.now
-        self.config = pi.load_config()
+        self.real = pi.load_config()
+        # Most tests check the original signals; the always-on favourite-longshot tilt is tested on its own.
+        self.config = deepcopy(self.real)
+        self.config['signals']['favourite_longshot']['enabled'] = False
+        patcher = patch.object(pi, 'load_config', return_value=self.config)
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def card(self, race_class=None, distance=None):
         races = self.fx.card()
@@ -39,12 +45,23 @@ class ProvisionalIntelligence(unittest.TestCase):
         report, text = main(write=False)
         with open(pi.CONFIG_PATH.with_name('provisional_intelligence_evidence.json')) as handle:
             self.assertEqual(handle.read(), text)
-        for name, spec in self.config['signals'].items():
-            evidence = (report['retired'].get(name) or report['rq_study'].get(name) or report['signals'].get(name)
+        for name, spec in self.real['signals'].items():
+            evidence = (report['retired'].get(name) or report['rq_study'].get(name) or report['continuous'].get(name) or report['signals'].get(name)
                         or report['unreproduced'][name])
             self.assertAlmostEqual(spec['weight'], evidence['shrunk_log_weight'], places=4)
             if evidence['shrunk_log_weight'] == 0:
                 self.assertFalse(spec['enabled'])
+
+    def test_favourite_longshot_tilts_towards_short_prices(self):
+        rows = [dict(number=1, probability=0.5, odds=2.0), dict(number=2, probability=0.3, odds=3.5),
+                dict(number=3, probability=0.2, odds=11.0)]
+        config = dict(self.real, signals={'favourite_longshot': self.real['signals']['favourite_longshot']})
+        out = pi.adjust({}, rows, config)
+        self.assertGreater(out['1']['pi_probability'], 0.5)
+        self.assertLess(out['3']['pi_probability'], 0.2)
+        self.assertAlmostEqual(sum(v['pi_probability'] for v in out.values()), 1.0)
+        config['signals'] = {'favourite_longshot': dict(config['signals']['favourite_longshot'], enabled=False)}
+        self.assertAlmostEqual(pi.adjust({}, rows, config)['3']['pi_probability'], 0.2)
 
     def test_master_switch_and_environment_rollback_restore_baseline_exactly(self):
         races = self.card('CL1', 1400)
@@ -95,7 +112,7 @@ class ProvisionalIntelligence(unittest.TestCase):
         self.assertTrue(all(r['odds'] >= MIN_ROUGHIE_ODDS for r in rows))
         self.assertEqual(len({race_key(r) for r in rows}), len(rows))
         self.assertFalse({race_key(r) for r in rows} & set(choices))
-        self.assertIn('PI-2026-12-04.3', '\n'.join(daily_text(dict(daily_ruffies=rows), self.now)))
+        self.assertIn('PI-2026-12-04.4', '\n'.join(daily_text(dict(daily_ruffies=rows), self.now)))
 
     def test_standard_qualifiers_never_displaced(self):
         races = self.card('CL2', 1300)

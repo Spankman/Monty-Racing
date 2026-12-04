@@ -40,6 +40,15 @@ RQ_STUDY = {
                     note='Price at SP >=1.2x opening price (981 races with opening prices; research/form_combinations_study.py). '
                          'Live input compares with Monty\'s first price today. Owner-approved experimental use 4 Dec 2026.'),
 }
+# Continuous signals fitted directly (weight = fitted coefficient, not a win-ratio shrink).
+CONTINUOUS = {
+    'favourite_longshot': dict(shrunk_log_weight=0.1342, coefficient_per_sd=0.145, sd_log_market_prob=1.0802,
+                               test_gain_nats_per_race=0.00885, ci95=[0.00365, 0.01382], test_races=1045,
+                               note='research/form_combinations_study.py (#454): market-offset fit of log market probability '
+                                    'against normalised SP, 3,748 QLD races, last 25% of days tested once. x = log of the '
+                                    'runner\'s normalised market probability; weight per unit log-probability. '
+                                    'Owner-approved experimental use 4 Dec 2026.'),
+}
 UNREPRODUCED = {
     'moderate_favourite': 'No favourite-price stratum in committed evidence; prior exploratory figure not reproducible here.',
     'small_field': 'No field-size stratum in committed evidence.',
@@ -84,6 +93,7 @@ def main(write=False):
                   rq_study={name: dict(v, shrunk_log_weight=round(math.log((v['wins'] + PRIOR_EXPECTED_WINS)
                                                                          / (v['expected_wins'] + PRIOR_EXPECTED_WINS)), 4))
                             for name, v in RQ_STUDY.items()},
+                  continuous=CONTINUOUS,
                   note='Bucket 1200-1599m approximates the owner-listed 1201-1600m band.')
     text = json.dumps(report, indent=2, sort_keys=True) + '\n'
     if write:
