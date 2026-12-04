@@ -1,0 +1,648 @@
+{
+ "races": 3748,
+ "first_day": "2025-12-03",
+ "last_day": "2026-12-02",
+ "split_day": "2026-06-06",
+ "benchmark": "normalised SP (post-cutoff; retrospective only)",
+ "trainers_with_5plus_signal_runners": 15,
+ "cells": {
+  "all_runners": {
+   "runners": 33051,
+   "wins": 3748,
+   "strike": 0.113,
+   "expected": 3748.0,
+   "ratio": 1.0,
+   "ci95": [
+    0.97,
+    1.03
+   ],
+   "roi_sp": -0.321,
+   "first_half": 1.0,
+   "second_half": 1.0
+  },
+  "beaten_fav_same_or_shorter": {
+   "runners": 1828,
+   "wins": 303,
+   "strike": 0.166,
+   "expected": 312.0,
+   "ratio": 0.971,
+   "ci95": [
+    0.86,
+    1.08
+   ],
+   "roi_sp": -0.316,
+   "first_half": 1.03,
+   "second_half": 0.91
+  },
+  "blinkers_now=no": {
+   "runners": 235,
+   "wins": 55,
+   "strike": 0.234,
+   "expected": 45.19,
+   "ratio": 1.217,
+   "ci95": [
+    0.9,
+    1.54
+   ],
+   "roi_sp": -0.182,
+   "first_half": 1.31,
+   "second_half": 1.15
+  },
+  "blinkers_now=yes": {
+   "runners": 137,
+   "wins": 25,
+   "strike": 0.182,
+   "expected": 24.63,
+   "ratio": 1.015,
+   "ci95": [
+    0.62,
+    1.41
+   ],
+   "roi_sp": -0.357,
+   "first_half": 0.89,
+   "second_half": 1.1
+  },
+  "class_change=down": {
+   "runners": 13,
+   "wins": 2,
+   "strike": 0.154,
+   "expected": 3.19,
+   "ratio": 0.626,
+   "ci95": [
+    0,
+    1.49
+   ],
+   "roi_sp": -0.4,
+   "first_half": 0.0,
+   "second_half": 0.91
+  },
+  "class_change=same": {
+   "runners": 33,
+   "wins": 9,
+   "strike": 0.273,
+   "expected": 6.69,
+   "ratio": 1.346,
+   "ci95": [
+    0.47,
+    2.23
+   ],
+   "roi_sp": 0.124,
+   "first_half": 0.86,
+   "second_half": 1.88
+  },
+  "class_change=unknown": {
+   "runners": 289,
+   "wins": 60,
+   "strike": 0.208,
+   "expected": 54.97,
+   "ratio": 1.091,
+   "ci95": [
+    0.82,
+    1.37
+   ],
+   "roi_sp": -0.33,
+   "first_half": 1.23,
+   "second_half": 1.0
+  },
+  "class_change=up": {
+   "runners": 37,
+   "wins": 9,
+   "strike": 0.243,
+   "expected": 4.96,
+   "ratio": 1.814,
+   "ci95": [
+    0.63,
+    3.0
+   ],
+   "roi_sp": 0.124,
+   "first_half": 1.48,
+   "second_half": 2.21
+  },
+  "days_since=15-28d": {
+   "runners": 162,
+   "wins": 35,
+   "strike": 0.216,
+   "expected": 30.48,
+   "ratio": 1.148,
+   "ci95": [
+    0.77,
+    1.53
+   ],
+   "roi_sp": -0.184,
+   "first_half": 1.16,
+   "second_half": 1.14
+  },
+  "days_since=29-59d": {
+   "runners": 14,
+   "wins": 4,
+   "strike": 0.286,
+   "expected": 2.63,
+   "ratio": 1.52,
+   "ci95": [
+    0.03,
+    3.01
+   ],
+   "roi_sp": 0.45,
+   "first_half": 1.34,
+   "second_half": 1.76
+  },
+  "days_since=60d+": {
+   "runners": 6,
+   "wins": 1,
+   "strike": 0.167,
+   "expected": 0.9,
+   "ratio": 1.117,
+   "ci95": [
+    0,
+    3.31
+   ],
+   "roi_sp": -0.583,
+   "first_half": 3.01,
+   "second_half": 0.0
+  },
+  "days_since=<=14d": {
+   "runners": 190,
+   "wins": 40,
+   "strike": 0.211,
+   "expected": 35.81,
+   "ratio": 1.117,
+   "ci95": [
+    0.77,
+    1.46
+   ],
+   "roi_sp": -0.341,
+   "first_half": 1.12,
+   "second_half": 1.12
+  },
+  "prev_also_won_before=no": {
+   "runners": 301,
+   "wins": 61,
+   "strike": 0.203,
+   "expected": 54.74,
+   "ratio": 1.114,
+   "ci95": [
+    0.83,
+    1.39
+   ],
+   "roi_sp": -0.272,
+   "first_half": 1.11,
+   "second_half": 1.11
+  },
+  "prev_also_won_before=unknown": {
+   "runners": 11,
+   "wins": 3,
+   "strike": 0.273,
+   "expected": 2.56,
+   "ratio": 1.171,
+   "ci95": [
+    0,
+    2.5
+   ],
+   "roi_sp": -0.445,
+   "first_half": 1.44,
+   "second_half": 0.0
+  },
+  "prev_also_won_before=yes": {
+   "runners": 60,
+   "wins": 16,
+   "strike": 0.267,
+   "expected": 12.52,
+   "ratio": 1.278,
+   "ci95": [
+    0.65,
+    1.9
+   ],
+   "roi_sp": -0.085,
+   "first_half": 1.27,
+   "second_half": 1.28
+  },
+  "prev_finish=2nd": {
+   "runners": 122,
+   "wins": 32,
+   "strike": 0.262,
+   "expected": 29.51,
+   "ratio": 1.084,
+   "ci95": [
+    0.71,
+    1.46
+   ],
+   "roi_sp": -0.197,
+   "first_half": 1.34,
+   "second_half": 0.85
+  },
+  "prev_finish=3rd": {
+   "runners": 76,
+   "wins": 19,
+   "strike": 0.25,
+   "expected": 13.14,
+   "ratio": 1.446,
+   "ci95": [
+    0.8,
+    2.1
+   ],
+   "roi_sp": -0.234,
+   "first_half": 1.08,
+   "second_half": 1.71
+  },
+  "prev_finish=4th+": {
+   "runners": 173,
+   "wins": 29,
+   "strike": 0.168,
+   "expected": 27.1,
+   "ratio": 1.07,
+   "ci95": [
+    0.68,
+    1.46
+   ],
+   "roi_sp": -0.283,
+   "first_half": 0.97,
+   "second_half": 1.13
+  },
+  "prev_finish=unknown": {
+   "runners": 1,
+   "wins": 0,
+   "strike": 0.0,
+   "expected": 0.07,
+   "ratio": 0.0,
+   "ci95": null,
+   "roi_sp": -1.0,
+   "first_half": null,
+   "second_half": 0.0
+  },
+  "prev_margin=1-3L": {
+   "runners": 149,
+   "wins": 27,
+   "strike": 0.181,
+   "expected": 25.72,
+   "ratio": 1.05,
+   "ci95": [
+    0.65,
+    1.45
+   ],
+   "roi_sp": -0.212,
+   "first_half": 1.06,
+   "second_half": 1.04
+  },
+  "prev_margin=3L+": {
+   "runners": 120,
+   "wins": 23,
+   "strike": 0.192,
+   "expected": 18.95,
+   "ratio": 1.214,
+   "ci95": [
+    0.72,
+    1.71
+   ],
+   "roi_sp": -0.391,
+   "first_half": 1.03,
+   "second_half": 1.32
+  },
+  "prev_margin=<1L": {
+   "runners": 102,
+   "wins": 30,
+   "strike": 0.294,
+   "expected": 25.08,
+   "ratio": 1.196,
+   "ci95": [
+    0.77,
+    1.62
+   ],
+   "roi_sp": -0.12,
+   "first_half": 1.37,
+   "second_half": 1.06
+  },
+  "prev_margin=unknown": {
+   "runners": 1,
+   "wins": 0,
+   "strike": 0.0,
+   "expected": 0.07,
+   "ratio": 0.0,
+   "ci95": null,
+   "roi_sp": -1.0,
+   "first_half": null,
+   "second_half": 0.0
+  },
+  "prev_sp=$2-2.99": {
+   "runners": 181,
+   "wins": 39,
+   "strike": 0.215,
+   "expected": 33.03,
+   "ratio": 1.181,
+   "ci95": [
+    0.81,
+    1.55
+   ],
+   "roi_sp": -0.178,
+   "first_half": 1.37,
+   "second_half": 1.03
+  },
+  "prev_sp=$3+": {
+   "runners": 146,
+   "wins": 31,
+   "strike": 0.212,
+   "expected": 25.73,
+   "ratio": 1.205,
+   "ci95": [
+    0.78,
+    1.63
+   ],
+   "roi_sp": -0.256,
+   "first_half": 0.94,
+   "second_half": 1.39
+  },
+  "prev_sp=<$2": {
+   "runners": 45,
+   "wins": 10,
+   "strike": 0.222,
+   "expected": 11.06,
+   "ratio": 0.904,
+   "ci95": [
+    0.34,
+    1.46
+   ],
+   "roi_sp": -0.493,
+   "first_half": 1.05,
+   "second_half": 0.8
+  },
+  "sex=colt": {
+   "runners": 3,
+   "wins": 1,
+   "strike": 0.333,
+   "expected": 0.32,
+   "ratio": 3.083,
+   "ci95": [
+    0,
+    9.12
+   ],
+   "roi_sp": 0.667,
+   "first_half": 5.91,
+   "second_half": 0.0
+  },
+  "sex=filly": {
+   "runners": 20,
+   "wins": 7,
+   "strike": 0.35,
+   "expected": 5.16,
+   "ratio": 1.357,
+   "ci95": [
+    0.35,
+    2.36
+   ],
+   "roi_sp": -0.233,
+   "first_half": 1.85,
+   "second_half": 0.82
+  },
+  "sex=gelding": {
+   "runners": 166,
+   "wins": 31,
+   "strike": 0.187,
+   "expected": 30.82,
+   "ratio": 1.006,
+   "ci95": [
+    0.65,
+    1.36
+   ],
+   "roi_sp": -0.259,
+   "first_half": 1.04,
+   "second_half": 0.99
+  },
+  "sex=mare": {
+   "runners": 72,
+   "wins": 18,
+   "strike": 0.25,
+   "expected": 14.82,
+   "ratio": 1.215,
+   "ci95": [
+    0.65,
+    1.78
+   ],
+   "roi_sp": -0.153,
+   "first_half": 1.25,
+   "second_half": 1.19
+  },
+  "sex=unknown": {
+   "runners": 111,
+   "wins": 23,
+   "strike": 0.207,
+   "expected": 18.7,
+   "ratio": 1.23,
+   "ci95": [
+    0.73,
+    1.73
+   ],
+   "roi_sp": -0.315,
+   "first_half": 0.98,
+   "second_half": 1.43
+  },
+  "signal": {
+   "runners": 372,
+   "wins": 80,
+   "strike": 0.215,
+   "expected": 69.82,
+   "ratio": 1.146,
+   "ci95": [
+    0.89,
+    1.4
+   ],
+   "roi_sp": -0.247,
+   "first_half": 1.17,
+   "second_half": 1.13
+  },
+  "step_up=200-399m": {
+   "runners": 338,
+   "wins": 73,
+   "strike": 0.216,
+   "expected": 64.35,
+   "ratio": 1.134,
+   "ci95": [
+    0.87,
+    1.39
+   ],
+   "roi_sp": -0.268,
+   "first_half": 1.15,
+   "second_half": 1.12
+  },
+  "step_up=400-599m": {
+   "runners": 26,
+   "wins": 6,
+   "strike": 0.231,
+   "expected": 4.33,
+   "ratio": 1.386,
+   "ci95": [
+    0.28,
+    2.5
+   ],
+   "roi_sp": -0.165,
+   "first_half": 1.43,
+   "second_half": 1.37
+  },
+  "step_up=600m+": {
+   "runners": 8,
+   "wins": 1,
+   "strike": 0.125,
+   "expected": 1.14,
+   "ratio": 0.878,
+   "ci95": [
+    0,
+    2.6
+   ],
+   "roi_sp": 0.375,
+   "first_half": 1.29,
+   "second_half": 0.0
+  },
+  "today_distance=1400-1799": {
+   "runners": 167,
+   "wins": 36,
+   "strike": 0.216,
+   "expected": 31.19,
+   "ratio": 1.154,
+   "ci95": [
+    0.78,
+    1.53
+   ],
+   "roi_sp": -0.29,
+   "first_half": 1.12,
+   "second_half": 1.18
+  },
+  "today_distance=1800+": {
+   "runners": 75,
+   "wins": 20,
+   "strike": 0.267,
+   "expected": 15.11,
+   "ratio": 1.324,
+   "ci95": [
+    0.74,
+    1.9
+   ],
+   "roi_sp": 0.053,
+   "first_half": 1.56,
+   "second_half": 1.15
+  },
+  "today_distance=<1400": {
+   "runners": 130,
+   "wins": 24,
+   "strike": 0.185,
+   "expected": 23.52,
+   "ratio": 1.02,
+   "ci95": [
+    0.61,
+    1.43
+   ],
+   "roi_sp": -0.364,
+   "first_half": 0.96,
+   "second_half": 1.06
+  },
+  "today_market_move=drifted": {
+   "runners": 141,
+   "wins": 24,
+   "strike": 0.17,
+   "expected": 23.85,
+   "ratio": 1.006,
+   "ci95": [
+    0.6,
+    1.41
+   ],
+   "roi_sp": -0.337,
+   "first_half": 0.98,
+   "second_half": 1.03
+  },
+  "today_market_move=firmed": {
+   "runners": 95,
+   "wins": 26,
+   "strike": 0.274,
+   "expected": 23.95,
+   "ratio": 1.085,
+   "ci95": [
+    0.67,
+    1.5
+   ],
+   "roi_sp": -0.213,
+   "first_half": 1.05,
+   "second_half": 1.11
+  },
+  "today_market_move=steady": {
+   "runners": 23,
+   "wins": 5,
+   "strike": 0.217,
+   "expected": 3.56,
+   "ratio": 1.404,
+   "ci95": [
+    0.17,
+    2.63
+   ],
+   "roi_sp": 0.191,
+   "first_half": 2.37,
+   "second_half": 0.53
+  },
+  "today_market_move=unknown": {
+   "runners": 113,
+   "wins": 25,
+   "strike": 0.221,
+   "expected": 18.46,
+   "ratio": 1.355,
+   "ci95": [
+    0.82,
+    1.89
+   ],
+   "roi_sp": -0.251,
+   "first_half": 1.36,
+   "second_half": 1.35
+  },
+  "today_sp=$10+": {
+   "runners": 87,
+   "wins": 4,
+   "strike": 0.046,
+   "expected": 4.23,
+   "ratio": 0.946,
+   "ci95": [
+    0.02,
+    1.87
+   ],
+   "roi_sp": -0.517,
+   "first_half": 1.6,
+   "second_half": 0.42
+  },
+  "today_sp=$3-5.99": {
+   "runners": 128,
+   "wins": 30,
+   "strike": 0.234,
+   "expected": 24.71,
+   "ratio": 1.214,
+   "ci95": [
+    0.78,
+    1.65
+   ],
+   "roi_sp": -0.032,
+   "first_half": 1.02,
+   "second_half": 1.36
+  },
+  "today_sp=$6-9.99": {
+   "runners": 67,
+   "wins": 4,
+   "strike": 0.06,
+   "expected": 7.33,
+   "ratio": 0.546,
+   "ci95": [
+    0.01,
+    1.08
+   ],
+   "roi_sp": -0.612,
+   "first_half": 0.36,
+   "second_half": 0.65
+  },
+  "today_sp=<$3": {
+   "runners": 90,
+   "wins": 42,
+   "strike": 0.467,
+   "expected": 33.54,
+   "ratio": 1.252,
+   "ci95": [
+    0.87,
+    1.63
+   ],
+   "roi_sp": -0.018,
+   "first_half": 1.36,
+   "second_half": 1.16
+  }
+ }
+}
