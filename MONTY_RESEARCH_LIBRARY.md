@@ -167,3 +167,17 @@ Data: 884 official RQ form guides (1 Dec 2025–2 Dec 2026, private archive `rq-
 
 ### PI-2026-12-04.1 experimental signal · 4 Dec 2026 (Claude)
 `beaten_fav_step_up`: last start as favourite (RQ guide `F` marker), lost, today at least 200 m longer. RQ 12-month study: 372 runners, 80 wins vs 69.8 SP-expected (1.15×, CI includes 1). Shrunk weight +0.0971. **EXPERIMENTAL**, owner-approved 4 Dec; QLD inputs only (PuntersEdge runs carry no favourite marker, so other states are neutral). About 1.3% of QLD runners qualify (31 of 2,451 in recent guides). Baseline tracking unchanged.
+
+## 2026-12-04 — Beaten favourite stepping up: interaction deep dive (PI-2026-12-04.1)
+
+Script: `research/beaten_fav_deep_dive.py`; aggregates: `research/results/beaten_fav_deep_dive_2026-12-04.json`.
+Data: RQ official guides 2025-12-03 → 2026-12-02, 3,748 complete QLD races, 33,051 runners. Benchmark: normalised SP (post-cutoff, retrospective only). Chronological halves split 2026-06-06.
+
+- Base signal: 372 runners, 80 wins (21.5%), 1.15× SP-expected wins, 95% CI 0.89–1.40; halves 1.17 / 1.13 (stable, not significant). Level-stakes ROI at SP −24.7% vs −32.1% for all runners.
+- Control: beaten favourite at same/shorter trip 0.97× (n=1,828) — the step up, not just "beaten favourite", carries the hint.
+- Strongest hints (all CIs include 1; not proven): today's SP < $6 (1.21–1.25×, ROI −2% to −3%) while $6+ is weak (0.55–0.95×); last start beaten < 1 length (1.20×, strike 29%); 1800 m+ today (1.32×); stepping up 400 m+ (1.39×, n=26).
+- No useful difference: days since last run, blinkers, sex, previous SP band, previous finish 2nd vs 4th+.
+- Not testable from this data: gear *changes* (guide shows current gear only), gelding operations, trainer intent (15 trainers with ≥5 signal runners — too thin), live market support (open→SP move is post-cutoff; firmed 1.09× vs drifted 1.01×, no clear edge).
+- Class change: guide classes are mostly non-benchmark text, so 289/372 are "unknown"; inconclusive.
+
+Decision: keep weight +0.0971 EXPERIMENTAL and unchanged (no new signals activated). It currently fires only where RQ inputs exist (QLD); other states neutral. Revisit with the live scorecard (overlay vs baseline) and a possible "today < $6" restriction once out-of-sample live evidence exists.
