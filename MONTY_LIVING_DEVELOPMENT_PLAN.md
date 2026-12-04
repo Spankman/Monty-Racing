@@ -233,3 +233,19 @@ Next: (1) verify whether PuntersEdge carries a Betfair exchange price beside TAB
 | P4 exotic structures | Research #470 | Standout with place-roughie +3.6% (CI −31…+42%); others worse |
 
 Coverage differences between today's four commands: separate captures minutes apart (fixed by #462) with capture-to-capture price freshness swings (43 vs 7 races scored at 08:21 vs 08:25), and V7 applying its own gates.
+
+## RMR supplementary recovery · 5 December 2026 (Claude)
+
+Owner directive 5 Dec 09:11 (priority operational recovery, exception to the development pause). PRs #479, #481, #483.
+
+**Command.** `RMR` (or "run monty recovery") as an issue title. One fresh whole-day PuntersEdge capture (shared with any RM command inside its 5-minute window), V6 and V7 both run, then:
+- the daily **coverage register** (private `coverage/<day>.json`) is updated: per race `assessed` (sticky), `stale_prices`, `not_on_price_board`, `not_covered` (meeting absent from PuntersEdge), `identity_conflict`, `closed`, plus every attempt with measured credits; the issue reply carries one plain line with the totals;
+- the **day board** (private `runs/<day>/<run>/day-board.{json,txt,png}`) merges every whole-day run of the day, keeps the latest assessment per race, drops jumped races and reranks globally with the unchanged scores (standards kept, relaxed fill to 3; roughies $10+, one per race, none in a best-bet race). Selections from an earlier capture are labelled with that time, e.g. `R3 Q (9:26 price)`, and the status line says to recheck. Nothing earlier is shown as current. Every whole-day run (RM6/RM7/RM6PS/RM7PS/RMR) now writes the day board; the reply links it.
+
+**Credits.** A venue-filtered PuntersEdge board costs 2 credits per venue; the whole board costs 4 (plus events 1 and acceptances 2). Targeting is therefore dearer with two or more outstanding venues, so RMR uses one whole board and claims no saving. PE form uses the archive cache first (cap 15 fetches/day); RMR runs re-fetch nothing already cached.
+
+**Latency.** RQ guides, Betfair history store and the ride table load in background threads before the price board is read; RQ downloads and PE form cache reads/fetches run in parallel. `runner_total` fell from 241 s (#475) to 106 s (#482).
+
+**Acceptance (5 Dec).** Baseline #475–478: 32 of 128 identified races assessed. RMR #482 (09:26, 28 credits: capture 7 + PE form 21 for 7 new races, 9 cached) and #484 (09:37, 7 credits): 42 of 145 assessed. Outstanding: 64 with stale PuntersEdge quotes (provider polls distant races slowly; refreshes near the jump), 39 at meetings PuntersEdge does not price (Cooma, Balnarring Picnic, Cowra, Innisfail, Roma; plus Beaumont Newcastle and Sportsbet Bundaberg, which are sponsor-named duplicates of priced meetings and inflate that count by 11).
+
+**Procedure.** Send RMR when several outstanding races are within ~15 minutes of the jump (the reply names the next one). Do not resend for races marked not covered. Scheduled near-jump RMR (e.g. every 30 min from first race) is costed at about 7 credits per run plus any new PE form, and awaits owner approval.

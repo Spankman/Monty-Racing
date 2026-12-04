@@ -67,6 +67,7 @@ The workflow uses subprocess argument lists, not shell interpolation of commands
 | RM7 | Return the current V7 shadow selections, refreshing the daily capture if stale or unavailable. Official decision stays NO BET |
 | RM6PS / RMV6PS | Return fresh V6 provisional ordered assessments; reuse a valid matching capture |
 | RM7PS / RMV7PS | Return fresh V7 provisional research assessments; reuse a valid matching capture |
+| RMR | Supplementary recovery: fresh whole-day capture, V6 and V7, coverage register update and the day board (all today's runs merged and reranked; earlier prices labelled) |
 | RM6 Ballina 3 | Fresh capture; both models assess only Ballina R3; show V6 |
 | RM7 Te Rapa 4 | Fresh capture; both models assess only requested race; show V7 |
 | C | Read the latest relevant request, its status, capture times and receipt |
