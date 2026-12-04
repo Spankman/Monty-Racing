@@ -36,6 +36,13 @@
       "runners": 2669,
       "shrunk_log_weight": -0.0834,
       "wins": 171
+    },
+    "exchange_discount": {
+      "expected_wins": 58.27,
+      "note": "Exchange (Betfair, normalised) share <= bookmaker (normalised SP) share / 1.25; QLD test days (research/p1_market_movement.py, #463). Expected wins vs bookmaker market. ROI -69% at SP. Live input uses the owner's Betfair key; proposed, not enabled.",
+      "runners": 2550,
+      "shrunk_log_weight": -0.3695,
+      "wins": 31
     }
   },
   "schema": "monty.provisional_intelligence.evidence.v1",
