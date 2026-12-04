@@ -416,6 +416,7 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
                         captured_at=captured.isoformat(),price_observed_at=m.get('price_observed_at'),independent_verification=False,
                         provider_track_condition=m.get('provider_track_condition'),provider_surface=m.get('provider_surface'),
                         provider_race_class=m.get('provider_race_class'),provider_distance_m=m.get('provider_distance_m'),
+                        pi_runner_inputs={str(r['number']):dict(beaten_fav_step_up=r['pi_beaten_fav_step_up']) for r in runners if 'pi_beaten_fav_step_up' in r},
                         scratching_status='PROVIDER ASSERTION ONLY',models={})
             if single:
                 record['single_race_assessment']=True

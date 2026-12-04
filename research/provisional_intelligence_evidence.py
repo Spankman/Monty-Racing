@@ -32,6 +32,11 @@ RETIRED = {
                          '0.77x the rate of all $10+ runners vs normalised SP (CI 0.54-1.11; both halves below 1). '
                          'Contradicts the exchange estimate (1.10, CI incl. 1). Retired to neutral, PI-2026-12-03.2.',
 }
+# Signals measured on the RQ 12-month study (research/rq_signal_study.py, SP benchmark).
+RQ_STUDY = {
+    'beaten_fav_step_up': dict(wins=80, expected_wins=69.82, runners=372,
+                               note='Last start favourite, lost, today >=200m longer. Exploratory; owner-approved experimental use.'),
+}
 UNREPRODUCED = {
     'moderate_favourite': 'No favourite-price stratum in committed evidence; prior exploratory figure not reproducible here.',
     'small_field': 'No field-size stratum in committed evidence.',
@@ -73,6 +78,9 @@ def main(write=False):
                   signals={name: stratum(data, *spec) for name, spec in STRATA.items()},
                   unreproduced={name: dict(shrunk_log_weight=0.0, reason=reason) for name, reason in UNREPRODUCED.items()},
                   retired={name: dict(shrunk_log_weight=0.0, reason=reason) for name, reason in RETIRED.items()},
+                  rq_study={name: dict(v, shrunk_log_weight=round(math.log((v['wins'] + PRIOR_EXPECTED_WINS)
+                                                                         / (v['expected_wins'] + PRIOR_EXPECTED_WINS)), 4))
+                            for name, v in RQ_STUDY.items()},
                   note='Bucket 1200-1599m approximates the owner-listed 1201-1600m band.')
     text = json.dumps(report, indent=2, sort_keys=True) + '\n'
     if write:

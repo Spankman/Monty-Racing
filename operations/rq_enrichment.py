@@ -83,6 +83,9 @@ def enrich(snapshot, day, *, fetch=_download):
             added = 0
             for row in group:
                 values, _ = rq_form.features(day, race, by_name[rq_form.fold(row['horse'])])
+                flag = rq_form.beaten_fav_step_up(day, race, by_name[rq_form.fold(row['horse'])])
+                if flag is not None:
+                    row['pi_beaten_fav_step_up'] = flag
                 for name in FEATURES:
                     value = values.get(name)
                     current = row.get(name)

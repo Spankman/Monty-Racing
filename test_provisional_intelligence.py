@@ -40,7 +40,7 @@ class ProvisionalIntelligence(unittest.TestCase):
         with open(pi.CONFIG_PATH.with_name('provisional_intelligence_evidence.json')) as handle:
             self.assertEqual(handle.read(), text)
         for name, spec in self.config['signals'].items():
-            evidence = (report['retired'].get(name) or report['signals'].get(name)
+            evidence = (report['retired'].get(name) or report['rq_study'].get(name) or report['signals'].get(name)
                         or report['unreproduced'][name])
             self.assertAlmostEqual(spec['weight'], evidence['shrunk_log_weight'], places=4)
             if evidence['shrunk_log_weight'] == 0:
@@ -95,7 +95,7 @@ class ProvisionalIntelligence(unittest.TestCase):
         self.assertTrue(all(r['odds'] >= MIN_ROUGHIE_ODDS for r in rows))
         self.assertEqual(len({race_key(r) for r in rows}), len(rows))
         self.assertFalse({race_key(r) for r in rows} & set(choices))
-        self.assertIn('PI-2026-12-03.2', '\n'.join(daily_text(dict(daily_ruffies=rows), self.now)))
+        self.assertIn('PI-2026-12-04.1', '\n'.join(daily_text(dict(daily_ruffies=rows), self.now)))
 
     def test_standard_qualifiers_never_displaced(self):
         races = self.card('CL2', 1300)
@@ -152,6 +152,16 @@ class ProvisionalIntelligence(unittest.TestCase):
         view = combined(data, self.now, private_daily_ruffies=True)
         self.assertTrue(any(s['enabled'] for row in view['daily_ruffies']
                             for s in row['provisional_intelligence']['signals']))
+
+    def test_beaten_fav_signal_uses_recorded_input_and_is_neutral_without_it(self):
+        race = self.card()[0]
+        rows = race['models']['V6']['ranked_runners']
+        target = str(rows[-1]['number'])
+        plain = pi.adjust(race, rows, self.config)
+        race['pi_runner_inputs'] = {target: dict(beaten_fav_step_up=1.0)}
+        boosted = pi.adjust(race, rows, self.config)
+        self.assertGreater(boosted[target]['pi_probability'], plain[target]['pi_probability'])
+        self.assertIn('beaten_fav_step_up', [s['signal'] for s in boosted[target]['signals']])
 
     def test_combined_ticket_and_projection_carry_baseline(self):
         races = self.card('CL1', 1400)

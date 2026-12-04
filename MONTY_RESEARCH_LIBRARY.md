@@ -164,3 +164,6 @@ Data: 884 official RQ form guides (1 Dec 2025–2 Dec 2026, private archive `rq-
 | Moderate favourite $2.50–3.99 itself | 1.06 (CI 0.97–1.16), halves 1.03/1.09 | No favourite vulnerability; stays off |
 | Beaten last-start favourite stepping up ≥200m | 1.15 (CI 0.90–1.40), halves 1.17/1.13 | Promising, not established; monitor (decision-time available for QLD from RQ guides) |
 | Returning 31–59 days | 0.98 (CI 0.86–1.09) | Null |
+
+### PI-2026-12-04.1 experimental signal · 4 Dec 2026 (Claude)
+`beaten_fav_step_up`: last start as favourite (RQ guide `F` marker), lost, today at least 200 m longer. RQ 12-month study: 372 runners, 80 wins vs 69.8 SP-expected (1.15×, CI includes 1). Shrunk weight +0.0971. **EXPERIMENTAL**, owner-approved 4 Dec; QLD inputs only (PuntersEdge runs carry no favourite marker, so other states are neutral). About 1.3% of QLD runners qualify (31 of 2,451 in recent guides). Baseline tracking unchanged.
