@@ -29,7 +29,8 @@ can be re-registered). History ends at the last published month (the files are m
 Precedence: never overwrites an input already set (RQ, then PuntersEdge form
 come first). A horse with no Betfair record gets values only when PuntersEdge
 form confirms it has no prior runs (a debutant), so a name mismatch is never
-mistaken for an empty history. Opt-in: MONTY_BETFAIR_HISTORY=on and
+mistaken for an empty history. Opt-in: MONTY_BETFAIR_HISTORY=on (all) or
+'context' (going and horse/jockey records only), and
 MONTY_BETFAIR_HISTORY_PATH=<history_events.csv.gz>. Never raises.
 """
 import csv
@@ -154,8 +155,14 @@ def context_features(day, history, recent, going_today, jockey_today):
 def enrich(snapshot, day, *, store=None, debutants=()):
     """Fill missing horse-history inputs in snapshot['runners'] rows. debutants: folded names PE confirms unraced."""
     audit = dict(status='DISABLED', features_added=0, runners_matched=0, runners_debut=0, runners_unmatched=0)
-    if os.environ.get('MONTY_BETFAIR_HISTORY', '').lower() != 'on' and store is None:
+    mode = os.environ.get('MONTY_BETFAIR_HISTORY', '').lower()
+    if mode not in ('on', 'context') and store is None:
         return audit
+    # 'context': owner decision 4 Dec 2026 after the 2026 out-of-sample test (research/refit_full_history.py):
+    # the 13 horse-history inputs did not help frozen V6 against the market, so only the going and
+    # horse/jockey records are filled.
+    wanted = CONTEXT if mode == 'context' else FEATURES + CONTEXT
+    audit['mode'] = mode or 'on'
     try:
         if store is None:
             with open(os.environ['MONTY_BETFAIR_HISTORY_PATH'], 'rb') as handle:
@@ -182,7 +189,7 @@ def enrich(snapshot, day, *, store=None, debutants=()):
                 going = next((g for g in GOINGS if row.get('going_' + g) == 1.0), None)
                 rider = row.get('_pe_jockey') or row.get('_jockey')
                 values.update(context_features(day, history, recent, going, person(rider)))
-            for name in FEATURES + CONTEXT:
+            for name in wanted:
                 if name not in values:
                     continue
                 current = row.get(name)

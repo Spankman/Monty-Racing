@@ -90,6 +90,21 @@ class BetfairHistory(unittest.TestCase):
         self.assertIn('going_win_residual', out)
         self.assertNotIn('horse_jockey_residual', out)
 
+    def test_context_mode_fills_only_going_and_rider_records(self):
+        import tempfile
+        raw = bh.build_store([pd.DataFrame(dict(SELECTION_NAME=['Alpha Star'], date=['2026-09-02'], TRACK=['Eagle Farm'],
+                                                DISTANCE=['1200'], y=[1], market_probability=[.3]))])
+        with tempfile.NamedTemporaryFile(suffix='.gz') as f:
+            f.write(raw); f.flush()
+            row = dict(meeting='Eagle Farm', horse='Alpha Star', distance_km=1.2, going_soft=1.0, _pe_jockey='J Smith',
+                       _recent_runs=[('2026-09-02', 'Eagle Farm', 'Soft6', 'J Smith')])
+            with patch.dict(os.environ, {'MONTY_BETFAIR_HISTORY': 'context', 'MONTY_BETFAIR_HISTORY_PATH': f.name}):
+                audit = bh.enrich(dict(runners=[row]), '2026-12-05')
+        self.assertEqual(audit['mode'], 'context')
+        self.assertNotIn('observed_starts_log', row)
+        self.assertIn('going_win_residual', row)
+        self.assertIn('horse_jockey_residual', row)
+
     def test_disabled_by_default_and_never_raises(self):
         with patch.dict(os.environ, {}, clear=True):
             self.assertEqual(bh.enrich(dict(runners=[]), '2026-12-05')['status'], 'DISABLED')

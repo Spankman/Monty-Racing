@@ -119,7 +119,7 @@ jobs:
           MONTY_RQ_FORM: 'on'
           MONTY_PE_FORM: 'on'
           MONTY_PE_FORM_MAX_RACES: '15'
-          MONTY_BETFAIR_HISTORY: 'on'
+          MONTY_BETFAIR_HISTORY: 'context'
           MONTY_BETFAIR_HISTORY_PATH: private-betfair/betfair/history_events.csv.gz
           MONTY_CONNECTIONS: 'on'
           MONTY_CONNECTIONS_PATH: private-betfair/connections/rides.csv.gz
