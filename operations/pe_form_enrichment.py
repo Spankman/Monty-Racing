@@ -11,6 +11,11 @@ left missing rather than guessed. Inputs computed (frozen V6 formulas):
               fully held
 Only runs with status 'ran' dated strictly before race day are used.
 
+Also sets the Provisional Intelligence input `pi_beaten_fav_step_up` (owner
+decision 4 Dec 2026: apply QLD findings nationally) from the last held run:
+favourite (sp_note F/EF), not first, today >=200 m longer. Runs without a
+recorded SP leave it unset (neutral). An RQ-derived value is never overwritten.
+
 Economy: responses are cached per race per day in the private archive, so
 repeat requests the same day cost nothing; a per-run race cap bounds spend.
 Opt-in (MONTY_PE_FORM=on). Never raises, never overwrites an existing input.
@@ -59,6 +64,18 @@ def features(day, distance_m, current_bm, runner, coverage_from=None):
         within = [w for r, w in zip(ran, wins) if date.fromisoformat(r['date']) >= year_start]
         out.update(year_starts_log=math.log1p(len(within)), year_win_rate=(sum(within) + .5) / (len(within) + 5))
     return out
+
+
+def beaten_fav_step_up(day, distance_m, runner):
+    """1.0/0.0 as in rq_form.beaten_fav_step_up; None when the last run has no SP or distance."""
+    day = day if isinstance(day, date) else date.fromisoformat(str(day))
+    ran = sorted((r for r in runner.get('runs') or [] if r.get('status') == 'ran' and r.get('date')
+                  and r['date'] < day.isoformat()), key=lambda r: r['date'])
+    if not ran or not ran[-1].get('sp') or not distance_m or not ran[-1].get('distance_m'):
+        return None
+    last = ran[-1]
+    return float(last.get('sp_note') in ('F', 'EF') and last.get('position') != 1
+                 and distance_m - last['distance_m'] >= 200)
 
 
 def _fetch(race_ids, cap):
@@ -116,6 +133,10 @@ def enrich(snapshot, day, discovered, *, fetch=None, cache=None):
                     if value is not None and math.isfinite(value) and not (
                             isinstance(current, (int, float)) and math.isfinite(current)):
                         row[name] = value; added += 1
+                if 'pi_beaten_fav_step_up' not in row:
+                    flag = beaten_fav_step_up(day, distance, runner)
+                    if flag is not None:
+                        row['pi_beaten_fav_step_up'] = flag
             audit['features_added'] += added
             audit['races_enriched'].append(dict(meeting=key[0], race=key[1], features_added=added))
         audit['status'] = 'ENRICHED' if audit['races_enriched'] else 'NO_RACES'
