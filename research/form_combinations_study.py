@@ -123,7 +123,8 @@ def dataset(rq_dir, store, rides, benchmark='betfair'):
         race_id += 1
         for f, m in zip(field, mps):
             x = runner_features(f, len(field), store, rides)
-            x.update(race=race_id, day=f['day'], y=int(f['start']['finish'] == 1), market=m / total, sp=f['start']['sp'])
+            x.update(race=race_id, day=f['day'], y=int(f['start']['finish'] == 1), market=m / total, sp=f['start']['sp'],
+                     horse=rq_form.fold(f['runner']['name']), open=f['start'].get('open_price'))
             # Market shape (lets a model learn favourite-longshot bias): own probability and rank.
             x['market_log'] = math.log(m / total)
             x['market_rank'] = 1 + sum(1 for other in mps if other > m)
@@ -135,7 +136,7 @@ def main(rq_dir, store_path, rides_path, benchmark='betfair'):
     store = bh.load_store(Path(store_path).read_bytes())
     rides = cr.load(Path(rides_path).read_bytes())
     d = dataset(rq_dir, store, rides, benchmark)
-    feats = [c for c in d.columns if c not in ('race', 'day', 'y', 'market', 'sp')]
+    feats = [c for c in d.columns if c not in ('race', 'day', 'y', 'market', 'sp', 'horse', 'open')]
     days = sorted(d.day.unique())
     cut_valid, cut_test = days[int(len(days) * .55)], days[int(len(days) * .75)]
     tr, va, te = d.day < cut_valid, (d.day >= cut_valid) & (d.day < cut_test), d.day >= cut_test

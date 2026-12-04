@@ -1,0 +1,70 @@
+{
+ "races": 3648,
+ "train": 2126,
+ "test": 1522,
+ "split_day": "2026-07-09",
+ "sp": {
+  "lambdas": [
+   1.0,
+   0.899,
+   0.714,
+   0.671
+  ],
+  "test_races": 1522,
+  "quinella order": {
+   "harville_ll": -3.4421,
+   "benter_ll": -3.4376,
+   "gain_nats": 0.0045
+  },
+  "trifecta": {
+   "harville_ll": -5.0911,
+   "benter_ll": -5.0739,
+   "gain_nats": 0.0172
+  },
+  "first four": {
+   "harville_ll": -6.6111,
+   "benter_ll": -6.562,
+   "gain_nats": 0.0491
+  },
+  "box_coverage": {
+   "top2 covers first 2": 0.1886,
+   "top3 covers first 2": 0.3876,
+   "top3 covers first 3": 0.117,
+   "top4 covers first 3": 0.3384,
+   "top4 covers first 4": 0.1564,
+   "top5 covers first 4": 0.3527
+  }
+ },
+ "bf": {
+  "lambdas": [
+   1.0,
+   0.798,
+   0.615,
+   0.583
+  ],
+  "test_races": 1167,
+  "quinella order": {
+   "harville_ll": -3.467,
+   "benter_ll": -3.4511,
+   "gain_nats": 0.0159
+  },
+  "trifecta": {
+   "harville_ll": -5.1866,
+   "benter_ll": -5.1366,
+   "gain_nats": 0.0501
+  },
+  "first four": {
+   "harville_ll": -6.8385,
+   "benter_ll": -6.7123,
+   "gain_nats": 0.1261
+  },
+  "box_coverage": {
+   "top2 covers first 2": 0.1928,
+   "top3 covers first 2": 0.3933,
+   "top3 covers first 3": 0.1097,
+   "top4 covers first 3": 0.335,
+   "top4 covers first 4": 0.1285,
+   "top5 covers first 4": 0.3371
+  }
+ }
+}
