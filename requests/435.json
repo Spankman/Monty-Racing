@@ -1,0 +1,55 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-04",
+  "run_id": "47248933405-1-435",
+  "status": "PARTIAL_ASSESSMENTS",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-04/47248933405-1-435/receipt.json",
+  "forecast_path": "runs/2026-12-04/47248933405-1-435/forecast.json",
+  "forecast_sha256": "27bdf7f7feab4364c1bbd80774fe2aed8ef7eb5be5c4f15ecbb2ae1fafddf4c4",
+  "generated_at": "2026-12-04T02:08:04.198933+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/47248933405",
+  "captured_at": "2026-12-04T02:07:07.757960+00:00",
+  "valid_until": "2026-12-04T02:12:07.757960+00:00",
+  "models": {
+    "V6": {
+      "commit": "232fca4166ad6fe325b4c68144c222295ecf538b",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "PARTIAL",
+      "research_only": false,
+      "scored_races": 12,
+      "failed_races": 0,
+      "blocked_races": 28,
+      "expired_races": 29,
+      "delivery_status": "PARTIAL"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "PARTIAL",
+      "research_only": true,
+      "scored_races": 11,
+      "failed_races": 0,
+      "blocked_races": 29,
+      "expired_races": 29,
+      "delivery_status": "PARTIAL"
+    }
+  },
+  "forecast_integrity_verified": true,
+  "receipt_sha256": "0acb5807cd00ba6d0065a382b056f58940ba2079879d47e0ac3fac94aef21065",
+  "delivery_manifest_path": "runs/2026-12-04/47248933405-1-435/delivery-manifest.json",
+  "delivery_manifest_sha256": "a011d77da5bc49511a15a765e8ae4ccb6b33f0fd2ae1d15d31a9fccaf1a5f873",
+  "request": {
+    "command": "RM6PS",
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-04",
+    "meeting": null,
+    "race": null,
+    "country": "AU",
+    "provisional_requested": true
+  },
+  "request_id": 435,
+  "request_status": "COMPLETED"
+}
