@@ -1,0 +1,147 @@
+{
+ "races_test": 15405,
+ "C": 0.01,
+ "valid_logloss": {
+  "model": 0.62192,
+  "market": 0.6217
+ },
+ "coefficients": {
+  "log_p": 0.295,
+  "gap": 0.138,
+  "norm_entropy": -0.116,
+  "year_market_residual": 0.044,
+  "field": -0.041,
+  "late_move": -0.025,
+  "last5_market_residual": -0.021,
+  "observed_win_rate": -0.018,
+  "resuming_60d": 0.018,
+  "observed_market_residual": -0.012,
+  "last3_win_rate": 0.012,
+  "days_since_run_log": -0.006,
+  "distance_change_km": 0.004
+ },
+ "strategies": [
+  {
+   "strategy": "all favourites",
+   "bets": 15405,
+   "strike": 0.3575,
+   "roi_bsp_net": -0.0216,
+   "roi_ci95": [
+    -0.0445,
+    0.0018
+   ],
+   "net_units": -332.3,
+   "max_drawdown_units": 407.9
+  },
+  {
+   "strategy": "top 3 market favourites/day",
+   "bets": 1002,
+   "strike": 0.6487,
+   "roi_bsp_net": 0.0082,
+   "roi_ci95": [
+    -0.0458,
+    0.0549
+   ],
+   "net_units": 8.2,
+   "max_drawdown_units": 17.6
+  },
+  {
+   "strategy": "top 3 dominance/day",
+   "bets": 1002,
+   "strike": 0.6547,
+   "roi_bsp_net": 0.0195,
+   "roi_ci95": [
+    -0.0265,
+    0.0687
+   ],
+   "net_units": 19.6,
+   "max_drawdown_units": 14.9
+  },
+  {
+   "strategy": "top 3 value (EV)/day",
+   "bets": 1002,
+   "strike": 0.3493,
+   "roi_bsp_net": -0.0153,
+   "roi_ci95": [
+    -0.0948,
+    0.0603
+   ],
+   "net_units": -15.3,
+   "max_drawdown_units": 70.6
+  },
+  {
+   "strategy": "any favourite with modelled EV > +2%",
+   "bets": 1030,
+   "strike": 0.334,
+   "roi_bsp_net": -0.0326,
+   "roi_ci95": [
+    -0.1172,
+    0.0632
+   ],
+   "net_units": -33.5,
+   "max_drawdown_units": 77.4
+  }
+ ],
+ "calibration_test": [
+  {
+   "mean_p": 0.199,
+   "market_p": 0.193,
+   "win_rate": 0.205,
+   "n": 1541
+  },
+  {
+   "mean_p": 0.239,
+   "market_p": 0.233,
+   "win_rate": 0.241,
+   "n": 1540
+  },
+  {
+   "mean_p": 0.264,
+   "market_p": 0.258,
+   "win_rate": 0.27,
+   "n": 1541
+  },
+  {
+   "mean_p": 0.289,
+   "market_p": 0.284,
+   "win_rate": 0.293,
+   "n": 1540
+  },
+  {
+   "mean_p": 0.314,
+   "market_p": 0.309,
+   "win_rate": 0.313,
+   "n": 1541
+  },
+  {
+   "mean_p": 0.342,
+   "market_p": 0.337,
+   "win_rate": 0.357,
+   "n": 1540
+  },
+  {
+   "mean_p": 0.375,
+   "market_p": 0.368,
+   "win_rate": 0.375,
+   "n": 1540
+  },
+  {
+   "mean_p": 0.419,
+   "market_p": 0.412,
+   "win_rate": 0.425,
+   "n": 1541
+  },
+  {
+   "mean_p": 0.484,
+   "market_p": 0.475,
+   "win_rate": 0.47,
+   "n": 1540
+  },
+  {
+   "mean_p": 0.614,
+   "market_p": 0.609,
+   "win_rate": 0.625,
+   "n": 1541
+  }
+ ]
+}

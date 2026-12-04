@@ -1,0 +1,344 @@
+{
+ "national": {
+  "test_runners": 94023,
+  "C": 0.3,
+  "valid_logloss": {
+   "model": 0.15429,
+   "market": 0.15438
+  },
+  "coefficients": {
+   "log_p": 1.099,
+   "late_move": -0.034,
+   "range_log": -0.031,
+   "down_200m": -0.018,
+   "last3_win_rate": -0.016,
+   "up_200m": 0.013,
+   "observed_win_rate": -0.012,
+   "year_starts_log": 0.011,
+   "track_win_residual": 0.011,
+   "resuming_60d": 0.01
+  },
+  "strategies": [
+   {
+    "strategy": "all $10+ runners",
+    "bets": 94023,
+    "strike": 0.0378,
+    "roi_bsp_net": -0.0735,
+    "roi_ci95": [
+     -0.1272,
+     -0.0259
+    ],
+    "net_units": -6915.1,
+    "max_drawdown_units": 7858.9
+   },
+   {
+    "strategy": "three shortest $10+ runners/day",
+    "bets": 1002,
+    "strike": 0.1028,
+    "roi_bsp_net": -0.017,
+    "roi_ci95": [
+     -0.1983,
+     0.1622
+    ],
+    "net_units": -17.0,
+    "max_drawdown_units": 75.9
+   },
+   {
+    "strategy": "three highest Ruffy P(win)/day",
+    "bets": 1002,
+    "strike": 0.1098,
+    "roi_bsp_net": 0.0609,
+    "roi_ci95": [
+     -0.1369,
+     0.2574
+    ],
+    "net_units": 61.0,
+    "max_drawdown_units": 56.5
+   },
+   {
+    "strategy": "three highest Ruffy edge vs market/day",
+    "bets": 1002,
+    "strike": 0.0729,
+    "roi_bsp_net": 0.022,
+    "roi_ci95": [
+     -0.2054,
+     0.2712
+    ],
+    "net_units": 22.1,
+    "max_drawdown_units": 110.7
+   },
+   {
+    "strategy": "any $10+ runner with edge >= 1.15",
+    "bets": 87,
+    "strike": 0.1034,
+    "roi_bsp_net": 0.6489,
+    "roi_ci95": [
+     -0.5817,
+     2.7242
+    ],
+    "net_units": 56.5,
+    "max_drawdown_units": 21.0
+   }
+  ]
+ },
+ "qld": {
+  "runners": 16611,
+  "patterns_searched": 143,
+  "patterns_selected": 19,
+  "holdout_from": "2026-07-09",
+  "holdout_all_10plus": {
+   "runners": 6486,
+   "ratio": 0.8,
+   "roi_at_sp": -0.453
+  },
+  "holdout_results": [
+   {
+    "pattern": "form figures 22",
+    "discovery": {
+     "runners": 87,
+     "ratio": 1.22
+    },
+    "holdout": {
+     "runners": 50,
+     "wins": 10,
+     "ratio": 3.9,
+     "roi_at_sp": 2.22
+    }
+   },
+   {
+    "pattern": "form figures 09",
+    "discovery": {
+     "runners": 112,
+     "ratio": 1.57
+    },
+    "holdout": {
+     "runners": 63,
+     "wins": 3,
+     "ratio": 1.53,
+     "roi_at_sp": -0.111
+    }
+   },
+   {
+    "pattern": "form figures 21",
+    "discovery": {
+     "runners": 112,
+     "ratio": 1.24
+    },
+    "holdout": {
+     "runners": 75,
+     "wins": 5,
+     "ratio": 1.41,
+     "roi_at_sp": 0.373
+    }
+   },
+   {
+    "pattern": "form figures 31",
+    "discovery": {
+     "runners": 113,
+     "ratio": 1.19
+    },
+    "holdout": {
+     "runners": 71,
+     "wins": 4,
+     "ratio": 1.22,
+     "roi_at_sp": -0.197
+    }
+   },
+   {
+    "pattern": "previous winner at this track",
+    "discovery": {
+     "runners": 694,
+     "ratio": 1.16
+    },
+    "holdout": {
+     "runners": 401,
+     "wins": 20,
+     "ratio": 1.09,
+     "roi_at_sp": -0.105
+    }
+   },
+   {
+    "pattern": "beaten fav & days_since=<=14d",
+    "discovery": {
+     "runners": 89,
+     "ratio": 1.2
+    },
+    "holdout": {
+     "runners": 82,
+     "wins": 4,
+     "ratio": 1.06,
+     "roi_at_sp": -0.085
+    }
+   },
+   {
+    "pattern": "form figures 77",
+    "discovery": {
+     "runners": 129,
+     "ratio": 2.29
+    },
+    "holdout": {
+     "runners": 66,
+     "wins": 2,
+     "ratio": 0.95,
+     "roi_at_sp": -0.667
+    }
+   },
+   {
+    "pattern": "form figures 73",
+    "discovery": {
+     "runners": 83,
+     "ratio": 1.8
+    },
+    "holdout": {
+     "runners": 48,
+     "wins": 2,
+     "ratio": 0.94,
+     "roi_at_sp": -0.396
+    }
+   },
+   {
+    "pattern": "form figures 50",
+    "discovery": {
+     "runners": 126,
+     "ratio": 1.38
+    },
+    "holdout": {
+     "runners": 70,
+     "wins": 2,
+     "ratio": 0.85,
+     "roi_at_sp": -0.7
+    }
+   },
+   {
+    "pattern": "form figures 80",
+    "discovery": {
+     "runners": 135,
+     "ratio": 1.36
+    },
+    "holdout": {
+     "runners": 78,
+     "wins": 2,
+     "ratio": 0.74,
+     "roi_at_sp": -0.449
+    }
+   },
+   {
+    "pattern": "form figures 23",
+    "discovery": {
+     "runners": 112,
+     "ratio": 1.21
+    },
+    "holdout": {
+     "runners": 59,
+     "wins": 2,
+     "ratio": 0.7,
+     "roi_at_sp": -0.559
+    }
+   },
+   {
+    "pattern": "form figures 65",
+    "discovery": {
+     "runners": 126,
+     "ratio": 1.3
+    },
+    "holdout": {
+     "runners": 88,
+     "wins": 2,
+     "ratio": 0.58,
+     "roi_at_sp": -0.409
+    }
+   },
+   {
+    "pattern": "form figures 69",
+    "discovery": {
+     "runners": 96,
+     "ratio": 1.4
+    },
+    "holdout": {
+     "runners": 65,
+     "wins": 1,
+     "ratio": 0.49,
+     "roi_at_sp": 0.246
+    }
+   },
+   {
+    "pattern": "form figures 78",
+    "discovery": {
+     "runners": 104,
+     "ratio": 1.19
+    },
+    "holdout": {
+     "runners": 64,
+     "wins": 1,
+     "ratio": 0.43,
+     "roi_at_sp": -0.594
+    }
+   },
+   {
+    "pattern": "form figures 48",
+    "discovery": {
+     "runners": 82,
+     "ratio": 1.26
+    },
+    "holdout": {
+     "runners": 57,
+     "wins": 1,
+     "ratio": 0.43,
+     "roi_at_sp": -0.825
+    }
+   },
+   {
+    "pattern": "form figures 37",
+    "discovery": {
+     "runners": 95,
+     "ratio": 1.62
+    },
+    "holdout": {
+     "runners": 65,
+     "wins": 1,
+     "ratio": 0.35,
+     "roi_at_sp": -0.8
+    }
+   },
+   {
+    "pattern": "form figures 64",
+    "discovery": {
+     "runners": 96,
+     "ratio": 1.2
+    },
+    "holdout": {
+     "runners": 81,
+     "wins": 1,
+     "ratio": 0.31,
+     "roi_at_sp": -0.753
+    }
+   },
+   {
+    "pattern": "form figures 53",
+    "discovery": {
+     "runners": 103,
+     "ratio": 1.71
+    },
+    "holdout": {
+     "runners": 61,
+     "wins": 0,
+     "ratio": 0.0,
+     "roi_at_sp": -1.0
+    }
+   },
+   {
+    "pattern": "form figures 58",
+    "discovery": {
+     "runners": 98,
+     "ratio": 1.69
+    },
+    "holdout": {
+     "runners": 73,
+     "wins": 0,
+     "ratio": 0.0,
+     "roi_at_sp": -1.0
+    }
+   }
+  ]
+ }
+}
