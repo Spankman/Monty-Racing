@@ -72,7 +72,14 @@ def main(argv=None):
         nonlocal calls
         calls += 1
         time.sleep(args.delay)
-        return get(path, params, key)
+        try:
+            return get(path, params, key)
+        except (TimeoutError, ConnectionError, OSError) as error:
+            # Network timeouts used to crash the run and lose the day's progress;
+            # treat them like a server error so partial work is committed and retried.
+            if isinstance(error, ProviderError):
+                raise
+            raise ProviderError(599) from None
 
     while calls < args.max_calls and stop is None:
         files, items = {}, []
@@ -112,8 +119,8 @@ def main(argv=None):
                         keep(f'form/{rid}', '/api/v1/racing/field-form', dict(race_id=rid, form_limit=10),
                              fetch('/api/v1/racing/field-form', dict(race_id=rid, form_limit=10)))
                     except ProviderError as error:
-                        if error.status == 429:
-                            raise
+                        if error.status == 429 or error.status >= 500:
+                            raise  # transient: stop, keep progress, retry this race next run
                         if error.status in (401, 402, 403):
                             disabled.add('field-form'); break
                         items.append(dict(name=f'form/{rid}', status=error.status))
