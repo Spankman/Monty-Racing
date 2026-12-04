@@ -203,3 +203,20 @@ Script: `research/form_patterns_study.py`; aggregates: `research/results/form_pa
 - Not yet done: combination with Monty's own rating (needs historical V6 scores on these races).
 
 Decision: no new signals. Keep these as context for roughie selection; revisit only patterns ≥1.05 with live out-of-sample data.
+
+## 2026-12-04 — Refit on full Betfair horse histories (research; nothing promoted)
+
+Script: `research/refit_full_history.py`; results: `research/results/refit_full_history_2026-12-04.json`. Data: official Betfair ANZ files Jan 2020–Nov 2026 (retained races; market = normalised best back at scheduled off). Train 2021-01→2025-06, validate 2025-07→12 (L2 choice), **test 2026-01→11 once** (15,406 races, 147,971 runners). Features: V6 formulas on name-keyed full histories — 13 horse-history, 6 fitness/distance-change, distance, field size. Barrier, going, class and jockey/trainer are not in these files and were not tested.
+
+| Model on 2026 test | Mean winner log-loss | Gain vs market (nats/race, 95% CI) |
+| --- | --- | --- |
+| Betfair market | 1.75920 | — |
+| Frozen V6, these inputs | 1.76013 | −0.00093 (−0.00146 … −0.00041) |
+| Refit on full histories | 1.75908 | +0.00012 (−0.00001 … +0.00027) |
+
+- The refit learned near-zero weights (largest 0.0115 per sd, year_starts_log) and is indistinguishable from the market: horse history is already in the Betfair price at the off.
+- Frozen V6 is slightly **worse** than the market once these inputs are filled (fitness inputs alone: −0.00066; all 21: −0.00093). With them blank it equals the market. The effect is tiny (~0.05% of log-loss) but consistently negative.
+- Calibration of the refit is good across deciles. "Value" returns at scheduled-off best-back prices are an artefact of under-round books at that instant and are not reported as evidence.
+- Not tested: jockey/trainer, barrier, going, class (V6's largest weights) and the live TAB fixed-odds benchmark, which may be less efficient than Betfair at the off.
+
+Implication: today's horse-history top-up (#446) gives V6 its intended inputs but does not by itself improve accuracy against the Betfair market. Owner decision needed on whether to keep it on. Next test: connections (jockey/trainer) and barrier/going on the races where those are known, against TAB fixed odds.

@@ -1,0 +1,142 @@
+{
+ "rows": {
+  "train": 743940,
+  "valid": 81236,
+  "test": 147971
+ },
+ "validation_logloss_by_l2": {
+  "10.0": 1.77339,
+  "100.0": 1.77338,
+  "1000.0": 1.77335,
+  "10000.0": 1.77332
+ },
+ "validation_market_logloss": 1.77332,
+ "chosen_l2": 10000.0,
+ "refit_weights_per_sd": {
+  "year_starts_log": 0.0115,
+  "last3_market_residual": 0.0053,
+  "days_since_run_log": 0.0052,
+  "last5_win_rate": -0.0045,
+  "last5_market_residual": -0.0036,
+  "track_win_residual": 0.0033,
+  "resuming_60d": 0.003,
+  "distance_win_residual": -0.0027,
+  "up_200m": 0.0027,
+  "observed_market_residual": 0.0015,
+  "quick_backup_7d": 0.0015,
+  "observed_starts_log": -0.0015,
+  "days_since_run_log_missing": 0.0013,
+  "resuming_60d_missing": 0.0013,
+  "quick_backup_7d_missing": 0.0013,
+  "distance_change_km_missing": 0.0013,
+  "up_200m_missing": 0.0013,
+  "down_200m_missing": 0.0013,
+  "year_market_residual": -0.0012,
+  "observed_win_rate": 0.0011,
+  "down_200m": -0.0006,
+  "distance_change_km": 0.0005,
+  "track_distance_residual": -0.0004,
+  "year_win_rate": -0.0003,
+  "last3_win_rate": 0.0002,
+  "log_field_size": -0.0,
+  "distance_km": -0.0
+ },
+ "test": [
+  {
+   "model": "market",
+   "races": 15406,
+   "mean_winner_logloss": 1.7592,
+   "value_bets": 1759,
+   "value_strike": 0.12,
+   "value_roi": 0.4893
+  },
+  {
+   "model": "frozen V6 (same inputs)",
+   "races": 15406,
+   "mean_winner_logloss": 1.76013,
+   "value_bets": 4002,
+   "value_strike": 0.0747,
+   "value_roi": 0.2092
+  },
+  {
+   "model": "refit on full histories",
+   "races": 15406,
+   "mean_winner_logloss": 1.75908,
+   "value_bets": 1804,
+   "value_strike": 0.1203,
+   "value_roi": 0.4742
+  }
+ ],
+ "test_gain_vs_market_nats_per_race": {
+  "frozen_v6": [
+   -0.00093,
+   [
+    -0.00146,
+    -0.00041
+   ]
+  ],
+  "refit": [
+   0.00012,
+   [
+    -1e-05,
+    0.00027
+   ]
+  ]
+ },
+ "test_refit_gain_by_half": {
+  "jan_may": 0.00023,
+  "jun_nov": 4e-05
+ },
+ "test_calibration_refit": [
+  {
+   "mean_p": 0.0041,
+   "win_rate": 0.0039,
+   "n": 14798
+  },
+  {
+   "mean_p": 0.0125,
+   "win_rate": 0.0124,
+   "n": 14798
+  },
+  {
+   "mean_p": 0.0242,
+   "win_rate": 0.0227,
+   "n": 14798
+  },
+  {
+   "mean_p": 0.0387,
+   "win_rate": 0.039,
+   "n": 14797
+  },
+  {
+   "mean_p": 0.0561,
+   "win_rate": 0.0552,
+   "n": 14798
+  },
+  {
+   "mean_p": 0.0776,
+   "win_rate": 0.0751,
+   "n": 14798
+  },
+  {
+   "mean_p": 0.1052,
+   "win_rate": 0.1013,
+   "n": 14798
+  },
+  {
+   "mean_p": 0.1459,
+   "win_rate": 0.1431,
+   "n": 14797
+  },
+  {
+   "mean_p": 0.2091,
+   "win_rate": 0.2135,
+   "n": 14798
+  },
+  {
+   "mean_p": 0.3677,
+   "win_rate": 0.3748,
+   "n": 14798
+  }
+ ]
+}
