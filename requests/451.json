@@ -1,0 +1,55 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-04",
+  "run_id": "47260755168-1-451",
+  "status": "PARTIAL_ASSESSMENTS",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-04/47260755168-1-451/receipt.json",
+  "forecast_path": "runs/2026-12-04/47260755168-1-451/forecast.json",
+  "forecast_sha256": "79ba7da68e9e60315211a7179a7bb447272fb60d57d2a57eb31644b80099fe11",
+  "generated_at": "2026-12-04T03:41:14.442301+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/47260755168",
+  "captured_at": "2026-12-04T03:40:27.022599+00:00",
+  "valid_until": "2026-12-04T03:45:27.022599+00:00",
+  "models": {
+    "V6": {
+      "commit": "47f648951c16f7490250abbf68d15ce134de2d02",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "PARTIAL",
+      "research_only": false,
+      "scored_races": 24,
+      "failed_races": 0,
+      "blocked_races": 5,
+      "expired_races": 5,
+      "delivery_status": "PARTIAL"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "PARTIAL",
+      "research_only": true,
+      "scored_races": 24,
+      "failed_races": 0,
+      "blocked_races": 5,
+      "expired_races": 6,
+      "delivery_status": "PARTIAL"
+    }
+  },
+  "forecast_integrity_verified": true,
+  "receipt_sha256": "c83b85ee128622e4c613bcefd95252ad162fe9c2631a78a56700b891a8fc1d85",
+  "delivery_manifest_path": "runs/2026-12-04/47260755168-1-451/delivery-manifest.json",
+  "delivery_manifest_sha256": "20a4f941399f8f442a378f0912150eb8b367d7bdf4536a5f23f7d72a76008d13",
+  "request": {
+    "command": "RM6PS",
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-04",
+    "meeting": null,
+    "race": null,
+    "country": "AU",
+    "provisional_requested": true
+  },
+  "request_id": 451,
+  "request_status": "COMPLETED"
+}
