@@ -580,7 +580,8 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
 def credit_report(result):
     """PuntersEdge credits this run actually spent, from the provider's own per-call cost headers."""
     from operations.data_acquisition import usage_summary
-    capture = usage_summary(result.get('provider_usage') or [])
+    capture = ((result.get('provider_acquisition_diagnostics') or {}).get('usage_summary')
+               or usage_summary(result.get('provider_usage') or []))
     form = (result.get('pe_form_enrichment') or {}).get('credits_measured') or usage_summary([])
     parts = [capture, form]
     known = all(p['total_credits'] is not None for p in parts)
