@@ -1,0 +1,107 @@
+{
+ "form_only_valid_ll": 2.0989,
+ "market_valid_ll": 1.7622,
+ "blend_exponents": {
+  "market": 1.03,
+  "form": -0.051
+ },
+ "dividend_races": 4741,
+ "strategies": [
+  {
+   "strategy": "blend: ladder",
+   "bets": 4741,
+   "units": 10101,
+   "hit_races": 927,
+   "roi": -0.152,
+   "ci95": [
+    -0.231,
+    -0.062
+   ],
+   "max_drawdown": 1662.2
+  },
+  {
+   "strategy": "blend: win on top selection (BSP)",
+   "bets": 4741,
+   "units": 4741,
+   "hit_races": 1707,
+   "roi": -0.015,
+   "ci95": [
+    -0.056,
+    0.022
+   ],
+   "max_drawdown": 122.4
+  },
+  {
+   "strategy": "form-heavy: ladder",
+   "bets": 4741,
+   "units": 10091,
+   "hit_races": 926,
+   "roi": -0.148,
+   "ci95": [
+    -0.23,
+    -0.06
+   ],
+   "max_drawdown": 1622.6
+  },
+  {
+   "strategy": "form-heavy: win on top selection (BSP)",
+   "bets": 4741,
+   "units": 4741,
+   "hit_races": 1695,
+   "roi": -0.023,
+   "ci95": [
+    -0.064,
+    0.016
+   ],
+   "max_drawdown": 164.1
+  },
+  {
+   "strategy": "market: ladder",
+   "bets": 4741,
+   "units": 10111,
+   "hit_races": 935,
+   "roi": -0.144,
+   "ci95": [
+    -0.224,
+    -0.051
+   ],
+   "max_drawdown": 1576.7
+  },
+  {
+   "strategy": "market: win on top selection (BSP)",
+   "bets": 4741,
+   "units": 4741,
+   "hit_races": 1732,
+   "roi": 0.003,
+   "ci95": [
+    -0.04,
+    0.04
+   ],
+   "max_drawdown": 93.6
+  },
+  {
+   "strategy": "value: ladder",
+   "bets": 4741,
+   "units": 6890,
+   "hit_races": 666,
+   "roi": -0.173,
+   "ci95": [
+    -0.261,
+    -0.072
+   ],
+   "max_drawdown": 1256.9
+  },
+  {
+   "strategy": "value: win on top selection (BSP)",
+   "bets": 4741,
+   "units": 4741,
+   "hit_races": 1164,
+   "roi": -0.096,
+   "ci95": [
+    -0.146,
+    -0.034
+   ],
+   "max_drawdown": 490.4
+  }
+ ]
+}
