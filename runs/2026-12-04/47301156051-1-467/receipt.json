@@ -1,0 +1,132 @@
+{
+  "schema": "monty.operations.v1",
+  "run_id": "47301156051-1-467",
+  "date": "2026-12-04",
+  "status": "COMPLETED_ASSESSMENTS",
+  "forecast_sha256": "3e09b5dc171bbc9c18d369a3af8e91407a0fe09d5c82fe559ef1e93a1476400f",
+  "provider_snapshot_sha256": "c1b5ef7a2f750edb86c1eb42f9e2d11d27d3a0cfb846fa926285b63d6c315b1f",
+  "provider": "PuntersEdge",
+  "models": {
+    "V6": {
+      "commit": "067b38cab1fb98d4b35dfc905502ecd93558346f",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "generated_at": "2026-12-04T08:52:09.784455+00:00",
+  "source_mode": "LIVE",
+  "operational_outcome": null,
+  "operational_reason": null,
+  "processing_timings": {
+    "frozen_verification_seconds": 0.03595435300000105,
+    "provider_acquisition_seconds": 5.246525202999997,
+    "provider_supplied_by_caller": false,
+    "before_report_seconds": 16.597963454000002,
+    "forecast_write_seconds": 13.431155429
+  },
+  "delivery_manifest_sha256": "b18b25cea26b2b5d78c238d60b081ffa637b65ded7a2545989e31fc9c4d6466d",
+  "provider_usage": null,
+  "credits": {
+    "capture": {
+      "attempts": 0,
+      "measured_credits": 0,
+      "unknown_cost_attempts": 0,
+      "total_credits": 0,
+      "remaining_balance_is_not_monty_usage": true
+    },
+    "pe_form": {
+      "attempts": 0,
+      "measured_credits": 0,
+      "unknown_cost_attempts": 0,
+      "total_credits": 0,
+      "remaining_balance_is_not_monty_usage": true
+    },
+    "measured_total": 0,
+    "total_credits": 0
+  },
+  "qualifying_forecasts": 0,
+  "model_artifacts_unchanged": true,
+  "evidence": {
+    "schema": "monty.evidence-index.v1",
+    "source": "PuntersEdge",
+    "status": "SEALED",
+    "complete": true,
+    "raw_http_pages": 3,
+    "errors": [],
+    "encrypted_checkpoints": 5,
+    "checkpoint_errors": [],
+    "cipher_sha256": "9396aa9c704adca451e33d4a378cdf905d5df367cda2fcba4c3d52a780347c8a",
+    "manifest_sha256": "c70c23854f2a87c2d38734b8747194178e4de1e2ec87ee5e28913e8791f3394b",
+    "prediction_sha256": "34484cdb72b53c4b769a6f22c8bf7d639d05ad94b762af6c080a1e5e04d0bffb",
+    "policy_sha256": "cb7f6290ac49df5f2a8df01ad7bb6a9859f316f9350a69917a9efba001b58f4b",
+    "recipient_certificate_sha256": "d257c615b3d7195cbea4f99c167bc0664f29da4b65c4acf9d7ce13696b15b5b4",
+    "source_code_commit": "067b38cab1fb98d4b35dfc905502ecd93558346f",
+    "source_checkout_clean": true,
+    "expires_at": "2026-12-11T08:51:53.193860+00:00",
+    "retention_days": 7,
+    "private_files": 30,
+    "model_diagnostics": [
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "cb703d39a39ba7f0dfd3a607be89198caecc63d38559eb2317a980f16f3b9197",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 8.326672684688674e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 9,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "283d23d14d203783823984d473b356e9815d6699cbc15e8efe77dacd53f41437",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "0f204c991f4ea2bb84e81619eb3f472cf684cf2461ef9245456c327798af302e",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 1.1102230246251565e-16,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 9,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "b3b5bc0896e8e4e36d67ca486b2cab0ad5a802bf66daf6ecd7b1aeadf83730c7",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      }
+    ],
+    "original_capture": "RAW_HTTP_PAGES_AND_CANONICAL_SNAPSHOT",
+    "artifact_name": "monty-inference-evidence-47301156051-1",
+    "artifact_file": "evidence.cms"
+  },
+  "private_plaintext_cleanup": "REMOVED"
+}

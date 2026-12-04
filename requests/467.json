@@ -1,0 +1,56 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-04",
+  "run_id": "47301156051-1-467",
+  "status": "COMPLETED_ASSESSMENTS",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-04/47301156051-1-467/receipt.json",
+  "forecast_path": "runs/2026-12-04/47301156051-1-467/forecast.json",
+  "forecast_sha256": "3e09b5dc171bbc9c18d369a3af8e91407a0fe09d5c82fe559ef1e93a1476400f",
+  "generated_at": "2026-12-04T08:52:09.784455+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/47301156051",
+  "captured_at": "2026-12-04T08:51:58.685136+00:00",
+  "valid_until": "2026-12-04T08:56:58.685136+00:00",
+  "models": {
+    "V6": {
+      "commit": "067b38cab1fb98d4b35dfc905502ecd93558346f",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "forecast_integrity_verified": true,
+  "receipt_sha256": "1f3d4a79072ee4bb1e239a6735b29cc8b25eb388b4619be86c78e4c79b23f201",
+  "delivery_manifest_path": "runs/2026-12-04/47301156051-1-467/delivery-manifest.json",
+  "delivery_manifest_sha256": "b18b25cea26b2b5d78c238d60b081ffa637b65ded7a2545989e31fc9c4d6466d",
+  "request": {
+    "command": "RM6 SUNSHINE COAST 6",
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-04",
+    "meeting": "Sunshine Coast",
+    "race": "6",
+    "country": "AU",
+    "provisional_requested": false,
+    "requested_at": "2026-12-04T08:51:08Z"
+  },
+  "request_id": 467,
+  "request_status": "COMPLETED"
+}
