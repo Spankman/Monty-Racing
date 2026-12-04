@@ -12,6 +12,7 @@ import gzip
 import hashlib
 import json
 import os
+import time
 from datetime import date, timedelta
 
 from operations.acquire_betfair_monthly import commit_branch
@@ -20,14 +21,19 @@ import operations.acquire_betfair_monthly as abm
 BRANCH = 'pe-results-history'
 
 
-def run(start, earliest, budget, client, save, state):
+def run(start, earliest, budget, client, save, state, pause=1.5):
     day = date.fromisoformat(state.get('next_day') or start)
     files, credits, days = {}, 0, []
     while day >= date.fromisoformat(earliest) and credits + 2 <= budget:
-        races, page = [], 0
+        races, page, failed = [], 0, None
         while credits + 2 <= budget:
-            batch = client.get('/v1/racing/results', dict(date=day.isoformat(), categories='horse', country='AU',
-                                                          limit=50, offset=50 * page))
+            time.sleep(pause)  # stay well under the 60 requests/minute limit
+            try:
+                batch = client.get('/v1/racing/results', dict(date=day.isoformat(), categories='horse', country='AU',
+                                                              limit=50, offset=50 * page))
+            except Exception as error:  # rate limit or outage: keep what we have and stop
+                failed = type(error).__name__ + ': ' + str(error)[:80]
+                break
             credits += 2
             batch = batch if isinstance(batch, list) else []
             new = [r for r in batch if r not in races]
@@ -35,6 +41,9 @@ def run(start, earliest, budget, client, save, state):
             if len(batch) < 50 or not new or page >= 3:
                 break
             page += 1
+        if failed:
+            state['stopped'] = failed
+            break
         raw = json.dumps(races, separators=(',', ':')).encode()
         files[f'pe-results/{day.isoformat()}.json.gz'] = gzip.compress(raw, mtime=0)
         days.append(dict(day=day.isoformat(), races=len(races), sha256=hashlib.sha256(raw).hexdigest()))
