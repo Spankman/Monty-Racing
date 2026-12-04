@@ -46,6 +46,13 @@ class Retention(unittest.TestCase):
     def test_expired_policy_and_bad_retention_block(self):
         self.policy['retention_days']=90;self.assertFalse(self.recorder().enabled)
         self.policy['retention_days']=2;self.policy['sources']['SIMULATED FIXTURE']['review_expires_at']='2020-01-01T00:00:00Z';self.assertFalse(self.recorder().enabled)
+    def test_long_term_needs_recorded_owner_approval(self):
+        self.policy['retention_days']=3650
+        self.assertFalse(self.recorder().enabled)
+        self.policy.update(long_term_owner_approved=True,long_term_approval_reference='PENDING owner approval')
+        self.assertFalse(self.recorder().enabled)
+        self.policy['long_term_approval_reference']='Owner assignment 4 Dec 2026'
+        self.assertTrue(self.recorder().enabled)
     def test_credentials_never_persisted_and_incomplete_is_explicit(self):
         r=self.recorder();r.raw(encoded({'api_key':'SYNTHETIC_SECRET_NOT_REAL'}),'/api/v1/racing/meetings');r.snapshot({'data':[]})
         index=r.seal(dict(run_id='x',races=[]));self.assertFalse(index['complete']);self.assertEqual(index['status'],'SEALED_INCOMPLETE')

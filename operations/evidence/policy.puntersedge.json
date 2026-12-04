@@ -1,7 +1,7 @@
 {
   "schema": "monty.evidence-policy.v1",
   "enabled": true,
-  "retention_days": 7,
+  "retention_days": 3650,
   "max_bundle_bytes": 100000000,
   "sources": {
     "PuntersEdge": {
@@ -10,5 +10,7 @@
       "review_expires_at": "2027-06-30T00:00:00Z"
     },
     "Krok": {"private_retention_permitted": false, "permission_reference": "Not reviewed for this recorder; no fallback", "review_expires_at": "2027-06-30T00:00:00Z"}
-  }
+  },
+  "long_term_owner_approved": true,
+  "long_term_approval_reference": "Owner assignment 4 Dec 2026 (Targeted Predictive Modelling, Priority 7: complete approved PR #400), chat 18:19 Brisbane; PuntersEdge permission #260 comment 7334002237"
 }
