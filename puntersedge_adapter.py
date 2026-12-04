@@ -169,6 +169,14 @@ def dated_acceptances(client, day, command):
     return by_key, by_id
 
 
+def identity_name(name):
+    """Horse identity for cross-checking two feeds: case, spacing, punctuation and a trailing
+    country suffix like (NZ) are formatting, not identity. Different horses still disagree."""
+    import re
+    text = re.sub(r'\s*\((?:[A-Z]{2,3})\)\s*$', '', str(name or '').strip(), flags=re.I)
+    return ''.join(ch for ch in text.casefold() if ch.isalnum())
+
+
 def reconcile_field(card, declaration, *, captured_at=None):
     if declaration.get('runner_set_status') == 'gap_detected':
         raise ProviderError('Dated acceptance reports a runner gap')
@@ -183,9 +191,11 @@ def reconcile_field(card, declaration, *, captured_at=None):
         prior = declared.get(number)
         if prior is None and not row['is_scratched']:
             raise ProviderError('Active TAB runner absent from dated acceptance')
-        if prior and (' '.join(str(prior.get('runner_name') or '').casefold().split())
-                      != ' '.join(row['name'].casefold().split())):
-            raise ProviderError('Price board and acceptance runner identities disagree')
+        if prior and identity_name(prior.get('runner_name')) != identity_name(row['name']):
+            error = ProviderError('Price board and acceptance runner identities disagree')
+            # Evidence for diagnosis (#457): which saddlecloth and the two names, nothing else.
+            error.detail = dict(number=number, board=str(row['name'])[:60], acceptance=str(prior.get('runner_name'))[:60])
+            raise error
         if prior and prior.get('scratched') is True and not row['is_scratched']:
             raise ProviderError('Live TAB quote conflicts with an acceptance scratching')
     for number, row in declared.items():
@@ -336,7 +346,8 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
             if identity['race_id'] and source.get('country') == 'AU':
                 seen_ids.add(identity['race_id'])
             omissions.append(dict(identity, reason=str(exc) if isinstance(exc, ProviderError)
-                                  else 'Incomplete race or observation contract'))
+                                  else 'Incomplete race or observation contract',
+                                  **(dict(identity_detail=exc.detail) if getattr(exc, 'detail', None) else {})))
     for key, (converted, card) in priced.items():
         venue = converted['venue']
         meetings.setdefault(venue, dict(converted, races=[]))['races'].append(card)

@@ -79,7 +79,14 @@ class RecoveryProviderTests(unittest.TestCase):
         self.assertEqual(p['meta']['eligible_races'],1)
         self.assertEqual(p['meta']['dated_race_count'],2)
         self.assertIn('identities disagree',p['meta']['omissions'][0]['reason'])
+        self.assertEqual(p['meta']['omissions'][0]['identity_detail']['acceptance'],'Different Horse')
         self.assertIn('absent',p['meta']['omissions'][1]['reason'])
+
+    def test_identity_names_ignore_formatting_only(self):
+        from puntersedge_adapter import identity_name
+        self.assertEqual(identity_name("O'Reilly's Pride (NZ)"), identity_name('OREILLYS PRIDE'))
+        self.assertEqual(identity_name('Arctic  Bright'), identity_name('arctic bright (IRE)'))
+        self.assertNotEqual(identity_name('Arctic Bright'), identity_name('Arctic Brigade'))
 
     def test_duplicate_board_race_is_quarantined_without_losing_other_races(self):
         second=dict(self.race,race_id='second',race_number=2)
