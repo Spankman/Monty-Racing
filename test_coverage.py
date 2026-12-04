@@ -1,0 +1,73 @@
+"""Daily coverage register and the RMR recovery command (no network)."""
+import json
+import unittest
+from datetime import datetime, timezone
+
+from monty_operations import command
+from operations import coverage
+
+
+class Sink:
+    def __init__(self):
+        self.files = {}
+
+    def read(self, path):
+        return self.files.get(path)
+
+    def commit(self, files, message=''):
+        self.files.update(files)
+
+
+def result(scored=(), expired=(), omissions=(), discovered=()):
+    races = [dict(meeting=m, race=str(r), scheduled_start='2026-12-05T05:00:00Z', models=dict(V6=dict(status='SCORED')))
+             for m, r in scored]
+    races += [dict(meeting=m, race=str(r), scheduled_start='2026-12-05T05:00:00Z',
+                   models=dict(V6=dict(status='BLOCKED', betting_decision='EXPIRED'))) for m, r in expired]
+    return dict(races=races, credits=dict(measured_total=7), provider_acquisition_diagnostics=dict(
+        omissions=[dict(meeting=m, race=r, reason=why) for m, r, why in omissions],
+        discovered_races=[dict(meeting=m, race=r, scheduled_start='2026-12-05T06:00:00Z') for m, r in discovered]))
+
+
+NOW = datetime(2026, 12, 5, 0, 0, tzinfo=timezone.utc)
+
+
+class Coverage(unittest.TestCase):
+    def test_rmr_command(self):
+        req = command('RMR', '2026-12-05')
+        self.assertEqual((req['command'], req['version'], req['view'], req['meeting']), ('RMR', 'V6', 'provisional', None))
+        self.assertEqual(command('run monty recovery', '2026-12-05')['command'], 'RMR')
+
+    def test_register_merges_runs_and_keeps_assessed(self):
+        sink = Sink()
+        first = result(scored=[('Ballarat', 1)], expired=[('Ballarat', 2)],
+                       omissions=[('Cooma', 1, 'Dated acceptance absent from priced rolling board'),
+                                  ('Rosehill', 3, 'Dated acceptance absent from priced rolling board'),
+                                  ('Doomben', 4, 'Price board and acceptance runner identities disagree')],
+                       discovered=[('Rosehill', 3)])
+        s1 = coverage.update('2026-12-05', first, 'run1', sink=sink, now=NOW)
+        self.assertEqual((s1['identified'], s1['assessed'], s1['stale_prices'], s1['not_covered_by_provider'],
+                          s1['not_on_price_board'], s1['identity_conflicts']), (5, 1, 1, 1, 1, 1))
+        second = result(scored=[('Ballarat', 2), ('Rosehill', 3)], expired=[('Ballarat', 1)])
+        s2 = coverage.update('2026-12-05', second, 'run2', sink=sink, now=NOW)
+        self.assertEqual(s2['assessed'], 3)                               # Ballarat R1 stays assessed (sticky)
+        reg = json.loads(sink.files['coverage/2026-12-05.json'])
+        self.assertEqual(reg['races']['ballarat|1']['latest_capture_status'], 'stale_prices')
+        self.assertEqual((s2['attempts'], s2['measured_credits']), (2, 14))
+        self.assertIn('Send RMR', coverage.plain(s2))
+
+    def test_unassessed_race_closes_after_start(self):
+        sink = Sink()
+        coverage.update('2026-12-05', result(expired=[('Ballarat', 2)]), 'r', sink=sink, now=NOW)
+        late = datetime(2026, 12, 5, 6, 0, tzinfo=timezone.utc)
+        s = coverage.update('2026-12-05', result(), 'r2', sink=sink, now=late)
+        self.assertEqual(s['closed_unassessed'], 1)
+
+    def test_never_raises(self):
+        class Broken(Sink):
+            def read(self, path):
+                raise OSError('down')
+        self.assertEqual(coverage.update('2026-12-05', result(), 'r', sink=Broken())['status'], 'COVERAGE_UNAVAILABLE')
+
+
+if __name__ == '__main__':
+    unittest.main()

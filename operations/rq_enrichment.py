@@ -25,21 +25,25 @@ FEATURES = ('days_since_run_log', 'resuming_60d', 'quick_backup_7d', 'distance_c
 
 
 def _download(day, delay=0.5):
+    from concurrent.futures import ThreadPoolExecutor
     from operations import acquire_rq_form as acquire
-    guides = []
-    for when, code in acquire.meetings(day, day, delay):
+
+    def one(item):
+        when, code = item
         name = f'frm_{acquire.file_code(code)}_{when:%Y%m%d}.pdf'
         url = f'{acquire.BASE}/RacingFile.ashx?path=/ThoroughbredMeetingFiles/{name}'
-        status, body = acquire.get(url, delay)
+        status, body = acquire.get(url, 0)
         if status != 200 or not body.startswith(b'%PDF'):
-            continue
+            return None
         with tempfile.TemporaryDirectory() as temp:
             path = os.path.join(temp, name)
             open(path, 'wb').write(body)
             text = subprocess.run(['pdftotext', '-layout', path, '-'], capture_output=True,
                                   check=True, timeout=60).stdout.decode('utf-8', 'replace')
-        guides.append(dict(code=code, url=url, pdf_sha256=hashlib.sha256(body).hexdigest(), text=text))
-    return guides
+        return dict(code=code, url=url, pdf_sha256=hashlib.sha256(body).hexdigest(), text=text)
+    # A few guides at a time (polite to RQ) instead of one after another: keeps capture-to-inference short.
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        return [g for g in pool.map(one, acquire.meetings(day, day, delay)) if g]
 
 
 def _match(group, guides):

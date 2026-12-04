@@ -104,7 +104,12 @@ def _fetch(race_ids, cap):
     client = Client(budget=cap * 3 + 3)
     LAST_USAGE[:] = []
     client.usage = LAST_USAGE  # measured per-call credits (X-Credits-Cost) for the run receipt
-    return {rid: client.get('/v1/racing/form', dict(race_id=rid, runs=RUNS), command='MONTY_LIVE') for rid in race_ids}
+    from concurrent.futures import ThreadPoolExecutor
+    # Parallel requests (well under the provider's 60/minute limit at cap 15): cuts capture-to-inference time.
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        forms = list(pool.map(lambda rid: client.get('/v1/racing/form', dict(race_id=rid, runs=RUNS), command='MONTY_LIVE'),
+                              race_ids))
+    return dict(zip(race_ids, forms))
 
 
 def enrich(snapshot, day, discovered, *, fetch=None, cache=None):
@@ -125,8 +130,11 @@ def enrich(snapshot, day, discovered, *, fetch=None, cache=None):
         wanted = {k: v for k, v in wanted.items() if v}
         store = cache if cache is not None else _ArchiveCache(day)
         forms, missing = {}, []
-        for key, rid in wanted.items():
-            hit = store.get(rid)
+        from concurrent.futures import ThreadPoolExecutor
+        rids = list(wanted.values())
+        with ThreadPoolExecutor(max_workers=8) as pool:  # archive reads in parallel (one API call each)
+            hits = list(pool.map(store.get, rids))
+        for rid, hit in zip(rids, hits):
             if hit is not None:
                 forms[rid] = hit; audit['cached'] += 1
             else:
