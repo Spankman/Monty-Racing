@@ -5,6 +5,9 @@ on:
       start: {description: 'Earliest day', required: true, default: '2026-07-09'}
       end: {description: 'Latest day', required: true, default: '2026-12-03'}
       budget: {description: 'Credit cap', required: true, default: '600'}
+concurrency:
+  group: monty-metered-research
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:

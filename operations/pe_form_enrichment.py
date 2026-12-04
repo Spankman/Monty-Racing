@@ -96,9 +96,14 @@ def beaten_fav_step_up(day, distance_m, runner):
                  and distance_m - last['distance_m'] >= 200)
 
 
+LAST_USAGE = []
+
+
 def _fetch(race_ids, cap):
     from puntersedge_adapter import Client
     client = Client(budget=cap * 3 + 3)
+    LAST_USAGE[:] = []
+    client.usage = LAST_USAGE  # measured per-call credits (X-Credits-Cost) for the run receipt
     return {rid: client.get('/v1/racing/form', dict(race_id=rid, runs=RUNS), command='MONTY_LIVE') for rid in race_ids}
 
 
@@ -129,6 +134,9 @@ def enrich(snapshot, day, discovered, *, fetch=None, cache=None):
         missing = missing[:cap]
         if missing:
             fetched = (fetch or _fetch)(missing, cap)
+            if fetch is None:
+                from operations.data_acquisition import usage_summary
+                audit['credits_measured'] = usage_summary(LAST_USAGE)
             for rid, form in fetched.items():
                 forms[rid] = form; store.put(rid, form)
             audit['fetched'] = len(fetched); audit['credits_estimate'] = 3 * len(fetched)

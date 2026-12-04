@@ -571,9 +571,21 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
                  operational_outcome=result.get('operational_outcome'), operational_reason=result.get('operational_reason'),
                  processing_timings=durations,delivery_manifest_sha256=delivery_hash,
                  provider_usage=result.get('provider_usage'),
+                 credits=credit_report(result),
                  qualifying_forecasts=0,model_artifacts_unchanged=len(pins)==2,evidence=result['evidence'],private_plaintext_cleanup=cleanup_status)
     write(public/'receipt.json',receipt)
     return result
+
+
+def credit_report(result):
+    """PuntersEdge credits this run actually spent, from the provider's own per-call cost headers."""
+    from operations.data_acquisition import usage_summary
+    capture = usage_summary(result.get('provider_usage') or [])
+    form = (result.get('pe_form_enrichment') or {}).get('credits_measured') or usage_summary([])
+    parts = [capture, form]
+    known = all(p['total_credits'] is not None for p in parts)
+    return dict(capture=capture, pe_form=form, measured_total=sum(p['measured_credits'] for p in parts),
+                total_credits=sum(p['total_credits'] for p in parts) if known else None)
 
 
 def ticket(view, *, archived=False, now=None):
