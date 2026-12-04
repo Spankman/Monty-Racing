@@ -18,6 +18,8 @@ def record_usage(rows,url,status,headers,command,started):
     rows.append(dict(endpoint=urlsplit(url).path,status=status,command=command,
         attempted_at=datetime.now(timezone.utc).isoformat(),elapsed_seconds=round(time.monotonic()-started,6),
         **safe,credit_cost_known='x-credits-cost' in safe))
+    if urlsplit(url).path=='/v1/usage' and 'x-credits-cost' not in safe:
+        rows[-1].update({'x-credits-cost':0,'credit_cost_known':True})  # free endpoint; sends no cost header
 
 
 def usage_summary(rows):
