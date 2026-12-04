@@ -1,5 +1,7 @@
 # Monty master handover
 
+> **⚠️ READ FIRST (all agents): [catch-up for 3–4 December 2026](operations/governance/READ_FIRST_CATCH_UP_2026-12-04.md).** Claude made 45 merged changes while Work and Codex were inactive (V6 inputs, Provisional Intelligence, credit controls, private datasets, research results). Read it and acknowledge on the pinned READ FIRST issue before any assignment.
+
 Permanent shared entry point; reconciled with Work’s canonical #234 master at `1184da7350fee5a9aec3a48336f5b79caa274654` · Version 1.1 · 26 November 2026, Brisbane.
 
 **Every ChatGPT, Codex and Work development assignment must begin here, then read the current authoritative documents and relevant workstream. Update this index after significant work.** Inspect current GitHub heads and cite full SHAs; this file is a dated checkpoint, not a promise that branches never change. Owner instructions take precedence. Do not create competing copies of rules.
