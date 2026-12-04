@@ -147,6 +147,12 @@ def result_body(request, forecast, receipt, index):
             text = tickets[stem + '.txt']
             text_url = 'https://github.com/'+private['repository']+'/raw/'+private['commit']+'/'+text
             lines.append(f'[Download private Monty Racing Smart Tipping Slip PNG]({url}) · [Copyable text]({text_url}) · expires {expiry}.')
+        board = private.get('day_board') or {}
+        if tickets.get('day-board.png') and private.get('commit') and board.get('best_bets') is not None:
+            raw = 'https://github.com/'+private['repository']+'/raw/'+private['commit']+'/'
+            lines.append(f"**Day board** (all of today's runs, reranked: {board['best_bets']} best bets, {board['roughies']} roughies"
+                         + (f"; {board['earlier_prices']} at earlier prices — recheck" if board['earlier_prices'] else '')
+                         + f"): [PNG]({raw + tickets['day-board.png']}) · [Copyable text]({raw + tickets['day-board.txt']})")
     if index.get('forecast_path'):
         lines += ['', links(index)]
     else:

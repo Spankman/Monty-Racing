@@ -38,7 +38,7 @@ def slip(view, now, *, historical=False):
         runners = assessment.get('ordered_selections', [])
         bet_type = BET_TYPES.get(assessment.get('progression_bet_type'))
         if runners and bet_type:
-            races.append((race['meeting'], (f"R{race['race']}  {bet_type}", runners)))
+            races.append((race['meeting'], (f"R{race['race']}  {bet_type}{race.get('note') or ''}", runners)))
         if 'daily_ruffies' not in view:
             roughie = next((row for row in assessment.get('roughies', []) if (row.get('odds') or 0) >= 10), None)
             if roughie:
@@ -54,7 +54,7 @@ def slip(view, now, *, historical=False):
             expired = True
             continue
         ranked_races.add(key)
-        roughies.append((f"R{row['race']}  R  {row['meeting']}", [row]))
+        roughies.append((f"R{row['race']}  R  {row['meeting']}{row.get('note') or ''}", [row]))
 
     sections = [(meeting, [row for _, row in group]) for meeting, group in groupby(races, key=lambda x: x[0])]
     if roughies:
@@ -70,6 +70,8 @@ def slip(view, now, *, historical=False):
         status = 'Prices expired — no current selections'
     else:
         status = 'No current selections'
+    if view.get('status_text') and sections:
+        status = view['status_text']
     racing_date = date.fromisoformat(view['date'])
     return f"{racing_date.day} {racing_date:%B %Y}", status, sections
 
