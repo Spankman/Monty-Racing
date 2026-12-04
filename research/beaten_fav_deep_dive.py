@@ -32,6 +32,7 @@ import rq_form  # noqa: E402
 LEN = re.compile(r'(\d+(?:\.\d+)?) LEN')
 MONEY = re.compile(r'\$(\d[\d,]*(?:\.\d+)?)(F?)')
 SEX = re.compile(r'^\(\d+\) \(([A-Z/ ]+?) ([A-Z])\)')
+RIDE = re.compile(r'\(Race\s*\d+\)\s+(?:\d+(?:\.\d+)?\s+)?(.+?)\s+\((\d+)\)\s+(\d+(?:\.\d+)?)')
 GEAR = re.compile(r'^\d{2}\. .+?\(([A-Z0-9 ,/]+)\)\s{2,}\(')
 
 
@@ -77,6 +78,9 @@ def extended(text):
                 prices = [float(m[0].replace(',', '')) for m in money]
                 s['open_price'] = prices[-3] if len(prices) >= 5 else None
                 s['prize'] = prices[0] if prices and prices[0] >= 1000 else None
+                ride = RIDE.search(line)
+                if ride:
+                    s['jockey'], s['barrier'], s['weight'] = ride.group(1).strip(), int(ride.group(2)), float(ride.group(3))
                 pending = s
             continue
         if pending is not None and 'LEN' in line:
