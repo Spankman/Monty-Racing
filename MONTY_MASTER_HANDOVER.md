@@ -159,3 +159,7 @@ Claude was appointed collaborator by the owner. Staged overlay on `feat/provisio
 ## Claude checkpoint · 3 December 2026
 
 Merged today: #393 PI overlay, #394 PI private-slip fix, #395 private-archive-only evidence recorder (supersedes #386; recorder OFF), #396 benchmark_class live input (port of #356; no ranking effect). Recorder activation needs owner key custody and the `MONTY_EVIDENCE_POLICY` variable. Six prior-start and five history inputs remain blocked on verified identity/history. Live coverage 13/43 pending receipt verification. See Living Plan checkpoint.
+
+## Claude consolidated checkpoint · 4 December 2026 (afternoon)
+
+Main at `3748214` (#442). Full status table: Living Plan "Claude consolidated checkpoint · 4 December 2026". Highlights: PI-2026-12-04.1 live (beaten-fav step-up EXPERIMENTAL +0.0971, QLD-only inputs; rollback `MONTY_PROVISIONAL_INTELLIGENCE=off`); PuntersEdge form live for non-QLD (#423); nightly scorecard now V6/V7 + market benchmark (#439); Krok downloader crash fixed (#440); OLBG capture fixed (#441) but no AU tips published yet; Just Horse Racing awaiting owner permission email. V6 frozen, V7 research-only, no gates weakened, no purchases.
