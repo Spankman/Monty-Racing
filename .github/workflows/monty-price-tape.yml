@@ -1,0 +1,24 @@
+name: Monty price tape (research, 48 credits/day cap)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '4 2 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: monty-price-tape
+  cancel-in-progress: false
+jobs:
+  tape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 380
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Tape next-to-go prices every 15 minutes for 6 hours (private archive only)
+        env:
+          PUNTERSEDGE_API_KEY: ${{ secrets.PUNTERSEDGE_API_KEY }}
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: python -m operations.price_tape --hours 6 --every 15 --budget 48

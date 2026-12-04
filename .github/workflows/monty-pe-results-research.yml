@@ -1,0 +1,23 @@
+name: Monty PuntersEdge results for exotic research (manual, budget-capped)
+on:
+  workflow_dispatch:
+    inputs:
+      start: {description: 'Earliest day', required: true, default: '2026-07-09'}
+      end: {description: 'Latest day', required: true, default: '2026-12-03'}
+      budget: {description: 'Credit cap', required: true, default: '600'}
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch results (private archive only)
+        env:
+          PUNTERSEDGE_API_KEY: ${{ secrets.PUNTERSEDGE_API_KEY }}
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: python -m operations.acquire_pe_results --start "${{ inputs.start }}" --end "${{ inputs.end }}" --budget "${{ inputs.budget }}"
