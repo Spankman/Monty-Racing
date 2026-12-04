@@ -190,3 +190,16 @@ Status: collection live (#434, #441), analysis pending data. Permissions: OLBG t
 - Tests (chronological halves, same races): consensus top pick vs market favourite; wins vs market-expected wins and ROI by tip share, odds band, track, distance and class; agreement/disagreement with Monty's rating; best-bet and roughie overlap.
 - Gate before any production use: ≥300 settled tips, CI on ratio excluding 1 in both halves, benefit beyond market and Monty, owner approval. Expert weight stays 0 until then.
 - 4 Dec: all 16 captured AU pages showed "No tips found" at 12:26 Brisbane; OLBG says tips are added from field release to ~15 min before the race, so Saturday captures (19:17, 23:17, 08:17, 11:17 Brisbane) are the first real test.
+
+## 2026-12-04 — Form-pattern "betting systems" study (selection patterns, not staking)
+
+Script: `research/form_patterns_study.py`; aggregates: `research/results/form_patterns_2026-12-04.json`. Data: RQ guides 3 Dec 2025 → 2 Dec 2026, 3,748 complete QLD races, 33,051 runners; benchmark normalised SP (retrospective); chronological halves.
+
+- **No form pattern beats the market convincingly.** Every pattern's ratio lies within about ±6% of SP-expected wins, with intervals including 1: second-up 0.99, third-up 1.00, 5th-up+ 1.01, 5th-up+ maidens ("due") 0.97, backing up ≤7 days 1.03, beaten <1L 1.04, placed in each of last 3 1.05, last-start winner 1.06, track winner 1.05, distance winner 1.01, 1400 m specialist 1.06 (n=210), class drop by prize 1.04, class rise 0.95.
+- **Bounce-back (owner's example) is worse than the market:** 4th+ last start after a win 0.94; 6th+ after a win 0.88 (n=1,298, ROI −38%).
+- **Market biases are the strongest effect:** favourites win 1.10× SP-expected (CI 1.04–1.16, both halves above 1, ROI −14%); $10+ runners 0.85× (CI 0.78–0.92, ROI −41%); third favourites $5–9.99 0.95×. This favourite–longshot bias is the bar Monty's roughies must clear.
+- Two-run form figures (~100 combinations): none clears 1; apparent highs (e.g. "77" 1.37×) are expected by chance across this many tests and are not carried forward.
+- Not identifiable from the guides: true 6th-up (only today's run plus four earlier starts are listed). Trainer–jockey combinations: too thin per pair.
+- Not yet done: combination with Monty's own rating (needs historical V6 scores on these races).
+
+Decision: no new signals. Keep these as context for roughie selection; revisit only patterns ≥1.05 with live out-of-sample data.

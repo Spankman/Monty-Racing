@@ -76,6 +76,7 @@ def extended(text):
                 money = MONEY.findall(line)
                 prices = [float(m[0].replace(',', '')) for m in money]
                 s['open_price'] = prices[-3] if len(prices) >= 5 else None
+                s['prize'] = prices[0] if prices and prices[0] >= 1000 else None
                 pending = s
             continue
         if pending is not None and 'LEN' in line:
@@ -108,7 +109,7 @@ def field_runs(root):
                 if len(today) != 1 or not today[0]['sp'] or today[0]['sp'] <= 1:
                     continue
                 prior = sorted((s for s in runner['starts'] if s['date'] < day), key=lambda s: s['date'])
-                field.append(dict(day=day, race=race, runner=runner, start=today[0], prior=prior))
+                field.append(dict(day=day, venue=path.name[:-7].replace('_', ''), race=race, runner=runner, start=today[0], prior=prior))
             if len(field) >= 4 and len(field) == field[0]['start']['field'] and sum(f['start']['finish'] == 1 for f in field) == 1:
                 book = sum(1 / f['start']['sp'] for f in field)
                 for f in field:
