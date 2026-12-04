@@ -1,0 +1,172 @@
+{
+ "benchmark": "sp",
+ "races": 3748,
+ "runners": 33051,
+ "split": {
+  "valid_from": "2026-06-24",
+  "test_from": "2026-08-27"
+ },
+ "races_test": 1045,
+ "features": 71,
+ "valid_market_ll": 1.70769,
+ "logit_l2": 30.0,
+ "logit_valid_ll": 1.69533,
+ "logit_top_weights_per_sd": {
+  "market_log": 0.1731,
+  "observed_win_rate": -0.1136,
+  "year_starts_log": 0.1019,
+  "observed_market_residual": 0.0894,
+  "down_200m": 0.079,
+  "year_market_residual": 0.0787,
+  "observed_starts_log": -0.0728,
+  "last5_win_rate": 0.0674,
+  "last5_market_residual": -0.0634,
+  "jockey_year_residual": -0.0479,
+  "jockey_90d_residual": 0.0471,
+  "barrier_x_distance": 0.0459,
+  "last_finish": 0.0425,
+  "last_margin": -0.0423,
+  "market_rank": 0.0415
+ },
+ "boost_blend": 0.5,
+ "boost_valid_ll": 1.70582,
+ "test": {
+  "market_ll": 1.67892,
+  "logit_gain": [
+   -0.00522,
+   [
+    -0.01678,
+    0.00617
+   ]
+  ],
+  "boost_gain": [
+   -0.00257,
+   [
+    -0.00717,
+    0.00192
+   ]
+  ]
+ },
+ "single_factor_test": {
+  "market_log": {
+   "weight": 0.1459,
+   "test_gain": 0.00884,
+   "ci": [
+    0.00325,
+    0.01377
+   ]
+  },
+  "market_rank": {
+   "weight": -0.12,
+   "test_gain": 0.00495,
+   "ci": [
+    -0.00084,
+    0.00869
+   ]
+  },
+  "last_sp_log": {
+   "weight": -0.0386,
+   "test_gain": 0.00248,
+   "ci": [
+    0.00081,
+    0.00382
+   ]
+  },
+  "last_margin": {
+   "weight": -0.0417,
+   "test_gain": 0.00187,
+   "ci": [
+    4e-05,
+    0.00373
+   ]
+  },
+  "year_starts_log": {
+   "weight": 0.0518,
+   "test_gain": 0.00121,
+   "ci": [
+    -0.00063,
+    0.003
+   ]
+  },
+  "last_finish": {
+   "weight": -0.0163,
+   "test_gain": 0.00109,
+   "ci": [
+    0.00038,
+    0.00194
+   ]
+  },
+  "last_won": {
+   "weight": 0.0146,
+   "test_gain": 0.00104,
+   "ci": [
+    0.00022,
+    0.00186
+   ]
+  },
+  "jockey_changed": {
+   "weight": -0.0329,
+   "test_gain": 0.00084,
+   "ci": [
+    -0.00107,
+    0.00239
+   ]
+  },
+  "beaten_fav_step_up": {
+   "weight": 0.0108,
+   "test_gain": 0.00057,
+   "ci": [
+    -0.00029,
+    0.0014
+   ]
+  },
+  "observed_win_rate": {
+   "weight": 0.0159,
+   "test_gain": 0.00057,
+   "ci": [
+    -2e-05,
+    0.00115
+   ]
+  },
+  "year_win_rate": {
+   "weight": 0.0077,
+   "test_gain": 0.00037,
+   "ci": [
+    4e-05,
+    0.00069
+   ]
+  },
+  "days_since_run_log": {
+   "weight": -0.0075,
+   "test_gain": 0.00032,
+   "ci": [
+    0.0,
+    0.00058
+   ]
+  },
+  "weight": {
+   "weight": 0.0346,
+   "test_gain": 0.00028,
+   "ci": [
+    -0.00141,
+    0.00158
+   ]
+  },
+  "resuming_60d": {
+   "weight": -0.0077,
+   "test_gain": 0.00028,
+   "ci": [
+    -4e-05,
+    0.00054
+   ]
+  },
+  "inside_three": {
+   "weight": 0.0051,
+   "test_gain": 0.00015,
+   "ci": [
+    -0.00014,
+    0.0004
+   ]
+  }
+ }
+}

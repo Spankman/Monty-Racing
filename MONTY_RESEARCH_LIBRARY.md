@@ -220,3 +220,18 @@ Script: `research/refit_full_history.py`; results: `research/results/refit_full_
 - Not tested: jockey/trainer, barrier, going, class (V6's largest weights) and the live TAB fixed-odds benchmark, which may be less efficient than Betfair at the off.
 
 Implication: today's horse-history top-up (#446) gives V6 its intended inputs but does not by itself improve accuracy against the Betfair market. Owner decision needed on whether to keep it on. Next test: connections (jockey/trainer) and barrier/going on the races where those are known, against TAB fixed odds.
+
+## 2026-12-04 — Form-factor combinations on full fields (QLD, research)
+
+Script: `research/form_combinations_study.py` (results `research/results/form_combinations_{betfair,sp}_2026-12-04.json`). Races: complete QLD races from 12 months of RQ guides with barrier, rider, weight, going, class, prize, last-start details, gear, sex, Betfair horse history and the jockey/trainer ride table (69 inputs incl. missing flags). Chronological split; last 25% of days tested once.
+
+**Against Betfair best back at the off** (3,026 races; 796 test): neither a regularised market-offset logit (−0.00016 nats/race, CI −0.0005…+0.0002) nor gradient boosting (−0.0019, CI −0.0028…−0.0008) beats the market. No single factor clears zero. Form, barrier, weight, rider and trainer information is already in the exchange price at the off.
+
+**Against starting prices** (bookmaker market, closer to the TAB fixed odds Monty uses; 3,748 races; 1,045 test):
+- The only robust effect is the **favourite–longshot bias**: a log-price correction (weight +0.145 per sd) improves on SP by +0.0089 nats/race (CI +0.0037…+0.0138). Shorter-priced runners win more often than SP implies and longshots less (matches the pattern study: favourites 1.10×, $10+ 0.85×).
+- Last-start SP, margin and finish add nothing once that correction is in; jockey/trainer records make it worse out of sample.
+- Returns: almost no runner clears model p × SP > 1 after the correction (9 test bets); bookmaker margins absorb the edge.
+
+**Price movement** (981 races where the guide shows opening prices): relative to the *opening* price, the move to SP is highly informative (+0.064 nats/race, CI +0.020…+0.123); relative to SP it adds nothing. Runners that drifted >20% won 0.90× SP-expected (n=2,566; CI 0.76…1.04; both halves below 1; ROI −32% at SP); firmers 1.05× (CI 0.88…1.22; halves disagree).
+
+Implications: (1) edge from form combinations at the off is not supported; (2) late prices matter — earlier prices miss most of the information, so near-jump requests are the right default; (3) candidate experimental signals: a favourite–longshot correction and a live drifter penalty (PuntersEdge price history). Neither is activated; both need live out-of-sample evidence and owner approval.
