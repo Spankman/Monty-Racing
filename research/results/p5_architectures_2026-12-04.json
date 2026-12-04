@@ -1,0 +1,86 @@
+[
+ {
+  "benchmark": "betfair",
+  "test_races": 796,
+  "market_logloss": 1.67756,
+  "uniform_logloss": 2.16678,
+  "ensemble_exponents": {
+   "market": 1.047,
+   "form": 0.129
+  },
+  "models": {
+   "market_offset": {
+    "logloss": 1.67695,
+    "gain_vs_market": [
+     0.00061,
+     [
+      -0.01525,
+      0.01636
+     ]
+    ]
+   },
+   "form_only": {
+    "logloss": 1.94907,
+    "gain_vs_market": [
+     -0.27151,
+     [
+      -0.32043,
+      -0.22575
+     ]
+    ]
+   },
+   "ensemble": {
+    "logloss": 1.67339,
+    "gain_vs_market": [
+     0.00418,
+     [
+      -0.00403,
+      0.01161
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "benchmark": "sp",
+  "test_races": 1045,
+  "market_logloss": 1.67892,
+  "uniform_logloss": 2.10293,
+  "ensemble_exponents": {
+   "market": 1.167,
+   "form": 0.133
+  },
+  "models": {
+   "market_offset": {
+    "logloss": 1.66926,
+    "gain_vs_market": [
+     0.00966,
+     [
+      -0.00342,
+      0.02126
+     ]
+    ]
+   },
+   "form_only": {
+    "logloss": 1.88371,
+    "gain_vs_market": [
+     -0.20478,
+     [
+      -0.24295,
+      -0.16298
+     ]
+    ]
+   },
+   "ensemble": {
+    "logloss": 1.66394,
+    "gain_vs_market": [
+     0.01498,
+     [
+      0.00536,
+      0.02494
+     ]
+    ]
+   }
+  }
+ }
+]

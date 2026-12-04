@@ -1,0 +1,53 @@
+{
+ "races": 2929,
+ "test_races": 1168,
+ "test_from": "2026-07-08",
+ "fitted": {
+  "harville": [],
+  "benter": [
+   0.797,
+   0.618
+  ],
+  "place": [
+   0.355,
+   0.699,
+   0.069,
+   0.812
+  ]
+ },
+ "test": [
+  {
+   "model": "harville",
+   "mean_order_loglik": -5.2196,
+   "gain_vs_harville": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "top_trifecta_hit": 0.036,
+   "top_quinella_hit": 0.1901
+  },
+  {
+   "model": "benter",
+   "mean_order_loglik": -5.1682,
+   "gain_vs_harville": 0.0514,
+   "ci95": [
+    0.0299,
+    0.0721
+   ],
+   "top_trifecta_hit": 0.036,
+   "top_quinella_hit": 0.1909
+  },
+  {
+   "model": "place",
+   "mean_order_loglik": -5.1457,
+   "gain_vs_harville": 0.0739,
+   "ci95": [
+    0.0488,
+    0.0962
+   ],
+   "top_trifecta_hit": 0.0368,
+   "top_quinella_hit": 0.1909
+  }
+ ]
+}
