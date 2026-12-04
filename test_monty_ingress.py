@@ -144,3 +144,8 @@ class IngressContracts(unittest.TestCase):
         self.assertFalse(transport.reusable(dict(index,provider='Krok'), req, timestamp('2026-11-24T03:01:00Z')))
         self.assertFalse(transport.reusable(index, req, timestamp('2026-11-24T03:01:31Z')))
         self.assertFalse(transport.reusable(dict(index, models={}), req, timestamp('2026-11-24T03:01:00Z')))
+        shared = dict(index, valid_until='2026-11-24T03:05:00Z')   # queued requests share until prices expire
+        self.assertTrue(transport.reusable(shared, req, timestamp('2026-11-24T03:04:30Z')))
+        self.assertFalse(transport.reusable(shared, req, timestamp('2026-11-24T03:05:01Z')))
+        longer = dict(index, valid_until='2026-11-24T03:30:00Z')   # never more than 5 minutes
+        self.assertFalse(transport.reusable(longer, req, timestamp('2026-11-24T03:05:01Z')))

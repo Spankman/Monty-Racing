@@ -189,8 +189,25 @@ def reusable(index, req, now):
     return bool(index.get('request_status') == 'COMPLETED' and index.get('source_mode') == 'LIVE'
                 and index.get('provider') == os.getenv('MONTY_PRICE_PROVIDER','PuntersEdge')
                 and index.get('forecast_path') and captured
-                and 0 <= (now - timestamp(captured)).total_seconds() <= 90
+                and 0 <= (now - timestamp(captured)).total_seconds() <= _reuse_window(index)
                 and index.get('models', {}).get(req['version'], {}).get('scored_races', 0) > 0)
+
+
+SHARED_CAPTURE_MAX_SECONDS = 300
+
+
+def _reuse_window(index):
+    """Seconds a completed capture can serve later requests: until its prices expire, at most 5 minutes.
+
+    Requests sent together queue behind one another; a run now takes over 90 seconds, so the old
+    90-second window made each queued request buy its own capture (4 Dec audit: 3 captures for 4
+    requests). The prices' own valid-until still bounds reuse, so no freshness gate is relaxed.
+    """
+    try:
+        valid = (timestamp(index['valid_until']) - timestamp(index['captured_at'])).total_seconds()
+    except (KeyError, TypeError, ValueError):
+        return 90
+    return max(0, min(SHARED_CAPTURE_MAX_SECONDS, valid))
 
 
 def pending_request(item):
