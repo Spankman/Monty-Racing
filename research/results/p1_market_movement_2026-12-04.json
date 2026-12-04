@@ -1,0 +1,316 @@
+{
+ "national_runners": 1139726,
+ "test_races": 15405,
+ "models": [
+  {
+   "features": [
+    "late_move"
+   ],
+   "weights": [
+    -0.0418
+   ],
+   "gain_nats_per_race": 0.00044,
+   "ci95": [
+    0.0001,
+    0.00078
+   ]
+  },
+  {
+   "features": [
+    "late_move",
+    "range_log",
+    "dip"
+   ],
+   "weights": [
+    -0.0502,
+    -0.0327,
+    -0.0174
+   ],
+   "gain_nats_per_race": 0.00028,
+   "ci95": [
+    -0.00032,
+    0.00072
+   ]
+  }
+ ],
+ "national_test_groups": [
+  {
+   "group": "sustained late firmer (off price <=0.8x average)",
+   "runners": 2682,
+   "wins": 64,
+   "ratio_vs_market": 0.972,
+   "ci95": [
+    0.734,
+    1.21
+   ],
+   "roi_bsp_net": 0.0424,
+   "drawdown_units": 620.3
+  },
+  {
+   "group": "late drifter (off price >=1.25x average)",
+   "runners": 2570,
+   "wins": 126,
+   "ratio_vs_market": 0.997,
+   "ci95": [
+    0.823,
+    1.171
+   ],
+   "roi_bsp_net": -0.2796,
+   "drawdown_units": 924.7
+  },
+  {
+   "group": "false firmer (traded 25%+ shorter, then drifted back)",
+   "runners": 66460,
+   "wins": 3658,
+   "ratio_vs_market": 1.001,
+   "ci95": [
+    0.969,
+    1.034
+   ],
+   "roi_bsp_net": -0.085,
+   "drawdown_units": 6191.9
+  },
+  {
+   "group": "sustained firmer <$3",
+   "runners": 6,
+   "wins": 2,
+   "ratio_vs_market": 0.934,
+   "ci95": [
+    0,
+    2.228
+   ],
+   "roi_bsp_net": -0.122,
+   "drawdown_units": 2.0
+  },
+  {
+   "group": "late drifter <$3",
+   "runners": 13,
+   "wins": 12,
+   "ratio_vs_market": 1.463,
+   "ci95": [
+    0.635,
+    2.29
+   ],
+   "roi_bsp_net": 0.3981,
+   "drawdown_units": 1.0
+  },
+  {
+   "group": "sustained firmer $3-6",
+   "runners": 41,
+   "wins": 8,
+   "ratio_vs_market": 0.926,
+   "ci95": [
+    0.284,
+    1.567
+   ],
+   "roi_bsp_net": -0.0692,
+   "drawdown_units": 16.0
+  },
+  {
+   "group": "late drifter $3-6",
+   "runners": 128,
+   "wins": 41,
+   "ratio_vs_market": 1.028,
+   "ci95": [
+    0.713,
+    1.342
+   ],
+   "roi_bsp_net": -0.0525,
+   "drawdown_units": 17.8
+  },
+  {
+   "group": "sustained firmer $6-10",
+   "runners": 102,
+   "wins": 11,
+   "ratio_vs_market": 0.895,
+   "ci95": [
+    0.366,
+    1.424
+   ],
+   "roi_bsp_net": -0.0598,
+   "drawdown_units": 37.4
+  },
+  {
+   "group": "late drifter $6-10",
+   "runners": 142,
+   "wins": 17,
+   "ratio_vs_market": 0.669,
+   "ci95": [
+    0.351,
+    0.987
+   ],
+   "roi_bsp_net": -0.3875,
+   "drawdown_units": 60.6
+  },
+  {
+   "group": "sustained firmer $10-21",
+   "runners": 233,
+   "wins": 14,
+   "ratio_vs_market": 0.927,
+   "ci95": [
+    0.441,
+    1.413
+   ],
+   "roi_bsp_net": -0.0784,
+   "drawdown_units": 65.5
+  },
+  {
+   "group": "late drifter $10-21",
+   "runners": 296,
+   "wins": 32,
+   "ratio_vs_market": 1.185,
+   "ci95": [
+    0.774,
+    1.595
+   ],
+   "roi_bsp_net": 0.2144,
+   "drawdown_units": 29.3
+  },
+  {
+   "group": "sustained firmer $21+",
+   "runners": 2300,
+   "wins": 29,
+   "ratio_vs_market": 1.048,
+   "ci95": [
+    0.666,
+    1.429
+   ],
+   "roi_bsp_net": 0.0615,
+   "drawdown_units": 559.3
+  },
+  {
+   "group": "late drifter $21+",
+   "runners": 1991,
+   "wins": 24,
+   "ratio_vs_market": 0.929,
+   "ci95": [
+    0.557,
+    1.301
+   ],
+   "roi_bsp_net": -0.3643,
+   "drawdown_units": 937.2
+  },
+  {
+   "group": "sustained firmer, field <=8",
+   "runners": 543,
+   "wins": 17,
+   "ratio_vs_market": 0.793,
+   "ci95": [
+    0.416,
+    1.17
+   ],
+   "roi_bsp_net": -0.4142,
+   "drawdown_units": 237.3
+  },
+  {
+   "group": "sustained firmer, field 9-12",
+   "runners": 1656,
+   "wins": 42,
+   "ratio_vs_market": 1.134,
+   "ci95": [
+    0.791,
+    1.477
+   ],
+   "roi_bsp_net": 0.3767,
+   "drawdown_units": 262.5
+  },
+  {
+   "group": "sustained firmer, field 13+",
+   "runners": 483,
+   "wins": 5,
+   "ratio_vs_market": 0.679,
+   "ci95": [
+    0.084,
+    1.274
+   ],
+   "roi_bsp_net": -0.5908,
+   "drawdown_units": 300.2
+  },
+  {
+   "group": "all runners (baseline)",
+   "runners": 147960,
+   "wins": 15405,
+   "ratio_vs_market": 1.0,
+   "ci95": [
+    0.984,
+    1.016
+   ],
+   "roi_bsp_net": -0.0623,
+   "drawdown_units": 10154.3
+  },
+  {
+   "group": "exchange favourite",
+   "runners": 15405,
+   "wins": 5507,
+   "ratio_vs_market": 1.028,
+   "ci95": [
+    1.001,
+    1.055
+   ],
+   "roi_bsp_net": -0.0216,
+   "drawdown_units": 411.9
+  }
+ ],
+ "note_multiple_testing": "18 subgroups tested; treat any single interval near 1 as chance (Bonferroni 95% needs ~3.4 sd).",
+ "qld_exchange_vs_bookmaker": {
+  "races": 3025,
+  "test_races": 1204,
+  "exchange_adds_to_bookmaker": {
+   "features": [
+    "ex_vs_book"
+   ],
+   "weights": [
+    0.163
+   ],
+   "gain_nats_per_race": 0.0061,
+   "ci95": [
+    0.00233,
+    0.00942
+   ]
+  },
+  "bookmaker_adds_to_exchange": {
+   "features": [
+    "ex_vs_book"
+   ],
+   "weights": [
+    -0.0076
+   ],
+   "gain_nats_per_race": -4e-05,
+   "ci95": [
+    -0.0002,
+    0.00013
+   ]
+  },
+  "bookmaker_logloss": 1.69311,
+  "exchange_logloss": 1.6856,
+  "disagreement_groups": [
+   {
+    "group": "exchange rates 25%+ higher than bookmakers",
+    "runners": 32,
+    "wins": 10,
+    "ratio_vs_bookmaker": 1.956,
+    "ratio_vs_exchange": 1.462,
+    "roi_at_sp": 1.4781,
+    "roi_at_bsp_net": 1.0228
+   },
+   {
+    "group": "exchange rates 25%+ lower than bookmakers",
+    "runners": 2550,
+    "wins": 31,
+    "ratio_vs_bookmaker": 0.532,
+    "ratio_vs_exchange": 0.772,
+    "roi_at_sp": -0.6921,
+    "roi_at_bsp_net": -0.4363
+   },
+   {
+    "group": "agree within 25%",
+    "runners": 8375,
+    "wins": 1163,
+    "ratio_vs_bookmaker": 1.02,
+    "ratio_vs_exchange": 1.005,
+    "roi_at_sp": -0.2188,
+    "roi_at_bsp_net": -0.0723
+   }
+  ]
+ }
+}
