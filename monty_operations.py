@@ -60,8 +60,14 @@ def command(text, date=None, country=None):
     match = re.fullmatch(r'(RM[67](?:PS)?)(?:\s+' + track_name + race_suffix + r')?', text, re.I)
     if text.strip().upper() == 'C':
         return dict(command='C', view='status')
+    if text.strip().upper() in ('RMR', 'RECOVERY', 'RUN MONTY RECOVERY'):
+        # Recovery: a fresh shared whole-day capture (V6 and V7), merged into the daily coverage register;
+        # delivered as the combined provisional slip of everything currently priced.
+        day = date or utcnow().astimezone(TZ).date().isoformat()
+        return dict(command='RMR', version='V6', view='provisional', date=day, meeting=None, race=None,
+                    country=country, provisional_requested=True, recovery=True)
     if not match:
-        raise ValueError('Use RM6, RM7, RM6PS, RM7PS, RM6 track race, RM7 track race, or C')
+        raise ValueError('Use RM6, RM7, RM6PS, RM7PS, RMR, RM6 track race, RM7 track race, or C')
     model, track, race = match.groups()
     day = date or utcnow().astimezone(TZ).date().isoformat()
     if datetime.strptime(day, '%Y-%m-%d').date().isoformat() != day:
@@ -344,6 +350,9 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
             key=os.environ.get('PUNTERSEDGE_API_KEY' if provider=='PuntersEdge' else 'KROK_API_KEY','').strip()
             result['provider_credentials_configured']=bool(key)
             if not key:raise ValueError('Configured provider credential absent; no fallback attempted')
+            # Price-independent preparation starts before the price board is read, so the time between
+            # the prices and inference stays short (5 Dec: 49/81 races expired while enrichment ran).
+            prefetch=None if fixture else start_prefetch(day)
             with timed('provider_fetch',run_id,enabled=timings):
                 result['provider_usage']=[]
                 if provider=='PuntersEdge':
@@ -393,17 +402,27 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
             audit={'skipped':['Requested field lacks complete valid active identities/prices or is closed']}
         if not fixture:
             # Official RQ form inputs for matched Queensland races; never blocks scoring.
+            prefetch=locals().get('prefetch') or {}
             from operations.rq_enrichment import enrich
-            result['rq_form_enrichment']=enrich(snapshot,day)
+            with timed('enrich_rq',run_id,enabled=timings):
+                result['rq_form_enrichment']=(enrich(snapshot,day,fetch=lambda _d:prefetch['rq'].result())
+                                              if 'rq' in prefetch else enrich(snapshot,day))
             # Remaining races: PuntersEdge race form (cached per race per day, capped).
             from operations.pe_form_enrichment import enrich as pe_enrich
-            result['pe_form_enrichment']=pe_enrich(snapshot,day,(result.get('provider_acquisition_diagnostics') or {}).get('discovered_races'))
+            with timed('enrich_pe_form',run_id,enabled=timings):
+                result['pe_form_enrichment']=pe_enrich(snapshot,day,(result.get('provider_acquisition_diagnostics') or {}).get('discovered_races'))
             # Horse history from official Betfair monthly files (V6's own history source), all states.
             from operations.betfair_history_enrichment import enrich as bf_enrich
-            result['betfair_history_enrichment']=bf_enrich(snapshot,day)
+            with timed('enrich_betfair_history',run_id,enabled=timings):
+                result['betfair_history_enrichment']=(bf_enrich(snapshot,day,store=prefetch['store'].result())
+                                                      if prefetch.get('store') and prefetch['store'].result() is not None
+                                                      else bf_enrich(snapshot,day))
             # Rider/trainer records from the private ride table (FormFav, PuntersEdge, RQ matched to Betfair).
             from operations.connections_rides import enrich as connections_enrich
-            result['connections_enrichment']=connections_enrich(snapshot,day)
+            with timed('enrich_connections',run_id,enabled=timings):
+                result['connections_enrichment']=(connections_enrich(snapshot,day,table=prefetch['rides'].result())
+                                                  if prefetch.get('rides') and prefetch['rides'].result() is not None
+                                                  else connections_enrich(snapshot,day))
             # Drift since Monty first priced each runner today (experimental drifter signal).
             from operations.price_movement import enrich as movement_enrich
             result['price_movement']=movement_enrich(snapshot,day)
@@ -544,6 +563,11 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
     report_started=monotonic()
     durations['before_report_seconds']=report_started-execution_started
     from operations.evidence.store import public_result
+    if not fixture and result.get('source_mode')=='LIVE' and not request.get('meeting'):
+        # Daily coverage register (private): what Monty has assessed today and why the rest is missing.
+        from operations.coverage import update as coverage_update
+        with timed('coverage_register',run_id,enabled=timings):
+            result['coverage']=coverage_update(day,dict(result,credits=credit_report(result)),str(run_id))
     evidence=recorder.seal(result)
     import shutil
     private_path=output/'private'
@@ -581,6 +605,31 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
 
 
 PI_INPUTS=('beaten_fav_step_up','drifter','exchange_discount')
+
+
+def start_prefetch(day):
+    """Start price-independent loads in background threads; results are joined after the capture."""
+    from concurrent.futures import ThreadPoolExecutor
+    pool=ThreadPoolExecutor(max_workers=3,thread_name_prefix='monty-prefetch')
+    jobs={}
+    def safe(fn):
+        def run():
+            try:return fn()
+            except Exception:return None  # the step falls back to its own loader and never blocks scoring
+        return run
+    if os.environ.get('MONTY_RQ_FORM','').strip().lower()=='on':
+        from operations.rq_enrichment import _download
+        from datetime import date as _date
+        jobs['rq']=pool.submit(lambda:_download(_date.fromisoformat(str(day))))
+    mode=os.environ.get('MONTY_BETFAIR_HISTORY','').lower()
+    if mode in ('on','context') and os.environ.get('MONTY_BETFAIR_HISTORY_PATH'):
+        from operations.betfair_history_enrichment import load_store
+        jobs['store']=pool.submit(safe(lambda:load_store(open(os.environ['MONTY_BETFAIR_HISTORY_PATH'],'rb').read())))
+    if os.environ.get('MONTY_CONNECTIONS','').lower()=='on' and os.environ.get('MONTY_CONNECTIONS_PATH'):
+        from operations.connections_rides import load
+        jobs['rides']=pool.submit(safe(lambda:load(open(os.environ['MONTY_CONNECTIONS_PATH'],'rb').read())))
+    pool.shutdown(wait=False)
+    return jobs
 
 
 def credit_report(result):
