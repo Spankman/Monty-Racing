@@ -223,6 +223,15 @@ def main():
                     continue
             if (number is not None and issue_output and source
                     and not transport.reusable(source, req, utcnow())
+                    and transport.blocked_reusable(source, req, utcnow())
+                    and transport.fresh_retry_allowed(source, req)):
+                # The owner asked again after seeing the block: one genuine fresh capture.
+                req = dict(req, fresh_retry_of=source.get('request_id'))
+                print(json.dumps(dict(request_id=number, stage='fresh_retry_after_block',
+                                      blocked_request=source.get('request_id'))))
+                source = None
+            if (number is not None and issue_output and source
+                    and not transport.reusable(source, req, utcnow())
                     and transport.blocked_reusable(source, req, utcnow())):
                 # Same board was blocked moments ago: report it, spend no credits.
                 reused = dict(source, request_id=number, request=req, reused_from_request=source.get('request_id'))

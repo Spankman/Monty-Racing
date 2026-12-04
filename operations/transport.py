@@ -120,6 +120,8 @@ def validated_request(issue):
         params['date'] = timestamp(issue['created_at']).astimezone(ZoneInfo('Australia/Brisbane')).date().isoformat()
     params['country'] = params.get('country', 'AU').upper()
     req = command(title, **params)
+    if issue.get('created_at'):
+        req['requested_at'] = issue['created_at']
     if req['view'] == 'status':
         raise ValueError('C reads the originating issue. It does not start a run.')
     if body and not body.startswith(('{', '[')):
@@ -168,6 +170,22 @@ def recent_scope_index(req, issue, now):
 
 
 BLOCKED_REUSE_SECONDS = 300
+
+
+def fresh_retry_allowed(blocked, req):
+    """An explicit retry deserves one fresh capture.
+
+    Requests sent together (created before the blocked capture) share its
+    result. A request created after the blocked capture is the owner trying
+    again, so it gets one new capture; if that retry is blocked too, later
+    requests within the window share it (no endless re-buying). #457/#458.
+    """
+    requested, captured = req.get('requested_at'), blocked.get('captured_at')
+    if not requested or not captured:
+        return False
+    if (blocked.get('request') or {}).get('fresh_retry_of') is not None:
+        return False
+    return timestamp(requested) > timestamp(captured)
 
 
 def blocked_reusable(index, req, now):

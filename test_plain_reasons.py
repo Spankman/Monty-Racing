@@ -26,6 +26,17 @@ class PlainReasons(unittest.TestCase):
         self.assertFalse(blocked_reusable(dict(index, captured_at='2026-12-02T23:54:00+00:00'), dict(version='V6'), now))
         self.assertFalse(blocked_reusable(dict(index, status='COMPLETED_ASSESSMENTS'), dict(version='V6'), now))
 
+    def test_explicit_retry_gets_one_fresh_capture(self):
+        from operations.transport import fresh_retry_allowed
+        blocked = dict(request_id=457, captured_at='2026-12-04T08:11:05+00:00', request=dict(command='RM6 CRANBOURNE 3'))
+        together = dict(version='V6', requested_at='2026-12-04T08:10:30Z')     # sent before the block: share it
+        retry = dict(version='V6', requested_at='2026-12-04T08:11:44Z')        # #458: asked again after the block
+        self.assertFalse(fresh_retry_allowed(blocked, together))
+        self.assertTrue(fresh_retry_allowed(blocked, retry))
+        retried = dict(blocked, request=dict(blocked['request'], fresh_retry_of=456))
+        self.assertFalse(fresh_retry_allowed(retried, retry))                  # a blocked retry is not retried again
+        self.assertFalse(fresh_retry_allowed(blocked, dict(version='V6')))     # unknown request time: share
+
     def test_fallback_and_none(self):
         self.assertIn('no race had a complete', plain_reasons(dict(blockers=['snapshot_validation: IncompleteFields'])))
         self.assertIsNone(plain_reasons(dict(blockers=['other'])))
