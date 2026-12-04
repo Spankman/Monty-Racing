@@ -221,3 +221,15 @@ Main includes #455 (drifter PI, experimental), #456 (targeted studies + price ta
 Costs: the dividend history was fetched twice. #456's collector (≤600 credits) completed at 17:38; this session then started a second collector (#459) without noticing it. Its first run hit HTTP 429 and its second was cancelled after ~1.5 minutes; neither saved data. Estimated waste ≈ 200–250 PuntersEdge credits (not measured: the client did not log usage). Price tape (#456): 48 credits/day cap.
 
 Next: (1) verify whether PuntersEdge carries a Betfair exchange price beside TAB (rank 1 filter); (2) favourite–longshot correction as a switchable PI signal with proposed weight from #454 (+0.145 per sd log-price) — needs owner approval; (3) record /v1/usage before/after every run; (4) stale-price automatic re-pull; (5) second archive backup.
+
+## Claude consolidated assignment · 4 December 2026 (night)
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| P1 explicit retry gets one fresh capture; formatting-safe identity check; mismatch names recorded | Merged #465; **not yet live-verified** (needs a real blocked race + retry) | Cause of #457: board vs acceptance name disagreement for one saddlecloth 4 min before the jump; #458 was an explicit retry that the 5-minute blocked-reuse rule (#422) wrongly treated as a duplicate |
+| P2 duplicate collector removed; one-collector registry; shared lock group; estimates; pacing; measured credits in every receipt | Merged #466, #469 | Live #467/#468 (Sunshine Coast R6): #468 shared #467's capture (no second purchase); capture measured 5 credits |
+| Shared capture across RM variants | Merged #462 | #468 above |
+| P3 exchange prices | Price tape running (cap 48 credits today); checking whether boards carry a Betfair price | Favourite–longshot signal: activated after owner approval 18:38 (#464) |
+| P4 exotic structures | Research #470 | Standout with place-roughie +3.6% (CI −31…+42%); others worse |
+
+Coverage differences between today's four commands: separate captures minutes apart (fixed by #462) with capture-to-capture price freshness swings (43 vs 7 races scored at 08:21 vs 08:25), and V7 applying its own gates.

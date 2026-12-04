@@ -255,3 +255,17 @@ Owner assignment "Targeted Predictive Modelling" (4 Dec). Studies: #456 (`market
 Not testable from held data: 60/30/10/5/1-minute decision points (no timestamped history; the price-tape collector from #456 now records boards daily), trainer intent, gear changes, gelding operations, interference.
 
 Findings in one line: form and market-movement combinations do not beat the exchange at the off; the bookmaker market (what Monty bets into) is beatable in accuracy mainly through the favourite–longshot bias and exchange information; exotic boxes return roughly the tote takeout.
+
+## 2026-12-04 — Exotic structures from the place market (research)
+
+Script `research/p4_exotic_structures.py`, results `research/results/p4_exotic_structures_2026-12-04.json`. 4,844 races with PuntersEdge tote dividends (Jul–Dec 2026) joined to Betfair win/place markets; $1 per combination.
+
+| Structure | Units | Net | ROI (95% CI) | Max drawdown |
+| --- | --- | --- | --- | --- |
+| TF top-3 box (baseline) | 29,064 | −5,408 | −18.6% (−25.9…−10.4) | 5,685 |
+| TF 1-2 standout, place-roughie 3rd | 9,688 | +349 | +3.6% (−31…+42) | 1,877 |
+| TF box with "vulnerable" favourite swapped for place-roughie | 29,064 | −8,380 | −28.8% (−40…−17) | 9,382 |
+| QN top pair (baseline) | 4,844 | −568 | −11.7% (−17.9…−6.1) | 587 |
+| QN favourite + place-roughie | 4,844 | −1,690 | −34.9% (−53…−17) | 1,794 |
+
+Place-roughie = the $10+ runner with the highest place-market/win-market ratio. Only the standout structure beats its baseline, and its interval is wide (76 winning races); the favourite-swap and roughie quinella are clearly worse. Improved order probabilities do not by themselves make exotics profitable. The $4 progression rule is unchanged.

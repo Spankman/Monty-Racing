@@ -1,0 +1,67 @@
+[
+ {
+  "strategy": "TF top-3 box (baseline)",
+  "races": 4844,
+  "units": 29064,
+  "hit_races": 595,
+  "net": -5407.7,
+  "roi": -0.1861,
+  "roi_ci95": [
+   -0.259,
+   -0.104
+  ],
+  "max_drawdown": 5685.2
+ },
+ {
+  "strategy": "TF 1-2 standout, place-roughie 3rd",
+  "races": 4844,
+  "units": 9688,
+  "hit_races": 76,
+  "net": 348.7,
+  "roi": 0.036,
+  "roi_ci95": [
+   -0.31,
+   0.419
+  ],
+  "max_drawdown": 1876.8
+ },
+ {
+  "strategy": "TF top-3 box, vulnerable fav swapped for place-roughie",
+  "races": 4844,
+  "units": 29064,
+  "hit_races": 434,
+  "net": -8379.5,
+  "roi": -0.2883,
+  "roi_ci95": [
+   -0.401,
+   -0.169
+  ],
+  "max_drawdown": 9382.4
+ },
+ {
+  "strategy": "QN top pair (baseline)",
+  "races": 4844,
+  "units": 4844,
+  "hit_races": 920,
+  "net": -568.3,
+  "roi": -0.1173,
+  "roi_ci95": [
+   -0.179,
+   -0.061
+  ],
+  "max_drawdown": 587.0
+ },
+ {
+  "strategy": "QN favourite + place-roughie",
+  "races": 4844,
+  "units": 4844,
+  "hit_races": 84,
+  "net": -1689.8,
+  "roi": -0.3488,
+  "roi_ci95": [
+   -0.533,
+   -0.166
+  ],
+  "max_drawdown": 1794.3
+ }
+]
