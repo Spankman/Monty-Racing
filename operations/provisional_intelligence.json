@@ -1,6 +1,6 @@
 {
   "schema": "monty.provisional_intelligence.v1",
-  "version": "PI-2026-12-04.3",
+  "version": "PI-2026-12-04.4",
   "enabled": true,
   "strength": 1.0,
   "evidence": "operations/provisional_intelligence_evidence.json (research/provisional_intelligence_evidence.py)",
@@ -47,6 +47,11 @@
       "weight": 0.0,
       "status": "UNAVAILABLE \u2014 no verified as-of prior starts",
       "neutral_reason": "verified prior start unavailable \u2014 neutral"
+    },
+    "favourite_longshot": {
+     "enabled": true,
+     "weight": 0.1342,
+     "status": "EXPERIMENTAL — #454: log market share vs normalised SP, +0.0089 nats/race on 1,045 test races (CI +0.0037…+0.0138). Tilts towards shorter-priced runners; makes roughies stricter. Owner approval 4 Dec 2026 18:38"
     },
     "drifter": {
      "enabled": true,

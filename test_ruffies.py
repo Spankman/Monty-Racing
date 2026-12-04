@@ -51,7 +51,11 @@ class Ruffies(unittest.TestCase):
             if number == 4:
                 other['odds'] = 12
             races.append(dict(self.race, race=str(number), country='AU', models={'V6': model}))
-        selected = daily_shortlist(races, 'V6', self.now, excluded_races=())
+        # Baseline ordering rule; the overlay's own ordering is covered in test_provisional_intelligence.
+        import os
+        from unittest.mock import patch
+        with patch.dict(os.environ, {'MONTY_PROVISIONAL_INTELLIGENCE': 'off'}):
+            selected = daily_shortlist(races, 'V6', self.now, excluded_races=())
         self.assertEqual(len(selected), 4)
         self.assertEqual({r['race'] for r in selected}, {'1', '2', '3', '4'})
         self.assertEqual(next(row['number'] for row in selected if row['race'] == '4'), '4')

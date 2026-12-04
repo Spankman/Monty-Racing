@@ -96,6 +96,19 @@ def _drifter(race, row, spec):
     return (1, 'price drifted 20%+ since Monty first saw it today') if value else (0, 'not drifting')
 
 
+def _favourite_longshot(race, row, spec, *, book):
+    """Bookmaker prices understate short-priced runners and overstate longshots (#454).
+
+    x = log of the runner's normalised market probability; a positive weight
+    tilts probability towards shorter-priced runners. Constant shifts cancel
+    within the race, so only the price gaps between runners matter.
+    """
+    if not (_finite(book) and book > 0):
+        return 0, 'market book unavailable — neutral'
+    share = (1 / row['odds']) / book
+    return math.log(share), f'market share {share:.1%}'
+
+
 def _unavailable(race, row, spec):
     return 0, spec.get('neutral_reason', 'input not verified before cutoff — neutral')
 
@@ -107,6 +120,7 @@ SIGNALS = {
     'small_field': _small_field,
     'beaten_fav_step_up': _beaten_fav_step_up,
     'drifter': _drifter,
+    'favourite_longshot': _favourite_longshot,
     'market_discrepancy': _unavailable,
     'verified_prior_start': _unavailable,
 }
@@ -122,6 +136,7 @@ def adjust(race, rows, config):
         return None
     strength = config.get('strength', 1.0)
     favourite_odds = min(r['odds'] for r in rows)
+    book = sum(1 / r['odds'] for r in rows if r['odds'] > 1)
     scores, evidence = {}, {}
     for row in rows:
         total, applied = 0.0, []
@@ -129,7 +144,8 @@ def adjust(race, rows, config):
             function = SIGNALS.get(name)
             if function is None:
                 raise ValueError(f'Unknown Provisional Intelligence signal {name}')
-            kwargs = dict(favourite_odds=favourite_odds) if name == 'moderate_favourite' else {}
+            kwargs = (dict(favourite_odds=favourite_odds) if name == 'moderate_favourite'
+                      else dict(book=book) if name == 'favourite_longshot' else {})
             x, why = function(race, row, spec, **kwargs)
             on = spec.get('enabled') is True
             contribution = strength * spec['weight'] * x if on else 0.0
