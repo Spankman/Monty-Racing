@@ -145,3 +145,14 @@ def features(race_day, race, runner):
             out.update(year_starts_log=math.log1p(len(within)), year_win_rate=(yw + .5) / (len(within) + 5))
     audit['used'].append('career_and_recent')
     return out, audit
+
+
+def beaten_fav_step_up(race_day, race, runner):
+    """1.0 if the last start (before race day) was as favourite, lost, and today is >=200 m longer; 0.0 if
+    known otherwise; None if unknown (no prior start or no favourite marker)."""
+    day = race_day if isinstance(race_day, date) else date.fromisoformat(str(race_day))
+    prior = sorted((s for s in runner['starts'] if date.fromisoformat(s['date']) < day), key=lambda s: s['date'])
+    if not prior or prior[-1].get('sp') is None:
+        return None
+    last = prior[-1]
+    return float(bool(last.get('was_fav')) and last.get('finish') != 1 and race['distance_m'] - last['distance_m'] >= 200)

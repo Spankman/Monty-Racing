@@ -82,6 +82,13 @@ def _small_field(race, row, spec):
     return (1, f'{count}-runner field') if count <= spec['max_runners'] else (0, f'{count}-runner field')
 
 
+def _beaten_fav_step_up(race, row, spec):
+    value = ((race.get('pi_runner_inputs') or {}).get(str(row['number'])) or {}).get('beaten_fav_step_up')
+    if value is None:
+        return 0, 'last-start favourite status unavailable — neutral'
+    return (1, 'beaten last-start favourite stepping up >=200m') if value else (0, 'pattern absent')
+
+
 def _unavailable(race, row, spec):
     return 0, spec.get('neutral_reason', 'input not verified before cutoff — neutral')
 
@@ -91,6 +98,7 @@ SIGNALS = {
     'distance_1200_1599_roughie': _distance_roughie,
     'moderate_favourite': _moderate_favourite,
     'small_field': _small_field,
+    'beaten_fav_step_up': _beaten_fav_step_up,
     'market_discrepancy': _unavailable,
     'verified_prior_start': _unavailable,
 }
