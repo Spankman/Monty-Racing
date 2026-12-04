@@ -1,0 +1,16 @@
+name: Monty expert tip pages capture (private archive only)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 9,13,22,1 * * *'
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: python -m operations.acquire_expert_pages
