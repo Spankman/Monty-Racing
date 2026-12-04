@@ -109,6 +109,13 @@ def _favourite_longshot(race, row, spec, *, book):
     return math.log(share), f'market share {share:.1%}'
 
 
+def _exchange_discount(race, row, spec):
+    value = ((race.get('pi_runner_inputs') or {}).get(str(row['number'])) or {}).get('exchange_discount')
+    if value is None:
+        return 0, 'no matched Betfair exchange price — neutral'
+    return (1, 'Betfair exchange rates it 25%+ below the bookmakers') if value else (0, 'exchange agrees')
+
+
 def _unavailable(race, row, spec):
     return 0, spec.get('neutral_reason', 'input not verified before cutoff — neutral')
 
@@ -120,6 +127,7 @@ SIGNALS = {
     'small_field': _small_field,
     'beaten_fav_step_up': _beaten_fav_step_up,
     'drifter': _drifter,
+    'exchange_discount': _exchange_discount,
     'favourite_longshot': _favourite_longshot,
     'market_discrepancy': _unavailable,
     'verified_prior_start': _unavailable,

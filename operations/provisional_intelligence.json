@@ -53,6 +53,11 @@
      "weight": 0.1342,
      "status": "EXPERIMENTAL — #454: log market share vs normalised SP, +0.0089 nats/race on 1,045 test races (CI +0.0037…+0.0138). Tilts towards shorter-priced runners; makes roughies stricter. Owner approval 4 Dec 2026 18:38"
     },
+    "exchange_discount": {
+     "enabled": false,
+     "weight": -0.3695,
+     "status": "PROPOSED — awaiting owner approval. #463: runners the Betfair exchange rates 25%+ below the bookmakers won 31 vs 58.3 bookmaker-expected (0.53x, n=2,550), ROI -69% at SP. Live input from the owner's Betfair key (read-only)."
+    },
     "drifter": {
      "enabled": true,
      "weight": -0.0834,
