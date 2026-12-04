@@ -88,15 +88,35 @@ def selections(receipt):
                                             roughie={v: x.get('daily_ruffies', []) for v, x in
                                                      (receipt.get('baseline_selection_tracking') or {}).items()}))):
         for kind, by_version in block.items():
-            for row in by_version.get('V6', []) if isinstance(by_version, dict) else []:
-                yield source, kind, row
+            for version in MODELS:
+                for row in by_version.get(version, []) if isinstance(by_version, dict) else []:
+                    yield version, source, kind, row
 
 
-def score(receipts, results):
+MODELS = ('V6', 'V7')
+
+
+def favourites(forecast):
+    """Market favourite (lowest odds) per race from a run's forecast, for the benchmark."""
+    out = {}
+    for race in (forecast or {}).get('races') or []:
+        prices = [(float(r['odds']), int(r['number'])) for r in
+                  ((race.get('market_integrity') or {}).get('market_only_baseline') or []) if r.get('odds')]
+        if prices:
+            out.setdefault(race_key(race['meeting'], race['race']), min(prices)[1])
+    return out
+
+
+def score(receipts, results, forecasts=None):
+    """receipts: [(run, receipt)]; forecasts: optional {run: forecast} for the favourite benchmark."""
     races = index_results(results)
+    favs = {}
+    for run in sorted(forecasts or {}):
+        for key, number in favourites(forecasts[run]).items():
+            favs.setdefault(key, number)
     rows, seen = [], set()
     for run, receipt in receipts:
-        for source, kind, pick in selections(receipt):
+        for model, source, kind, pick in selections(receipt):
             key = race_key(pick['meeting'], pick['race'])
             if kind == 'best':
                 bet = str(pick.get('assessment_type') or 'WIN').upper()
@@ -106,20 +126,30 @@ def score(receipts, results):
             else:
                 bet, numbers = 'WIN', [int(pick['number'])]
             # The same pick on several slips in a day counts once.
-            ident = (source, kind, key, bet, tuple(numbers))
+            ident = (model, source, kind, key, bet, tuple(numbers))
             if ident in seen:
                 continue
             seen.add(ident)
+            qualification = pick.get('qualification') or pick.get('label', '')
             outcome, stake, ret = settle_bet(races.get(key), bet, numbers)
-            rows.append(dict(run=run, source=source, kind=kind, meeting=pick['meeting'], race=str(pick['race']),
-                             bet=bet, numbers=numbers, qualification=pick.get('qualification') or pick.get('label', ''),
+            rows.append(dict(run=run, model=model, source=source, kind=kind, meeting=pick['meeting'],
+                             race=str(pick['race']), bet=bet, numbers=numbers, qualification=qualification,
                              odds=pick.get('odds'), outcome=outcome, stake=stake, hypothetical_return=round(ret, 2)))
-    groups = defaultdict(lambda: dict(bets=0, settled=0, hits=0, stake=0.0, returned=0.0))
+            # Market benchmark: $1 win on the favourite in the same race, once per model/type/race.
+            bench = (model, 'benchmark', kind, key)
+            if key in favs and bench not in seen:
+                seen.add(bench)
+                outcome, stake, ret = settle_bet(races.get(key), 'WIN', [favs[key]])
+                rows.append(dict(run=run, model=model, source='market_favourite', kind=kind, meeting=pick['meeting'],
+                                 race=str(pick['race']), bet='WIN', numbers=[favs[key]], qualification=qualification,
+                                 odds=None, outcome=outcome, stake=stake, hypothetical_return=round(ret, 2)))
+    groups = defaultdict(lambda: dict(bets=0, settled=0, unsettled=0, hits=0, stake=0.0, returned=0.0))
     for r in rows:
         tag = 'RELAXED' if 'RELAX' in str(r['qualification']).upper() else 'STANDARD'
-        for key in ((r['source'], r['kind'], r['bet'], tag), (r['source'], r['kind'], 'ALL', 'ALL')):
+        for key in ((r['model'], r['source'], r['kind'], r['bet'], tag), (r['model'], r['source'], r['kind'], 'ALL', 'ALL')):
             g = groups[' | '.join(key)]
             g['bets'] += 1
+            g['unsettled'] += r['outcome'] in ('UNSETTLED', 'UNSUPPORTED')
             if r['outcome'] in ('WIN', 'LOSE', 'HIT', 'MISS', 'HIT_NO_DIVIDEND'):
                 g['settled'] += 1; g['stake'] += r['stake']; g['returned'] += r['hypothetical_return']
                 g['hits'] += r['outcome'] in ('WIN', 'HIT', 'HIT_NO_DIVIDEND')
@@ -133,23 +163,32 @@ def score(receipts, results):
 def markdown(day, rows, groups, races_settled):
     lines = [f'# Monty scorecard {day}', '',
              f'Results: {races_settled} final AU races (PuntersEdge). Returns are hypothetical $1 level stakes, not wagers.', '',
-             '| Group | Bets | Settled | Hits | Strike | Stake | Return | ROI |', '|---|---|---|---|---|---|---|---|']
+             'Group = model | source (overlay = with Provisional Intelligence, baseline = unchanged, market_favourite = benchmark) | type | bet | qualification', '',
+             '| Group | Bets | Settled | Unsettled | Hits | Strike | Stake | Return | Net | ROI |', '|---|---|---|---|---|---|---|---|---|---|']
     for name, g in groups.items():
-        lines.append(f"| {name} | {g['bets']} | {g['settled']} | {g['hits']} | {g['strike_rate']} | "
-                     f"{g['stake']} | {g['returned']} | {g['hypothetical_roi']} |")
-    lines += ['', '| Source | Type | Race | Bet | Picks | Outcome | Return |', '|---|---|---|---|---|---|---|']
+        lines.append(f"| {name} | {g['bets']} | {g['settled']} | {g['unsettled']} | {g['hits']} | {g['strike_rate']} | "
+                     f"{g['stake']} | {g['returned']} | {round(g['returned'] - g['stake'], 2)} | {g['hypothetical_roi']} |")
+    lines += ['', '| Model | Source | Type | Race | Bet | Picks | Outcome | Return |', '|---|---|---|---|---|---|---|---|']
     for r in rows:
-        lines.append(f"| {r['source']} | {r['kind']} | {r['meeting']} R{r['race']} | {r['bet']} | "
+        lines.append(f"| {r['model']} | {r['source']} | {r['kind']} | {r['meeting']} R{r['race']} | {r['bet']} | "
                      f"{','.join(map(str, r['numbers']))} | {r['outcome']} | {r['hypothetical_return']} |")
     return '\n'.join(lines) + '\n'
 
 
 def fetch_results(day):
     from puntersedge_adapter import Client
-    client = Client(budget=4)
-    races = client.get('/v1/racing/results', dict(date=str(day), categories='horse', country='AU', limit=50))
-    races = races if isinstance(races, list) else []
-    return races, len(races) >= 50
+    client = Client(budget=8)
+    races, keys = [], set()
+    for page in range(4):  # 50 races per call; busy days (Saturdays) need more than one page
+        batch = client.get('/v1/racing/results', dict(date=str(day), categories='horse', country='AU',
+                                                       limit=50, offset=50 * page))
+        batch = batch if isinstance(batch, list) else []
+        new = [r for r in batch if (r.get('venue'), r.get('race_number')) not in keys]
+        keys.update((r.get('venue'), r.get('race_number')) for r in new)
+        races += new
+        if len(batch) < 50 or not new:  # last page, or the provider ignored offset
+            return races, len(batch) >= 50 and not new
+    return races, True
 
 
 def main(argv=None):
@@ -158,6 +197,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument('archive', help='checkout of the private results branch')
     parser.add_argument('--days', type=int, default=7)
+    parser.add_argument('--rescore', action='append', default=[], help='date to settle again (replaces its scorecard)')
     args = parser.parse_args(argv)
     from operations.private_delivery import Sink
     root = Path(args.archive)
@@ -166,11 +206,13 @@ def main(argv=None):
     for back in range(1, args.days + 1):
         day = today - timedelta(days=back)
         runs = sorted((root / 'runs' / str(day)).glob('*/receipt.json'))
-        if not runs or (root / 'scorecards' / f'{day}.json').exists():
+        if not runs or ((root / 'scorecards' / f'{day}.json').exists() and str(day) not in args.rescore):
             continue
         receipts = [(p.parent.name, json.loads(p.read_text())) for p in runs]
+        forecasts = {p.parent.name: json.loads((p.parent / 'forecast.json').read_text())
+                     for p in runs if (p.parent / 'forecast.json').exists()}
         results, truncated = fetch_results(day)
-        rows, groups = score(receipts, results)
+        rows, groups = score(receipts, results, forecasts)
         payload = dict(schema='monty.scorecard.v1', date=str(day), results_races=len(results),
                        results_truncated=truncated, hypothetical=True, groups=groups, rows=rows,
                        created_at=datetime.now(timezone.utc).isoformat())
