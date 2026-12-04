@@ -89,6 +89,13 @@ def _beaten_fav_step_up(race, row, spec):
     return (1, 'beaten last-start favourite stepping up >=200m') if value else (0, 'pattern absent')
 
 
+def _drifter(race, row, spec):
+    value = ((race.get('pi_runner_inputs') or {}).get(str(row['number'])) or {}).get('drifter')
+    if value is None:
+        return 0, 'no earlier Monty price today (or under 30 min ago) — neutral'
+    return (1, 'price drifted 20%+ since Monty first saw it today') if value else (0, 'not drifting')
+
+
 def _unavailable(race, row, spec):
     return 0, spec.get('neutral_reason', 'input not verified before cutoff — neutral')
 
@@ -99,6 +106,7 @@ SIGNALS = {
     'moderate_favourite': _moderate_favourite,
     'small_field': _small_field,
     'beaten_fav_step_up': _beaten_fav_step_up,
+    'drifter': _drifter,
     'market_discrepancy': _unavailable,
     'verified_prior_start': _unavailable,
 }

@@ -1,6 +1,6 @@
 {
   "schema": "monty.provisional_intelligence.v1",
-  "version": "PI-2026-12-04.2",
+  "version": "PI-2026-12-04.3",
   "enabled": true,
   "strength": 1.0,
   "evidence": "operations/provisional_intelligence_evidence.json (research/provisional_intelligence_evidence.py)",
@@ -47,6 +47,11 @@
       "weight": 0.0,
       "status": "UNAVAILABLE \u2014 no verified as-of prior starts",
       "neutral_reason": "verified prior start unavailable \u2014 neutral"
+    },
+    "drifter": {
+     "enabled": true,
+     "weight": -0.0834,
+     "status": "EXPERIMENTAL — RQ study: drifted >20% from opening won 171 vs 188.5 SP-expected (0.91x, n=2,669, CI incl. 1, both halves <1). Live: price now vs Monty's first price today (>=30 min earlier); no reference stays neutral. Owner approval 4 Dec 2026"
     },
     "beaten_fav_step_up": {
       "enabled": true,

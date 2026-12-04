@@ -36,6 +36,9 @@ RETIRED = {
 RQ_STUDY = {
     'beaten_fav_step_up': dict(wins=80, expected_wins=69.82, runners=372,
                                note='Last start favourite, lost, today >=200m longer. Exploratory; owner-approved experimental use.'),
+    'drifter': dict(wins=171, expected_wins=188.49, runners=2669,
+                    note='Price at SP >=1.2x opening price (981 races with opening prices; research/form_combinations_study.py). '
+                         'Live input compares with Monty\'s first price today. Owner-approved experimental use 4 Dec 2026.'),
 }
 UNREPRODUCED = {
     'moderate_favourite': 'No favourite-price stratum in committed evidence; prior exploratory figure not reproducible here.',
