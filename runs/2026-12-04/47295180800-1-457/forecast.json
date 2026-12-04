@@ -1,0 +1,273 @@
+{
+  "schema": "monty.operations.v1",
+  "date": "2026-12-04",
+  "timezone": "Australia/Brisbane",
+  "run_id": "47295180800-1-457",
+  "generated_at": "2026-12-04T08:11:05.647559+00:00",
+  "receipt": "runs/2026-12-04/47295180800-1-457/receipt.json",
+  "source_mode": "LIVE",
+  "status": "DATA_BLOCKED",
+  "models": {
+    "V6": {
+      "commit": "5f503dd1f9d63c38edafa2b60571ac3b89b5a9ec",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "NOT_RUN",
+      "research_only": false
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "NOT_RUN",
+      "research_only": true
+    }
+  },
+  "blockers": [
+    "DATA BLOCKED — provider_acceptance_runner_identity_mismatch"
+  ],
+  "provider": "PuntersEdge",
+  "coverage": {},
+  "provider_acquisition_diagnostics": {
+    "board_scope": "AU rolling board; discovery horizon24h; independent TAB national completeness unverified",
+    "board_races": 6,
+    "board_at_limit": false,
+    "discovered_races": [
+      {
+        "race_id": "c87f0dee-6990-4f55-ad3b-9fd0e51fe423",
+        "meeting": "Cranbourne",
+        "race": 3,
+        "scheduled_start": "2026-12-04T08:15:00Z"
+      },
+      {
+        "race_id": "cc88726a-e84c-4689-bc2e-734459ddf012",
+        "meeting": "Esperance",
+        "race": 3,
+        "scheduled_start": "2026-12-04T08:19:00Z"
+      },
+      {
+        "race_id": "6561389f-21e2-4bc5-b9d6-3670761b6cdf",
+        "meeting": "Port Lincoln",
+        "race": 9,
+        "scheduled_start": "2026-12-04T08:23:00Z"
+      },
+      {
+        "race_id": "13fa0a69-1f02-496a-8a87-69e41c0c91a1",
+        "meeting": "Esperance",
+        "race": 4,
+        "scheduled_start": "2026-12-04T08:25:00Z"
+      },
+      {
+        "race_id": "27f86c12-462b-4997-a475-a2df45ce2365",
+        "meeting": "Sunshine Coast",
+        "race": 2,
+        "scheduled_start": "2026-12-04T08:30:00Z"
+      },
+      {
+        "race_id": "29e3cfd5-ef61-444d-a6e4-b30f663bdd9f",
+        "meeting": "Cranbourne",
+        "race": 4,
+        "scheduled_start": "2026-12-04T08:45:00Z"
+      },
+      {
+        "race_id": "03340651-d729-4795-815a-5bdcf87451f2",
+        "meeting": "Esperance",
+        "race": 4,
+        "scheduled_start": "2026-12-04T08:49:00Z"
+      },
+      {
+        "race_id": "1bcbac82-e810-464d-8dc1-d034d5cd886e",
+        "meeting": "Esperance",
+        "race": 5,
+        "scheduled_start": "2026-12-04T08:49:00Z"
+      },
+      {
+        "race_id": "7375625d-65e5-405b-b923-3514b0b7a42e",
+        "meeting": "Sunshine Coast",
+        "race": 3,
+        "scheduled_start": "2026-12-04T09:00:00Z"
+      },
+      {
+        "race_id": "86ee51e8-6900-42e6-a962-fb1259b6a8c5",
+        "meeting": "Cranbourne",
+        "race": 5,
+        "scheduled_start": "2026-12-04T09:15:00Z"
+      },
+      {
+        "race_id": "e563d512-e8b7-451a-aa90-995f7abaa006",
+        "meeting": "Esperance",
+        "race": 5,
+        "scheduled_start": "2026-12-04T09:20:00Z"
+      },
+      {
+        "race_id": "2b8637f0-d1bb-42f9-83f7-25972e09709f",
+        "meeting": "Esperance",
+        "race": 6,
+        "scheduled_start": "2026-12-04T09:20:00Z"
+      },
+      {
+        "race_id": "c74426e0-7212-4142-b1bb-d7dfbb80627d",
+        "meeting": "Sunshine Coast",
+        "race": 4,
+        "scheduled_start": "2026-12-04T09:30:00Z"
+      },
+      {
+        "race_id": "e42c4467-8400-42a4-935a-9b3425a0d341",
+        "meeting": "Cranbourne",
+        "race": 6,
+        "scheduled_start": "2026-12-04T09:45:00Z"
+      },
+      {
+        "race_id": "3eefecdf-76c7-4d8f-b1c3-8d6f47f2ffc2",
+        "meeting": "Esperance",
+        "race": 6,
+        "scheduled_start": "2026-12-04T09:50:00Z"
+      },
+      {
+        "race_id": "260e63e6-7ef4-4dfa-abca-7fb0410c4f58",
+        "meeting": "Esperance",
+        "race": 7,
+        "scheduled_start": "2026-12-04T09:50:00Z"
+      },
+      {
+        "race_id": "d85ad829-1f80-4673-94df-91a59cda73ef",
+        "meeting": "Sunshine Coast",
+        "race": 5,
+        "scheduled_start": "2026-12-04T10:00:00Z"
+      },
+      {
+        "race_id": "74943a2b-170e-431d-b944-8ada5cc7803d",
+        "meeting": "Cranbourne",
+        "race": 7,
+        "scheduled_start": "2026-12-04T10:15:00Z"
+      },
+      {
+        "race_id": "d0ae43ce-bd21-4bbf-9722-675ba7a5e15a",
+        "meeting": "Esperance",
+        "race": 7,
+        "scheduled_start": "2026-12-04T10:19:00Z"
+      },
+      {
+        "race_id": "ece642a7-a4ae-45a1-a260-6a6fe2fa520c",
+        "meeting": "Sunshine Coast",
+        "race": 6,
+        "scheduled_start": "2026-12-04T10:30:00Z"
+      },
+      {
+        "race_id": "d312beaf-2fc3-44fc-af82-4a4765e8e193",
+        "meeting": "Cranbourne",
+        "race": 8,
+        "scheduled_start": "2026-12-04T10:45:00Z"
+      },
+      {
+        "race_id": "edd89f23-57a9-4140-943f-ba9834c825b1",
+        "meeting": "Sunshine Coast",
+        "race": 7,
+        "scheduled_start": "2026-12-04T11:00:00Z"
+      },
+      {
+        "race_id": "32925fac-51bb-4829-adc7-b3db2fc59438",
+        "meeting": "Sunshine Coast",
+        "race": 8,
+        "scheduled_start": "2026-12-04T11:30:00Z"
+      }
+    ],
+    "dated_meeting_count": 10,
+    "dated_race_count": 74,
+    "dated_priced_count": 5,
+    "dated_acceptances_error": null,
+    "tab_clock_counts": {
+      "live/cache-unreported-or-fresh/fresh": 5
+    },
+    "duplicate_board_races": 0,
+    "discovery_error": null,
+    "omissions": [
+      {
+        "race_id": "c87f0dee-6990-4f55-ad3b-9fd0e51fe423",
+        "meeting": "Cranbourne",
+        "race": 3,
+        "reason": "Price board and acceptance runner identities disagree"
+      },
+      {
+        "race_id": "b640185d-0d1f-4a49-8077-f90785843afe",
+        "meeting": "Cranbourne",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "0f9d7b36-675f-4c66-80e4-4f324b92af35",
+        "meeting": "Cranbourne",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      }
+    ],
+    "complete_national_coverage_verified": false,
+    "usage_summary": {
+      "attempts": 4,
+      "measured_credits": 5,
+      "unknown_cost_attempts": 1,
+      "total_credits": null,
+      "remaining_balance_is_not_monty_usage": true
+    }
+  },
+  "captured_at": "2026-12-04T08:11:05.419485+00:00",
+  "valid_until": "2026-12-04T08:16:05.419485+00:00",
+  "provider_snapshot_sha256": "ace918236f7f68c9134bbb3b2dcebd8078c04f8d1a04c57ab9fe708285ef973e",
+  "operational_outcome": "DATA BLOCKED",
+  "operational_reason": "provider_acceptance_runner_identity_mismatch",
+  "qualifying_forecasts": 0,
+  "races": [],
+  "evidence": {
+    "schema": "monty.evidence-index.v1",
+    "source": "PuntersEdge",
+    "status": "SEALED",
+    "complete": true,
+    "raw_http_pages": 3,
+    "errors": [],
+    "encrypted_checkpoints": 4,
+    "checkpoint_errors": [],
+    "cipher_sha256": "b3b4e83c95e9b7728daedda1f6360fdab99d50b4f72e4bfeae9e7338d9c5b430",
+    "manifest_sha256": "dd32fc89f8a825cbcdfa702145ff302cd1b41b34ef0df9a8fbce14d3d5a33666",
+    "prediction_sha256": "72b59778fcdca7802c97152dfbc22d3e4ff907200579a3ccf843abcddf1fe0e4",
+    "policy_sha256": "cb7f6290ac49df5f2a8df01ad7bb6a9859f316f9350a69917a9efba001b58f4b",
+    "recipient_certificate_sha256": "d257c615b3d7195cbea4f99c167bc0664f29da4b65c4acf9d7ce13696b15b5b4",
+    "source_code_commit": "5f503dd1f9d63c38edafa2b60571ac3b89b5a9ec",
+    "source_checkout_clean": true,
+    "expires_at": "2026-12-11T08:10:58.552849+00:00",
+    "retention_days": 7,
+    "private_files": 11,
+    "model_diagnostics": [],
+    "original_capture": "RAW_HTTP_PAGES_AND_CANONICAL_SNAPSHOT",
+    "artifact_name": "monty-inference-evidence-47295180800-1",
+    "artifact_file": "evidence.cms"
+  },
+  "private_assessment_count": 0,
+  "delivery_visibility": "PRIVATE_RESULTS_AVAILABLE",
+  "privacy_notice": "Owner-private detailed forecasts available in the authenticated private repository; public price display remains disabled.",
+  "private_delivery": {
+    "race_validity": [],
+    "schema": "monty.private-result-index.v1",
+    "repository": "Spankman/Monty-Private-Archive",
+    "ref": "monty-operational-private-results",
+    "run_id": "47295180800-1-457",
+    "date": "2026-12-04",
+    "status": "DATA_BLOCKED",
+    "provider": "PuntersEdge",
+    "captured_at": "2026-12-04T08:11:05.419485+00:00",
+    "valid_until": "2026-12-04T08:16:05.419485+00:00",
+    "forecast_path": "runs/2026-12-04/47295180800-1-457/forecast.json",
+    "forecast_sha256": "14a4f35b622a1af306f873c2b2bb71e63c61075ff2e06465e91a997232065a1d",
+    "receipt_path": "runs/2026-12-04/47295180800-1-457/receipt.json",
+    "receipt_sha256": "5a3375e9f5a15eaad555616e4a45e9a411337481e3ce2ccf3b631fac10e05809",
+    "png_delivery_status": "NOT_APPLICABLE",
+    "png_valid_until": null,
+    "tickets": {
+      "v6-official.txt": "runs/2026-12-04/47295180800-1-457/v6-official.txt",
+      "v6-provisional.txt": "runs/2026-12-04/47295180800-1-457/v6-provisional.txt",
+      "v7-shadow.txt": "runs/2026-12-04/47295180800-1-457/v7-shadow.txt",
+      "v7-provisional.txt": "runs/2026-12-04/47295180800-1-457/v7-provisional.txt",
+      "combined-assessments.txt": "runs/2026-12-04/47295180800-1-457/combined-assessments.txt",
+      "combined-assessments.html": "runs/2026-12-04/47295180800-1-457/combined-assessments.html",
+      "combined-qualified.txt": "runs/2026-12-04/47295180800-1-457/combined-qualified.txt"
+    },
+    "commit": "6490a6632e5dadbf4d972472b6a882f1f2fa10f0"
+  }
+}
