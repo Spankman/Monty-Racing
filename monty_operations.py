@@ -404,6 +404,9 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
             # Rider/trainer records from the private ride table (FormFav, PuntersEdge, RQ matched to Betfair).
             from operations.connections_rides import enrich as connections_enrich
             result['connections_enrichment']=connections_enrich(snapshot,day)
+            # Drift since Monty first priced each runner today (experimental drifter signal).
+            from operations.price_movement import enrich as movement_enrich
+            result['price_movement']=movement_enrich(snapshot,day)
         result['coverage']=dict(provider_inventory=provider_inventory(source,day),provider_meetings=len({(r['country'],r['meeting']) for r in meta.values()}),provider_races=len(meta),
             accepted_races=len(snapshot['races']),scored_both=0,independently_verified=0,
             complete_au_nz_coverage_verified=False,provider_skips=audit['skipped'],
@@ -422,7 +425,7 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
                         captured_at=captured.isoformat(),price_observed_at=m.get('price_observed_at'),independent_verification=False,
                         provider_track_condition=m.get('provider_track_condition'),provider_surface=m.get('provider_surface'),
                         provider_race_class=m.get('provider_race_class'),provider_distance_m=m.get('provider_distance_m'),
-                        pi_runner_inputs={str(r['number']):dict(beaten_fav_step_up=r['pi_beaten_fav_step_up']) for r in runners if 'pi_beaten_fav_step_up' in r},
+                        pi_runner_inputs={str(r['number']):{k:r['pi_'+k] for k in ('beaten_fav_step_up','drifter') if 'pi_'+k in r} for r in runners if 'pi_beaten_fav_step_up' in r or 'pi_drifter' in r},
                         scratching_status='PROVIDER ASSERTION ONLY',models={})
             if single:
                 record['single_race_assessment']=True

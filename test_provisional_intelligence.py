@@ -95,7 +95,7 @@ class ProvisionalIntelligence(unittest.TestCase):
         self.assertTrue(all(r['odds'] >= MIN_ROUGHIE_ODDS for r in rows))
         self.assertEqual(len({race_key(r) for r in rows}), len(rows))
         self.assertFalse({race_key(r) for r in rows} & set(choices))
-        self.assertIn('PI-2026-12-04.2', '\n'.join(daily_text(dict(daily_ruffies=rows), self.now)))
+        self.assertIn('PI-2026-12-04.3', '\n'.join(daily_text(dict(daily_ruffies=rows), self.now)))
 
     def test_standard_qualifiers_never_displaced(self):
         races = self.card('CL2', 1300)

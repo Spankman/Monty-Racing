@@ -122,6 +122,7 @@ jobs:
           MONTY_BETFAIR_HISTORY: 'context'
           MONTY_BETFAIR_HISTORY_PATH: private-betfair/betfair/history_events.csv.gz
           MONTY_CONNECTIONS: 'on'
+          MONTY_PRICE_MOVEMENT: 'on'
           MONTY_CONNECTIONS_PATH: private-betfair/connections/rides.csv.gz
           OPERATIONS_COMMAND: ${{ github.event_name == 'push' && (github.ref_name == 'fix/single-race-fallback' && 'RM6 Ballina 7' || 'RMV6PS') || inputs.command }}
           OPERATIONS_ISSUE_COMMENTS: ${{ (github.ref_name == github.event.repository.default_branch || github.ref_name == 'recovery/puntersedge-operations-20261127') && '1' || '0' }}
