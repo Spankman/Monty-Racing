@@ -12,8 +12,9 @@ the frozen formulas (history_features.statistics / residual):
   last3_win_rate, last5_win_rate, last3_market_residual, last5_market_residual,
   track_win_residual, distance_win_residual, track_distance_residual
 
-and, where PuntersEdge form supplied the horse's recent runs (going and rider
-per run, from mid-2025), the Betfair-matched records:
+and, where PuntersEdge form (going and rider per run, from mid-2025) or the RQ
+guide (going per start) supplied the horse's recent runs, the Betfair-matched
+records:
 
   going_win_residual (runs on today's going category), horse_jockey_residual
   (runs with today's rider). Runs are matched to Betfair by date and track.
@@ -129,11 +130,13 @@ def context_features(day, history, recent, going_today, jockey_today):
     from monty.normalization import condition
     from operations.pe_form_enrichment import person
     ordinal = (day if isinstance(day, date) else date.fromisoformat(str(day))).toordinal()
-    by_day = {(o, t): (y, mp) for o, t, _, y, mp in history if o < ordinal}
+    # A horse runs at most once a day: match on date (RQ guides abbreviate venues).
+    by_day = {o: (y, mp) for o, t, _, y, mp in history if o < ordinal}
     going, rider, out = [], [], {}
+    named = any(j for _, _, _, j in recent)
     for run_date, venue, cond, jockey in recent:
         o = date.fromisoformat(run_date).toordinal()
-        hit = by_day.get((o, track_key(venue)))
+        hit = by_day.get(o)
         if o >= ordinal or hit is None:
             continue
         event = (o, hit[0], hit[1])
@@ -143,7 +146,7 @@ def context_features(day, history, recent, going_today, jockey_today):
             rider.append(event)
     if going_today:
         out['going_win_residual'] = residual(sorted(going), ordinal, 3650, 3)
-    if jockey_today:
+    if jockey_today and named:
         out['horse_jockey_residual'] = residual(sorted(rider), ordinal, 3650, 3)
     return out
 
@@ -173,10 +176,12 @@ def enrich(snapshot, day, *, store=None, debutants=()):
                 audit['runners_matched'] += 1
             distance = row['distance_km'] * 1000 if isinstance(row.get('distance_km'), (int, float)) else None
             values = features(day, history, row.get('meeting', ''), distance)
-            if '_pe_recent' in row:
+            recent = row.get('_recent_runs', row.get('_pe_recent'))
+            if recent is not None:
                 from operations.pe_form_enrichment import person
                 going = next((g for g in GOINGS if row.get('going_' + g) == 1.0), None)
-                values.update(context_features(day, history, row['_pe_recent'], going, person(row.get('_pe_jockey'))))
+                rider = row.get('_pe_jockey') or row.get('_jockey')
+                values.update(context_features(day, history, recent, going, person(rider)))
             for name in FEATURES + CONTEXT:
                 if name not in values:
                     continue
