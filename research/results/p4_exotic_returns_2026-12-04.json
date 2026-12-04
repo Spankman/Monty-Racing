@@ -1,0 +1,70 @@
+{
+ "races": 4854,
+ "strategies": [
+  {
+   "strategy": "QN market top pair",
+   "units_staked": 4854,
+   "hit_events": 923,
+   "returned": 4292.4,
+   "net": -561.6,
+   "roi": -0.1157,
+   "roi_ci95": [
+    -0.176,
+    -0.06
+   ],
+   "max_drawdown": 578.3
+  },
+  {
+   "strategy": "TF top-3 box (6 combos)",
+   "units_staked": 29124,
+   "hit_events": 595,
+   "returned": 23656.3,
+   "net": -5467.7,
+   "roi": -0.1877,
+   "roi_ci95": [
+    -0.267,
+    -0.106
+   ],
+   "max_drawdown": 5745.2
+  },
+  {
+   "strategy": "TF value (model 1.2x pool est.)",
+   "units_staked": 10891,
+   "hit_events": 72,
+   "returned": 9901.6,
+   "net": -989.4,
+   "roi": -0.0908,
+   "roi_ci95": [
+    -0.337,
+    0.154
+   ],
+   "max_drawdown": 2160.3
+  },
+  {
+   "strategy": "FF top-4 box (24 combos)",
+   "units_staked": 116376,
+   "hit_events": 539,
+   "returned": 91708.9,
+   "net": -24667.1,
+   "roi": -0.212,
+   "roi_ci95": [
+    -0.314,
+    -0.118
+   ],
+   "max_drawdown": 25096.5
+  },
+  {
+   "strategy": "QN value (model 1.2x pool est.)",
+   "units_staked": 8561,
+   "hit_events": 10,
+   "returned": 1335.3,
+   "net": -7225.7,
+   "roi": -0.844,
+   "roi_ci95": [
+    -0.961,
+    -0.661
+   ],
+   "max_drawdown": 7225.7
+  }
+ ]
+}

@@ -213,3 +213,11 @@ RQ guides 3 Dec 2025–4 Dec 2026 (921 files, 3,748 complete races); Krok 7 Nov�
 **Claude (next):** 1. automatic re-capture when most races are stale; 2. one shared capture for requests filed together; 3. record PuntersEdge `/v1/usage` before/after each run; 4. OLBG parser once tips appear (expert weight stays 0); 5. form-pattern betting-systems batch test (next week); 6. beaten-fav signal from PE form so it works outside QLD; 7. Krok re-fetch of 10 skipped races.
 **Work / Codex (when available):** independent check of the scorecard against official dividends; second backup of the private archive; review #400 retention design.
 **Owner:** send Just Horse Racing email; merge #406; decide #400.
+
+## Claude checkpoint · 4 December 2026 (evening)
+
+Main includes #455 (drifter PI, experimental), #456 (targeted studies + price tape + dividend collector), #459/#461 (duplicate dividend collector, see costs), #460 (long-term evidence retention, owner-approved; completes #400), #462 (shared capture until prices expire, max 5 min), #406 (owner merged). Consolidated research ranking: Research Library "Targeted predictive modelling: consolidated report".
+
+Costs: the dividend history was fetched twice. #456's collector (≤600 credits) completed at 17:38; this session then started a second collector (#459) without noticing it. Its first run hit HTTP 429 and its second was cancelled after ~1.5 minutes; neither saved data. Estimated waste ≈ 200–250 PuntersEdge credits (not measured: the client did not log usage). Price tape (#456): 48 credits/day cap.
+
+Next: (1) verify whether PuntersEdge carries a Betfair exchange price beside TAB (rank 1 filter); (2) favourite–longshot correction as a switchable PI signal with proposed weight from #454 (+0.145 per sd log-price) — needs owner approval; (3) record /v1/usage before/after every run; (4) stale-price automatic re-pull; (5) second archive backup.

@@ -235,3 +235,23 @@ Script: `research/form_combinations_study.py` (results `research/results/form_co
 **Price movement** (981 races where the guide shows opening prices): relative to the *opening* price, the move to SP is highly informative (+0.064 nats/race, CI +0.020…+0.123); relative to SP it adds nothing. Runners that drifted >20% won 0.90× SP-expected (n=2,566; CI 0.76…1.04; both halves below 1; ROI −32% at SP); firmers 1.05× (CI 0.88…1.22; halves disagree).
 
 Implications: (1) edge from form combinations at the off is not supported; (2) late prices matter — earlier prices miss most of the information, so near-jump requests are the right default; (3) candidate experimental signals: a favourite–longshot correction and a live drifter penalty (PuntersEdge price history). Neither is activated; both need live out-of-sample evidence and owner approval.
+
+## 2026-12-04 — Targeted predictive modelling: consolidated report
+
+Owner assignment "Targeted Predictive Modelling" (4 Dec). Studies: #456 (`market_movement_study.py`, `targeted_models_study.py`, `exotic_order_study.py`, Holm-corrected) and the supplementary national/BSP studies `research/p1_market_movement.py`, `p2_dominance.py`, `p3_ruffy.py`, `p4_exotics.py`, `p4_exotic_returns.py`, `p5_architectures.py` on `research/market_lab.py` (these scripts/results reached main inside #459/#460 by mistake; content is research-only aggregates). Realistic prices: Betfair BSP with 5% commission, bookmaker SP, or published tote dividends; no scheduled-off underround returns are counted.
+
+| Rank | Strategy | Gain beyond market | Net profit (test) | Reliability | Data | Cost | Provisional deployment |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Exchange vs bookmaker disagreement (QLD) | Exchange adds +0.0061 nats/race to SP (CI +0.0023…+0.0094); SP adds nothing to exchange | Runners the exchange rates ≥25% *lower* than bookmakers: 2,550, 0.53× SP-expected, ROI −69% at SP (avoid). Rated ≥25% higher: 32 runners, ROI +148% (too few) | High for the avoid side | Needs a live exchange price beside TAB | Unknown (PuntersEdge Betfair coverage unverified) | **Candidate filter** once a live exchange price is confirmed |
+| 2 | Place-market finishing order | +0.074 nats/race over Harville (CI +0.049…+0.096); Benter discount alone +0.051 | Market-ranked boxes lose about the takeout (QN −12%, TF box −19%, FF box −21%); model-vs-pool "value" picks do not help (TF −9% n.s., QN −84%) | High (order), negative (profit) | Betfair place prices | Free | Use Benter λ (0.80/0.62) for exotic probabilities; no betting change |
+| 3 | Favourite–longshot correction vs bookmaker | +0.0089 nats/race vs SP (CI +0.0037…+0.0138) | Few bets clear the bookmaker margin | High | Prices only | Free | **Candidate signal** (also makes roughie selection stricter) |
+| 4 | Market × form ensemble vs bookmaker | +0.015 nats/race vs SP (CI +0.005…+0.025), ~+0.006 beyond rank 3 | Not tested for profit | Medium | Full QLD fields | Free | Research next |
+| 5 | Dominance Index (3 per day) | Model ≈ market | Top-3 dominance +2.0% at BSP (CI −2.6…+6.9%), top-3 shortest favourites +0.8% | Low | National | Free | No |
+| 6 | Ruffy model (3 per day, $10+) | Model ≈ market | +6.1% at BSP (CI −14…+26%); all $10+ at BSP −7%, at SP −41% | Low | National | Free | No; **bet roughies at BSP, not fixed odds** |
+| 7 | Late exchange movement | late support +0.0004 nats (CI +0.0001…+0.0008); sustained/false firmers ≈ market | ≈ market | Low | National | Free | No |
+| 8 | Form-only and boosting architectures | Form-only far below market; boosting below market | — | High (negative) | QLD | Free | No |
+| — | Drifter signal (live, #455) | Research 0.91× (CI incl. 1) | Tracked live by scorecard | Pending | Monty's own prices | Free | Already experimental |
+
+Not testable from held data: 60/30/10/5/1-minute decision points (no timestamped history; the price-tape collector from #456 now records boards daily), trainer intent, gear changes, gelding operations, interference.
+
+Findings in one line: form and market-movement combinations do not beat the exchange at the off; the bookmaker market (what Monty bets into) is beatable in accuracy mainly through the favourite–longshot bias and exchange information; exotic boxes return roughly the tote takeout.
