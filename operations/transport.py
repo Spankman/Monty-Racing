@@ -95,7 +95,7 @@ def addressed_to_monty(issue):
     if 'pull_request' in issue or (issue.get('user') or {}).get('login') != 'Spankman':
         return False
     title = (issue.get('title') or '').strip()
-    if re.match(r'^(?:monty command\s*:|RM(?:V)?\d|(?:please\s+)?run\s+monty\b)', title, re.I):
+    if re.match(r'^(?:monty command\s*:|RM(?:V)?\d|RMR\b|(?:please\s+)?run\s+monty\b)', title, re.I):
         return True
     try:
         return command(title).get('meeting') is not None

@@ -36,6 +36,10 @@ class Coverage(unittest.TestCase):
         req = command('RMR', '2026-12-05')
         self.assertEqual((req['command'], req['version'], req['view'], req['meeting']), ('RMR', 'V6', 'provisional', None))
         self.assertEqual(command('run monty recovery', '2026-12-05')['command'], 'RMR')
+        from operations.transport import addressed_to_monty, validated_request
+        issue = dict(number=1, title='RMR', body='', user=dict(login='Spankman'), created_at='2026-12-04T23:18:19Z')
+        self.assertTrue(addressed_to_monty(issue))
+        self.assertEqual(validated_request(issue)['command'], 'RMR')
 
     def test_register_merges_runs_and_keeps_assessed(self):
         sink = Sink()
