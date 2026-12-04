@@ -50,6 +50,24 @@ class PEForm(unittest.TestCase):
         self.assertNotIn('observed_win_rate', row)   # career totals incomplete: left missing
         self.assertNotIn('days_since_run_log', snap['runners'][1])
 
+    def test_beaten_fav_step_up_from_pe_runs(self):
+        fav_lost = dict(runs=[dict(run('2026-11-26', 3, 1200), sp=2.6, sp_note='F')])
+        fav_won = dict(runs=[dict(run('2026-11-26', 1, 1200), sp=2.6, sp_note='F')])
+        not_fav = dict(runs=[dict(run('2026-11-26', 3, 1200), sp=8.0, sp_note=None)])
+        no_sp = dict(runs=[run('2026-11-26', 3, 1200)])
+        self.assertEqual(pe.beaten_fav_step_up('2026-12-03', 1400, fav_lost), 1.0)
+        self.assertEqual(pe.beaten_fav_step_up('2026-12-03', 1300, fav_lost), 0.0)   # only +100 m
+        self.assertEqual(pe.beaten_fav_step_up('2026-12-03', 1400, fav_won), 0.0)
+        self.assertEqual(pe.beaten_fav_step_up('2026-12-03', 1400, not_fav), 0.0)
+        self.assertIsNone(pe.beaten_fav_step_up('2026-12-03', 1400, no_sp))      # unknown stays neutral
+
+    def test_enrich_sets_pi_input_without_overwriting_rq(self):
+        snap, calls = self.snapshot(), []
+        snap['runners'][1]['pi_beaten_fav_step_up'] = 1.0   # e.g. from RQ
+        self.go(snap, Cache(), calls)
+        self.assertNotIn('pi_beaten_fav_step_up', snap['runners'][0])   # synthetic runs carry no SP
+        self.assertEqual(snap['runners'][1]['pi_beaten_fav_step_up'], 1.0)
+
     def test_cache_avoids_second_purchase(self):
         cache, calls = Cache(), []
         self.go(self.snapshot(), cache, calls)
