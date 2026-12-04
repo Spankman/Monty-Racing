@@ -85,6 +85,10 @@ class BetfairHistory(unittest.TestCase):
         self.assertAlmostEqual(out['going_win_residual'], residual([(o('2026-09-02'), 1, .30), (o('2026-11-15'), 0, .15)], o('2026-12-05'), 3650, 3))
         self.assertAlmostEqual(out['horse_jockey_residual'], residual([(o('2026-07-10'), 1, .25), (o('2026-09-02'), 1, .30)], o('2026-12-05'), 3650, 3))
         self.assertEqual(bh.context_features('2026-12-05', history, recent, None, ''), {})   # unknown going/rider: missing
+        rq_style = [(d, 'DOOM', g, '') for d, _, g, _ in recent]   # RQ: venue codes, no riders
+        out = bh.context_features('2026-12-05', history, rq_style, 'soft', 'j smith')
+        self.assertIn('going_win_residual', out)
+        self.assertNotIn('horse_jockey_residual', out)
 
     def test_disabled_by_default_and_never_raises(self):
         with patch.dict(os.environ, {}, clear=True):

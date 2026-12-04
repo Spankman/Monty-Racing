@@ -83,6 +83,10 @@ def enrich(snapshot, day, *, fetch=_download):
             added = 0
             for row in group:
                 values, _ = rq_form.features(day, race, by_name[rq_form.fold(row['horse'])])
+                runner = by_name[rq_form.fold(row['horse'])]
+                # Prior starts (date, venue, going; rider not parsed) for the Betfair going record.
+                row.setdefault('_recent_runs', [(s['date'], s.get('venue') or '', s.get('going') or '', '')
+                                                for s in runner['starts'] if s['date'] < str(day)])
                 flag = rq_form.beaten_fav_step_up(day, race, by_name[rq_form.fold(row['horse'])])
                 if flag is not None:
                     row['pi_beaten_fav_step_up'] = flag

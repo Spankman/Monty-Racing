@@ -153,7 +153,7 @@ def enrich(snapshot, day, discovered, *, fetch=None, cache=None):
                         row[name] = value; added += 1
                 row['_pe_runs_held'] = len(runner.get('runs') or [])
                 # Compact prior runs for the Betfair step's going and horse/jockey records.
-                row['_pe_recent'] = [(r['date'], r.get('venue') or '', r.get('track_condition') or '', r.get('jockey') or '')
+                row['_recent_runs'] = row['_pe_recent'] = [(r['date'], r.get('venue') or '', r.get('track_condition') or '', r.get('jockey') or '')
                                      for r in runner.get('runs') or []
                                      if r.get('status') == 'ran' and r.get('date') and r['date'] < str(day)]
                 row['_pe_jockey'] = runner.get('jockey') or ''
