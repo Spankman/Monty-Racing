@@ -48,6 +48,21 @@ class KrokHistory(unittest.TestCase):
         self.assertEqual((state['next_date'], state['partial_date']), ('2026-12-02', '2026-12-02'))
         self.assertEqual(len(commits), 1)
 
+    def test_timeout_and_503_keep_progress_without_skipping_race(self):
+        for failure in (TimeoutError('read timed out'), ProviderError(503)):
+            calls = []
+            def flaky(path, params, key):
+                calls.append(path)
+                if len(calls) == 4:  # second form call
+                    raise failure
+                return self.responder(path, params, key)
+            commits = self.run_with(flaky, dict(next_date='2026-12-02'))
+            state = json.loads(commits[-1]['krok/state.json'])
+            self.assertEqual(state['partial_date'], '2026-12-02')
+            self.assertEqual(state['partial_races'], ['2026-12-02_scone_T_1'])  # race 2 retried next run
+            out = json.loads(commits[-1][[k for k in commits[-1] if 'manifest' in k][0]])
+            self.assertEqual(len(commits), 1)
+
     def test_no_raw_content_printed(self):
         with patch('builtins.print') as printed:
             self.run_with(self.responder, dict(next_date='2026-12-02'), max_calls=4)
