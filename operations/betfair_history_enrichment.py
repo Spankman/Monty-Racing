@@ -12,6 +12,12 @@ the frozen formulas (history_features.statistics / residual):
   last3_win_rate, last5_win_rate, last3_market_residual, last5_market_residual,
   track_win_residual, distance_win_residual, track_distance_residual
 
+and, where PuntersEdge form supplied the horse's recent runs (going and rider
+per run, from mid-2025), the Betfair-matched records:
+
+  going_win_residual (runs on today's going category), horse_jockey_residual
+  (runs with today's rider). Runs are matched to Betfair by date and track.
+
 Identity: folded horse name (rq_form.fold). Betfair's monthly SELECTION_ID is
 not stable per horse, so V6 training effectively saw shorter histories than a
 name-keyed lookup gives; values here describe the horse's true retained
@@ -40,6 +46,8 @@ from history_features import residual, statistics
 FEATURES = ('observed_starts_log', 'observed_win_rate', 'observed_market_residual', 'year_starts_log',
             'year_win_rate', 'year_market_residual', 'last3_win_rate', 'last5_win_rate', 'last3_market_residual',
             'last5_market_residual', 'track_win_residual', 'distance_win_residual', 'track_distance_residual')
+CONTEXT = ('going_win_residual', 'horse_jockey_residual')
+GOINGS = ('good', 'soft', 'heavy', 'firm', 'synthetic')
 HEADER = ['horse', 'ordinal', 'track', 'band', 'y', 'mp']
 REUSE_GAP_DAYS = 730
 
@@ -116,6 +124,30 @@ def features(day, history, track, distance_m):
                 track_distance_residual=residual(both, ordinal, 3650, 3))
 
 
+def context_features(day, history, recent, going_today, jockey_today):
+    """going_win_residual / horse_jockey_residual over PE-listed runs matched to Betfair events (frozen formulas)."""
+    from monty.normalization import condition
+    from operations.pe_form_enrichment import person
+    ordinal = (day if isinstance(day, date) else date.fromisoformat(str(day))).toordinal()
+    by_day = {(o, t): (y, mp) for o, t, _, y, mp in history if o < ordinal}
+    going, rider, out = [], [], {}
+    for run_date, venue, cond, jockey in recent:
+        o = date.fromisoformat(run_date).toordinal()
+        hit = by_day.get((o, track_key(venue)))
+        if o >= ordinal or hit is None:
+            continue
+        event = (o, hit[0], hit[1])
+        if going_today and condition(cond) == going_today:
+            going.append(event)
+        if jockey_today and person(jockey) == jockey_today:
+            rider.append(event)
+    if going_today:
+        out['going_win_residual'] = residual(sorted(going), ordinal, 3650, 3)
+    if jockey_today:
+        out['horse_jockey_residual'] = residual(sorted(rider), ordinal, 3650, 3)
+    return out
+
+
 def enrich(snapshot, day, *, store=None, debutants=()):
     """Fill missing horse-history inputs in snapshot['runners'] rows. debutants: folded names PE confirms unraced."""
     audit = dict(status='DISABLED', features_added=0, runners_matched=0, runners_debut=0, runners_unmatched=0)
@@ -141,7 +173,13 @@ def enrich(snapshot, day, *, store=None, debutants=()):
                 audit['runners_matched'] += 1
             distance = row['distance_km'] * 1000 if isinstance(row.get('distance_km'), (int, float)) else None
             values = features(day, history, row.get('meeting', ''), distance)
-            for name in FEATURES:
+            if '_pe_recent' in row:
+                from operations.pe_form_enrichment import person
+                going = next((g for g in GOINGS if row.get('going_' + g) == 1.0), None)
+                values.update(context_features(day, history, row['_pe_recent'], going, person(row.get('_pe_jockey'))))
+            for name in FEATURES + CONTEXT:
+                if name not in values:
+                    continue
                 current = row.get(name)
                 if isinstance(current, (int, float)) and math.isfinite(current):
                     continue

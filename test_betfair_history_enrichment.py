@@ -73,6 +73,19 @@ class BetfairHistory(unittest.TestCase):
         store = bh.load_store(bh.build_store([frame]))
         self.assertEqual(len(store['GAMMA']), 1)
 
+    def test_going_and_horse_jockey_from_pe_runs(self):
+        recent = [('2026-09-02', 'Eagle Farm', 'Soft6', 'J Smith'), ('2026-07-10', 'Doomben', 'Good4', 'Smith J'),
+                  ('2026-11-15', 'Eagle Farm', 'Soft5', 'A Other'), ('2026-11-20', 'Nowhere', 'Soft5', 'J Smith')]
+        history = store_for(HISTORY)['ALPHASTAR']
+        out = bh.context_features('2026-12-05', history, recent, 'soft', 'j smith')
+        day = 739590  # 2026-12-05
+        from history_features import residual
+        from datetime import date
+        o = lambda d: date.fromisoformat(d).toordinal()
+        self.assertAlmostEqual(out['going_win_residual'], residual([(o('2026-09-02'), 1, .30), (o('2026-11-15'), 0, .15)], o('2026-12-05'), 3650, 3))
+        self.assertAlmostEqual(out['horse_jockey_residual'], residual([(o('2026-07-10'), 1, .25), (o('2026-09-02'), 1, .30)], o('2026-12-05'), 3650, 3))
+        self.assertEqual(bh.context_features('2026-12-05', history, recent, None, ''), {})   # unknown going/rider: missing
+
     def test_disabled_by_default_and_never_raises(self):
         with patch.dict(os.environ, {}, clear=True):
             self.assertEqual(bh.enrich(dict(runners=[]), '2026-12-05')['status'], 'DISABLED')

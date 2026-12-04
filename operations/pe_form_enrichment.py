@@ -152,6 +152,11 @@ def enrich(snapshot, day, discovered, *, fetch=None, cache=None):
                             isinstance(current, (int, float)) and math.isfinite(current)):
                         row[name] = value; added += 1
                 row['_pe_runs_held'] = len(runner.get('runs') or [])
+                # Compact prior runs for the Betfair step's going and horse/jockey records.
+                row['_pe_recent'] = [(r['date'], r.get('venue') or '', r.get('track_condition') or '', r.get('jockey') or '')
+                                     for r in runner.get('runs') or []
+                                     if r.get('status') == 'ran' and r.get('date') and r['date'] < str(day)]
+                row['_pe_jockey'] = runner.get('jockey') or ''
                 if 'pi_beaten_fav_step_up' not in row:
                     flag = beaten_fav_step_up(day, distance, runner)
                     if flag is not None:
