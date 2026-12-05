@@ -173,7 +173,7 @@ def resolve_sponsored_meetings(declarations, acceptance_ids, board, *, threshold
     """Acceptances sometimes carry a sponsored meeting name ("Beaumont Newcastle") while the price
     board uses the plain venue ("Newcastle"). Re-key an acceptance race to the board race only when
     the sponsored name ends with the board venue as whole words, the race numbers match, every shared
-    saddlecloth names the same horse and at least 80% of the declared runners are on the board race.
+    saddlecloth names the same horse and at least 80% of the smaller field (minimum 4 runners) match.
     Anything less stays separate (never merged on name alone). Returns (declarations, ids, aliases)."""
     boards, by_name = {}, {}
     for source in board if isinstance(board, list) else []:
@@ -204,7 +204,8 @@ def resolve_sponsored_meetings(declarations, acceptance_ids, board, *, threshold
         shared = declared.keys() & observed.keys()
         agree = sum(declared[n] == observed[n] for n in shared)
         record.update(declared_runners=len(declared), matching_runners=agree)
-        if not declared or agree != len(shared) or agree < threshold * len(declared):
+        smaller = min(len(declared), len(observed))   # scratchings shrink one side
+        if not declared or agree != len(shared) or agree < max(4, threshold * smaller):
             aliases.append(dict(record, reason='runner identities do not verify'))
             continue
         del out[(meeting, race)]

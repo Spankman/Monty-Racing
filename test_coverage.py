@@ -101,6 +101,12 @@ class SponsoredMeetings(unittest.TestCase):
         self.assertIn(('beaumont newcastle', '1'), out)
         self.assertFalse(aliases[0]['verified'])
 
+    def test_scratchings_on_board_still_verify(self):
+        self.board[0]['runners'] = self.board[0]['runners'][:7]          # one late scratching removed from board
+        names = [f'Horse {i}' for i in range(1, 9)] + ['Emergency 9', 'Emergency 10']
+        out, _, aliases = self.resolve(self.decl(names), {}, self.board)
+        self.assertTrue(aliases[0]['verified'])
+
     def test_name_must_end_with_venue(self):
         decl = {('newcastle beaumont', '1'): ('Newcastle Beaumont', dict(race_number=1, runners=[]))}
         out, _, aliases = self.resolve(decl, {}, self.board)
