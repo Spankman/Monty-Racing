@@ -313,7 +313,8 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
     public=output/'public';public.mkdir()
     v7_root=Path(v7_root).resolve()
     started=utcnow();request=request or command('RM6',day)
-    result=dict(schema=SCHEMA,date=day,timezone='Australia/Brisbane',run_id=str(run_id),
+    request_scope={k:request.get(k) for k in ('command','meeting','race') if request.get(k)}
+    result=dict(schema=SCHEMA,date=day,timezone='Australia/Brisbane',run_id=str(run_id),request_scope=request_scope,
                 generated_at=started.isoformat(),receipt=f'runs/{day}/{run_id}/receipt.json',source_mode='SIMULATED FIXTURE' if fixture else 'LIVE',
                 status='FAILED',models={},races=[],blockers=[],coverage={},qualifying_forecasts=0)
     from operations.evidence.store import Recorder

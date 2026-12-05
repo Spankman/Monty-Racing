@@ -84,7 +84,7 @@ def derived_forecast(forecast):
         'quote_capture_at','quoted_at','market_integrity','ruffies_to_watch','value_selection','most_likely',
         'provisional_classification','feature_evidence','input_evidence','model_inference'}
     value={k:forecast[k] for k in ('schema','date','timezone','run_id','generated_at','receipt','source_mode','status',
-        'provider','captured_at','valid_until','provider_snapshot_sha256','models','blockers','coverage','rq_form_enrichment','pe_form_enrichment','betfair_history_enrichment','connections_enrichment','price_movement','betfair_exchange') if k in forecast}
+        'provider','captured_at','valid_until','provider_snapshot_sha256','models','blockers','coverage','request_scope','rq_form_enrichment','pe_form_enrichment','betfair_history_enrichment','connections_enrichment','price_movement','betfair_exchange') if k in forecast}
     value['races']=[]
     for race in forecast.get('races',[]):
         row={k:v for k,v in race.items() if k in ('meeting','race','country','captured_at','scheduled_start','scratchings',
@@ -110,7 +110,8 @@ def bundle(forecast,now=None):
     if not re.fullmatch(r'[A-Za-z0-9_-]{1,100}',run) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}',day):
         raise PrivateDeliveryError('invalid_private_run_identity')
     data=derived_forecast(forecast);files={'forecast.json':encoded(data)}
-    scoped = any(r.get('single_race_assessment') for r in data['races'])
+    # A single-race request never builds whole-day outputs, even when its race was not scored.
+    scoped = any(r.get('single_race_assessment') for r in data['races']) or bool((data.get('request_scope') or {}).get('meeting'))
     tracking = {}
     best_bet_tracking = {}
     baseline_tracking = {}
