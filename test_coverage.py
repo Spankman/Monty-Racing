@@ -81,7 +81,7 @@ class SponsoredMeetings(unittest.TestCase):
     def setUp(self):
         from puntersedge_adapter import resolve_sponsored_meetings
         self.resolve = resolve_sponsored_meetings
-        self.board = [dict(venue='Newcastle', race_number=1, race_id='n1',
+        self.board = [dict(venue='Newcastle', venue_id='nsw-newc-01', race_number=1, race_id='n1',
                            runners=[dict(number=i, name=f'Horse {i}') for i in range(1, 9)])]
 
     def decl(self, names):
@@ -90,7 +90,7 @@ class SponsoredMeetings(unittest.TestCase):
 
     def test_verified_alias_rekeys(self):
         out, _, aliases = self.resolve(self.decl([f'HORSE {i} (NZ)' for i in range(1, 9)]), {}, self.board)
-        self.assertIn(('newcastle', '1'), out)
+        self.assertIn(('nsw-newc-01', '1'), out)          # keyed like the board race (venue id)
         self.assertNotIn(('beaumont newcastle', '1'), out)
         self.assertTrue(aliases[0]['verified'])
 
