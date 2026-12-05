@@ -4,7 +4,7 @@ No raw provider responses, keys or historical inputs. Public Git receives only
 receipt pointers. Personal PE licence §§3.4/8.1/8.4; never public-price display.
 Git provides tamper evidence, not WORM or guaranteed deletion of past commits.
 """
-import base64,hashlib,json,os,re
+import base64,hashlib,json,os,random,re,time
 from pathlib import Path
 import subprocess
 
@@ -23,6 +23,10 @@ def _intelligence_stamp():
 
 def encoded(v):return (json.dumps(v,sort_keys=True,indent=2,allow_nan=False)+'\n').encode()
 def sha(b):return hashlib.sha256(b).hexdigest()
+
+class RefConflict(PrivateDeliveryError):
+    """The private branch moved under a commit (another Monty run wrote first)."""
+
 
 class Sink:
     def __init__(self,token=None):
@@ -44,21 +48,33 @@ class Sink:
         if not item.get('content'):
             item=self.api('git/blobs/'+item['sha'])
         return base64.b64decode(item['content'])
-    def commit(self,files,deletions=(),message='Private Monty derived forecasts [skip ci]'):
+    def commit(self,files,deletions=(),message='Private Monty derived forecasts [skip ci]',retries=5):
+        """Commit on top of the current branch head. Concurrent writers (single-race lane, day lane,
+        planner) can move the head between read and update: then rebuild the same files on the new
+        head and try again. Files here are whole replacements, so callers that read-modify-write a
+        shared file pass retries=0 and redo their own read on RefConflict."""
         repo=self.api('')
         if repo.get('private') is not True:raise PrivateDeliveryError('private_repository_required')
-        head=self.api('git/ref/heads/'+BRANCH)['object']['sha']
-        parent=self.api('git/commits/'+head)
         tree=[]
         for name,raw in files.items():
             blob=self.api('git/blobs','POST',dict(content=base64.b64encode(raw).decode(),encoding='base64'))
             tree.append(dict(path=name,mode='100644',type='blob',sha=blob['sha']))
         # A null SHA removes a path from the new tree (expired evidence pruning).
         tree.extend(dict(path=name,mode='100644',type='blob',sha=None) for name in deletions)
-        made_tree=self.api('git/trees','POST',dict(base_tree=parent['tree']['sha'],tree=tree))
-        made=self.api('git/commits','POST',dict(message=message,tree=made_tree['sha'],parents=[head]))
-        self.api('git/refs/heads/'+BRANCH,'PATCH',dict(sha=made['sha'],force=False))
-        return made['sha']
+        for attempt in range(retries+1):
+            head=self.api('git/ref/heads/'+BRANCH)['object']['sha']
+            parent=self.api('git/commits/'+head)
+            made_tree=self.api('git/trees','POST',dict(base_tree=parent['tree']['sha'],tree=tree))
+            made=self.api('git/commits','POST',dict(message=message,tree=made_tree['sha'],parents=[head]))
+            try:
+                self.api('git/refs/heads/'+BRANCH,'PATCH',dict(sha=made['sha'],force=False))
+                return made['sha']
+            except PrivateDeliveryError:
+                if self.api('git/ref/heads/'+BRANCH)['object']['sha'] == head:
+                    raise                      # not a race: a real write failure
+                if attempt == retries:
+                    raise RefConflict('private_branch_moved')
+                time.sleep(0.5 + random.random())
 
 def derived_forecast(forecast):
     """Exclude original feature matrices/contributions; retain own ranked outputs."""
