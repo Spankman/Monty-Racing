@@ -1,0 +1,56 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-05",
+  "run_id": "47487532671-1-537",
+  "status": "COMPLETED_ASSESSMENTS",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-05/47487532671-1-537/receipt.json",
+  "forecast_path": "runs/2026-12-05/47487532671-1-537/forecast.json",
+  "forecast_sha256": "e3331bbb3a01e9390080a9d120bf35bfa29341f6ffeb9593df81475cec30b05f",
+  "generated_at": "2026-12-05T06:11:02.548472+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/47487532671",
+  "captured_at": "2026-12-05T06:10:59.699986+00:00",
+  "valid_until": "2026-12-05T06:15:59.699986+00:00",
+  "models": {
+    "V6": {
+      "commit": "6587f5d42aca7e1df4a7d5f905e4540a918ab2fd",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "forecast_integrity_verified": true,
+  "receipt_sha256": "93c43b92e085a36fe7abdc263610b99c98b8f95332eabf7d2901ad1f962ca55e",
+  "delivery_manifest_path": "runs/2026-12-05/47487532671-1-537/delivery-manifest.json",
+  "delivery_manifest_sha256": "ce0ee99bc4da93851094767e2fde50a7f867798b215f93b737fcfe7244ea4438",
+  "request": {
+    "command": "RM6 GOLD COAST 6",
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-05",
+    "meeting": "Gold Coast",
+    "race": "6",
+    "country": "AU",
+    "provisional_requested": false,
+    "requested_at": "2026-12-05T06:10:18Z"
+  },
+  "request_id": 537,
+  "request_status": "COMPLETED"
+}
