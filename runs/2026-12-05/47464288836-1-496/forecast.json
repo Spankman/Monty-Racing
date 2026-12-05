@@ -1,0 +1,3284 @@
+{
+  "schema": "monty.operations.v1",
+  "date": "2026-12-05",
+  "timezone": "Australia/Brisbane",
+  "run_id": "47464288836-1-496",
+  "generated_at": "2026-12-05T01:56:10.330268+00:00",
+  "receipt": "runs/2026-12-05/47464288836-1-496/receipt.json",
+  "source_mode": "LIVE",
+  "status": "COMPLETED_ASSESSMENTS",
+  "models": {
+    "V6": {
+      "commit": "0277b4c04c3ae817649dc529372efb6c139bd0a5",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 33,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 33,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "blockers": [
+    "Betting approval DATA BLOCKED: no independent field/conditions attestation, compatible as-of history or validated prospective approval evaluator",
+    "V7 remains research only"
+  ],
+  "provider": "PuntersEdge",
+  "coverage": {
+    "provider_inventory": {
+      "pages_fetched": null,
+      "meetings": [
+        {
+          "meeting": "Ballarat",
+          "country": "AU",
+          "races": 6
+        },
+        {
+          "meeting": "Wangaratta",
+          "country": "AU",
+          "races": 5
+        },
+        {
+          "meeting": "Rosehill",
+          "country": "AU",
+          "races": 5
+        },
+        {
+          "meeting": "Doomben",
+          "country": "AU",
+          "races": 5
+        },
+        {
+          "meeting": "Gunnedah",
+          "country": "AU",
+          "races": 4
+        },
+        {
+          "meeting": "Morphettville",
+          "country": "AU",
+          "races": 4
+        },
+        {
+          "meeting": "Albury",
+          "country": "AU",
+          "races": 4
+        },
+        {
+          "meeting": "Alice Springs",
+          "country": "AU",
+          "races": 4
+        },
+        {
+          "meeting": "Newcastle",
+          "country": "AU",
+          "races": 4
+        },
+        {
+          "meeting": "Tab Park Gold Coast",
+          "country": "AU",
+          "races": 4
+        },
+        {
+          "meeting": "Ascot",
+          "country": "AU",
+          "races": 2
+        },
+        {
+          "meeting": "Geraldton",
+          "country": "AU",
+          "races": 1
+        }
+      ],
+      "outside_au_nz_meetings": 0,
+      "provider_condition_observations": 48,
+      "runner_field_availability": {
+        "jockey": 476,
+        "trainer": 476,
+        "weight": 476
+      },
+      "priced_active_runners": 476,
+      "named_selected_price_runners": 476,
+      "unknown_scratching_statuses": 0,
+      "historical_feature_compatibility_verified": false,
+      "limitation": "Presence counts only; form strings, BSP and aggregates are not original V6 residual features"
+    },
+    "provider_meetings": 12,
+    "provider_races": 48,
+    "accepted_races": 33,
+    "scored_both": 33,
+    "independently_verified": 0,
+    "complete_au_nz_coverage_verified": false,
+    "provider_skips": [
+      "Wangaratta R1: prohibited race type",
+      "Wangaratta R2: prohibited race type",
+      "Wangaratta R3: prohibited race type",
+      "Gunnedah R1: prohibited race type",
+      "Gunnedah R2: prohibited race type",
+      "Morphettville R1: prohibited race type",
+      "Albury R1: prohibited race type",
+      "Albury R2: prohibited race type",
+      "Newcastle R1: prohibited race type",
+      "Newcastle R2: prohibited race type",
+      "Newcastle R3: prohibited race type",
+      "Newcastle R4: prohibited race type",
+      "Tab Park Gold Coast R1: prohibited race type",
+      "Tab Park Gold Coast R2: prohibited race type",
+      "Geraldton R1: prohibited race type"
+    ],
+    "jurisdictions_observed": [
+      "AU"
+    ],
+    "limitation": "Provider-only AU/NZ card; independent TAB meeting completeness unavailable"
+  },
+  "provider_acquisition_diagnostics": {
+    "board_scope": "AU rolling board; discovery horizon24h; independent TAB national completeness unverified",
+    "board_races": 110,
+    "board_at_limit": false,
+    "discovered_races": [
+      {
+        "race_id": "a1986516-fbde-4e73-98cc-9e4ca3067b2f",
+        "meeting": "Ballarat",
+        "race": 2,
+        "scheduled_start": "2026-12-05T02:00:00Z"
+      },
+      {
+        "race_id": "5c6c5036-9541-4760-a11f-359ead550831",
+        "meeting": "Wangaratta",
+        "race": 1,
+        "scheduled_start": "2026-12-05T02:04:00Z"
+      },
+      {
+        "race_id": "b8e1ea3b-d518-4071-a73c-e403a652b955",
+        "meeting": "Rosehill",
+        "race": 2,
+        "scheduled_start": "2026-12-05T02:10:00Z"
+      },
+      {
+        "race_id": "5e177365-6587-4485-89c2-ad38331450d0",
+        "meeting": "Doomben",
+        "race": 1,
+        "scheduled_start": "2026-12-05T02:18:00Z"
+      },
+      {
+        "race_id": "77777d83-bea6-4717-9e0a-49a728f4c73f",
+        "meeting": "Ballarat",
+        "race": 3,
+        "scheduled_start": "2026-12-05T02:25:00Z"
+      },
+      {
+        "race_id": "9d3a2419-d394-4d0a-8786-e2861f79d140",
+        "meeting": "Gunnedah",
+        "race": 1,
+        "scheduled_start": "2026-12-05T02:29:00Z"
+      },
+      {
+        "race_id": "083fa1b2-f793-49c9-8234-5767651a27cb",
+        "meeting": "Morphettville",
+        "race": 1,
+        "scheduled_start": "2026-12-05T02:37:00Z"
+      },
+      {
+        "race_id": "a335b318-57b5-4b8d-8911-014420190190",
+        "meeting": "Wangaratta",
+        "race": 2,
+        "scheduled_start": "2026-12-05T02:41:00Z"
+      },
+      {
+        "race_id": "0997f659-606f-4378-a041-c9ce5579e197",
+        "meeting": "Rosehill",
+        "race": 3,
+        "scheduled_start": "2026-12-05T02:45:00Z"
+      },
+      {
+        "race_id": "3cb9b493-aa22-4f36-9651-a8c0f11728c3",
+        "meeting": "Doomben",
+        "race": 2,
+        "scheduled_start": "2026-12-05T02:53:00Z"
+      },
+      {
+        "race_id": "54f77cf3-5d6d-496c-a1db-61e6224c1329",
+        "meeting": "Albury",
+        "race": 1,
+        "scheduled_start": "2026-12-05T02:56:00Z"
+      },
+      {
+        "race_id": "baeeb244-6c53-479c-95c2-8896f25152bd",
+        "meeting": "Ballarat",
+        "race": 4,
+        "scheduled_start": "2026-12-05T03:00:00Z"
+      },
+      {
+        "race_id": "ec0a5146-2e4c-4f65-8f60-411f2e43148a",
+        "meeting": "Alice Springs",
+        "race": 1,
+        "scheduled_start": "2026-12-05T03:02:00Z"
+      },
+      {
+        "race_id": "2c5053df-1433-4e39-9247-c7d2f79d95e4",
+        "meeting": "Newcastle",
+        "race": 1,
+        "scheduled_start": "2026-12-05T03:04:00Z"
+      },
+      {
+        "race_id": "14008ff0-e4b2-483f-8793-5b579b9aedd3",
+        "meeting": "Tab Park Gold Coast",
+        "race": 1,
+        "scheduled_start": "2026-12-05T03:09:00Z"
+      },
+      {
+        "race_id": "edb01fab-be59-43cc-a236-7268d5c8c3f3",
+        "meeting": "Morphettville",
+        "race": 2,
+        "scheduled_start": "2026-12-05T03:12:00Z"
+      },
+      {
+        "race_id": "5f8748cd-b935-4a1f-9338-1533f1894422",
+        "meeting": "Gunnedah",
+        "race": 2,
+        "scheduled_start": "2026-12-05T03:14:00Z"
+      },
+      {
+        "race_id": "3e9e3b46-6d82-46e5-bf15-21e39866dd92",
+        "meeting": "Wangaratta",
+        "race": 3,
+        "scheduled_start": "2026-12-05T03:16:00Z"
+      },
+      {
+        "race_id": "6c591f9f-4592-404b-bb2f-95e1bbf0a346",
+        "meeting": "Rosehill",
+        "race": 4,
+        "scheduled_start": "2026-12-05T03:20:00Z"
+      },
+      {
+        "race_id": "feff4c88-c75a-4cf0-b10e-88acc15a1c34",
+        "meeting": "Doomben",
+        "race": 3,
+        "scheduled_start": "2026-12-05T03:28:00Z"
+      },
+      {
+        "race_id": "bf6b011e-00cb-4766-9d16-3a1609c7ff56",
+        "meeting": "Albury",
+        "race": 2,
+        "scheduled_start": "2026-12-05T03:31:00Z"
+      },
+      {
+        "race_id": "bd1021b8-aa0e-4ae8-a636-29744c5953d0",
+        "meeting": "Ballarat",
+        "race": 5,
+        "scheduled_start": "2026-12-05T03:35:00Z"
+      },
+      {
+        "race_id": "bbfefc7a-8aa2-438a-98b0-ffff451f139f",
+        "meeting": "Alice Springs",
+        "race": 2,
+        "scheduled_start": "2026-12-05T03:37:00Z"
+      },
+      {
+        "race_id": "df8f3c6c-d4a2-4c80-9c24-c5451e901dac",
+        "meeting": "Newcastle",
+        "race": 2,
+        "scheduled_start": "2026-12-05T03:39:00Z"
+      },
+      {
+        "race_id": "497e1440-ba1a-44de-9407-f75b28026c91",
+        "meeting": "Tab Park Gold Coast",
+        "race": 2,
+        "scheduled_start": "2026-12-05T03:44:00Z"
+      },
+      {
+        "race_id": "df2b48c1-9cdf-42bc-90d2-a86f3c9c9f40",
+        "meeting": "Morphettville",
+        "race": 3,
+        "scheduled_start": "2026-12-05T03:47:00Z"
+      },
+      {
+        "race_id": "41badffd-3dc4-48c3-9a9f-3180afe8a95d",
+        "meeting": "Gunnedah",
+        "race": 3,
+        "scheduled_start": "2026-12-05T03:49:00Z"
+      },
+      {
+        "race_id": "46f43ace-15e6-47e5-a2d4-8921b307e64f",
+        "meeting": "Wangaratta",
+        "race": 4,
+        "scheduled_start": "2026-12-05T03:51:00Z"
+      },
+      {
+        "race_id": "d551b325-8ba8-4df7-bbb8-5eb3c11e49a2",
+        "meeting": "Rosehill",
+        "race": 5,
+        "scheduled_start": "2026-12-05T03:55:00Z"
+      },
+      {
+        "race_id": "d1eaba19-94d9-4310-8573-de53167dc930",
+        "meeting": "Ascot",
+        "race": 1,
+        "scheduled_start": "2026-12-05T03:59:00Z"
+      },
+      {
+        "race_id": "89a3d9f3-d9c7-4e14-a126-c7c937ae4f48",
+        "meeting": "Doomben",
+        "race": 4,
+        "scheduled_start": "2026-12-05T04:03:00Z"
+      },
+      {
+        "race_id": "d0d58c06-1cbe-4c66-9284-1cb325ec051e",
+        "meeting": "Albury",
+        "race": 3,
+        "scheduled_start": "2026-12-05T04:06:00Z"
+      },
+      {
+        "race_id": "e2602110-8517-44c3-bc93-ed8cf416b118",
+        "meeting": "Ballarat",
+        "race": 6,
+        "scheduled_start": "2026-12-05T04:10:00Z"
+      },
+      {
+        "race_id": "4faef9b0-ee6c-4980-8da4-989bcf229daf",
+        "meeting": "Alice Springs",
+        "race": 3,
+        "scheduled_start": "2026-12-05T04:12:00Z"
+      },
+      {
+        "race_id": "a81b0c78-707d-427f-93e5-b50b0a48d1cc",
+        "meeting": "Newcastle",
+        "race": 3,
+        "scheduled_start": "2026-12-05T04:14:00Z"
+      },
+      {
+        "race_id": "4d060a4a-8859-418e-8750-98960deb6423",
+        "meeting": "Tab Park Gold Coast",
+        "race": 3,
+        "scheduled_start": "2026-12-05T04:19:00Z"
+      },
+      {
+        "race_id": "e788e9ff-fb32-49bc-adf1-c255c49e666e",
+        "meeting": "Morphettville",
+        "race": 4,
+        "scheduled_start": "2026-12-05T04:22:00Z"
+      },
+      {
+        "race_id": "dae2f956-2808-4fd6-afa3-feb2ac6b216d",
+        "meeting": "Gunnedah",
+        "race": 4,
+        "scheduled_start": "2026-12-05T04:24:00Z"
+      },
+      {
+        "race_id": "a80da43d-9f8e-448b-bc59-be6e3c83cbbb",
+        "meeting": "Wangaratta",
+        "race": 5,
+        "scheduled_start": "2026-12-05T04:26:00Z"
+      },
+      {
+        "race_id": "e2b1381b-ae1e-4e3b-a834-1c89e7331b99",
+        "meeting": "Rosehill",
+        "race": 6,
+        "scheduled_start": "2026-12-05T04:30:00Z"
+      },
+      {
+        "race_id": "f167f9e3-4a8c-4285-b901-b4622513ebeb",
+        "meeting": "Ascot",
+        "race": 2,
+        "scheduled_start": "2026-12-05T04:34:00Z"
+      },
+      {
+        "race_id": "9d2d03f9-cd3e-4604-8a2d-5d3722fd5dc8",
+        "meeting": "Doomben",
+        "race": 5,
+        "scheduled_start": "2026-12-05T04:38:00Z"
+      },
+      {
+        "race_id": "0dfd7756-9eaf-40d7-aa7a-91124306cb34",
+        "meeting": "Albury",
+        "race": 4,
+        "scheduled_start": "2026-12-05T04:41:00Z"
+      },
+      {
+        "race_id": "8cb8495a-42ef-4704-86a3-3f6210bc9dea",
+        "meeting": "Ballarat",
+        "race": 7,
+        "scheduled_start": "2026-12-05T04:45:00Z"
+      },
+      {
+        "race_id": "dd6edfac-1cb4-4311-aecd-f6c201139313",
+        "meeting": "Alice Springs",
+        "race": 4,
+        "scheduled_start": "2026-12-05T04:47:00Z"
+      },
+      {
+        "race_id": "8f2ae13f-61da-45e5-9db1-76f513001a81",
+        "meeting": "Newcastle",
+        "race": 4,
+        "scheduled_start": "2026-12-05T04:49:00Z"
+      },
+      {
+        "race_id": "acace54d-669a-4bbe-b212-f76dbff1d557",
+        "meeting": "Geraldton",
+        "race": 1,
+        "scheduled_start": "2026-12-05T04:52:00Z"
+      },
+      {
+        "race_id": "8f9373c7-8c0c-4076-8d83-eab8d143aea8",
+        "meeting": "Tab Park Gold Coast",
+        "race": 4,
+        "scheduled_start": "2026-12-05T04:54:00Z"
+      },
+      {
+        "race_id": "3a32a147-2fc6-4a61-a10b-92470f41aaac",
+        "meeting": "Morphettville",
+        "race": 5,
+        "scheduled_start": "2026-12-05T04:57:00Z"
+      },
+      {
+        "race_id": "1cfc531a-1986-46c5-bee9-88890b64c579",
+        "meeting": "Gunnedah",
+        "race": 5,
+        "scheduled_start": "2026-12-05T04:59:00Z"
+      },
+      {
+        "race_id": "939025ab-bf9c-4bfd-b19d-ed603777789e",
+        "meeting": "Wangaratta",
+        "race": 6,
+        "scheduled_start": "2026-12-05T05:01:00Z"
+      },
+      {
+        "race_id": "f1a5a34d-e5ae-4911-8860-f9e6eb528a66",
+        "meeting": "Rosehill",
+        "race": 7,
+        "scheduled_start": "2026-12-05T05:05:00Z"
+      },
+      {
+        "race_id": "337b53eb-5f4b-4725-ab72-919efa582303",
+        "meeting": "Ascot",
+        "race": 3,
+        "scheduled_start": "2026-12-05T05:11:00Z"
+      },
+      {
+        "race_id": "627177c5-db13-46ba-b5cb-64e9abf1003f",
+        "meeting": "Doomben",
+        "race": 6,
+        "scheduled_start": "2026-12-05T05:17:00Z"
+      },
+      {
+        "race_id": "853dd98f-013f-4da0-85e1-049b4d1a33ad",
+        "meeting": "Albury",
+        "race": 5,
+        "scheduled_start": "2026-12-05T05:20:00Z"
+      },
+      {
+        "race_id": "f8fd789e-e665-44ec-b786-8ce23829ffd3",
+        "meeting": "Alice Springs",
+        "race": 5,
+        "scheduled_start": "2026-12-05T05:22:00Z"
+      },
+      {
+        "race_id": "9070d095-1d8f-495c-93db-401a04aa0285",
+        "meeting": "Ballarat",
+        "race": 8,
+        "scheduled_start": "2026-12-05T05:25:00Z"
+      },
+      {
+        "race_id": "8140c1a0-072e-435a-bd22-cac7ce3cfd18",
+        "meeting": "Newcastle",
+        "race": 5,
+        "scheduled_start": "2026-12-05T05:29:00Z"
+      },
+      {
+        "race_id": "67c2fd1e-280f-491f-a4a5-76ad000a141d",
+        "meeting": "Geraldton",
+        "race": 2,
+        "scheduled_start": "2026-12-05T05:32:00Z"
+      },
+      {
+        "race_id": "8bff76fa-9134-4dea-948a-0f5f53f7f7d7",
+        "meeting": "Tab Park Gold Coast",
+        "race": 5,
+        "scheduled_start": "2026-12-05T05:34:00Z"
+      },
+      {
+        "race_id": "e0b41988-d236-4dc9-9401-c596c5685128",
+        "meeting": "Morphettville",
+        "race": 6,
+        "scheduled_start": "2026-12-05T05:37:00Z"
+      },
+      {
+        "race_id": "90e467b2-cd92-4a7d-9fcc-2720370eeea8",
+        "meeting": "Gunnedah",
+        "race": 6,
+        "scheduled_start": "2026-12-05T05:39:00Z"
+      },
+      {
+        "race_id": "33a9b8fe-ad19-4936-8df7-aaa34ea218ed",
+        "meeting": "Wangaratta",
+        "race": 7,
+        "scheduled_start": "2026-12-05T05:41:00Z"
+      },
+      {
+        "race_id": "f14974fb-5bb6-414c-9d44-9ef44bb76dcc",
+        "meeting": "Rosehill",
+        "race": 8,
+        "scheduled_start": "2026-12-05T05:45:00Z"
+      },
+      {
+        "race_id": "1dbfdcb1-0d1a-457f-9318-7e9e060a9e7d",
+        "meeting": "Ascot",
+        "race": 4,
+        "scheduled_start": "2026-12-05T05:49:00Z"
+      },
+      {
+        "race_id": "5c1794a1-fae5-4915-9f21-0f9d1a284a8c",
+        "meeting": "Albury",
+        "race": 6,
+        "scheduled_start": "2026-12-05T05:53:00Z"
+      },
+      {
+        "race_id": "719d97d7-a6b6-4102-8a9a-9efdf4439433",
+        "meeting": "Alice Springs",
+        "race": 6,
+        "scheduled_start": "2026-12-05T05:56:00Z"
+      },
+      {
+        "race_id": "a03ba686-1474-489f-949a-f0da8686a3d7",
+        "meeting": "Doomben",
+        "race": 7,
+        "scheduled_start": "2026-12-05T05:58:00Z"
+      },
+      {
+        "race_id": "5c1417a3-5e0c-450a-b382-53d61918567a",
+        "meeting": "Ballarat",
+        "race": 9,
+        "scheduled_start": "2026-12-05T06:05:00Z"
+      },
+      {
+        "race_id": "2dd34434-ca50-4c47-9ea1-ad83deca02f9",
+        "meeting": "Geraldton",
+        "race": 3,
+        "scheduled_start": "2026-12-05T06:07:00Z"
+      },
+      {
+        "race_id": "43e751de-9b72-4f0d-89c1-3e9ea76fe75e",
+        "meeting": "Newcastle",
+        "race": 6,
+        "scheduled_start": "2026-12-05T06:09:00Z"
+      },
+      {
+        "race_id": "14aa422b-3046-4473-aa4f-5e38bdd009f1",
+        "meeting": "Tab Park Gold Coast",
+        "race": 6,
+        "scheduled_start": "2026-12-05T06:13:00Z"
+      },
+      {
+        "race_id": "9716a02f-62b5-4bb7-b7d3-5882362a4c01",
+        "meeting": "Gunnedah",
+        "race": 7,
+        "scheduled_start": "2026-12-05T06:14:00Z"
+      },
+      {
+        "race_id": "8a8be855-00bd-41ad-9931-6629765e92d2",
+        "meeting": "Morphettville",
+        "race": 7,
+        "scheduled_start": "2026-12-05T06:16:00Z"
+      },
+      {
+        "race_id": "d665375f-7acf-40f1-9627-624b7042b800",
+        "meeting": "Rosehill",
+        "race": 9,
+        "scheduled_start": "2026-12-05T06:20:00Z"
+      },
+      {
+        "race_id": "bc0f3a37-1315-4ea9-8e8d-be7fc7135391",
+        "meeting": "Wangaratta",
+        "race": 8,
+        "scheduled_start": "2026-12-05T06:24:00Z"
+      },
+      {
+        "race_id": "8dfcdd4f-47f0-4b37-90f9-55e1b1486b18",
+        "meeting": "Ascot",
+        "race": 5,
+        "scheduled_start": "2026-12-05T06:28:00Z"
+      },
+      {
+        "race_id": "eeefd309-5dc6-416b-b2f1-8b5cf02bc07e",
+        "meeting": "Alice Springs",
+        "race": 7,
+        "scheduled_start": "2026-12-05T06:30:00Z"
+      },
+      {
+        "race_id": "d342c549-9647-4187-9cc5-948687d34b98",
+        "meeting": "Doomben",
+        "race": 8,
+        "scheduled_start": "2026-12-05T06:32:00Z"
+      },
+      {
+        "race_id": "94cd5fdc-9515-4472-9b6f-27ec980872bf",
+        "meeting": "Albury",
+        "race": 7,
+        "scheduled_start": "2026-12-05T06:35:00Z"
+      },
+      {
+        "race_id": "9ec990b8-dd39-4a06-a059-f90331d674b6",
+        "meeting": "Ballarat",
+        "race": 10,
+        "scheduled_start": "2026-12-05T06:40:00Z"
+      },
+      {
+        "race_id": "62102132-ae69-45b2-a004-2ae711f9fb64",
+        "meeting": "Toowoomba",
+        "race": 1,
+        "scheduled_start": "2026-12-05T06:45:00Z"
+      },
+      {
+        "race_id": "82f85af1-5334-400d-8354-c04bd23e77c1",
+        "meeting": "Geraldton",
+        "race": 4,
+        "scheduled_start": "2026-12-05T06:47:00Z"
+      },
+      {
+        "race_id": "250b5feb-fd18-4b91-be7d-b36e771178ee",
+        "meeting": "Tab Park Gold Coast",
+        "race": 7,
+        "scheduled_start": "2026-12-05T06:50:00Z"
+      },
+      {
+        "race_id": "553762c5-6cc4-4f47-b7f3-fe9ce4b5156e",
+        "meeting": "Rosehill",
+        "race": 10,
+        "scheduled_start": "2026-12-05T06:55:00Z"
+      },
+      {
+        "race_id": "f968138e-472c-42f3-907b-a35a8f99b668",
+        "meeting": "Morphettville",
+        "race": 8,
+        "scheduled_start": "2026-12-05T07:00:00Z"
+      },
+      {
+        "race_id": "5b740444-34c8-4c98-8dc7-5b80488c0916",
+        "meeting": "Alice Springs",
+        "race": 8,
+        "scheduled_start": "2026-12-05T07:02:00Z"
+      },
+      {
+        "race_id": "62a99e81-66db-4d62-bf15-0c29311f49c1",
+        "meeting": "Ascot",
+        "race": 6,
+        "scheduled_start": "2026-12-05T07:05:00Z"
+      },
+      {
+        "race_id": "4f594a65-96ce-40bd-8c9f-76801024cde3",
+        "meeting": "Doomben",
+        "race": 9,
+        "scheduled_start": "2026-12-05T07:10:00Z"
+      },
+      {
+        "race_id": "7c695575-3b92-4ae5-978c-d0d532ebf042",
+        "meeting": "Toowoomba",
+        "race": 2,
+        "scheduled_start": "2026-12-05T07:20:00Z"
+      },
+      {
+        "race_id": "a01456b0-28c8-40f1-b1db-cc9abbb10da3",
+        "meeting": "Geraldton",
+        "race": 5,
+        "scheduled_start": "2026-12-05T07:24:00Z"
+      },
+      {
+        "race_id": "12690982-5464-435b-8e35-9baf54448642",
+        "meeting": "Tab Park Gold Coast",
+        "race": 8,
+        "scheduled_start": "2026-12-05T07:28:00Z"
+      },
+      {
+        "race_id": "f29fb53d-67e9-4415-8114-1bdcbc6cd040",
+        "meeting": "Ascot",
+        "race": 7,
+        "scheduled_start": "2026-12-05T07:40:00Z"
+      },
+      {
+        "race_id": "9cd841f0-d6a0-461d-9040-1195bf65901d",
+        "meeting": "Doomben",
+        "race": 10,
+        "scheduled_start": "2026-12-05T07:50:00Z"
+      },
+      {
+        "race_id": "b85abea3-26a2-42d0-9eed-ecac928fabd9",
+        "meeting": "Toowoomba",
+        "race": 3,
+        "scheduled_start": "2026-12-05T08:00:00Z"
+      },
+      {
+        "race_id": "b2199efa-9b52-40af-9978-a4ad77ab51f4",
+        "meeting": "Geraldton",
+        "race": 6,
+        "scheduled_start": "2026-12-05T08:06:00Z"
+      },
+      {
+        "race_id": "51b8c362-2da9-44d4-bc18-b8e6252de85d",
+        "meeting": "Ascot",
+        "race": 8,
+        "scheduled_start": "2026-12-05T08:20:00Z"
+      },
+      {
+        "race_id": "c62ef309-50cb-4c45-bf06-2008833260b0",
+        "meeting": "Geraldton",
+        "race": 7,
+        "scheduled_start": "2026-12-05T08:36:00Z"
+      },
+      {
+        "race_id": "b9b90e25-6b7c-4fe0-b127-cf1b2a52711c",
+        "meeting": "Toowoomba",
+        "race": 4,
+        "scheduled_start": "2026-12-05T08:40:00Z"
+      },
+      {
+        "race_id": "546c435a-9b58-41d5-ac9c-02b082e97d11",
+        "meeting": "Ascot",
+        "race": 9,
+        "scheduled_start": "2026-12-05T09:02:00Z"
+      },
+      {
+        "race_id": "39c0107f-a0a5-4f03-80e3-096de4d58854",
+        "meeting": "Geraldton",
+        "race": 8,
+        "scheduled_start": "2026-12-05T09:13:00Z"
+      },
+      {
+        "race_id": "3a4b5ced-94cd-4ef0-ac9c-f915c215e3c5",
+        "meeting": "Toowoomba",
+        "race": 5,
+        "scheduled_start": "2026-12-05T09:23:00Z"
+      },
+      {
+        "race_id": "5e8b14a4-59f3-4fdd-921e-5928933ab8c8",
+        "meeting": "Ascot",
+        "race": 10,
+        "scheduled_start": "2026-12-05T09:42:00Z"
+      },
+      {
+        "race_id": "a649af4c-dc9b-41a6-ae92-c4bf346e35d3",
+        "meeting": "Toowoomba",
+        "race": 6,
+        "scheduled_start": "2026-12-05T10:03:00Z"
+      },
+      {
+        "race_id": "dc751912-370e-475d-b33f-b0d8e306b4db",
+        "meeting": "Toowoomba",
+        "race": 7,
+        "scheduled_start": "2026-12-05T10:36:00Z"
+      },
+      {
+        "race_id": "a7dbb8b1-ca88-4ee5-8a21-4341d6175073",
+        "meeting": "Toowoomba",
+        "race": 8,
+        "scheduled_start": "2026-12-05T11:07:00Z"
+      }
+    ],
+    "dated_meeting_count": 19,
+    "dated_race_count": 141,
+    "dated_priced_count": 48,
+    "dated_acceptances_error": null,
+    "sponsored_meeting_aliases": [
+      {
+        "sponsored": "Beaumont Newcastle",
+        "canonical": "newcastle",
+        "race": "1",
+        "verified": true,
+        "declared_runners": 8,
+        "matching_runners": 8
+      },
+      {
+        "sponsored": "Beaumont Newcastle",
+        "canonical": "newcastle",
+        "race": "2",
+        "verified": true,
+        "declared_runners": 12,
+        "matching_runners": 10
+      },
+      {
+        "sponsored": "Beaumont Newcastle",
+        "canonical": "newcastle",
+        "race": "3",
+        "verified": true,
+        "declared_runners": 10,
+        "matching_runners": 7
+      },
+      {
+        "sponsored": "Beaumont Newcastle",
+        "canonical": "newcastle",
+        "race": "4",
+        "verified": true,
+        "declared_runners": 11,
+        "matching_runners": 7
+      },
+      {
+        "sponsored": "Beaumont Newcastle",
+        "canonical": "newcastle",
+        "race": "5",
+        "verified": true,
+        "declared_runners": 8,
+        "matching_runners": 6
+      },
+      {
+        "sponsored": "Beaumont Newcastle",
+        "canonical": "newcastle",
+        "race": "6",
+        "verified": true,
+        "declared_runners": 10,
+        "matching_runners": 8
+      }
+    ],
+    "account_usage": {
+      "plan": "hobby",
+      "credits_used": 1305,
+      "credits_limit": 7500,
+      "credits_remaining": 6195,
+      "period_start": "2026-12-01T00:00:15.832435",
+      "next_reset_at": "2027-01-01T00:00:00",
+      "reset_at": "2026-12-01T00:00:15.832435"
+    },
+    "tab_clock_counts": {
+      "live/cached/fresh": 48,
+      "card/cached/expired": 58
+    },
+    "duplicate_board_races": 0,
+    "discovery_error": null,
+    "omissions": [
+      {
+        "race_id": "3a32a147-2fc6-4a61-a10b-92470f41aaac",
+        "meeting": "Morphettville",
+        "race": 5,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "1cfc531a-1986-46c5-bee9-88890b64c579",
+        "meeting": "Gunnedah",
+        "race": 5,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "939025ab-bf9c-4bfd-b19d-ed603777789e",
+        "meeting": "Wangaratta",
+        "race": 6,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "f1a5a34d-e5ae-4911-8860-f9e6eb528a66",
+        "meeting": "Rosehill",
+        "race": 7,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "337b53eb-5f4b-4725-ab72-919efa582303",
+        "meeting": "Ascot",
+        "race": 3,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "627177c5-db13-46ba-b5cb-64e9abf1003f",
+        "meeting": "Doomben",
+        "race": 6,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "853dd98f-013f-4da0-85e1-049b4d1a33ad",
+        "meeting": "Albury",
+        "race": 5,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "f8fd789e-e665-44ec-b786-8ce23829ffd3",
+        "meeting": "Alice Springs",
+        "race": 5,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "9070d095-1d8f-495c-93db-401a04aa0285",
+        "meeting": "Ballarat",
+        "race": 8,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "8140c1a0-072e-435a-bd22-cac7ce3cfd18",
+        "meeting": "Newcastle",
+        "race": 5,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "67c2fd1e-280f-491f-a4a5-76ad000a141d",
+        "meeting": "Geraldton",
+        "race": 2,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "8bff76fa-9134-4dea-948a-0f5f53f7f7d7",
+        "meeting": "Tab Park Gold Coast",
+        "race": 5,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "e0b41988-d236-4dc9-9401-c596c5685128",
+        "meeting": "Morphettville",
+        "race": 6,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "90e467b2-cd92-4a7d-9fcc-2720370eeea8",
+        "meeting": "Gunnedah",
+        "race": 6,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "33a9b8fe-ad19-4936-8df7-aaa34ea218ed",
+        "meeting": "Wangaratta",
+        "race": 7,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "f14974fb-5bb6-414c-9d44-9ef44bb76dcc",
+        "meeting": "Rosehill",
+        "race": 8,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "1dbfdcb1-0d1a-457f-9318-7e9e060a9e7d",
+        "meeting": "Ascot",
+        "race": 4,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "5c1794a1-fae5-4915-9f21-0f9d1a284a8c",
+        "meeting": "Albury",
+        "race": 6,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "719d97d7-a6b6-4102-8a9a-9efdf4439433",
+        "meeting": "Alice Springs",
+        "race": 6,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "a03ba686-1474-489f-949a-f0da8686a3d7",
+        "meeting": "Doomben",
+        "race": 7,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "5c1417a3-5e0c-450a-b382-53d61918567a",
+        "meeting": "Ballarat",
+        "race": 9,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "2dd34434-ca50-4c47-9ea1-ad83deca02f9",
+        "meeting": "Geraldton",
+        "race": 3,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "43e751de-9b72-4f0d-89c1-3e9ea76fe75e",
+        "meeting": "Newcastle",
+        "race": 6,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "14aa422b-3046-4473-aa4f-5e38bdd009f1",
+        "meeting": "Tab Park Gold Coast",
+        "race": 6,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "9716a02f-62b5-4bb7-b7d3-5882362a4c01",
+        "meeting": "Gunnedah",
+        "race": 7,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "8a8be855-00bd-41ad-9931-6629765e92d2",
+        "meeting": "Morphettville",
+        "race": 7,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "d665375f-7acf-40f1-9627-624b7042b800",
+        "meeting": "Rosehill",
+        "race": 9,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "bc0f3a37-1315-4ea9-8e8d-be7fc7135391",
+        "meeting": "Wangaratta",
+        "race": 8,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "8dfcdd4f-47f0-4b37-90f9-55e1b1486b18",
+        "meeting": "Ascot",
+        "race": 5,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "eeefd309-5dc6-416b-b2f1-8b5cf02bc07e",
+        "meeting": "Alice Springs",
+        "race": 7,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "d342c549-9647-4187-9cc5-948687d34b98",
+        "meeting": "Doomben",
+        "race": 8,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "94cd5fdc-9515-4472-9b6f-27ec980872bf",
+        "meeting": "Albury",
+        "race": 7,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "9ec990b8-dd39-4a06-a059-f90331d674b6",
+        "meeting": "Ballarat",
+        "race": 10,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "62102132-ae69-45b2-a004-2ae711f9fb64",
+        "meeting": "Toowoomba",
+        "race": 1,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "82f85af1-5334-400d-8354-c04bd23e77c1",
+        "meeting": "Geraldton",
+        "race": 4,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "250b5feb-fd18-4b91-be7d-b36e771178ee",
+        "meeting": "Tab Park Gold Coast",
+        "race": 7,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "553762c5-6cc4-4f47-b7f3-fe9ce4b5156e",
+        "meeting": "Rosehill",
+        "race": 10,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "f968138e-472c-42f3-907b-a35a8f99b668",
+        "meeting": "Morphettville",
+        "race": 8,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "5b740444-34c8-4c98-8dc7-5b80488c0916",
+        "meeting": "Alice Springs",
+        "race": 8,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "62a99e81-66db-4d62-bf15-0c29311f49c1",
+        "meeting": "Ascot",
+        "race": 6,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "4f594a65-96ce-40bd-8c9f-76801024cde3",
+        "meeting": "Doomben",
+        "race": 9,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "7c695575-3b92-4ae5-978c-d0d532ebf042",
+        "meeting": "Toowoomba",
+        "race": 2,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "a01456b0-28c8-40f1-b1db-cc9abbb10da3",
+        "meeting": "Geraldton",
+        "race": 5,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "12690982-5464-435b-8e35-9baf54448642",
+        "meeting": "Tab Park Gold Coast",
+        "race": 8,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "f29fb53d-67e9-4415-8114-1bdcbc6cd040",
+        "meeting": "Ascot",
+        "race": 7,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "9cd841f0-d6a0-461d-9040-1195bf65901d",
+        "meeting": "Doomben",
+        "race": 10,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "b85abea3-26a2-42d0-9eed-ecac928fabd9",
+        "meeting": "Toowoomba",
+        "race": 3,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "b2199efa-9b52-40af-9978-a4ad77ab51f4",
+        "meeting": "Geraldton",
+        "race": 6,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "51b8c362-2da9-44d4-bc18-b8e6252de85d",
+        "meeting": "Ascot",
+        "race": 8,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "c62ef309-50cb-4c45-bf06-2008833260b0",
+        "meeting": "Geraldton",
+        "race": 7,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "b9b90e25-6b7c-4fe0-b127-cf1b2a52711c",
+        "meeting": "Toowoomba",
+        "race": 4,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "546c435a-9b58-41d5-ac9c-02b082e97d11",
+        "meeting": "Ascot",
+        "race": 9,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "39c0107f-a0a5-4f03-80e3-096de4d58854",
+        "meeting": "Geraldton",
+        "race": 8,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "3a4b5ced-94cd-4ef0-ac9c-f915c215e3c5",
+        "meeting": "Toowoomba",
+        "race": 5,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "5e8b14a4-59f3-4fdd-921e-5928933ab8c8",
+        "meeting": "Ascot",
+        "race": 10,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "a649af4c-dc9b-41a6-ae92-c4bf346e35d3",
+        "meeting": "Toowoomba",
+        "race": 6,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "dc751912-370e-475d-b33f-b0d8e306b4db",
+        "meeting": "Toowoomba",
+        "race": 7,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "a7dbb8b1-ca88-4ee5-8a21-4341d6175073",
+        "meeting": "Toowoomba",
+        "race": 8,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "43d5a735-d60a-4e56-b199-bd5896740081",
+        "meeting": "Hawkesbury",
+        "race": 1,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "85f9d4ef-eb07-421b-ab42-59cd7cc2aa27",
+        "meeting": "Hawkesbury",
+        "race": 2,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "ae9f8b7b-29f5-4bf0-99a9-a55f2f8b7eb8",
+        "meeting": "Hawkesbury",
+        "race": 3,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "85f65827-8327-487f-a28c-2b1969c22e6a",
+        "meeting": "Hawkesbury",
+        "race": 4,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "53220085-e839-4b76-910c-d2ee966f250c",
+        "meeting": "Ballarat",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Balnarring,Picnic",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Balnarring,Picnic",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Balnarring,Picnic",
+        "race": 3,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Balnarring,Picnic",
+        "race": 4,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Balnarring,Picnic",
+        "race": 5,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Balnarring,Picnic",
+        "race": 6,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Cooma",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Cooma",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Cooma",
+        "race": 3,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Cooma",
+        "race": 4,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Cooma",
+        "race": 5,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Cooma",
+        "race": 6,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Cooma",
+        "race": 7,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Cowra",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Cowra",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Cowra",
+        "race": 3,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Cowra",
+        "race": 4,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Cowra",
+        "race": 5,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Innisfail",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Innisfail",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Innisfail",
+        "race": 3,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Innisfail",
+        "race": 4,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Innisfail",
+        "race": 5,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Roma",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Roma",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Roma",
+        "race": 3,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Roma",
+        "race": 4,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Roma",
+        "race": 5,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "3d214027-e1c5-44a7-a906-31a8c8ed2728",
+        "meeting": "Rosehill",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Sportsbet Bundaberg",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Sportsbet Bundaberg",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Sportsbet Bundaberg",
+        "race": 3,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Sportsbet Bundaberg",
+        "race": 4,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Sportsbet Bundaberg",
+        "race": 5,
+        "reason": "Dated acceptance absent from priced rolling board"
+      }
+    ],
+    "complete_national_coverage_verified": false,
+    "usage_summary": {
+      "attempts": 4,
+      "measured_credits": 7,
+      "unknown_cost_attempts": 0,
+      "total_credits": 7,
+      "remaining_balance_is_not_monty_usage": true
+    }
+  },
+  "captured_at": "2026-12-05T01:55:15.458750+00:00",
+  "valid_until": "2026-12-05T02:00:15.458750+00:00",
+  "provider_snapshot_sha256": "875ec9862bcf505d3b57fb4f48ad02ac04bb3c990844219f4be26554013b5b48",
+  "qualifying_forecasts": 0,
+  "coverage_register": {
+    "identified": 143,
+    "unique_races": 143,
+    "assessed": 85,
+    "assessed_v7": 71,
+    "sponsored_duplicates_removed": 6,
+    "outstanding": 25,
+    "stale_prices": 21,
+    "identity_conflicts": 0,
+    "not_on_price_board": 0,
+    "not_covered_by_provider": 33,
+    "closed_unassessed": 0,
+    "other": 4,
+    "attempts": 6,
+    "measured_credits": 119
+  },
+  "credit_ledger": {
+    "today": 89,
+    "today_by_category": {
+      "routine": 7,
+      "recovery": 14,
+      "single_race": 5,
+      "historical_form": 63,
+      "research": 0,
+      "failed": 0,
+      "unmeasured": 0
+    },
+    "last_7_days": 89,
+    "month_to_date": 89,
+    "projected_month": 2403,
+    "allowance": 7500,
+    "allowance_verified": true,
+    "balance": 6195,
+    "balance_reset": "2027-01-01T00:00:00",
+    "soft_limit_today": 300,
+    "warnings": []
+  },
+  "races": [],
+  "evidence": {
+    "schema": "monty.evidence-index.v1",
+    "source": "PuntersEdge",
+    "status": "SEALED",
+    "complete": true,
+    "raw_http_pages": 3,
+    "errors": [],
+    "encrypted_checkpoints": 37,
+    "checkpoint_errors": [],
+    "cipher_sha256": "d944541b5dd6b0c6bbda7a82c802c3b2ab34522c2d1511eabf6ea16d9fa2d9fe",
+    "manifest_sha256": "28bf505c943ce5c8ac435b84becced66707d3d9476509f1e1c46889002ac00ab",
+    "prediction_sha256": "eecf8fcbd0d1eecbdd45cadc577f2a15634f6b2baea5ccdc96a1c05ddc331dbd",
+    "policy_sha256": "cb7f6290ac49df5f2a8df01ad7bb6a9859f316f9350a69917a9efba001b58f4b",
+    "recipient_certificate_sha256": "d257c615b3d7195cbea4f99c167bc0664f29da4b65c4acf9d7ce13696b15b5b4",
+    "source_code_commit": "0277b4c04c3ae817649dc529372efb6c139bd0a5",
+    "source_checkout_clean": true,
+    "expires_at": "2026-12-12T01:55:05.906327+00:00",
+    "retention_days": 7,
+    "private_files": 638,
+    "model_diagnostics": [
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "10ebbad2b63c119e3c1354746eee14840e06fe8a7d5dee23242b45866abb9b2e",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 1.6653345369377348e-16,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 8,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "abcca383eb443896d1ddfec500c175b4e46fcd315b7db38ccac331a3a74acf1d",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "5ce9f1fa5f441f8b2a3c83d2347b1f627384c5165e999b27879fde8af1dc8670",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 7.632783294297951e-17,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 8,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "14b0617696295c7fe93072fa15ee26bf25702961416bcb9c985693ce825f9260",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "ff62eec6dc639156539e0c39909dd626069481ba36aa6da76aab7c35e8514c58",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 9.8879238130678e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 11,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "8eaf712947fca9224d0c537583316a9017792615b4addd6f9150c1f944090e8b",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "35d217a3378a718ee6d35dcdf1c623ab601351be4e5ec6d3e403ebac7080299b",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 1.0408340855860843e-16,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 11,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "526416c9b91fe3be698680fe550d47ce786da2a5fde3f12c657df23c9fb96873",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "16acd2e487b1144e9532c87338fed277f4c930829aea62c34ac80ea920d98d80",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 5.551115123125783e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 4,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "38864ed5211b904eb42a9de7a0031859fe0edd39861224b2833c247deb11cf7b",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "54325d27e590d4e7db8fadb1fa8895842bdd2f087f7590286982dbee75bfd3a4",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 5.551115123125783e-17,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 4,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "9de39942b53c7f62680b678c4b42b4bf8a6fe39d3e2fe121cf1586a8118ee7bd",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "407f2945d9db627fc5e9e898e19d70f3ab7c9749bdddf9ab1be767b253b97903",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 8.326672684688674e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 8,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "20cdcf066d4d9a69d9e21b524eb93d4890d37bb8602254aea1011326395ad71d",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "bcc72f9b32892068014567fc47114a82ef8deb3fece6f909ef47c8050e41b208",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 6.938893903907228e-17,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 8,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "03ce363e409b75d1afdf2418bfd22e26e27025d54eef1d7cd631ca311846412d",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "d159fc2104f96b0a7468fe3c0ab20238cff3786f7108b7319fae47c6b58f1267",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 5.551115123125783e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 8,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "4e0a58ebdaaba71a3b738f7a85f42989d14f3a2fb1b926114163a47b07432687",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "b1347007242659bac3f365f21b6c463702ff419f78f8bc33db43f60323c7af48",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 8.326672684688674e-17,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 8,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "43071516d3be8db6d2265f0f178faa68a54fcb205c24a2b3eec39656b782a8b3",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "8f8ebd96268e5e446673c6a13e480fb2d621dbf21389a1b7444b6bd827b99162",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 6.938893903907228e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 12,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "be984b40bcae829e679542c17368d20b2be83684ee6031bd43872373cc1d9cd5",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "4703defdfce0eb20ffa9f2f713e85c577272228cd0b54a6cb8a45aba6ea96507",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 1.0061396160665481e-16,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 12,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "cf2201468560a91b5ecff31d2c550e1cede04aaf546fd99d384ad7258f041e9a",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "8b31739d241cf4c3427b682c68453e3d5a37de95ec1d1801eea6d07e2df89a27",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 8.673617379884035e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 13,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "af6c084306e0a5bd991b90906f2ebc514531e549f4b5b8a53af9b441667adf8a",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "0d92fe1508270069b684b4cc7303e9f2ae695f304f7214a87a2f4185a2db7922",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 1.1102230246251565e-16,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 13,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "ed3f10d131e9082e15dc028005b82450bdfc8b989ddccb1712efc5e5723bde62",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "f6ed673dbe1af7a8ec71d5438a592c3bfae030bbce11019acbc15ad60bc603e6",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 9.020562075079397e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 15,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "1118039012e91747301c32e4ebe142805e4988eb4bb33a4dce4b148c16ac14b1",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "12fa5f0102e1a75beb1b27f15984a2ed674d41a062e2b49197417b570eed5c1a",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 9.194034422677078e-17,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 15,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "9b76e9e14193a2a10cb3c60fa0df4691db97179558d269b5237ab27744be7fe5",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "046f426aa633da17dcf12181c66614ac7ee7b19175e04b396b36fa0d5bc6ea60",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 6.938893903907228e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 8,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "e194df1d966d2b664fa439f20549bcb7f47e2fdd4684d067bbd5c7356d5c0927",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "0ef51a0230fb80f005a109f4fbbbd13cc548e271ddf616e7a02d8af06ceaabb9",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 9.71445146547012e-17,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 8,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "ed15ca6f400808d6cb7d55b8a177dfe215e106ea584d67c9bd0c8e4004f60e2b",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "39651107ac6d3c7b845b7b12feb5053605298244234d2e5150c8ca9348ae0227",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 9.020562075079397e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 15,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "37a4bdb4c99f480874a62860ebed43a4125c334678a5ba1695633ec40415a4a6",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "83c96ff36c5dbf938727dca2e0dc70b36d7d02dd8690bf8200ecd752fe33cd47",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 8.673617379884035e-17,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 15,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "4c3ca79da03a89e4146d02b34408f84dadd6d2109a2de586b860c5011b73d998",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "4c9e289d5635bd6da7ff2059d02ca5d490b4c3d9927c456a80bf036254fb1644",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 5.551115123125783e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 9,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "5cf669c1214fccb128742de3e6666902ec9269e7c14f992bf159cd8d253ed8db",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "4a2c13cbe6ad79a6ed8573953120dda8b2975a6c339dadc902d9de2e8a380657",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 9.020562075079397e-17,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 9,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "fb096459d03e3707c60fc24ca4ecd115e7bc5be7d40cb6cb54c0ee95b86d705b",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "44c5faa11833f747d6aa6bf5f64a4032f44798d1428d9ac310c87abb4316da8a",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 7.979727989493313e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 8,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "9fae20ec9b0c04dd45744cc65fd07bfb9f9be7993b1568dae386609fdff8671c",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "995b104d47ad7bd18ae08ac80559479e91c3482a3a8418dbf07ad8f2a57b507a",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 9.020562075079397e-17,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 8,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "bff4e6b878306eb077fa14760d06cb0a904a09f6cb78518cb0ff19aeaa79e510",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "912e4657966f5d8f228959c2ee61903e937e42b048be0fe51ca4ccd903edebef",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 9.020562075079397e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 13,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "ce1799b17f7ad988fef9cddeb3019e126896da736f6ff717efeb6536541545c1",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "8c6eacb4448f9d7b4f8bf0bb10dfa594a117cb1ffb8ec1cdd341c17d7b1a17cd",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 8.326672684688674e-17,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 13,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "26ef44383aeadb9283685d9c2fd0dcae6fdade477f67c71df2b7f0ffbd24cfb5",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "15c34c9f107d2562ed3ddf616a454f2058a7cf2109a30044b48800a3f4a66625",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 9.71445146547012e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 10,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "2aa5115f5109d5cba69f9e3a1dd9d2a29297837bc0fc136df5b4f8578b3197eb",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "4eca97a595ab3426e1e26589978d793049e60bbd6e99bd28dc4fc660ca2dac69",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 8.326672684688674e-17,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 10,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "561aa56b56ab2f56679811d313e67fafa6a21302caaf1b9cb38eeb36798b2250",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "393aa4715bec39bd118df1d0de226cc131d04cf40942ab6f45fece68afce1832",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 1.1102230246251565e-16,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 8,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "2c8c10b72750bb8abd8a4fa11f2f9d732331fd75e47773108bf8c65191f69530",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "2c41f004ac86b552c542cae150e5d5a66b0c76973adc137f6e7ba4b8bfbbdd9f",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 8.326672684688674e-17,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 8,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "ca59fd4877a88bbb01e2f07470784be7b5762dfdab3285ef040b9ff4b72ca33e",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "2423abc30ebeb714e0ac5e9da66c38c242735cb28c66ff086cd43a675493c898",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 8.326672684688674e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 11,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "95a3e8a632e09718059fb7c1792ecac84f1325fb964b7cee5d393b3e1fdabfe3",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "1f7525f5fb3a13ae1f3d3500d258ac4e76143614a15b44c7ccadb72e25af517c",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 1.3877787807814457e-16,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 11,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "cb1d0fa231a734c9f5702e6799edf5ce2f56cbad0bc7d9ef57585fba3d783e11",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "4c91f0d7c89ba3f555256e3f49837aaa2b71c41eb215f648e1a1889e7ea14f6e",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 6.938893903907228e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 10,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "62ce7f1da1da74ca64270470a13b21f4e7f154a176e71b24a2abb6d03a23b6c8",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "7c4ee814c05573bea70e333f71dae5b59b9638ca4e5754ae8eafa6f4e7a48fed",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 8.326672684688674e-17,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 10,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "123eda0caf29010a6c4295240ee3088ace6804fc64bfb1f37adfb15efdae6a4d",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "ba0d8458c1e3eeb589686cc4c1eee3c94b165f4657b2aa373aa3bcf04e1100a1",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 8.326672684688674e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 10,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "646798066ca38e48feae8ed02fefc208dedd5839ac52106c0454349495e7eb39",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "ea41451d94a172ad4475e3d12573ceabdd0ff1930327d30c33693228464e4f0e",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 6.938893903907228e-17,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 10,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "c616e5082984730bb61dfd7f44153ed7c56cb44a57ce4b3bfc1ed87e864cb2d2",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "5aae3725dbe195c0892b6042bbb4b2f8859da9cd9ae4467b299afc9de3863a5a",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 8.326672684688674e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 7,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "32a8d5abd242ee50db7cf09320f275378bf8f02061bc66bae05c488b5a910008",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "92d6461ecbd818aab8f87209734cee528b484b17d8b4f3fda454758c717245bc",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 8.326672684688674e-17,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 7,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "1c007f751cd0dc9e551f5308f8d461c74be0293d75c6a94e4d3ca311c7fb8587",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "fba8b40f7bfb5c94b79c86b94664e8696dae4f697258af9ce05c266c22febf0a",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 7.632783294297951e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 7,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "67ac4ed10cfae15327aab20cce3ac9ad5dd917652d094a762ef047efb4c09063",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "db294020ce06844faf87ff65faf9f19d7651346237ccbda997a51d724fa03ab6",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 5.551115123125783e-17,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 7,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "349ee5486b45778b9051a473c801be852cc4ec714f4733f5f6aaa38cfa53bb6b",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "df05f5357d93ae37d757032d1461d73bb9c168c0e7a30aaa8e1b2834f158b14a",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 8.326672684688674e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 7,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "ade8c04ca8c3750c2ba3e99f31d741773e3817650c245fc07dc2105a3d18be14",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "db243589f4cd7fc1622db579ac787ce442ce60d05ee6c0e333951a5062e933d1",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 8.326672684688674e-17,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 7,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "a1180715c21da22b3d3dd43e9a442eafd8aad5a29c34533bfde8269e9c213d06",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "e063e76c9519a7397d6b0e6233625a5b3987553ed2288e8612f19d3129f5c988",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 1.1102230246251565e-16,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 8,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "819776147ee8e0201f0b7910e320d82177228bfd6b854ad22b2b1ab063968c62",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "eecce7dc6b1e4e02254e19e9d8f5c871f9104b9d229969074a77440f86858c40",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 1.3877787807814457e-16,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 8,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "3808a9c33564f3264f513c5501e175638351b708ad6f2ef78bc6ee20f7e317b0",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "931a77fb3b30d89ab7d9d8fd724079265be1c2ff4f72031f8754918a9824a4d3",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 9.020562075079397e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 10,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "d5c33eecf3223c8a21354b8869d07d8d3b2516449298c5c40ea1117d619f7efc",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "29647f12d0e180edb68b1926026481b72bba6773376b95591375281874364e74",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 1.249000902703301e-16,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 10,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "8fd2d5965d99ef22f4e6747e1667f7e26c7570014c033191ffd0afd865691f67",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "7c3736e3156fbfdb33d4d8405840e35f1d45eb67b0844ea67c15534531018024",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 1.3877787807814457e-16,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 13,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "08b773ce840326a642d8898ee1b90396e6fb49458c1bcf708879e06e8fe001d2",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "cf0129529f1519635a18208a896b45b232e4e52ededbda7ed5e1519a7f8fb68c",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 1.249000902703301e-16,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 13,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "fb79abc0ec10fe6349abda7028816b70252f82f0fd7b3c58d238b8324ebbd035",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "49fb33545ee856f386992715f62fb50cd7909d7b13de6f730e0d447504c43942",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 9.020562075079397e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 10,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "83d5f3ba47f205d8acca0954587e94ba962664390a410dace1ae735e87bb782e",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "6d5034b5fa10f59101aee1a92a39faf88cff8d558390a406c492181c167d8dde",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 8.326672684688674e-17,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 10,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "852d7c3e9506d4d6ed21261f9c27cf67820496676956f11336588c492c54d6b3",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "33c3ddd25fb841c4bd988448a73736978d0677240eb72639dd0dd4bf3a827582",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 9.020562075079397e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 8,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "fdf547febe47f8e5c499c1e89ca6e43ca37dc381e96b13972610c4f5f30714e6",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "4bd732ddf7cae678ddf5a0a519813218390bbf095319618a8a6f80de2e25dcfc",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 9.71445146547012e-17,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 8,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "80c507a4e22e1c1e4261a742eeedbf5844e77e76167d72478f034e5399626eb2",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "48867ef0293502373bf26ea61c6b03c6ad7c607540633f8e42b8e06db23bbba8",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 6.938893903907228e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 8,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "6fabbd203ea78583799d8263ae70dc52be17d71e7972b94aff65d579cc2e6878",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "732b40d0f09b0b08b3ff335d0d714ca98104eff25b2e0310a7d92a50e53a2060",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 1.249000902703301e-16,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 8,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "0e0b813761751cc4a2b2dd403ca51500a0fb36280a5a92d5078756cdbbc8570d",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "1ed8c460c59b65a024abee853dec4c810dfa38cf5e56d775b9e7751e8f7e991e",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 1.1102230246251565e-16,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 11,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "f9128dbb09d760c88018f47526e12ccdead07293dc16eedea4e452f008e85fd0",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "350794d45c9750fce48f09a2eb30f8f49582b547546a4c22324d6b7b9dd3135c",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 1.249000902703301e-16,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 11,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "d2d51fffac375be9a938932159cd6a98eaddf713db7029391fadf1860e0dcec3",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "4b5ee2c0ce517e44b55c05c864783cdc8e74b228a61f88d34f3eb2c8858453a9",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 1.6653345369377348e-16,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 10,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "93ca9e53f19f385a8ef1b33f0e2a9d8cc8fd9432a521df985c66540bbee359f8",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "65d05dd9af6d0bf5641fab209bebf77fbce5b035e738f3f64b366878398acbd4",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 1.1102230246251565e-16,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 10,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "0bf22d2621ba2e07641e09227b6e9acc68c7ee34add4c1817c5b53743939d34d",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "29d4808840d6d2367754db733ae8cdd51086fe9b9e5d9b9579db7bbf7d4b7a09",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 8.326672684688674e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 13,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "819b1e37c3e1e07f6ec2b473937a8ef0895a8f1aff7b819a6d05eaffde8bce5f",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "ece11d811ac04241def51bdd00817f7b93681182d74a8eb353e94ad10fbf5da1",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 1.1102230246251565e-16,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 13,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "f0c7b42f89a99a6ac363a94caa179b5d2d72ee6e9252ba665916483ae333c3f3",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "5e6a9937a8f10c9a1fdb0e68dfc5933a4b7f9792966311a25e0ea0dca1afe328",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 9.71445146547012e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 12,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "533c6db9025d982b4e2c133068a473d11850103c85fdf5168dd5d99931ca8136",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "dd5929bb4cde843bea31a5aae106ae3ea768e844c03725ed121535f31dd99932",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 9.71445146547012e-17,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 12,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "cbb40b2c8ea1e7dc2e47617615d54153a58213f0fa3b56456fc7f210771f3f96",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "a4356b8b21d14d326702f72d31ef17380d1ee03afdfcae308536d81139f55abb",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 9.540979117872439e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 18,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "f5f4fa89c89ba36a87026ce367b35f53264b0cba5fe774710aeb177f07e48b44",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "b99d2b24a81e566b80bd557bf2aa8b345c7278ff1d86196445171220c8e8ff80",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 1.1102230246251565e-16,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 18,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "eef4e15b835f9a40d25df6cef92e1fd640da0ad2c5c2677f80636043b8c093df",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "737d302f6943fdc337d26a600054782f64030453d223531103f46e4a232bda21",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 9.020562075079397e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 7,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "aa362c61c5ccb64ac34146972163321301e6f1d06e92933aa438ab18a6c5eed4",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "8e6482ca6dc33efda416d32c35f925d39366061e013e6fdf35baa1e16cb3d34a",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 9.020562075079397e-17,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 7,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "685fb88639d4a4c4c85e163ae828a9b5908a16a52d9c4b6ae3dd6c828c5ba86b",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      }
+    ],
+    "original_capture": "RAW_HTTP_PAGES_AND_CANONICAL_SNAPSHOT",
+    "artifact_name": "monty-inference-evidence-47464288836-1",
+    "artifact_file": "evidence.cms"
+  },
+  "private_assessment_count": 33,
+  "delivery_visibility": "PRIVATE_RESULTS_AVAILABLE",
+  "privacy_notice": "Owner-private detailed forecasts available in the authenticated private repository; public price display remains disabled.",
+  "private_delivery": {
+    "race_validity": [
+      {
+        "meeting": "Ballarat",
+        "race": "2",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:48.768769+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:00+00:00"
+      },
+      {
+        "meeting": "Ballarat",
+        "race": "3",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:48.829251+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:48.829251+00:00"
+      },
+      {
+        "meeting": "Ballarat",
+        "race": "4",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:48.896548+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:48.896548+00:00"
+      },
+      {
+        "meeting": "Ballarat",
+        "race": "5",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:48.987064+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:48.987064+00:00"
+      },
+      {
+        "meeting": "Ballarat",
+        "race": "6",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:49.080021+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:49.080021+00:00"
+      },
+      {
+        "meeting": "Ballarat",
+        "race": "7",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:49.153846+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:49.153846+00:00"
+      },
+      {
+        "meeting": "Wangaratta",
+        "race": "4",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:49.035905+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:49.035905+00:00"
+      },
+      {
+        "meeting": "Wangaratta",
+        "race": "5",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:49.123104+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:49.123104+00:00"
+      },
+      {
+        "meeting": "Rosehill",
+        "race": "2",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:48.795460+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:48.795460+00:00"
+      },
+      {
+        "meeting": "Rosehill",
+        "race": "3",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:48.868392+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:48.868392+00:00"
+      },
+      {
+        "meeting": "Rosehill",
+        "race": "4",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:48.952062+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:48.952062+00:00"
+      },
+      {
+        "meeting": "Rosehill",
+        "race": "5",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:49.043488+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:49.043488+00:00"
+      },
+      {
+        "meeting": "Rosehill",
+        "race": "6",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:49.129058+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:49.129058+00:00"
+      },
+      {
+        "meeting": "Doomben",
+        "race": "1",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:48.805424+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:48.805424+00:00"
+      },
+      {
+        "meeting": "Doomben",
+        "race": "2",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:48.875700+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:48.875700+00:00"
+      },
+      {
+        "meeting": "Doomben",
+        "race": "3",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:48.961812+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:48.961812+00:00"
+      },
+      {
+        "meeting": "Doomben",
+        "race": "4",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:49.059355+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:49.059355+00:00"
+      },
+      {
+        "meeting": "Doomben",
+        "race": "5",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:49.141971+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:49.141971+00:00"
+      },
+      {
+        "meeting": "Gunnedah",
+        "race": "3",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:49.029563+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:49.029563+00:00"
+      },
+      {
+        "meeting": "Gunnedah",
+        "race": "4",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:49.115616+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:49.115616+00:00"
+      },
+      {
+        "meeting": "Morphettville",
+        "race": "2",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:48.933094+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:48.933094+00:00"
+      },
+      {
+        "meeting": "Morphettville",
+        "race": "3",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:49.020801+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:49.020801+00:00"
+      },
+      {
+        "meeting": "Morphettville",
+        "race": "4",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:49.109339+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:49.109339+00:00"
+      },
+      {
+        "meeting": "Albury",
+        "race": "3",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:49.073841+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:49.073841+00:00"
+      },
+      {
+        "meeting": "Albury",
+        "race": "4",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:49.148402+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:49.148402+00:00"
+      },
+      {
+        "meeting": "Alice Springs",
+        "race": "1",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:48.903214+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:48.903214+00:00"
+      },
+      {
+        "meeting": "Alice Springs",
+        "race": "2",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:48.993901+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:48.993901+00:00"
+      },
+      {
+        "meeting": "Alice Springs",
+        "race": "3",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:49.085913+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:49.085913+00:00"
+      },
+      {
+        "meeting": "Alice Springs",
+        "race": "4",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:49.159138+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:49.159138+00:00"
+      },
+      {
+        "meeting": "Tab Park Gold Coast",
+        "race": "3",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:49.096947+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:49.096947+00:00"
+      },
+      {
+        "meeting": "Tab Park Gold Coast",
+        "race": "4",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:49.177123+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:49.177123+00:00"
+      },
+      {
+        "meeting": "Ascot",
+        "race": "1",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:49.050596+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:49.050596+00:00"
+      },
+      {
+        "meeting": "Ascot",
+        "race": "2",
+        "country": "AU",
+        "captured_at": "2026-12-05T01:55:15.458750+00:00",
+        "price_observed_at": "2026-12-05T01:54:49.134601+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-05T01:59:49.134601+00:00"
+      }
+    ],
+    "schema": "monty.private-result-index.v1",
+    "repository": "Spankman/Monty-Private-Archive",
+    "ref": "monty-operational-private-results",
+    "run_id": "47464288836-1-496",
+    "date": "2026-12-05",
+    "status": "COMPLETED_ASSESSMENTS",
+    "provider": "PuntersEdge",
+    "captured_at": "2026-12-05T01:55:15.458750+00:00",
+    "valid_until": "2026-12-05T02:00:15.458750+00:00",
+    "forecast_path": "runs/2026-12-05/47464288836-1-496/forecast.json",
+    "forecast_sha256": "90ae39efb53c741c55dfab7de06d9dadb028828bc92eb05f58348e24c084f9cb",
+    "receipt_path": "runs/2026-12-05/47464288836-1-496/receipt.json",
+    "receipt_sha256": "f7ea0c78f5561127d1bbbae2317b42304264fdd36f7b9eda77fd9117992235d1",
+    "png_delivery_status": "AVAILABLE",
+    "png_valid_until": "2026-12-05T01:59:48.795460+00:00",
+    "tickets": {
+      "v6-official.txt": "runs/2026-12-05/47464288836-1-496/v6-official.txt",
+      "v6-provisional.txt": "runs/2026-12-05/47464288836-1-496/v6-provisional.txt",
+      "v7-shadow.txt": "runs/2026-12-05/47464288836-1-496/v7-shadow.txt",
+      "v7-provisional.txt": "runs/2026-12-05/47464288836-1-496/v7-provisional.txt",
+      "combined-assessments.txt": "runs/2026-12-05/47464288836-1-496/combined-assessments.txt",
+      "combined-assessments.html": "runs/2026-12-05/47464288836-1-496/combined-assessments.html",
+      "combined-qualified.txt": "runs/2026-12-05/47464288836-1-496/combined-qualified.txt",
+      "combined-assessments.png": "runs/2026-12-05/47464288836-1-496/combined-assessments.png",
+      "day-board.txt": "runs/2026-12-05/47464288836-1-496/day-board.txt",
+      "day-board.png": "runs/2026-12-05/47464288836-1-496/day-board.png",
+      "day-board-audit.txt": "runs/2026-12-05/47464288836-1-496/day-board-audit.txt"
+    },
+    "day_board": {
+      "runs": 8,
+      "best_bets": 4,
+      "roughies": 6,
+      "earlier_prices": 5,
+      "v6": {
+        "best_bets": 3,
+        "roughies": 3,
+        "races": 78
+      },
+      "v7": {
+        "best_bets": 3,
+        "roughies": 9,
+        "races": 79
+      }
+    },
+    "commit": "220462ea1eb77b2ea4665ddc8250e8605de42969"
+  }
+}
