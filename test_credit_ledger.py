@@ -29,7 +29,18 @@ class Ledger(unittest.TestCase):
         rep = credit_ledger.record(dict(run='r1', command='RMR', amounts=amounts, account_usage=usage), sink=sink, now=SAT)
         self.assertEqual((rep['today'], rep['allowance'], rep['allowance_verified'], rep['balance']), (28, 7500, True, 6000))
         self.assertEqual(len(json.loads(sink.files['credits/2026-12.json'])['entries']), 1)
-        self.assertIn('Credits: today 28', credit_ledger.plain(rep))
+        self.assertIn("Monty's ledger: today 28", credit_ledger.plain(rep))
+
+    def test_untracked_spend_detected(self):
+        sink = Sink()
+        zero = dict.fromkeys(credit_ledger.CATEGORIES, 0)
+        seven = dict(zero, recovery=7)
+        credit_ledger.record(dict(run='a', amounts=seven, account_usage=dict(credits_used=1000, credits_limit=7500)), sink=sink, now=SAT)
+        rep = credit_ledger.record(dict(run='b', amounts=seven, account_usage=dict(credits_used=1050, credits_limit=7500,
+                                                                               credits_remaining=6450)), sink=sink, now=SAT)
+        self.assertEqual((rep['plan_used_today_between_snapshots'], rep['untracked_today']), (50, 43))
+        self.assertIn('outside Monty', ' '.join(rep['warnings']))
+        self.assertIn('PuntersEdge (all use): 1050 of 7500', credit_ledger.plain(rep))
 
     def test_warning_over_soft_limit(self):
         sink = Sink()
