@@ -1,0 +1,696 @@
+{
+  "schema": "monty.operations.v1",
+  "date": "2026-12-05",
+  "timezone": "Australia/Brisbane",
+  "run_id": "47472393039-1-509",
+  "generated_at": "2026-12-05T03:18:00.275397+00:00",
+  "receipt": "runs/2026-12-05/47472393039-1-509/receipt.json",
+  "source_mode": "LIVE",
+  "status": "DATA_BLOCKED",
+  "models": {
+    "V6": {
+      "commit": "f53edca3a6c61c4a306622606f9091b4ea767ba0",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "BLOCKED",
+      "research_only": false,
+      "scored_races": 0,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "BLOCKED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "BLOCKED",
+      "research_only": true,
+      "scored_races": 0,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "BLOCKED"
+    }
+  },
+  "blockers": [
+    "Betting approval DATA BLOCKED: no independent field/conditions attestation, compatible as-of history or validated prospective approval evaluator",
+    "V7 remains research only"
+  ],
+  "provider": "PuntersEdge",
+  "coverage": {
+    "provider_inventory": {
+      "pages_fetched": null,
+      "meetings": [
+        {
+          "meeting": "Tab Park Gold Coast",
+          "country": "AU",
+          "races": 1
+        }
+      ],
+      "outside_au_nz_meetings": 0,
+      "provider_condition_observations": 1,
+      "runner_field_availability": {
+        "jockey": 10,
+        "trainer": 10,
+        "weight": 10
+      },
+      "priced_active_runners": 10,
+      "named_selected_price_runners": 10,
+      "unknown_scratching_statuses": 0,
+      "historical_feature_compatibility_verified": false,
+      "limitation": "Presence counts only; form strings, BSP and aggregates are not original V6 residual features"
+    },
+    "provider_meetings": 1,
+    "provider_races": 1,
+    "accepted_races": 1,
+    "scored_both": 0,
+    "independently_verified": 0,
+    "complete_au_nz_coverage_verified": false,
+    "provider_skips": [],
+    "jurisdictions_observed": [
+      "AU"
+    ],
+    "limitation": "Provider-only AU/NZ card; independent TAB meeting completeness unavailable"
+  },
+  "provider_acquisition_diagnostics": {
+    "board_scope": "AU rolling board; discovery horizon24h; independent TAB national completeness unverified",
+    "board_races": 7,
+    "board_at_limit": false,
+    "discovered_races": [
+      {
+        "race_id": "6c591f9f-4592-404b-bb2f-95e1bbf0a346",
+        "meeting": "Rosehill",
+        "race": 4,
+        "scheduled_start": "2026-12-05T03:20:00Z"
+      },
+      {
+        "race_id": "feff4c88-c75a-4cf0-b10e-88acc15a1c34",
+        "meeting": "Doomben",
+        "race": 3,
+        "scheduled_start": "2026-12-05T03:28:00Z"
+      },
+      {
+        "race_id": "bf6b011e-00cb-4766-9d16-3a1609c7ff56",
+        "meeting": "Albury",
+        "race": 2,
+        "scheduled_start": "2026-12-05T03:31:00Z"
+      },
+      {
+        "race_id": "bd1021b8-aa0e-4ae8-a636-29744c5953d0",
+        "meeting": "Ballarat",
+        "race": 5,
+        "scheduled_start": "2026-12-05T03:35:00Z"
+      },
+      {
+        "race_id": "bbfefc7a-8aa2-438a-98b0-ffff451f139f",
+        "meeting": "Alice Springs",
+        "race": 2,
+        "scheduled_start": "2026-12-05T03:37:00Z"
+      },
+      {
+        "race_id": "df8f3c6c-d4a2-4c80-9c24-c5451e901dac",
+        "meeting": "Newcastle",
+        "race": 2,
+        "scheduled_start": "2026-12-05T03:39:00Z"
+      },
+      {
+        "race_id": "497e1440-ba1a-44de-9407-f75b28026c91",
+        "meeting": "Tab Park Gold Coast",
+        "race": 2,
+        "scheduled_start": "2026-12-05T03:44:00Z"
+      },
+      {
+        "race_id": "df2b48c1-9cdf-42bc-90d2-a86f3c9c9f40",
+        "meeting": "Morphettville",
+        "race": 3,
+        "scheduled_start": "2026-12-05T03:47:00Z"
+      },
+      {
+        "race_id": "41badffd-3dc4-48c3-9a9f-3180afe8a95d",
+        "meeting": "Gunnedah",
+        "race": 3,
+        "scheduled_start": "2026-12-05T03:49:00Z"
+      },
+      {
+        "race_id": "46f43ace-15e6-47e5-a2d4-8921b307e64f",
+        "meeting": "Wangaratta",
+        "race": 4,
+        "scheduled_start": "2026-12-05T03:51:00Z"
+      },
+      {
+        "race_id": "d551b325-8ba8-4df7-bbb8-5eb3c11e49a2",
+        "meeting": "Rosehill",
+        "race": 5,
+        "scheduled_start": "2026-12-05T03:55:00Z"
+      },
+      {
+        "race_id": "d1eaba19-94d9-4310-8573-de53167dc930",
+        "meeting": "Ascot",
+        "race": 1,
+        "scheduled_start": "2026-12-05T03:59:00Z"
+      },
+      {
+        "race_id": "89a3d9f3-d9c7-4e14-a126-c7c937ae4f48",
+        "meeting": "Doomben",
+        "race": 4,
+        "scheduled_start": "2026-12-05T04:03:00Z"
+      },
+      {
+        "race_id": "d0d58c06-1cbe-4c66-9284-1cb325ec051e",
+        "meeting": "Albury",
+        "race": 3,
+        "scheduled_start": "2026-12-05T04:06:00Z"
+      },
+      {
+        "race_id": "e2602110-8517-44c3-bc93-ed8cf416b118",
+        "meeting": "Ballarat",
+        "race": 6,
+        "scheduled_start": "2026-12-05T04:10:00Z"
+      },
+      {
+        "race_id": "4faef9b0-ee6c-4980-8da4-989bcf229daf",
+        "meeting": "Alice Springs",
+        "race": 3,
+        "scheduled_start": "2026-12-05T04:12:00Z"
+      },
+      {
+        "race_id": "a81b0c78-707d-427f-93e5-b50b0a48d1cc",
+        "meeting": "Newcastle",
+        "race": 3,
+        "scheduled_start": "2026-12-05T04:14:00Z"
+      },
+      {
+        "race_id": "4d060a4a-8859-418e-8750-98960deb6423",
+        "meeting": "Tab Park Gold Coast",
+        "race": 3,
+        "scheduled_start": "2026-12-05T04:19:00Z"
+      },
+      {
+        "race_id": "e788e9ff-fb32-49bc-adf1-c255c49e666e",
+        "meeting": "Morphettville",
+        "race": 4,
+        "scheduled_start": "2026-12-05T04:22:00Z"
+      },
+      {
+        "race_id": "dae2f956-2808-4fd6-afa3-feb2ac6b216d",
+        "meeting": "Gunnedah",
+        "race": 4,
+        "scheduled_start": "2026-12-05T04:24:00Z"
+      },
+      {
+        "race_id": "a80da43d-9f8e-448b-bc59-be6e3c83cbbb",
+        "meeting": "Wangaratta",
+        "race": 5,
+        "scheduled_start": "2026-12-05T04:26:00Z"
+      },
+      {
+        "race_id": "e2b1381b-ae1e-4e3b-a834-1c89e7331b99",
+        "meeting": "Rosehill",
+        "race": 6,
+        "scheduled_start": "2026-12-05T04:30:00Z"
+      },
+      {
+        "race_id": "f167f9e3-4a8c-4285-b901-b4622513ebeb",
+        "meeting": "Ascot",
+        "race": 2,
+        "scheduled_start": "2026-12-05T04:34:00Z"
+      },
+      {
+        "race_id": "9d2d03f9-cd3e-4604-8a2d-5d3722fd5dc8",
+        "meeting": "Doomben",
+        "race": 5,
+        "scheduled_start": "2026-12-05T04:38:00Z"
+      },
+      {
+        "race_id": "0dfd7756-9eaf-40d7-aa7a-91124306cb34",
+        "meeting": "Albury",
+        "race": 4,
+        "scheduled_start": "2026-12-05T04:41:00Z"
+      },
+      {
+        "race_id": "8cb8495a-42ef-4704-86a3-3f6210bc9dea",
+        "meeting": "Ballarat",
+        "race": 7,
+        "scheduled_start": "2026-12-05T04:45:00Z"
+      },
+      {
+        "race_id": "dd6edfac-1cb4-4311-aecd-f6c201139313",
+        "meeting": "Alice Springs",
+        "race": 4,
+        "scheduled_start": "2026-12-05T04:47:00Z"
+      },
+      {
+        "race_id": "8f2ae13f-61da-45e5-9db1-76f513001a81",
+        "meeting": "Newcastle",
+        "race": 4,
+        "scheduled_start": "2026-12-05T04:49:00Z"
+      },
+      {
+        "race_id": "acace54d-669a-4bbe-b212-f76dbff1d557",
+        "meeting": "Geraldton",
+        "race": 1,
+        "scheduled_start": "2026-12-05T04:52:00Z"
+      },
+      {
+        "race_id": "8f9373c7-8c0c-4076-8d83-eab8d143aea8",
+        "meeting": "Tab Park Gold Coast",
+        "race": 4,
+        "scheduled_start": "2026-12-05T04:54:00Z"
+      },
+      {
+        "race_id": "3a32a147-2fc6-4a61-a10b-92470f41aaac",
+        "meeting": "Morphettville",
+        "race": 5,
+        "scheduled_start": "2026-12-05T04:57:00Z"
+      },
+      {
+        "race_id": "1cfc531a-1986-46c5-bee9-88890b64c579",
+        "meeting": "Gunnedah",
+        "race": 5,
+        "scheduled_start": "2026-12-05T04:59:00Z"
+      },
+      {
+        "race_id": "939025ab-bf9c-4bfd-b19d-ed603777789e",
+        "meeting": "Wangaratta",
+        "race": 6,
+        "scheduled_start": "2026-12-05T05:01:00Z"
+      },
+      {
+        "race_id": "f1a5a34d-e5ae-4911-8860-f9e6eb528a66",
+        "meeting": "Rosehill",
+        "race": 7,
+        "scheduled_start": "2026-12-05T05:05:00Z"
+      },
+      {
+        "race_id": "337b53eb-5f4b-4725-ab72-919efa582303",
+        "meeting": "Ascot",
+        "race": 3,
+        "scheduled_start": "2026-12-05T05:11:00Z"
+      },
+      {
+        "race_id": "627177c5-db13-46ba-b5cb-64e9abf1003f",
+        "meeting": "Doomben",
+        "race": 6,
+        "scheduled_start": "2026-12-05T05:17:00Z"
+      },
+      {
+        "race_id": "853dd98f-013f-4da0-85e1-049b4d1a33ad",
+        "meeting": "Albury",
+        "race": 5,
+        "scheduled_start": "2026-12-05T05:20:00Z"
+      },
+      {
+        "race_id": "f8fd789e-e665-44ec-b786-8ce23829ffd3",
+        "meeting": "Alice Springs",
+        "race": 5,
+        "scheduled_start": "2026-12-05T05:22:00Z"
+      },
+      {
+        "race_id": "9070d095-1d8f-495c-93db-401a04aa0285",
+        "meeting": "Ballarat",
+        "race": 8,
+        "scheduled_start": "2026-12-05T05:25:00Z"
+      },
+      {
+        "race_id": "8140c1a0-072e-435a-bd22-cac7ce3cfd18",
+        "meeting": "Newcastle",
+        "race": 5,
+        "scheduled_start": "2026-12-05T05:29:00Z"
+      },
+      {
+        "race_id": "67c2fd1e-280f-491f-a4a5-76ad000a141d",
+        "meeting": "Geraldton",
+        "race": 2,
+        "scheduled_start": "2026-12-05T05:32:00Z"
+      },
+      {
+        "race_id": "8bff76fa-9134-4dea-948a-0f5f53f7f7d7",
+        "meeting": "Tab Park Gold Coast",
+        "race": 5,
+        "scheduled_start": "2026-12-05T05:34:00Z"
+      },
+      {
+        "race_id": "e0b41988-d236-4dc9-9401-c596c5685128",
+        "meeting": "Morphettville",
+        "race": 6,
+        "scheduled_start": "2026-12-05T05:37:00Z"
+      },
+      {
+        "race_id": "90e467b2-cd92-4a7d-9fcc-2720370eeea8",
+        "meeting": "Gunnedah",
+        "race": 6,
+        "scheduled_start": "2026-12-05T05:39:00Z"
+      },
+      {
+        "race_id": "33a9b8fe-ad19-4936-8df7-aaa34ea218ed",
+        "meeting": "Wangaratta",
+        "race": 7,
+        "scheduled_start": "2026-12-05T05:41:00Z"
+      },
+      {
+        "race_id": "f14974fb-5bb6-414c-9d44-9ef44bb76dcc",
+        "meeting": "Rosehill",
+        "race": 8,
+        "scheduled_start": "2026-12-05T05:45:00Z"
+      },
+      {
+        "race_id": "1dbfdcb1-0d1a-457f-9318-7e9e060a9e7d",
+        "meeting": "Ascot",
+        "race": 4,
+        "scheduled_start": "2026-12-05T05:49:00Z"
+      },
+      {
+        "race_id": "5c1794a1-fae5-4915-9f21-0f9d1a284a8c",
+        "meeting": "Albury",
+        "race": 6,
+        "scheduled_start": "2026-12-05T05:53:00Z"
+      },
+      {
+        "race_id": "719d97d7-a6b6-4102-8a9a-9efdf4439433",
+        "meeting": "Alice Springs",
+        "race": 6,
+        "scheduled_start": "2026-12-05T05:56:00Z"
+      },
+      {
+        "race_id": "a03ba686-1474-489f-949a-f0da8686a3d7",
+        "meeting": "Doomben",
+        "race": 7,
+        "scheduled_start": "2026-12-05T05:58:00Z"
+      },
+      {
+        "race_id": "5c1417a3-5e0c-450a-b382-53d61918567a",
+        "meeting": "Ballarat",
+        "race": 9,
+        "scheduled_start": "2026-12-05T06:05:00Z"
+      },
+      {
+        "race_id": "2dd34434-ca50-4c47-9ea1-ad83deca02f9",
+        "meeting": "Geraldton",
+        "race": 3,
+        "scheduled_start": "2026-12-05T06:07:00Z"
+      },
+      {
+        "race_id": "43e751de-9b72-4f0d-89c1-3e9ea76fe75e",
+        "meeting": "Newcastle",
+        "race": 6,
+        "scheduled_start": "2026-12-05T06:09:00Z"
+      },
+      {
+        "race_id": "14aa422b-3046-4473-aa4f-5e38bdd009f1",
+        "meeting": "Tab Park Gold Coast",
+        "race": 6,
+        "scheduled_start": "2026-12-05T06:13:00Z"
+      },
+      {
+        "race_id": "9716a02f-62b5-4bb7-b7d3-5882362a4c01",
+        "meeting": "Gunnedah",
+        "race": 7,
+        "scheduled_start": "2026-12-05T06:14:00Z"
+      },
+      {
+        "race_id": "8a8be855-00bd-41ad-9931-6629765e92d2",
+        "meeting": "Morphettville",
+        "race": 7,
+        "scheduled_start": "2026-12-05T06:16:00Z"
+      },
+      {
+        "race_id": "d665375f-7acf-40f1-9627-624b7042b800",
+        "meeting": "Rosehill",
+        "race": 9,
+        "scheduled_start": "2026-12-05T06:20:00Z"
+      },
+      {
+        "race_id": "bc0f3a37-1315-4ea9-8e8d-be7fc7135391",
+        "meeting": "Wangaratta",
+        "race": 8,
+        "scheduled_start": "2026-12-05T06:24:00Z"
+      },
+      {
+        "race_id": "8dfcdd4f-47f0-4b37-90f9-55e1b1486b18",
+        "meeting": "Ascot",
+        "race": 5,
+        "scheduled_start": "2026-12-05T06:28:00Z"
+      },
+      {
+        "race_id": "eeefd309-5dc6-416b-b2f1-8b5cf02bc07e",
+        "meeting": "Alice Springs",
+        "race": 7,
+        "scheduled_start": "2026-12-05T06:30:00Z"
+      },
+      {
+        "race_id": "d342c549-9647-4187-9cc5-948687d34b98",
+        "meeting": "Doomben",
+        "race": 8,
+        "scheduled_start": "2026-12-05T06:32:00Z"
+      },
+      {
+        "race_id": "94cd5fdc-9515-4472-9b6f-27ec980872bf",
+        "meeting": "Albury",
+        "race": 7,
+        "scheduled_start": "2026-12-05T06:35:00Z"
+      },
+      {
+        "race_id": "9ec990b8-dd39-4a06-a059-f90331d674b6",
+        "meeting": "Ballarat",
+        "race": 10,
+        "scheduled_start": "2026-12-05T06:40:00Z"
+      },
+      {
+        "race_id": "62102132-ae69-45b2-a004-2ae711f9fb64",
+        "meeting": "Toowoomba",
+        "race": 1,
+        "scheduled_start": "2026-12-05T06:45:00Z"
+      },
+      {
+        "race_id": "82f85af1-5334-400d-8354-c04bd23e77c1",
+        "meeting": "Geraldton",
+        "race": 4,
+        "scheduled_start": "2026-12-05T06:47:00Z"
+      },
+      {
+        "race_id": "250b5feb-fd18-4b91-be7d-b36e771178ee",
+        "meeting": "Tab Park Gold Coast",
+        "race": 7,
+        "scheduled_start": "2026-12-05T06:50:00Z"
+      },
+      {
+        "race_id": "553762c5-6cc4-4f47-b7f3-fe9ce4b5156e",
+        "meeting": "Rosehill",
+        "race": 10,
+        "scheduled_start": "2026-12-05T06:55:00Z"
+      },
+      {
+        "race_id": "f968138e-472c-42f3-907b-a35a8f99b668",
+        "meeting": "Morphettville",
+        "race": 8,
+        "scheduled_start": "2026-12-05T07:00:00Z"
+      },
+      {
+        "race_id": "5b740444-34c8-4c98-8dc7-5b80488c0916",
+        "meeting": "Alice Springs",
+        "race": 8,
+        "scheduled_start": "2026-12-05T07:02:00Z"
+      },
+      {
+        "race_id": "62a99e81-66db-4d62-bf15-0c29311f49c1",
+        "meeting": "Ascot",
+        "race": 6,
+        "scheduled_start": "2026-12-05T07:05:00Z"
+      },
+      {
+        "race_id": "4f594a65-96ce-40bd-8c9f-76801024cde3",
+        "meeting": "Doomben",
+        "race": 9,
+        "scheduled_start": "2026-12-05T07:10:00Z"
+      },
+      {
+        "race_id": "7c695575-3b92-4ae5-978c-d0d532ebf042",
+        "meeting": "Toowoomba",
+        "race": 2,
+        "scheduled_start": "2026-12-05T07:20:00Z"
+      },
+      {
+        "race_id": "a01456b0-28c8-40f1-b1db-cc9abbb10da3",
+        "meeting": "Geraldton",
+        "race": 5,
+        "scheduled_start": "2026-12-05T07:24:00Z"
+      },
+      {
+        "race_id": "12690982-5464-435b-8e35-9baf54448642",
+        "meeting": "Tab Park Gold Coast",
+        "race": 8,
+        "scheduled_start": "2026-12-05T07:28:00Z"
+      },
+      {
+        "race_id": "f29fb53d-67e9-4415-8114-1bdcbc6cd040",
+        "meeting": "Ascot",
+        "race": 7,
+        "scheduled_start": "2026-12-05T07:40:00Z"
+      },
+      {
+        "race_id": "9cd841f0-d6a0-461d-9040-1195bf65901d",
+        "meeting": "Doomben",
+        "race": 10,
+        "scheduled_start": "2026-12-05T07:50:00Z"
+      },
+      {
+        "race_id": "b85abea3-26a2-42d0-9eed-ecac928fabd9",
+        "meeting": "Toowoomba",
+        "race": 3,
+        "scheduled_start": "2026-12-05T08:00:00Z"
+      },
+      {
+        "race_id": "b2199efa-9b52-40af-9978-a4ad77ab51f4",
+        "meeting": "Geraldton",
+        "race": 6,
+        "scheduled_start": "2026-12-05T08:06:00Z"
+      },
+      {
+        "race_id": "51b8c362-2da9-44d4-bc18-b8e6252de85d",
+        "meeting": "Ascot",
+        "race": 8,
+        "scheduled_start": "2026-12-05T08:20:00Z"
+      },
+      {
+        "race_id": "c62ef309-50cb-4c45-bf06-2008833260b0",
+        "meeting": "Geraldton",
+        "race": 7,
+        "scheduled_start": "2026-12-05T08:36:00Z"
+      },
+      {
+        "race_id": "b9b90e25-6b7c-4fe0-b127-cf1b2a52711c",
+        "meeting": "Toowoomba",
+        "race": 4,
+        "scheduled_start": "2026-12-05T08:40:00Z"
+      },
+      {
+        "race_id": "546c435a-9b58-41d5-ac9c-02b082e97d11",
+        "meeting": "Ascot",
+        "race": 9,
+        "scheduled_start": "2026-12-05T09:02:00Z"
+      },
+      {
+        "race_id": "39c0107f-a0a5-4f03-80e3-096de4d58854",
+        "meeting": "Geraldton",
+        "race": 8,
+        "scheduled_start": "2026-12-05T09:13:00Z"
+      },
+      {
+        "race_id": "3a4b5ced-94cd-4ef0-ac9c-f915c215e3c5",
+        "meeting": "Toowoomba",
+        "race": 5,
+        "scheduled_start": "2026-12-05T09:23:00Z"
+      },
+      {
+        "race_id": "5e8b14a4-59f3-4fdd-921e-5928933ab8c8",
+        "meeting": "Ascot",
+        "race": 10,
+        "scheduled_start": "2026-12-05T09:42:00Z"
+      },
+      {
+        "race_id": "a649af4c-dc9b-41a6-ae92-c4bf346e35d3",
+        "meeting": "Toowoomba",
+        "race": 6,
+        "scheduled_start": "2026-12-05T10:03:00Z"
+      },
+      {
+        "race_id": "dc751912-370e-475d-b33f-b0d8e306b4db",
+        "meeting": "Toowoomba",
+        "race": 7,
+        "scheduled_start": "2026-12-05T10:36:00Z"
+      },
+      {
+        "race_id": "a7dbb8b1-ca88-4ee5-8a21-4341d6175073",
+        "meeting": "Toowoomba",
+        "race": 8,
+        "scheduled_start": "2026-12-05T11:07:00Z"
+      }
+    ],
+    "dated_meeting_count": 19,
+    "dated_race_count": 141,
+    "dated_priced_count": 7,
+    "dated_acceptances_error": null,
+    "sponsored_meeting_aliases": [],
+    "account_usage": {
+      "plan": "hobby",
+      "credits_used": 1347,
+      "credits_limit": 7500,
+      "credits_remaining": 6153,
+      "period_start": "2026-12-01T00:00:15.832435",
+      "next_reset_at": "2027-01-01T00:00:00",
+      "reset_at": "2026-12-01T00:00:15.832435"
+    },
+    "tab_clock_counts": {
+      "live/cache-unreported-or-fresh/fresh": 5,
+      "card/cache-unreported-or-fresh/fresh": 2
+    },
+    "duplicate_board_races": 0,
+    "discovery_error": null,
+    "omissions": [],
+    "complete_national_coverage_verified": false,
+    "usage_summary": {
+      "attempts": 4,
+      "measured_credits": 5,
+      "unknown_cost_attempts": 0,
+      "total_credits": 5,
+      "remaining_balance_is_not_monty_usage": true
+    }
+  },
+  "captured_at": "2026-12-05T03:17:56.203846+00:00",
+  "valid_until": "2026-12-05T03:22:56.203846+00:00",
+  "provider_snapshot_sha256": "a51205e0f3a0f89cea8473e775d57eeb59ebcdfaea42c6d45e7eb0bda0ecc775",
+  "operational_outcome": "DATA BLOCKED",
+  "qualifying_forecasts": 0,
+  "credit_ledger": {
+    "plan_used_month": 1347,
+    "plan_used_today_between_snapshots": 124,
+    "untracked_today": 0,
+    "today": 129,
+    "today_by_category": {
+      "routine": 7,
+      "recovery": 21,
+      "single_race": 10,
+      "historical_form": 72,
+      "research": 0,
+      "failed": 19,
+      "unmeasured": 0
+    },
+    "last_7_days": 129,
+    "month_to_date": 129,
+    "projected_month": 3483,
+    "allowance": 7500,
+    "allowance_verified": true,
+    "balance": 6153,
+    "balance_reset": "2027-01-01T00:00:00",
+    "soft_limit_today": 300,
+    "warnings": []
+  },
+  "races": [],
+  "evidence": {
+    "schema": "monty.evidence-index.v1",
+    "source": "PuntersEdge",
+    "status": "SEALED",
+    "complete": true,
+    "raw_http_pages": 3,
+    "errors": [],
+    "encrypted_checkpoints": 4,
+    "checkpoint_errors": [],
+    "cipher_sha256": "0cd77f768ba2d04096f751210fc54e0054f8e882c2c42a53ad2389ee6251676a",
+    "manifest_sha256": "b78c8321f755c3771bf98cbf0648dab2d5a791b4b0064cc32856e0050263bb47",
+    "prediction_sha256": "538c34c92322ee9f0f17ac255ad129fba565a063c90d145045f4d351bdbddbde",
+    "policy_sha256": "cb7f6290ac49df5f2a8df01ad7bb6a9859f316f9350a69917a9efba001b58f4b",
+    "recipient_certificate_sha256": "d257c615b3d7195cbea4f99c167bc0664f29da4b65c4acf9d7ce13696b15b5b4",
+    "source_code_commit": "f53edca3a6c61c4a306622606f9091b4ea767ba0",
+    "source_checkout_clean": true,
+    "expires_at": "2026-12-12T03:17:50.314990+00:00",
+    "retention_days": 7,
+    "private_files": 11,
+    "model_diagnostics": [],
+    "original_capture": "RAW_HTTP_PAGES_AND_CANONICAL_SNAPSHOT",
+    "artifact_name": "monty-inference-evidence-47472393039-1",
+    "artifact_file": "evidence.cms"
+  },
+  "private_assessment_count": 0,
+  "delivery_visibility": "PRIVATE_EVIDENCE_ONLY",
+  "privacy_notice": "Detailed predictions withheld from public GitHub: public derived-display rights are not established. This is a delivery/licensing restriction, not a predictive NO BET. Use authorised private evidence recovery.",
+  "private_delivery_error": "private_result_publication_failed"
+}
