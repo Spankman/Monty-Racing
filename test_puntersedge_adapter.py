@@ -71,8 +71,7 @@ class ProviderTests(unittest.TestCase):
     def test_after_start_unverified_or_closed_blocks_without_priced_calls(self):
         from operations.single_race import prepare, RaceUnavailable
         scope = {'meeting': 'Fixture', 'race': '1', 'country': 'AU'}
-        for fields, expected in [(dict(awaiting_result=True), ('DATA BLOCKED', 'live_status_unverified_after_advertised_start')),
-                                 (dict(awaiting_result=True, market_status='SUSPENDED'), ('RACE ALREADY JUMPED', 'provider_market_closed_or_in_play')),
+        for fields, expected in [(dict(awaiting_result=True, market_status='SUSPENDED'), ('RACE ALREADY JUMPED', 'provider_market_closed_or_in_play')),
                                  (dict(awaiting_result=True, market_status='OPEN', market_closed_at='2026-11-25T07:59:00Z'),
                                   ('RACE ALREADY JUMPED', 'provider_market_closed_or_in_play'))]:
             with self.subTest(fields=fields):
@@ -81,6 +80,23 @@ class ProviderTests(unittest.TestCase):
                 with self.assertRaises(RaceUnavailable) as caught:
                     prepare(payload, '2026-11-25', scope)
                 self.assertEqual((caught.exception.outcome, caught.exception.code), expected)
+
+    def test_delayed_start_verified_by_quotes_polled_after_start(self):
+        # market_status null (PointsBet silent); quotes polled at self.now, start 2 min earlier -> open
+        payload, paths, _ = self.scoped_fetch(-timedelta(minutes=2), awaiting_result=True)
+        race = payload['data'][0]['races'][0]
+        self.assertTrue(race['market_open_verified'])
+        self.assertEqual(race['live_status']['source'], 'bookmaker quote polls')
+
+    def test_delayed_start_with_quotes_from_before_start_is_blocked(self):
+        from operations.single_race import prepare, RaceUnavailable
+        old = (self.now - timedelta(minutes=3)).isoformat()
+        for runner in self.race['runners']:
+            runner['bookmakers'][0]['last_update'] = old
+        payload, paths, _ = self.scoped_fetch(-timedelta(minutes=2), awaiting_result=True)
+        with self.assertRaises(RaceUnavailable) as caught:
+            prepare(payload, '2026-11-25', {'meeting': 'Fixture', 'race': '1', 'country': 'AU'})
+        self.assertIn(caught.exception.code, ('live_status_unverified_after_advertised_start', 'provider_tab_observation_expired'))
 
     def test_closed_before_start_blocks(self):
         payload, paths, _ = self.scoped_fetch(timedelta(minutes=5), market_status='CLOSED')
