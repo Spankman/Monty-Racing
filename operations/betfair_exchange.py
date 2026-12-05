@@ -31,7 +31,7 @@ DISCOUNT = 1.25
 
 
 def _post(url, data, headers, opener=urllib.request.urlopen):
-    req = urllib.request.Request(url, data=data, headers=headers, method='POST')
+    req = urllib.request.Request(url, data=data, headers={'User-Agent': 'Monty/1.0', **headers}, method='POST')
     with opener(req, timeout=20) as response:
         return json.loads(response.read(5_000_001))
 
@@ -40,7 +40,7 @@ class Exchange:
     def __init__(self, app_key, username, password, *, post=None):
         self.app_key, self.post = app_key, post or _post
         body = urllib.parse.urlencode(dict(username=username, password=password)).encode()
-        out = post(LOGIN_URL, body, {'X-Application': app_key, 'Accept': 'application/json',
+        out = self.post(LOGIN_URL, body, {'X-Application': app_key, 'Accept': 'application/json',
                                      'Content-Type': 'application/x-www-form-urlencoded'})
         if out.get('status') != 'SUCCESS' or not out.get('token'):
             raise RuntimeError('Betfair login failed: ' + str(out.get('error') or out.get('status')))
