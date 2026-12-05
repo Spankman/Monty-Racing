@@ -1,0 +1,46 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-05",
+  "run_id": "47478097979-1-522",
+  "status": "DATA_BLOCKED",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-05/47478097979-1-522/receipt.json",
+  "forecast_path": "runs/2026-12-05/47478097979-1-522/forecast.json",
+  "forecast_sha256": "7510dd4c7042d2382effe7ec2287e7896348efaa18ae64913c520467a2a491f4",
+  "generated_at": "2026-12-05T04:20:55.869858+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/47478097979",
+  "captured_at": "2026-12-05T04:20:55.849193+00:00",
+  "valid_until": "2026-12-05T04:25:55.849193+00:00",
+  "models": {
+    "V6": {
+      "commit": "aec2ffd8cb82d5d55fc3ee460a834df4d3636f1f",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "NOT_RUN",
+      "research_only": false
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "NOT_RUN",
+      "research_only": true
+    }
+  },
+  "forecast_integrity_verified": true,
+  "receipt_sha256": "b2f672cc7b2964b4769b97d001bbaaa36f74b5173860175c43975a2f254e948c",
+  "delivery_manifest_path": "runs/2026-12-05/47478097979-1-522/delivery-manifest.json",
+  "delivery_manifest_sha256": "b761f85832155ac1b29022f944aed69fee572d0239046b27c66a9e7ccc74ff26",
+  "request": {
+    "command": "RM6 GOLD COAST 3",
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-05",
+    "meeting": "Gold Coast",
+    "race": "3",
+    "country": "AU",
+    "provisional_requested": false,
+    "requested_at": "2026-12-05T04:20:11Z"
+  },
+  "request_id": 522,
+  "request_status": "COMPLETED"
+}
