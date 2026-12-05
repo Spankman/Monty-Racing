@@ -1,0 +1,81 @@
+{
+  "schema": "monty.operations.v1",
+  "run_id": "47471366464-1-504",
+  "date": "2026-12-05",
+  "status": "DATA_BLOCKED",
+  "forecast_sha256": "a6dd5a31725c9b28ed4d9224b1051f58212ed1a41b3aa6ae047a72807cbaeb1c",
+  "provider_snapshot_sha256": "b7652df0ed59f8dcc98e84be51045a605ea1949d661685d0194312561f8da0ee",
+  "provider": "PuntersEdge",
+  "models": {
+    "V6": {
+      "commit": "493bc577c425e32de5805f6a92143c263b6a83a9",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "NOT_RUN",
+      "research_only": false
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "NOT_RUN",
+      "research_only": true
+    }
+  },
+  "generated_at": "2026-12-05T03:07:34.025774+00:00",
+  "source_mode": "LIVE",
+  "operational_outcome": "RACE NOT FOUND",
+  "operational_reason": "meeting_absent_from_provider_snapshot",
+  "processing_timings": {
+    "frozen_verification_seconds": 0.049528352000010045,
+    "provider_acquisition_seconds": 9.82802660500002,
+    "provider_supplied_by_caller": false,
+    "before_report_seconds": 11.240516074999988,
+    "forecast_write_seconds": 21.884315063000003
+  },
+  "delivery_manifest_sha256": "41ae9d879e8fad1159b968aeafb8381da8a1f43f3bcdfc16e6c4a830de2ca443",
+  "provider_usage": null,
+  "credits": {
+    "capture": {
+      "attempts": 4,
+      "measured_credits": 7,
+      "unknown_cost_attempts": 0,
+      "total_credits": 7,
+      "remaining_balance_is_not_monty_usage": true
+    },
+    "pe_form": {
+      "attempts": 0,
+      "measured_credits": 0,
+      "unknown_cost_attempts": 0,
+      "total_credits": 0,
+      "remaining_balance_is_not_monty_usage": true
+    },
+    "measured_total": 7,
+    "total_credits": 7
+  },
+  "qualifying_forecasts": 0,
+  "model_artifacts_unchanged": true,
+  "evidence": {
+    "schema": "monty.evidence-index.v1",
+    "source": "PuntersEdge",
+    "status": "SEALED",
+    "complete": true,
+    "raw_http_pages": 3,
+    "errors": [],
+    "encrypted_checkpoints": 4,
+    "checkpoint_errors": [],
+    "cipher_sha256": "1449b4fbc5a9066231313a65717a433935c09bb367934ede95e74a1cd72f7e7f",
+    "manifest_sha256": "f8bd1a984b04d5c9db4ca68044cbbed0f146060557f48b839864c6746a88c04f",
+    "prediction_sha256": "dddd441dde9d9aaa68bb362816785ef72b41c9fbf5d7b7ec14fed45d5cc28613",
+    "policy_sha256": "cb7f6290ac49df5f2a8df01ad7bb6a9859f316f9350a69917a9efba001b58f4b",
+    "recipient_certificate_sha256": "d257c615b3d7195cbea4f99c167bc0664f29da4b65c4acf9d7ce13696b15b5b4",
+    "source_code_commit": "493bc577c425e32de5805f6a92143c263b6a83a9",
+    "source_checkout_clean": true,
+    "expires_at": "2026-12-12T03:07:22.796054+00:00",
+    "retention_days": 7,
+    "private_files": 11,
+    "model_diagnostics": [],
+    "original_capture": "RAW_HTTP_PAGES_AND_CANONICAL_SNAPSHOT",
+    "artifact_name": "monty-inference-evidence-47471366464-1",
+    "artifact_file": "evidence.cms"
+  },
+  "private_plaintext_cleanup": "REMOVED"
+}
