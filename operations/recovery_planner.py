@@ -15,7 +15,8 @@ one shared whole-day capture (RMR) is worth its credits now. It recovers races b
     auto-recovery run and credit caps, the daily soft limit and the operational reserve all allow it.
 A whole-board capture (7 credits) is used because venue-filtered boards cost 2 credits per venue; the
 duplication of re-reading already assessed races on that board is unavoidable and disclosed.
-In dry-run mode the decision is only printed. Live mode needs owner approval (credit_budget.json mode).
+In dry-run mode the decision is only printed. Live mode needs owner approval recorded in credit_budget.json
+(auto_recovery.mode = live plus an approval note) or the repository variable MONTY_AUTO_RECOVERY_APPROVED=yes.
 """
 import json
 from datetime import datetime, timedelta, timezone
@@ -92,7 +93,8 @@ def main():
     ledger = report(json.loads(ledger_raw), now) if ledger_raw else {}
     decision = plan(register, ledger, now, BUDGET)
     print(json.dumps(decision, indent=1))
-    if decision['run'] and BUDGET['auto_recovery']['mode'] == 'live' and os.getenv('MONTY_AUTO_RECOVERY_APPROVED') == 'yes':
+    approved = BUDGET['auto_recovery'].get('approval') or os.getenv('MONTY_AUTO_RECOVERY_APPROVED') == 'yes'
+    if decision['run'] and BUDGET['auto_recovery']['mode'] == 'live' and approved:
         subprocess.run(['gh', 'workflow', 'run', 'monty-operations.yml', '-f', 'command=RMR AUTO'], check=True)
         print('dispatched RMR')
     elif decision['run']:
