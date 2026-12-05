@@ -175,26 +175,30 @@ def resolve_sponsored_meetings(declarations, acceptance_ids, board, *, threshold
     the sponsored name ends with the board venue as whole words, the race numbers match, every shared
     saddlecloth names the same horse and at least 80% of the declared runners are on the board race.
     Anything less stays separate (never merged on name alone). Returns (declarations, ids, aliases)."""
-    boards = {}
+    boards, by_name = {}, {}
     for source in board if isinstance(board, list) else []:
         try:
-            boards[race_key(source, source['race_number'])] = source
+            key = race_key(source, source['race_number'])
         except (ValueError, KeyError, TypeError, AttributeError):
             continue
-    venues = {key[0] for key in boards}
+        boards[key] = source
+        by_name[(str(source.get('venue') or '').strip().casefold(), str(int(source['race_number'])))] = (key, source)
+    board_ids = {s.get('race_id') for s in boards.values() if s.get('race_id')}
+    venues = {name for name, _ in by_name}
     out, aliases = dict(declarations), []
     for (meeting, race), (name, decl) in declarations.items():
-        if (meeting, race) in boards or decl.get('race_id') in {s.get('race_id') for s in boards.values()}:
+        if (meeting, race) in boards or decl.get('race_id') in board_ids:
             continue
-        plain = [v for v in venues if v != meeting and meeting.endswith(' ' + v)]
+        label = str(name or '').strip().casefold()
+        plain = [v for v in venues if v and v != label and label.endswith(' ' + v)]
         if len(plain) != 1:
             continue
-        target = (plain[0], race)
-        source = boards.get(target)
         record = dict(sponsored=name, canonical=plain[0], race=race, verified=False)
-        if source is None:
+        found = by_name.get((plain[0], race))
+        if found is None:
             aliases.append(dict(record, reason='no board race with that number'))
             continue
+        target, source = found
         declared = {str(r.get('number')): identity_name(r.get('runner_name')) for r in decl.get('runners', [])}
         observed = {str(r.get('number')): identity_name(r.get('name')) for r in source.get('runners', []) or []}
         shared = declared.keys() & observed.keys()
