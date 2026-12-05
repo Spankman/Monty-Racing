@@ -1,0 +1,46 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-05",
+  "run_id": "47475691711-1-518",
+  "status": "EXPIRED",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-05/47475691711-1-518/receipt.json",
+  "forecast_path": "runs/2026-12-05/47475691711-1-518/forecast.json",
+  "forecast_sha256": "a38958ac8dc22a413946851a122edc244d563323b7dbb61abb1a0191da1a5192",
+  "generated_at": "2026-12-05T03:54:02.277747+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/47475691711",
+  "captured_at": "2026-12-05T03:54:02.247125+00:00",
+  "valid_until": "2026-12-05T03:59:02.247125+00:00",
+  "models": {
+    "V6": {
+      "commit": "869f0798603c8576ff79c175913fdec7846ab9d5",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "NOT_RUN",
+      "research_only": false
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "NOT_RUN",
+      "research_only": true
+    }
+  },
+  "forecast_integrity_verified": true,
+  "receipt_sha256": "2df898ab0103f386a6f4ad006bfd6e06f719b3d7ed01be9f37b5b85f123bbc14",
+  "delivery_manifest_path": "runs/2026-12-05/47475691711-1-518/delivery-manifest.json",
+  "delivery_manifest_sha256": "06aed1e4e24a72691d3b5340a924e40cb454a96f8b5d6caf111a3a516742150e",
+  "request": {
+    "command": "RM6 ROSEHILL 5",
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-05",
+    "meeting": "Rosehill",
+    "race": "5",
+    "country": "AU",
+    "provisional_requested": false,
+    "requested_at": "2026-12-05T03:53:25Z"
+  },
+  "request_id": 518,
+  "request_status": "COMPLETED"
+}
