@@ -261,3 +261,15 @@ Owner directive 5 Dec 11:00. PRs #488 (`f17670d`), #490 (`688018d`), #493 (`c927
 - **Recovery planner** (`operations/recovery_planner.py`, workflow `monty-recovery-planner.yml`, every 10 min 10:00–19:50 AEST) — **dry-run**: prints whether an RMR capture is worth it (outstanding races, measured recovery rate, 3–20 min last-chance window, 45-min quiet trigger, 10-min spacing, caps 8 runs / 80 credits a day, soft limit, reserve). Live dispatch (`RMR AUTO`) requires owner approval: set `auto_recovery.mode` to `live` and repository variable `MONTY_AUTO_RECOVERY_APPROVED=yes`.
 - **Evidence 5 Dec.** #489: 27 scored; #491: 64 scored, 3 Beaumont Newcastle duplicates verified. Register after #491: 85 of 145 races assessed by V6 (69 by V7), 21 stale, 36 at meetings PuntersEdge doesn't price (Cooma, Cowra, Innisfail, Roma, Balnarring Picnic, Sportsbet Bundaberg). Ledger from #489: 77 credits today (captures 7 each; PuntersEdge form 18 + 45).
 - **Freshness finding.** Fresh races on 5 Dec ranged 100–600 minutes before the jump: PuntersEdge refreshes in rotating batches, so the planner uses the measured recovery rate rather than assuming near-jump refresh.
+
+## Single-race reliability · 5 December 2026 (Claude)
+
+Owner directive 5 Dec 13:10 (urgent). PRs #506 (`f53edca`), #510 (`ec3ed98`), #514 (`60f5eb1`).
+
+- **Gold Coast #504/#505 root cause:** PuntersEdge names the meeting "Tab Park Gold Coast"; single-race lookup compared names exactly. `operations/meeting_names.py` matches whole words at the end of the venue name (sponsor prefixes), exact names first. Fixed in discovery scope (targeted 2-credit venue board), omission matching, meeting lookup and projection. Verified live: #509 and #512 found Tab Park Gold Coast (#512 R3 had genuinely stale prices).
+- **Fast lane:** single-race issues run in concurrency group `monty-single-race`, answer only their own request (no backlog sweep, daily card, coverage register or day board). The day lane leaves single-race issues younger than 10 minutes to that lane and recovers older ones first.
+- **Concurrent writes:** private commits rebuild on a moved branch head (5 retries); coverage register and credit ledger re-read on conflict. (#509 failed private publication before this fix.)
+- **Start-up:** installed Python runtime cached (`actions/cache`); poppler install runs in the background.
+- **Live priority:** PuntersEdge research collectors (price tape, PE results) pause while a live issue/dispatch run is queued or running (`operations/live_priority.py`, max 10 min).
+- **Slips:** single-race `BB` selections now render (Rosehill R1 #492 had produced an empty slip); the reply also links the V7 research slip.
+- **Measured (request → reply):** #504 before: 96 s; #492: ~5 min queued behind a whole-day run. After: #512 74 s and #513 Doomben R3 76 s while whole-day RMRs ran in parallel (runner 27 s: provider 8 s, publication 4 s). Remaining fixed costs: GitHub job start + acknowledgement ~15 s, setup ~10 s (runtime cache now saved), evidence storage runs after the reply. 30 s is not achievable on GitHub-hosted runners; ~60 s is the realistic floor.
