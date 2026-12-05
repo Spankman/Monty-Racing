@@ -1,10 +1,10 @@
-name: Monty recovery planner (dry-run)
-# Decides every 10 minutes during Australian racing whether an RMR capture is worth its credits.
+name: Monty recovery planner
+# Decides every 20 minutes during Australian racing whether an RMR capture is worth its credits.
 # Dry-run: prints the decision only. Live dispatch needs owner approval (credit_budget.json mode=live
 # and repository variable MONTY_AUTO_RECOVERY_APPROVED=yes).
 on:
   schedule:
-    - cron: '*/10 0-9 * * *'
+    - cron: '*/20 0-9 * * *'
   workflow_dispatch:
 permissions:
   contents: read

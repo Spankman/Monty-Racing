@@ -20,7 +20,8 @@ def register(*entries, attempts=()):
 class Planner(unittest.TestCase):
     def setUp(self):
         self.budget = json.loads(json.dumps(BUDGET))
-        self.budget['auto_recovery'].update(min_recoverable_races=3)
+        self.budget['auto_recovery'].update(min_recoverable_races=3, mode='dry-run', max_quiet_minutes=45,
+                                            max_runs_per_day=8, max_credits_per_day=80)
 
     def busy(self, n=14, minutes=8):
         return [entry('stale_prices', minutes, race=str(i)) for i in range(1, n + 1)]
