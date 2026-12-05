@@ -43,9 +43,10 @@ def prepare(payload,day,request):
         matches = [row for row in meta.get('omissions', [])
                    if str(row.get('meeting') or '') in names and str(row.get('race')) == str(request['race'])]
         outcomes = {
-            'Race inside pre-jump freeze': ('EXPIRED', 'provider_pre_jump_freeze'),
+            'Race inside pre-jump freeze': ('EXPIRED', 'provider_pre_jump_freeze'),   # historical records only
+            'Live race status unverified after advertised start': ('DATA BLOCKED', 'live_status_unverified_after_advertised_start'),
+            'Race explicitly closed or in play': ('RACE ALREADY JUMPED', 'provider_market_closed_or_in_play'),
             'TAB poll observation expired': ('EXPIRED', 'provider_tab_observation_expired'),
-            'Race explicitly closed or in play': ('DATA BLOCKED', 'provider_market_closed_or_in_play'),
             'Price board and acceptance runner identities disagree':
                 ('DATA BLOCKED', 'provider_acceptance_runner_identity_mismatch'),
             'Dated acceptance absent from priced rolling board':

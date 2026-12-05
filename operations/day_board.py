@@ -16,7 +16,7 @@ Runs from before candidate pools existed fall back to their receipt's shortlists
 from datetime import datetime, timedelta, timezone
 
 BRISBANE = timezone(timedelta(hours=10))
-FREEZE = timedelta(minutes=1)
+FREEZE = timedelta(0)   # no pre-jump freeze; the board drops races at their advertised start
 ENGINES = ('V6', 'V7')
 
 
