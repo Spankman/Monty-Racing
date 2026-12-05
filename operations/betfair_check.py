@@ -8,6 +8,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from operations.betfair_exchange import Exchange
 
 creds = [os.environ.get(k, '').strip() for k in ('BETFAIR_APP_KEY', 'BETFAIR_USERNAME', 'BETFAIR_PASSWORD')]
+import urllib.request, json
+try:
+    with urllib.request.urlopen('https://ipinfo.io/json', timeout=5) as r:
+        print('runner location:', json.loads(r.read()).get('country'))
+except Exception:
+    pass
 print('secrets present:', {k: bool(v) for k, v in zip(('app_key', 'username', 'password'), creds)})
 if not all(creds):
     sys.exit('Betfair secrets missing')
