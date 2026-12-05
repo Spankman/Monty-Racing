@@ -76,6 +76,17 @@ class Sink:
                     raise RefConflict('private_branch_moved')
                 time.sleep(0.5 + random.random())
 
+def race_expiry(race):
+    """Latest moment a race's assessment may still show: its advertised start, or for a race verified
+    open after a delayed start, capture + POST_START_SECONDS (no pre-jump freeze)."""
+    from datetime import timedelta
+    from monty_operations import POST_START_SECONDS, timestamp
+    start = timestamp(race['scheduled_start'])
+    if race.get('market_open_verified') and timestamp(race['captured_at']) >= start:
+        return timestamp(race['captured_at']) + timedelta(seconds=POST_START_SECONDS)
+    return start
+
+
 def derived_forecast(forecast):
     """Exclude original feature matrices/contributions; retain own ranked outputs."""
     allowed={'status','official_classification','prediction_classification','betting_decision','assessment_level',
@@ -88,6 +99,7 @@ def derived_forecast(forecast):
     value['races']=[]
     for race in forecast.get('races',[]):
         row={k:v for k,v in race.items() if k in ('meeting','race','country','captured_at','scheduled_start','scratchings',
+            'market_open_verified','live_status','assessed_after_advertised_start',
             'market_integrity','price_observed_at','single_race_assessment','independent_verification','scratching_status','data_completeness','shared_model_input_sha256',
             'provider_race_class','provider_distance_m','pi_runner_inputs')}
         row['models']={version:{k:v for k,v in model.items() if k in allowed} for version,model in race['models'].items()}
@@ -162,7 +174,7 @@ def bundle(forecast,now=None):
     prefix='runs/'+day+'/'+run+'/'
     from monty_operations import timestamp,MAX_AGE_SECONDS
     from datetime import timedelta
-    validity=[dict(meeting=r['meeting'],race=str(r['race']),country=r['country'],captured_at=r['captured_at'],price_observed_at=r.get('price_observed_at'),model_status={v:m['status'] for v,m in r['models'].items()},valid_until=min(timestamp(r['captured_at'])+timedelta(seconds=MAX_AGE_SECONDS),timestamp(r.get('price_observed_at') or r['captured_at'])+timedelta(seconds=MAX_AGE_SECONDS),timestamp(r['scheduled_start'])-timedelta(minutes=1 if r.get('price_observed_at') else 0)).isoformat()) for r in data['races'] if any(m.get('status')=='SCORED' for m in r['models'].values())]
+    validity=[dict(meeting=r['meeting'],race=str(r['race']),country=r['country'],captured_at=r['captured_at'],price_observed_at=r.get('price_observed_at'),model_status={v:m['status'] for v,m in r['models'].items()},valid_until=min(timestamp(r['captured_at'])+timedelta(seconds=MAX_AGE_SECONDS),timestamp(r.get('price_observed_at') or r['captured_at'])+timedelta(seconds=MAX_AGE_SECONDS),race_expiry(r)).isoformat()) for r in data['races'] if any(m.get('status')=='SCORED' for m in r['models'].values())]
     displayed = {(r['country'], r['meeting'].casefold(), str(r['race'])) for r in combined['races']}
     displayed.update((r['country'], r['meeting'].casefold(), str(r['race']))
                      for r in combined.get('daily_ruffies', []))

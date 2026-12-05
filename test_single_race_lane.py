@@ -104,6 +104,35 @@ class PrivateCommitRace(unittest.TestCase):
         self.assertEqual(rep['today'], 12)
 
 
+class DelayedStarts(unittest.TestCase):
+    def rec(self, start_min, captured_min=-0.5, verified=None):
+        from datetime import timedelta
+        now = datetime(2026, 12, 5, 4, 0, tzinfo=timezone.utc)
+        return now, dict(scheduled_start=(now + timedelta(minutes=start_min)).isoformat(),
+                         captured_at=(now + timedelta(minutes=captured_min)).isoformat(),
+                         price_observed_at=(now + timedelta(minutes=captured_min)).isoformat(),
+                         market_open_verified=verified)
+
+    def test_freshness(self):
+        from monty_operations import freshness
+        now, r = self.rec(0.5)                                   # 30 s before the advertised start
+        self.assertEqual(freshness(r, now), 'FRESH AT CHECK TIME')
+        now, r = self.rec(-1)                                    # past start, not verified
+        self.assertEqual(freshness(r, now), 'CLOSED — JUMP TIME REACHED')
+        now, r = self.rec(-3, captured_min=-1, verified=True)    # delayed start, verified open
+        self.assertEqual(freshness(r, now), 'FRESH AT CHECK TIME')
+        now, r = self.rec(-5, captured_min=-2.5, verified=True)  # verified, but beyond 120 s
+        self.assertEqual(freshness(r, now), 'STALE — REQUEST A FRESH RUN')
+
+    def test_expiry(self):
+        from operations.private_delivery import race_expiry
+        from monty_operations import timestamp
+        now, r = self.rec(2)
+        self.assertEqual(race_expiry(r), timestamp(r['scheduled_start']))       # no one-minute freeze
+        now, r = self.rec(-3, captured_min=-1, verified=True)
+        self.assertEqual((race_expiry(r) - timestamp(r['captured_at'])).total_seconds(), 120)
+
+
 class LivePriority(unittest.TestCase):
     def test_background_waits_for_live_request(self):
         from operations import live_priority

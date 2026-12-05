@@ -171,6 +171,34 @@ def dated_acceptances(client, day, command):
     return by_key, by_id
 
 
+OPEN_MARKET = 'OPEN'
+SHUT_MARKET = {'CLOSED', 'SUSPENDED'}
+
+
+def live_state(event, board_race, now, advertised_start):
+    """Live market state for one race from the provider's own fields (no extra calls).
+
+    /v1/racing/events carries market_status (OPEN, SUSPENDED, CLOSED) from PointsBet, which closes its
+    book at the jump, plus market_closed_at; the board race carries market_closed_at too. Exchange-only
+    fields (inplay, inplay_at) read null on customer plans. A race is OPEN only on an explicit OPEN with
+    no closure stamp; CLOSED on any closure stamp, in-play flag or CLOSED/SUSPENDED status; otherwise
+    UNVERIFIED. Before the advertised start an UNVERIFIED race may still be assessed (as before); after
+    it, only an OPEN race may."""
+    event = event if isinstance(event, dict) else {}
+    board_race = board_race if isinstance(board_race, dict) else {}
+    status = str(event.get('market_status') or '').upper() or None
+    closed = event.get('market_closed_at') or board_race.get('market_closed_at')
+    inplay = (event.get('inplay') is True or board_race.get('inplay') is True
+              or event.get('inplay_at') or board_race.get('inplay_at'))
+    base = dict(market_status=status, market_closed_at=closed, source=event.get('market_state_source'),
+                checked_at=now.isoformat(), advertised_start=advertised_start)
+    if closed or inplay or status in SHUT_MARKET or str(event.get('status') or '').casefold() == 'abandoned':
+        return dict(base, state='CLOSED', reason='Race explicitly closed or in play')
+    if status == OPEN_MARKET:
+        return dict(base, state='OPEN', reason='Market verified open')
+    return dict(base, state='UNVERIFIED', reason='Live race status unverified after advertised start')
+
+
 def resolve_sponsored_meetings(declarations, acceptance_ids, board, *, threshold=0.8):
     """Acceptances sometimes carry a sponsored meeting name ("Beaumont Newcastle") while the price
     board uses the plain venue ("Newcastle"). Re-key an acceptance race to the board race only when
@@ -324,32 +352,43 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
     remaining=account.get('credits_remaining')
     if type(remaining) is not int or remaining<500+client.budget:
         raise ProviderError('PuntersEdge allowance unverified or operational reserve insufficient')
-    inventory=[];inventory_error=None
+    inventory=[];inventory_error=None;live_events={}
     try:
-        events=client.get('/v1/racing/events',dict(hours_ahead=24,categories='horse',country='AU',include_unresolved='true'),command=command)
+        # include_jumped keeps races past their ADVERTISED start (often delayed at the barriers) so their
+        # live market state can be read; they are not added to the upcoming inventory.
+        events=client.get('/v1/racing/events',dict(hours_ahead=24,categories='horse',country='AU',include_unresolved='true',
+                                                   include_jumped='true'),command=command)
         if not isinstance(events,list):raise ProviderError('Unexpected discovery contract')
         for event in events:
+            if isinstance(event,dict) and event.get('race_id'):
+                live_events[event['race_id']]=event
             try:
-                if (event.get('country')=='AU' and event.get('category')=='horse'
+                if (event.get('country')=='AU' and event.get('category')=='horse' and not event.get('awaiting_result')
                     and timestamp(event['start_time']).astimezone(ZoneInfo('Australia/Brisbane')).date().isoformat()==day):
                     inventory.append(dict(race_id=event.get('race_id'),meeting=event.get('venue'),race=event.get('race_number'),
                                           scheduled_start=event['start_time']))
             except (ValueError,TypeError,KeyError,AttributeError):inventory_error='Incomplete discovery identities'
     except ProviderError:inventory_error='Independent provider discovery unavailable'
     from operations.meeting_names import matching
-    names = matching(scope['meeting'], {str(e.get('meeting') or '') for e in inventory}) if scope else []
-    scoped_events = [event for event in inventory if scope
+    candidates = inventory + [dict(race_id=e.get('race_id'), meeting=e.get('venue'), race=e.get('race_number'),
+                                   scheduled_start=e.get('start_time')) for e in live_events.values()
+                              if e.get('awaiting_result') and e.get('country') == 'AU' and e.get('category') == 'horse']
+    names = matching(scope['meeting'], {str(e.get('meeting') or '') for e in candidates}) if scope else []
+    scoped_events = [event for event in candidates if scope
                      and str(event.get('meeting') or '') in names
                      and str(event.get('race')) == str(scope['race'])]
     scoped_event = scoped_events[0] if len(scoped_events) == 1 else None
     if scoped_event is not None:
         now = clock()
-        if timestamp(scoped_event['scheduled_start']) <= now + timedelta(minutes=1):
+        state = live_state(live_events.get(scoped_event['race_id']), None, now, scoped_event['scheduled_start'])
+        if state['state'] != 'OPEN' and (state['state'] == 'CLOSED' or timestamp(scoped_event['scheduled_start']) <= now):
+            # No pre-jump freeze (owner 5 Dec): only a confirmed closure, or a passed advertised start
+            # without a verified open market, stops the request -- before any priced board is bought.
             from operations.data_acquisition import usage_summary
             return dict(success=True, data=[], meta=dict(
                 provider='PuntersEdge', has_more=False, board_races=0, eligible_races=0,
                 discovered_races=inventory, discovery_error=inventory_error,
-                omissions=[dict(scoped_event, reason='Race inside pre-jump freeze')],
+                omissions=[dict(scoped_event, reason=state['reason'], live_status=state)],
                 usage_summary=usage_summary(client.usage[before:]))), now
 
     acceptance_error = None
@@ -394,8 +433,13 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
             if key in declarations:
                 reconcile_field(card, declarations[key][1], captured_at=now)
             clocks = board_quote_clocks(source, card, now, cutoff, clock_counts)
-            if timestamp(card['jump_time']) <= now + timedelta(minutes=1):
-                raise ProviderError('Race inside pre-jump freeze')
+            state = live_state(live_events.get(identity['race_id']), source, now, card['jump_time'])
+            past_start = timestamp(card['jump_time']) <= now
+            if state['state'] == 'CLOSED' or (past_start and state['state'] != 'OPEN'):
+                raise ProviderError(state['reason'])
+            card['live_status'] = state
+            card['market_open_verified'] = state['state'] == 'OPEN'
+            card['assessed_after_advertised_start'] = past_start
             card['price_observed_at'] = min(clocks).isoformat()
             priced[key] = converted, card
         except (ProviderError, AttributeError, KeyError, TypeError, ValueError) as exc:

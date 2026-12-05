@@ -85,6 +85,9 @@ def command(text, date=None, country=None):
                 provisional_requested=model.upper().endswith('PS'))
 
 
+POST_START_SECONDS = 120   # delayed starts: a verified-open race's assessment lapses sooner
+
+
 def freshness(record, now=None):
     now = now or utcnow()
     try:
@@ -94,9 +97,14 @@ def freshness(record, now=None):
         observed = record.get('price_observed_at')
         if observed and not 0 <= (now - timestamp(observed)).total_seconds() < MAX_AGE_SECONDS:
             return 'STALE — REQUEST A FRESH RUN'
-        freeze = timedelta(minutes=1) if observed else timedelta(0)
-        if timestamp(record['scheduled_start']) <= now + freeze:
-            return 'CLOSED — JUMP TIME REACHED'
+        # No pre-jump freeze (owner 5 Dec). Past the advertised start a result stays current only when the
+        # market was verified open at capture, and then for at most POST_START_SECONDS after capture.
+        start = timestamp(record['scheduled_start'])
+        if start <= now:
+            if not record.get('market_open_verified'):
+                return 'CLOSED — JUMP TIME REACHED'
+            if (now - timestamp(record['captured_at'])).total_seconds() >= POST_START_SECONDS:
+                return 'STALE — REQUEST A FRESH RUN'
     except (ValueError, KeyError, TypeError):
         return 'UNVERIFIED TIMING — NO BET'
     return 'FRESH AT CHECK TIME'
@@ -220,6 +228,8 @@ def metadata(payload, day):
             key=(str(meeting.get('venue','')).casefold(),str(race.get('number')))
             row=dict(country=meeting['country'],meeting=meeting.get('venue'),race=str(race.get('number')),
                      scheduled_start=race.get('jump_time'),price_observed_at=race.get('price_observed_at'),provider_status=race.get('status'),
+                     market_open_verified=race.get('market_open_verified'),live_status=race.get('live_status'),
+                     assessed_after_advertised_start=race.get('assessed_after_advertised_start'),
                      provider_track_condition=race.get('track_condition') or meeting.get('track_hint'),
                      provider_surface=race.get('surface') or meeting.get('surface'),
                      # Card attributes published before capture; overlay input only, never engine input.
@@ -444,7 +454,7 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
             m=meta.get(k)
             if not m or request.get('country') and m['country'] != request['country']:
                 continue
-            if request.get('meeting') and (k!=(request['meeting'].casefold(),str(request['race'])) or request.get('country') not in (None,m['country'])):
+            if request.get('meeting') and (not same_meeting(request['meeting'],k[0]) or k[1]!=str(request['race']) or request.get('country') not in (None,m['country'])):
                 continue
             m=dict(m,date=day,single_race=bool(request.get('meeting')))
             runners=[r for r in snapshot['runners'] if (r['meeting'].casefold(),str(r['race']))==k]
@@ -453,7 +463,9 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
                         provider_track_condition=m.get('provider_track_condition'),provider_surface=m.get('provider_surface'),
                         provider_race_class=m.get('provider_race_class'),provider_distance_m=m.get('provider_distance_m'),
                         pi_runner_inputs={str(r['number']):{k:r['pi_'+k] for k in PI_INPUTS if 'pi_'+k in r} for r in runners if any('pi_'+k in r for k in PI_INPUTS)},
-                        scratching_status='PROVIDER ASSERTION ONLY',models={})
+                        scratching_status='PROVIDER ASSERTION ONLY',models={},
+                        market_open_verified=m.get('market_open_verified'),live_status=m.get('live_status'),
+                        assessed_after_advertised_start=m.get('assessed_after_advertised_start'))
             if single:
                 record['single_race_assessment']=True
                 record['assessment_facts']=dict(facts,captured_at=captured.isoformat(),scheduled_start=m['scheduled_start'])
@@ -462,7 +474,8 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
             if any(not r.get('_bookmaker') for r in runners):
                 reasons.append('named_bookmaker_fixed_win_not_available_for_entire_field')
             try:
-                if timestamp(m['scheduled_start'])<=utcnow():reasons.append('race_already_due')
+                # No pre-jump freeze: after the advertised start only a verified-open market may be assessed.
+                if timestamp(m['scheduled_start'])<=utcnow() and not m.get('market_open_verified'):reasons.append('race_already_due')
             except (TypeError,ValueError):reasons.append('jump_time_unverified')
             record['data_completeness']=dict(active_runners=facts['active_runners'] if single else len(runners),form_history_verified=False)
             blocked_by=['race_already_due','jump_time_unverified','complete_market_field_required_by_frozen_models']

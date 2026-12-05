@@ -31,30 +31,60 @@ class ProviderTests(unittest.TestCase):
             runners=[dict(number=i,name='Fixture '+str(i),barrier=i,weight=56,
                 bookmakers=[dict(key='tab',win_price=p,last_update=self.now.isoformat(),age_basis='poll')]) for i,p in [(1,3.),(2,4.),(3,6.)]])
 
-    def test_scoped_freeze_preserves_reason_without_priced_calls(self):
+    def scoped_fetch(self, start_offset, **event_fields):
+        """Single-race fetch with the race's advertised start at now+start_offset (no pre-jump freeze)."""
         from puntersedge_adapter import fetch_board
-        from operations.single_race import prepare, RaceUnavailable
-
         calls = []
-        event = dict(self.race, start_time=(self.now + timedelta(seconds=51.787)).isoformat())
+        start = (self.now + start_offset).isoformat()
+        event = dict(self.race, start_time=start, **event_fields)
+        board = dict(self.race, start_time=start)
 
         def open(req, timeout):
             path = req.full_url.split('?')[0].rsplit('/', 1)[-1]
-            calls.append(path)
+            calls.append((path, req.full_url))
             if path == 'usage':
                 return Response({'credits_remaining': 1000})
             if path == 'events':
                 return Response([event])
-            self.fail('A frozen scope must not fetch acceptances or prices')
-
+            if path == 'next-to-go':
+                return Response([board])
+            return Response([])
         scope = {'meeting': 'Fixture', 'race': '1', 'country': 'AU'}
         payload, _ = fetch_board('2026-11-25', 'test-key', scope=scope, clock=lambda: self.now,
                                  client=Client('test-key', opener=open))
-        self.assertEqual(calls, ['usage', 'events'])
-        with self.assertRaises(RaceUnavailable) as caught:
-            prepare(payload, '2026-11-25', scope)
-        self.assertEqual((caught.exception.outcome, caught.exception.code),
-                         ('EXPIRED', 'provider_pre_jump_freeze'))
+        return payload, [c[0] for c in calls], calls
+
+    def test_no_pre_jump_freeze_before_advertised_start(self):
+        payload, paths, calls = self.scoped_fetch(timedelta(seconds=30))
+        self.assertIn('next-to-go', paths)                      # 30 s out: still assessed
+        self.assertIn('include_jumped=true', [u for p, u in calls if p == 'events'][0])
+        race = payload['data'][0]['races'][0]
+        self.assertFalse(race['assessed_after_advertised_start'])
+
+    def test_delayed_start_with_verified_open_market_is_assessed(self):
+        payload, paths, _ = self.scoped_fetch(-timedelta(minutes=3), market_status='OPEN', awaiting_result=True)
+        self.assertIn('next-to-go', paths)
+        race = payload['data'][0]['races'][0]
+        self.assertTrue(race['market_open_verified'] and race['assessed_after_advertised_start'])
+        self.assertEqual(race['live_status']['state'], 'OPEN')
+
+    def test_after_start_unverified_or_closed_blocks_without_priced_calls(self):
+        from operations.single_race import prepare, RaceUnavailable
+        scope = {'meeting': 'Fixture', 'race': '1', 'country': 'AU'}
+        for fields, expected in [(dict(awaiting_result=True), ('DATA BLOCKED', 'live_status_unverified_after_advertised_start')),
+                                 (dict(awaiting_result=True, market_status='SUSPENDED'), ('RACE ALREADY JUMPED', 'provider_market_closed_or_in_play')),
+                                 (dict(awaiting_result=True, market_status='OPEN', market_closed_at='2026-11-25T07:59:00Z'),
+                                  ('RACE ALREADY JUMPED', 'provider_market_closed_or_in_play'))]:
+            with self.subTest(fields=fields):
+                payload, paths, _ = self.scoped_fetch(-timedelta(minutes=2), **fields)
+                self.assertEqual(paths, ['usage', 'events'])   # nothing priced is bought
+                with self.assertRaises(RaceUnavailable) as caught:
+                    prepare(payload, '2026-11-25', scope)
+                self.assertEqual((caught.exception.outcome, caught.exception.code), expected)
+
+    def test_closed_before_start_blocks(self):
+        payload, paths, _ = self.scoped_fetch(timedelta(minutes=5), market_status='CLOSED')
+        self.assertEqual(paths, ['usage', 'events'])
 
     def test_scoped_accepted_board_omission_preserves_freeze_reason(self):
         from operations.single_race import prepare, RaceUnavailable
