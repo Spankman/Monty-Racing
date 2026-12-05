@@ -1,0 +1,46 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-05",
+  "run_id": "47478441933-1-525",
+  "status": "DATA_BLOCKED",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-05/47478441933-1-525/receipt.json",
+  "forecast_path": "runs/2026-12-05/47478441933-1-525/forecast.json",
+  "forecast_sha256": "30c6c4014fbd324c00ca5e1d61c8a40ee20f9000ace6b1d4ca3486775a09f54d",
+  "generated_at": "2026-12-05T04:25:13.572433+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/47478441933",
+  "captured_at": "2026-12-05T04:25:13.555869+00:00",
+  "valid_until": "2026-12-05T04:30:13.555869+00:00",
+  "models": {
+    "V6": {
+      "commit": "9243b129cb38a39eebf76e6805f99d00c5829f2e",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "NOT_RUN",
+      "research_only": false
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "NOT_RUN",
+      "research_only": true
+    }
+  },
+  "forecast_integrity_verified": true,
+  "receipt_sha256": "cc3321ca6edc904fee6f6c262b5f64d51f7885fece97b1c2e4a6f03d68182637",
+  "delivery_manifest_path": "runs/2026-12-05/47478441933-1-525/delivery-manifest.json",
+  "delivery_manifest_sha256": "6251c3fd39a774dcf9a8e5731eaf7249e45cc6f3b40337a5c2b8ccd08dd76272",
+  "request": {
+    "command": "RM6 MORPHETTVILLE 4",
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-05",
+    "meeting": "Morphettville",
+    "race": "4",
+    "country": "AU",
+    "provisional_requested": false,
+    "requested_at": "2026-12-05T04:24:00Z"
+  },
+  "request_id": 525,
+  "request_status": "COMPLETED"
+}
