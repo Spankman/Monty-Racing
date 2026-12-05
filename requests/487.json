@@ -1,0 +1,46 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-05",
+  "run_id": "47457031515-1-487",
+  "status": "DATA_BLOCKED",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-05/47457031515-1-487/receipt.json",
+  "forecast_path": "runs/2026-12-05/47457031515-1-487/forecast.json",
+  "forecast_sha256": "cafa1414af627c1d7df562f5b9b842da6f104cf14f085ef3a6cf4722b9e871cf",
+  "generated_at": "2026-12-05T00:49:38.234758+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/47457031515",
+  "captured_at": "2026-12-05T00:49:36.837163+00:00",
+  "valid_until": "2026-12-05T00:54:36.837163+00:00",
+  "models": {
+    "V6": {
+      "commit": "5c9d8a90f4af232c49561a3b8649f9716ddf6c17",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "NOT_RUN",
+      "research_only": false
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "NOT_RUN",
+      "research_only": true
+    }
+  },
+  "forecast_integrity_verified": true,
+  "receipt_sha256": "d316c38f2504aa0d8201d3b2f9480ee127b218c493fe8cf05291d595ac98fe9a",
+  "delivery_manifest_path": "runs/2026-12-05/47457031515-1-487/delivery-manifest.json",
+  "delivery_manifest_sha256": "28662600411b02f434c510ebb434553caae19b078a3c77d9291e879d4b54333a",
+  "request": {
+    "command": "RM6 TRENTHAM 3",
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-05",
+    "meeting": "Trentham",
+    "race": "3",
+    "country": "AU",
+    "provisional_requested": false,
+    "requested_at": "2026-12-05T00:48:28Z"
+  },
+  "request_id": 487,
+  "request_status": "COMPLETED"
+}
