@@ -1,0 +1,56 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-05",
+  "run_id": "47472815086-1-512",
+  "status": "DATA_BLOCKED",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-05/47472815086-1-512/receipt.json",
+  "forecast_path": "runs/2026-12-05/47472815086-1-512/forecast.json",
+  "forecast_sha256": "863b7484368eaff5a80072066342aa696562d2d27ed154758bc0f2cf85696528",
+  "generated_at": "2026-12-05T03:22:28.319165+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/47472815086",
+  "captured_at": "2026-12-05T03:22:27.314593+00:00",
+  "valid_until": "2026-12-05T03:27:27.314593+00:00",
+  "models": {
+    "V6": {
+      "commit": "ec3ed98e62e644acfec95112e7c5554c11b51127",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "BLOCKED",
+      "research_only": false,
+      "scored_races": 0,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "BLOCKED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "BLOCKED",
+      "research_only": true,
+      "scored_races": 0,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "BLOCKED"
+    }
+  },
+  "forecast_integrity_verified": true,
+  "receipt_sha256": "dcc73e86c3f757d42c0f6da3a94250fdb1ce83f925165a2bdfd0f5d3e5fb9afd",
+  "delivery_manifest_path": "runs/2026-12-05/47472815086-1-512/delivery-manifest.json",
+  "delivery_manifest_sha256": "2224442cc1ac5bd42a82ec6d359ebf11561b418d0586d7b960692d8d8267e7fe",
+  "request": {
+    "command": "RM6 GOLD COAST 3",
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-05",
+    "meeting": "Gold Coast",
+    "race": "3",
+    "country": "AU",
+    "provisional_requested": false,
+    "requested_at": "2026-12-05T03:21:40Z"
+  },
+  "request_id": 512,
+  "request_status": "COMPLETED"
+}
