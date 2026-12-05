@@ -199,6 +199,23 @@ def live_state(event, board_race, now, advertised_start):
     return dict(base, state='UNVERIFIED', reason='Live race status unverified after advertised start')
 
 
+POST_START_QUOTE_SECONDS = 90
+
+
+def quotes_after_start(state, clocks, advertised_start, now):
+    """Bookmakers suspend win markets at the off. If EVERY runner's price used here was polled after the
+    advertised start, and the oldest of them is under 90 s old with no closure stamp, the book was still
+    taking bets after the advertised start: the start is delayed and the market verified open."""
+    if not clocks:
+        return state
+    oldest = min(clocks)
+    from operations.market_integrity import timestamp
+    if oldest > timestamp(advertised_start) and (now - oldest).total_seconds() <= POST_START_QUOTE_SECONDS:
+        return dict(state, state='OPEN', reason='Bookmakers still pricing after the advertised start',
+                    source='bookmaker quote polls', verified_by_quote_at=oldest.isoformat())
+    return state
+
+
 def resolve_sponsored_meetings(declarations, acceptance_ids, board, *, threshold=0.8):
     """Acceptances sometimes carry a sponsored meeting name ("Beaumont Newcastle") while the price
     board uses the plain venue ("Newcastle"). Re-key an acceptance race to the board race only when
@@ -381,7 +398,9 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
     if scoped_event is not None:
         now = clock()
         state = live_state(live_events.get(scoped_event['race_id']), None, now, scoped_event['scheduled_start'])
-        if state['state'] != 'OPEN' and (state['state'] == 'CLOSED' or timestamp(scoped_event['scheduled_start']) <= now):
+        # PointsBet's market_status is often null; a passed start with no closure signal goes on to the
+        # price board, where bookmakers still re-pricing after the advertised start can verify it open.
+        if state['state'] == 'CLOSED':
             # No pre-jump freeze (owner 5 Dec): only a confirmed closure, or a passed advertised start
             # without a verified open market, stops the request -- before any priced board is bought.
             from operations.data_acquisition import usage_summary
@@ -435,6 +454,8 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
             clocks = board_quote_clocks(source, card, now, cutoff, clock_counts)
             state = live_state(live_events.get(identity['race_id']), source, now, card['jump_time'])
             past_start = timestamp(card['jump_time']) <= now
+            if past_start and state['state'] == 'UNVERIFIED':
+                state = quotes_after_start(state, clocks, card['jump_time'], now)
             if state['state'] == 'CLOSED' or (past_start and state['state'] != 'OPEN'):
                 raise ProviderError(state['reason'])
             card['live_status'] = state
