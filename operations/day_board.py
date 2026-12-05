@@ -117,13 +117,16 @@ def _valid(row):
         return None
 
 
-def combined(boards):
-    """V6 selections, plus V7 research selections only in races V6 does not use. No race appears twice."""
+def combined(boards, v7_display_limit=3):
+    """V6 selections, plus V7 research selections only in races V6 does not use. No race appears twice.
+    At most v7_display_limit V7 best bets and roughies are added to keep the slip compact; the full V7
+    ranking stays in day-board.json and the audit."""
     v6, v7 = boards['V6'], boards.get('V7') or dict(best_bets=[], roughies=[])
     used = {_key(r) for r in v6['best_bets'] + v6['roughies']}
-    extra_best = [dict(r, note=r['note'] + '  · V7 research') for r in v7['best_bets'] if _key(r) not in used]
+    extra_best = [dict(r, note=r['note'] + '  · V7 research') for r in v7['best_bets'] if _key(r) not in used][:v7_display_limit]
     used |= {_key(r) for r in extra_best}
-    extra_rough = [dict(r, note=r['note'] + '  · V7 research') for r in v7['roughies'] if _key(r) not in used]
+    extra_rough = [dict(r, note=r['note'] + '  · V7 research') for r in v7['roughies']
+                   if _key(r) not in used][:v7_display_limit]
     return dict(best_bets=v6['best_bets'] + extra_best, roughies=v6['roughies'] + extra_rough,
                 earlier_prices=sum(bool(r['note'].split('  · V7')[0]) for r in
                                    v6['best_bets'] + v6['roughies'] + extra_best + extra_rough))
