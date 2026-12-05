@@ -83,6 +83,20 @@ def report(ledger, now):
     projected = month_to_date + sum(sat_avg if d.weekday() == 5 else day_avg for d in remaining_days)
     snapshots = [e['account_usage'] for e in ledger.get('entries', []) if e.get('account_usage')]
     account = snapshots[-1] if snapshots else {}
+    # PuntersEdge's own count covers ALL usage on the key (Monty, research, anything else). Compare
+    # the first and latest snapshot of the window with what Monty's ledger recorded in between.
+    dated = [(e['day'], e['account_usage'], e) for e in ledger.get('entries', [])
+             if (e.get('account_usage') or {}).get('credits_used') is not None]
+    def plan_window(days):
+        inside = [(d, u, e) for d, u, e in dated if d in days]
+        if len(inside) < 2:
+            return None, None
+        used = inside[-1][1]['credits_used'] - inside[0][1]['credits_used']
+        # Each snapshot is read before that run spends, so the window covers every run except the last.
+        last = inside[-1][2]
+        logged = sum(sum(v for k, v in (e.get('amounts') or {}).items() if k != 'unmeasured')
+                     for d, u, e in inside if e is not last)
+        return used, used - logged
     allowance = account.get('credits_limit') or BUDGET['monthly_allowance_documented']
     today_total = totals.get(today.isoformat(), 0)
     soft = BUDGET['saturday_soft_limit'] if today.weekday() == 5 else BUDGET['daily_soft_limit']
@@ -93,7 +107,12 @@ def report(ledger, now):
         warnings.append(f'projected month {round(projected)} ≥ {int(BUDGET["warn_fraction_of_allowance"] * 100)}% of {allowance}')
     if account.get('credits_remaining') is not None and account['credits_remaining'] < BUDGET['operational_reserve'] + soft:
         warnings.append(f"balance {account['credits_remaining']} near the operational reserve")
-    return dict(today=today_total, today_by_category=by_day.get(today.isoformat(), {}), last_7_days=week,
+    plan_today, untracked_today = plan_window({today.isoformat()})
+    plan_used_month = account.get('credits_used')
+    if untracked_today and untracked_today > 0:
+        warnings.append(f'{untracked_today} credits used today outside Monty\'s ledger')
+    return dict(plan_used_month=plan_used_month, plan_used_today_between_snapshots=plan_today,
+                untracked_today=untracked_today, today=today_total, today_by_category=by_day.get(today.isoformat(), {}), last_7_days=week,
                 month_to_date=month_to_date, projected_month=round(projected), allowance=allowance,
                 allowance_verified=bool(account.get('credits_limit')), balance=account.get('credits_remaining'),
                 balance_reset=account.get('next_reset_at') or account.get('reset_at'), soft_limit_today=soft,
@@ -103,7 +122,11 @@ def report(ledger, now):
 def plain(rep):
     if not rep or 'today' not in rep:
         return None
-    text = (f"Credits: today {rep['today']}, last 7 days {rep['last_7_days']}, month {rep['month_to_date']} "
+    text = ''
+    if rep.get('plan_used_month') is not None:
+        text = (f"PuntersEdge (all use): {rep['plan_used_month']} of {rep['allowance']} used this month, "
+                f"{rep.get('balance')} left. ")
+    text += (f"Monty's ledger: today {rep['today']}, last 7 days {rep['last_7_days']}, month {rep['month_to_date']} "
             f"(projected {rep['projected_month']} of {rep['allowance']}"
             + ('' if rep['allowance_verified'] else ', allowance unverified') + ')'
             + (f"; balance {rep['balance']}" if rep.get('balance') is not None else '') + '.')
