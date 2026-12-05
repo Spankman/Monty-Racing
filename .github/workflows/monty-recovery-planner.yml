@@ -1,0 +1,25 @@
+name: Monty recovery planner (dry-run)
+# Decides every 10 minutes during Australian racing whether an RMR capture is worth its credits.
+# Dry-run: prints the decision only. Live dispatch needs owner approval (credit_budget.json mode=live
+# and repository variable MONTY_AUTO_RECOVERY_APPROVED=yes).
+on:
+  schedule:
+    - cron: '*/10 0-9 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: monty-recovery-planner
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 operations/recovery_planner.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          MONTY_AUTO_RECOVERY_APPROVED: ${{ vars.MONTY_AUTO_RECOVERY_APPROVED }}

@@ -128,9 +128,13 @@ def result_body(request, forecast, receipt, index):
         lines.append('Outcome details: ' + '; '.join(forecast['blockers']))
     if forecast.get('blockers') and (reason := plain_reasons(forecast)):
         lines.append(reason)
-    if forecast.get('coverage'):
+    if forecast.get('credit_ledger'):
+        from operations.credit_ledger import plain as ledger_plain
+        if (line := ledger_plain(forecast['credit_ledger'])):
+            lines.append(line)
+    if forecast.get('coverage_register'):
         from operations.coverage import plain as coverage_plain
-        if (line := coverage_plain(forecast['coverage'])):
+        if (line := coverage_plain(forecast['coverage_register'])):
             lines.append(line)
     if forecast.get('delivery_visibility') not in ('PRIVATE_EVIDENCE_ONLY','PRIVATE_RESULTS_AVAILABLE') and request.get('meeting') and not any(r['result'].get('ordered_selections') for r in view['races']):
         lines.append('No current Monty model selections for this race. See the model status and blockers above.')

@@ -60,12 +60,13 @@ def command(text, date=None, country=None):
     match = re.fullmatch(r'(RM[67](?:PS)?)(?:\s+' + track_name + race_suffix + r')?', text, re.I)
     if text.strip().upper() == 'C':
         return dict(command='C', view='status')
-    if text.strip().upper() in ('RMR', 'RECOVERY', 'RUN MONTY RECOVERY'):
+    if text.strip().upper() in ('RMR', 'RECOVERY', 'RUN MONTY RECOVERY', 'RMR AUTO'):
         # Recovery: a fresh shared whole-day capture (V6 and V7), merged into the daily coverage register;
         # delivered as the combined provisional slip of everything currently priced.
         day = date or utcnow().astimezone(TZ).date().isoformat()
         return dict(command='RMR', version='V6', view='provisional', date=day, meeting=None, race=None,
-                    country=country, provisional_requested=True, recovery=True)
+                    country=country, provisional_requested=True, recovery=True,
+                    automatic=text.strip().upper() == 'RMR AUTO')
     if not match:
         raise ValueError('Use RM6, RM7, RM6PS, RM7PS, RMR, RM6 track race, RM7 track race, or C')
     model, track, race = match.groups()
@@ -364,7 +365,7 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
         result.setdefault('provider',(payload.get('meta') or {}).get('provider','Krok'))
         result['provider_acquisition_diagnostics']={k:v for k,v in (payload.get('meta') or {}).items() if k in ('board_scope','board_races','board_at_limit','discovered_races','discovery_error','omissions','usage_summary','complete_national_coverage_verified',
              'dated_meeting_count','dated_race_count','dated_priced_count','dated_acceptances_error',
-             'tab_clock_counts','duplicate_board_races','sponsored_meeting_aliases')}
+             'tab_clock_counts','duplicate_board_races','sponsored_meeting_aliases','account_usage')}
         durations['provider_acquisition_seconds']=monotonic()-phase_started
         durations['provider_supplied_by_caller']=payload is not None and not result.get('provider_credentials_configured',False)
         recorder.snapshot(payload)
@@ -567,7 +568,15 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
         # Daily coverage register (private): what Monty has assessed today and why the rest is missing.
         from operations.coverage import update as coverage_update
         with timed('coverage_register',run_id,enabled=timings):
-            result['coverage']=coverage_update(day,dict(result,credits=credit_report(result)),str(run_id))
+            result['coverage_register']=coverage_update(day,dict(result,credits=credit_report(result)),
+                                                        str(run_id)+('-auto' if request.get('automatic') else ''))
+    if not fixture and result.get('source_mode')=='LIVE' and result.get('provider')=='PuntersEdge':
+        from operations import credit_ledger
+        with timed('credit_ledger',run_id,enabled=timings):
+            spent=credit_report(result)
+            result['credit_ledger']=credit_ledger.record(dict(
+                run=str(run_id),command=request.get('command'),amounts=credit_ledger.categorise(request,result,spent),
+                account_usage=(result.get('provider_acquisition_diagnostics') or {}).get('account_usage')))
     evidence=recorder.seal(result)
     import shutil
     private_path=output/'private'

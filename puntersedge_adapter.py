@@ -313,6 +313,7 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
         meter.extend(client.usage);client.usage=meter
     before=len(client.usage)
     account=client.get('/v1/usage',command=command)
+    account_usage=safe_usage(account) if isinstance(account,dict) else {}
     remaining=account.get('credits_remaining')
     if type(remaining) is not int or remaining<500+client.budget:
         raise ProviderError('PuntersEdge allowance unverified or operational reserve insufficient')
@@ -416,7 +417,7 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
         board_races=len(board),eligible_races=len(priced),board_at_limit=capped,discovered_races=inventory,
         dated_meeting_count=len({key[0] for key in declarations}), dated_race_count=len(declarations),
         dated_priced_count=len(priced.keys() & declarations.keys()), dated_acceptances_error=acceptance_error,
-        sponsored_meeting_aliases=aliases,
+        sponsored_meeting_aliases=aliases, account_usage=account_usage,
         tab_clock_counts=dict(clock_counts), duplicate_board_races=len(duplicates),
         discovery_error=inventory_error,omissions=omissions+absent,complete_national_coverage_verified=False,
         usage_summary=__import__('operations.data_acquisition',fromlist=['usage_summary']).usage_summary(client.usage[before:])))

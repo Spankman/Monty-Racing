@@ -1,0 +1,23 @@
+{
+  "schema": "monty.credit-budget.v1",
+  "plan": "PuntersEdge Hobby ($9/month)",
+  "monthly_allowance_documented": 7500,
+  "monthly_allowance_note": "Verified from each capture's /v1/usage credits_limit when present; this value is only the fallback.",
+  "operational_reserve": 500,
+  "warn_fraction_of_allowance": 0.8,
+  "daily_soft_limit": 200,
+  "saturday_soft_limit": 300,
+  "auto_recovery": {
+    "mode": "dry-run",
+    "max_runs_per_day": 8,
+    "max_credits_per_day": 80,
+    "estimated_credits_per_run": 7,
+    "min_recoverable_races": 3,
+    "window_minutes": [
+      3,
+      20
+    ],
+    "min_expected_recoveries": 2,
+    "max_quiet_minutes": 45
+  }
+}

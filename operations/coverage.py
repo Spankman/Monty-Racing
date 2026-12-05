@@ -92,8 +92,11 @@ def merge(register, observations, run, credits, now=None):
             sponsored=alias['sponsored'], canonical=alias['canonical'], race=str(alias['race']),
             matching_runners=alias.get('matching_runners'), declared_runners=alias.get('declared_runners'),
             removed_entry_status=(gone or {}).get('status'), verified_at=now.isoformat())
+    newly = 0
+    outstanding_before = sum(e.get('status') not in (STICKY, 'closed', 'not_covered') for e in races.values())
     for k, obs in observations.items():
         old = races.get(k, {})
+        newly += obs['status'] == STICKY and old.get('status') != STICKY
         entry = dict(old, meeting=obs['meeting'], race=obs['race'], last_seen=now.isoformat(),
                      scheduled_start=obs.get('scheduled_start') or old.get('scheduled_start'))
         if obs.get('v7_status') == STICKY or old.get('v7_status') == STICKY:
@@ -111,7 +114,8 @@ def merge(register, observations, run, credits, now=None):
         start = entry.get('scheduled_start')
         if entry.get('status') != STICKY and start and datetime.fromisoformat(start.replace('Z', '+00:00')) <= now:
             entry['status'] = 'closed'
-    register.setdefault('attempts', []).append(dict(run=run, at=now.isoformat(), credits=credits))
+    register.setdefault('attempts', []).append(dict(run=run, at=now.isoformat(), credits=credits, newly_assessed=newly,
+                                                    outstanding_before=outstanding_before))
     register['summary'] = summary(register)
     return register
 
