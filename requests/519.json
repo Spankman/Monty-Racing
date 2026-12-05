@@ -1,0 +1,46 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-05",
+  "run_id": "47476428361-1-519",
+  "status": "EXPIRED",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-05/47476428361-1-519/receipt.json",
+  "forecast_path": "runs/2026-12-05/47476428361-1-519/forecast.json",
+  "forecast_sha256": "bba25447206fd25bdc7d65a0b79ea7c5498b38f936202e81e3d1aed5516736fe",
+  "generated_at": "2026-12-05T04:02:22.301974+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/47476428361",
+  "captured_at": "2026-12-05T04:02:22.244920+00:00",
+  "valid_until": "2026-12-05T04:07:22.244920+00:00",
+  "models": {
+    "V6": {
+      "commit": "869f0798603c8576ff79c175913fdec7846ab9d5",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "NOT_RUN",
+      "research_only": false
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "NOT_RUN",
+      "research_only": true
+    }
+  },
+  "forecast_integrity_verified": true,
+  "receipt_sha256": "c430ff5e23c286b99bf435155490d29cff45e52761140af83aa7bb93af4cf06c",
+  "delivery_manifest_path": "runs/2026-12-05/47476428361-1-519/delivery-manifest.json",
+  "delivery_manifest_sha256": "6ab4c196b1de31b6f17eb520663ac124bf72a3cb08c250ea01005297d1711db3",
+  "request": {
+    "command": "RM6 DOOMBEN 4",
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-05",
+    "meeting": "Doomben",
+    "race": "4",
+    "country": "AU",
+    "provisional_requested": false,
+    "requested_at": "2026-12-05T04:01:50Z"
+  },
+  "request_id": 519,
+  "request_status": "COMPLETED"
+}
