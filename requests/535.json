@@ -1,0 +1,56 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-05",
+  "run_id": "47485207306-1-535",
+  "status": "COMPLETED_ASSESSMENTS",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-05/47485207306-1-535/receipt.json",
+  "forecast_path": "runs/2026-12-05/47485207306-1-535/forecast.json",
+  "forecast_sha256": "474a4aca3dac37def2838d5b964b66516a2b20c68b098ef0ce7dbfb5d4275e86",
+  "generated_at": "2026-12-05T05:43:18.212064+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/47485207306",
+  "captured_at": "2026-12-05T05:43:15.396433+00:00",
+  "valid_until": "2026-12-05T05:48:15.396433+00:00",
+  "models": {
+    "V6": {
+      "commit": "6587f5d42aca7e1df4a7d5f905e4540a918ab2fd",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "forecast_integrity_verified": true,
+  "receipt_sha256": "ed58a032cf81bf35831d9fab97ce669e94fb9a93a8534e590da15d15cb2abcb5",
+  "delivery_manifest_path": "runs/2026-12-05/47485207306-1-535/delivery-manifest.json",
+  "delivery_manifest_sha256": "977c9213cfc6a1bfb49131dc66d537a682499928b91ec6b4d2ee6e6d957efe2e",
+  "request": {
+    "command": "RM6 ROSEHILL 8",
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-05",
+    "meeting": "Rosehill",
+    "race": "8",
+    "country": "AU",
+    "provisional_requested": false,
+    "requested_at": "2026-12-05T05:42:34Z"
+  },
+  "request_id": 535,
+  "request_status": "COMPLETED"
+}
