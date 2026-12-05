@@ -120,7 +120,8 @@ class IngressContracts(unittest.TestCase):
             ('RM8', '', ['ack', 'terminal'], ''),
             ('RM6 Tamworth 7', 'RM7 Tamworth 7', ['ack', 'terminal'], ''),
             ('RM6', '{"country":true}', ['ack', 'terminal'], ''),
-            ('RM6 Tamworth 7', None, ['ack'], 'route=true\n'),
+            ('RM6 Tamworth 7', None, ['ack'], 'route=true\nlane=single\n'),
+            ('RM6', None, ['ack'], 'route=true\nlane=day\n'),
         ]:
             with self.subTest(title=title, body=body), TemporaryDirectory() as tmp:
                 event = Path(tmp) / 'event.json'

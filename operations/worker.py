@@ -119,6 +119,21 @@ def record_publication_failure(req, issue, run_id, workflow_url):
     return None
 
 
+SINGLE_LANE_GRACE_SECONDS = 600
+
+
+def owned_by_single_lane(number, req, now):
+    """A recent single-race request is being answered by its own fast-lane run."""
+    created = transport.CREATED.get(number)
+    if not req.get('meeting') or not created:
+        return False
+    try:
+        age = (now - datetime.fromisoformat(created.replace('Z', '+00:00'))).total_seconds()
+    except ValueError:
+        return False
+    return age < SINGLE_LANE_GRACE_SECONDS
+
+
 def work_items(mode, issue, now, run_tag):
     day = now.date().isoformat()
     if mode != 'queue':
@@ -143,11 +158,19 @@ def work_items(mode, issue, now, run_tag):
         if primary is not None:
             yield number, primary
 
+    if os.environ.get('MONTY_LANE') == 'single' and primary is not None:
+        # Single-race lane: answer this request only. No backlog sweep, no daily card.
+        return
+
     # Drain the backlog after publishing the event request. This shares fresh
-    # captures for matching requests and recovers missed triggers.
+    # captures for matching requests and recovers missed triggers. Single-race
+    # requests younger than SINGLE_LANE_GRACE belong to their own fast lane;
+    # older ones (a missed trigger) are recovered here, ahead of whole-day work.
     with timed('queue_discovery', run_tag):
-        backlog = sorted(((n, req) for n, req in requests() if primary is None or n != number),
-                         key=lambda item: (number is not None and item[0] != number, item[0]))
+        backlog = sorted(((n, req) for n, req in requests()
+                          if (primary is None or n != number) and not owned_by_single_lane(n, req, now)),
+                         key=lambda item: (number is not None and item[0] != number,
+                                           not item[1].get('meeting'), item[0]))
     if not issue and daily_due(now, read(f'daily/{day}/latest.json')):
         yield None, command('RM6', day)
     yield from backlog[:9 if primary is not None else 10]

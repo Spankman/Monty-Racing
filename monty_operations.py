@@ -48,6 +48,9 @@ def write(path, value):
         f.write('\n')
 
 
+from operations.meeting_names import same_meeting
+
+
 def command(text, date=None, country=None):
     text = ' '.join(text.split())
     text = re.sub(r'^(?:please\s+)?run\s+monty\s+(?:for\s+)?', '', text, flags=re.I)
@@ -147,7 +150,7 @@ def projection(forecast, request, now=None):
     now = now or utcnow()
     selected=[]
     for race in forecast.get('races', []):
-        if request.get('meeting') and race['meeting'].casefold() != request['meeting'].casefold():
+        if request.get('meeting') and not same_meeting(request['meeting'], race['meeting']):
             continue
         if request.get('race') and str(race['race']) != str(request['race']):
             continue

@@ -26,6 +26,7 @@ def main():
     # A comment outage must not prevent a valid request from reaching scoring.
     with Path(os.environ['GITHUB_OUTPUT']).open('a') as output:
         output.write('route=true\n')
+        output.write(f"lane={'single' if request.get('meeting') else 'day'}\n")
     issue_delivery.report(number, 'ack',
         f"**Monty QUEUED** · Request #{number} accepted. "
         f"Requested command: `{request['command']}`. [Workflow]({workflow}). "

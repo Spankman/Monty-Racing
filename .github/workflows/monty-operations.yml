@@ -32,6 +32,7 @@ jobs:
     timeout-minutes: 1
     outputs:
       route: ${{ steps.ingress.outputs.route }}
+      lane: ${{ steps.ingress.outputs.lane }}
     steps:
       - uses: actions/checkout@v4
       - name: Acknowledge ChatGPT submission
@@ -44,7 +45,8 @@ jobs:
     if: >-
       always() && (github.event_name != 'issues' || needs.acknowledge.outputs.route == 'true')
     concurrency:
-      group: ${{ github.ref_name == 'recovery/puntersedge-operations-20261127' && 'monty-private-command-acceptance' || 'monty-operations-queue' }}
+      # Single-race requests have their own lane so they never wait behind whole-day runs or research.
+      group: ${{ github.ref_name == 'recovery/puntersedge-operations-20261127' && 'monty-private-command-acceptance' || (needs.acknowledge.outputs.lane == 'single' && 'monty-single-race' || 'monty-operations-queue') }}
       queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -68,24 +70,31 @@ jobs:
         with:
           ref: efc51abb1595ef1eb8417e2d4e0d591f6d3c9378
           path: v7_engine
+      - name: Start PDF reader install in the background (RQ form guides; never blocks)
+        if: steps.event.outputs.settled != 'true'
+        continue-on-error: true
+        run: |
+          if ! command -v pdftotext >/dev/null; then
+            (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils) > /tmp/pdf-install.log 2>&1 &
+          fi
       - uses: actions/setup-python@v5
         if: steps.event.outputs.settled != 'true'
         with:
           python-version: '3.12'
           cache: pip
           cache-dependency-path: requirements-runner.txt
-      - name: Install existing frozen runtime (startup failures reported by worker)
+      - name: Restore installed runtime from cache (skips reinstalling when unchanged)
+        id: runtime
         if: steps.event.outputs.settled != 'true'
+        continue-on-error: true
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.pythonLocation }}
+          key: monty-runtime-${{ runner.os }}-${{ env.pythonLocation }}-${{ hashFiles('requirements-runner.txt') }}
+      - name: Install existing frozen runtime (startup failures reported by worker)
+        if: steps.event.outputs.settled != 'true' && steps.runtime.outputs.cache-hit != 'true'
         continue-on-error: true
         run: python -m pip install -r requirements-runner.txt
-      - name: Install PDF reader for official RQ form guides (never blocks selections)
-        if: steps.event.outputs.settled != 'true'
-        continue-on-error: true
-        run: |
-          if ! command -v pdftotext >/dev/null; then
-            sudo apt-get update -qq
-            sudo apt-get install -y -qq poppler-utils
-          fi
       - name: Restore original private artifacts without changing manifest
         if: steps.event.outputs.settled != 'true'
         continue-on-error: true
@@ -132,6 +141,7 @@ jobs:
           OPERATIONS_ISSUE_COMMENTS: ${{ (github.ref_name == github.event.repository.default_branch || github.ref_name == 'recovery/puntersedge-operations-20261127') && '1' || '0' }}
           OPERATIONS_DATE: ${{ inputs.date }}
           OPERATIONS_ISSUE: ${{ inputs.request_issue || github.event.issue.number }}
+          MONTY_LANE: ${{ needs.acknowledge.outputs.lane }}
           OPERATIONS_MODE: ${{ (github.event_name == 'issues' || inputs.request_issue || github.event.schedule == '*/5 * * * *') && 'queue' || 'daily' }}
         run: |
           if [ "$GITHUB_REF_NAME" = "recovery/puntersedge-operations-20261127" ]; then

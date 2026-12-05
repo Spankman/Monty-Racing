@@ -31,6 +31,8 @@ class Client:
         self.observer=observer;self.observer_errors=[];self.sleep=sleeper;self.budget=budget;self.reserved=0;self.usage=[];self.responses=[]
 
     def get(self,path,params=None,*,command='STAGING'):
+        from operations.live_priority import wait_for_live
+        wait_for_live()
         if command.strip().upper()=='C':raise ProviderError('C cannot acquire data')
         if path not in COSTS:raise ProviderError('Unsupported read-only provider route')
         estimated_cost=COSTS[path]
@@ -334,8 +336,10 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
                                           scheduled_start=event['start_time']))
             except (ValueError,TypeError,KeyError,AttributeError):inventory_error='Incomplete discovery identities'
     except ProviderError:inventory_error='Independent provider discovery unavailable'
+    from operations.meeting_names import matching
+    names = matching(scope['meeting'], {str(e.get('meeting') or '') for e in inventory}) if scope else []
     scoped_events = [event for event in inventory if scope
-                     and str(event.get('meeting') or '').strip().casefold() == scope['meeting'].strip().casefold()
+                     and str(event.get('meeting') or '') in names
                      and str(event.get('race')) == str(scope['race'])]
     scoped_event = scoped_events[0] if len(scoped_events) == 1 else None
     if scoped_event is not None:

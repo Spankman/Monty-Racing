@@ -5,6 +5,7 @@ on:
     - cron: '4 2 * * *'
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: monty-metered-research
   cancel-in-progress: false
@@ -20,5 +21,7 @@ jobs:
       - name: Tape next-to-go prices every 15 minutes for 6 hours (private archive only)
         env:
           PUNTERSEDGE_API_KEY: ${{ secrets.PUNTERSEDGE_API_KEY }}
+          MONTY_BACKGROUND: research
+          GH_TOKEN: ${{ github.token }}
           MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
         run: python -m operations.price_tape --hours 6 --every 15 --budget 48
