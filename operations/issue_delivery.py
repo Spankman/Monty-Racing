@@ -151,6 +151,12 @@ def result_body(request, forecast, receipt, index):
             text = tickets[stem + '.txt']
             text_url = 'https://github.com/'+private['repository']+'/raw/'+private['commit']+'/'+text
             lines.append(f'[Download private Monty Racing Smart Tipping Slip PNG]({url}) · [Copyable text]({text_url}) · expires {expiry}.')
+        research = tickets.get('research-slip.png')
+        if (request.get('meeting') and stem != 'research-slip' and research and expiry and private.get('commit')
+                and utcnow() < timestamp(expiry)):
+            raw = 'https://github.com/'+private['repository']+'/raw/'+private['commit']+'/'
+            lines.append(f"V7 research slip (not official): [PNG]({raw + research})"
+                         + (f" · [Copyable text]({raw + tickets['research-slip.txt']})" if tickets.get('research-slip.txt') else ''))
         board = private.get('day_board') or {}
         if tickets.get('day-board.png') and private.get('commit') and board.get('best_bets') is not None:
             raw = 'https://github.com/'+private['repository']+'/raw/'+private['commit']+'/'

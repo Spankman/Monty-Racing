@@ -239,12 +239,16 @@ def pending_request(item):
     return item if request_state(index) in PENDING else None
 
 
+CREATED = {}   # issue number -> created_at, filled by requests()
+
+
 def requests(*, include_processed=False):
     # Explicit pagination; author identity is checked, not body-supplied approval.
     state = 'all' if include_processed else 'open'
     with ThreadPoolExecutor(max_workers=4) as index_readers:
         for page in range(1, 101):
             rows = retry(lambda: api(f'issues?state={state}&sort=created&direction=desc&per_page=100&page={page}'))
+            CREATED.update({issue['number']: issue.get('created_at') for issue in rows})
             candidates = ((issue['number'], req) for issue in rows
                           if (req := parse_request(issue)) is not None)
             if include_processed:

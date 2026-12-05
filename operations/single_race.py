@@ -38,9 +38,10 @@ def prepare(payload,day,request):
     if not isinstance(meta, dict) or any(meta.get(k) for k in ['truncated', 'has_more', 'next_cursor', 'next_page', 'next']):
         raise RaceUnavailable('DATA BLOCKED', 'incomplete_provider_envelope')
     if meta.get('provider') == 'PuntersEdge':
+        from operations.meeting_names import matching
+        names = matching(request['meeting'], {str(row.get('meeting') or '') for row in meta.get('omissions', [])})
         matches = [row for row in meta.get('omissions', [])
-                   if str(row.get('meeting') or '').strip().casefold() == request['meeting'].strip().casefold()
-                   and str(row.get('race')) == str(request['race'])]
+                   if str(row.get('meeting') or '') in names and str(row.get('race')) == str(request['race'])]
         outcomes = {
             'Race inside pre-jump freeze': ('EXPIRED', 'provider_pre_jump_freeze'),
             'TAB poll observation expired': ('EXPIRED', 'provider_tab_observation_expired'),
@@ -55,10 +56,12 @@ def prepare(payload,day,request):
         if len(matches) == 1 and matches[0].get('reason') in outcomes:
             raise RaceUnavailable(*outcomes[matches[0]['reason']])
     from krok_adapter import price
-    meetings = [meeting for meeting in payload['data'] if isinstance(meeting, dict)
-                and str(meeting.get('date', ''))[:10] == day
-                and meeting.get('country') in ('AU', 'NZ') and meeting.get('type') in ('T', 'R')
-                and str(meeting.get('venue', '')).casefold() == request['meeting'].casefold()]
+    from operations.meeting_names import matching
+    candidates = [meeting for meeting in payload['data'] if isinstance(meeting, dict)
+                  and str(meeting.get('date', ''))[:10] == day
+                  and meeting.get('country') in ('AU', 'NZ') and meeting.get('type') in ('T', 'R')]
+    names = matching(request['meeting'], {str(m.get('venue', '')) for m in candidates})
+    meetings = [meeting for meeting in candidates if str(meeting.get('venue', '')) in names]
     scoped_meetings = [meeting for meeting in meetings if request.get('country') in (None, meeting['country'])]
     if not scoped_meetings:
         code = 'meeting_outside_requested_country' if meetings else 'meeting_absent_from_provider_snapshot'

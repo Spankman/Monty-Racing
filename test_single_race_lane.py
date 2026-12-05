@@ -1,0 +1,79 @@
+"""Single-race reliability: sponsored venue names, fast lane ownership, live priority."""
+import os
+import unittest
+from datetime import datetime, timezone
+from unittest import mock
+
+from operations.meeting_names import matching, same_meeting
+
+
+class MeetingNames(unittest.TestCase):
+    def test_sponsored_venue_matches(self):
+        self.assertTrue(same_meeting('Gold Coast', 'Tab Park Gold Coast'))
+        self.assertTrue(same_meeting('GOLD COAST', 'tab park gold coast'))
+        self.assertTrue(same_meeting('Tab Park Gold Coast', 'Gold Coast'))
+        self.assertFalse(same_meeting('Gold Coast', 'Gold Coast Polytrack'))
+        self.assertFalse(same_meeting('Coast', 'Tab Park Gold Coasts'))
+
+    def test_exact_name_wins(self):
+        self.assertEqual(matching('Gold Coast', ['Gold Coast', 'Tab Park Gold Coast']), ['Gold Coast'])
+        self.assertEqual(matching('Gold Coast', ['Tab Park Gold Coast', 'Doomben']), ['Tab Park Gold Coast'])
+
+    def test_single_race_prepare_finds_sponsored_meeting(self):
+        from operations.single_race import prepare
+        payload = dict(success=True, meta=dict(provider='PuntersEdge', omissions=[]), data=[dict(
+            venue='Tab Park Gold Coast', country='AU', type='T', date='2026-12-05', status='open',
+            races=[dict(number=1, status='open', runners=[dict(number=1, name='Alpha', odds=3.0)])])])
+        try:
+            prepare(payload, '2026-12-05', dict(meeting='Gold Coast', race='1', country=None))
+        except Exception as error:  # anything past meeting lookup is fine here
+            self.assertNotEqual(getattr(error, 'code', ''), 'meeting_absent_from_provider_snapshot')
+
+    def test_projection_keeps_sponsored_meeting(self):
+        from monty_operations import projection
+        forecast = dict(races=[dict(meeting='Tab Park Gold Coast', race='1', country='AU')], schema='x', run_id='r',
+                        date='2026-12-05', status='OK', models={})
+        with mock.patch('monty_operations.current_result', side_effect=RuntimeError('reached')):
+            with self.assertRaises(Exception):
+                projection(forecast, dict(view='provisional', version='V6', meeting='Gold Coast', race='1'))
+
+
+class Lanes(unittest.TestCase):
+    def test_recent_single_race_owned_by_fast_lane(self):
+        from operations import transport, worker
+        now = datetime(2026, 12, 5, 3, 10, tzinfo=timezone.utc)
+        transport.CREATED.update({504: '2026-12-05T03:06:24Z', 300: '2026-12-05T02:00:00Z', 505: '2026-12-05T03:09:08Z'})
+        self.assertTrue(worker.owned_by_single_lane(504, dict(meeting='Gold Coast'), now))
+        self.assertFalse(worker.owned_by_single_lane(300, dict(meeting='Gold Coast'), now))   # missed trigger: recover
+        self.assertFalse(worker.owned_by_single_lane(505, dict(meeting=None), now))           # whole-day request
+
+    def test_single_lane_never_sweeps(self):
+        from operations import worker
+        with mock.patch.dict(os.environ, MONTY_LANE='single'), \
+                mock.patch.object(worker, 'request_for_issue', return_value=dict(command='RM6', meeting='Gold Coast', race='1', view='provisional')), \
+                mock.patch.object(worker, 'requests', side_effect=AssertionError('swept')):
+            items = list(worker.work_items('queue', '504', datetime(2026, 12, 5, 13, 10, tzinfo=timezone.utc), 'r'))
+        self.assertEqual([n for n, _ in items], [504])
+
+
+class LivePriority(unittest.TestCase):
+    def test_background_waits_for_live_request(self):
+        from operations import live_priority
+        calls = iter([[dict(event='issues')], [], [], []])
+        live_priority._last.update(at=0.0, busy=False)
+        with mock.patch.dict(os.environ, MONTY_BACKGROUND='research'):
+            waited = live_priority.wait_for_live(fetch=lambda url: next(calls), sleep=lambda s: None)
+        self.assertEqual(waited, live_priority.POLL)
+
+    def test_scheduled_queue_polls_do_not_block_and_live_runs_never_wait(self):
+        from operations import live_priority
+        live_priority._last.update(at=0.0, busy=False)
+        with mock.patch.dict(os.environ, MONTY_BACKGROUND='research'):
+            self.assertEqual(live_priority.wait_for_live(fetch=lambda url: [dict(event='schedule')], sleep=lambda s: None), 0)
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop('MONTY_BACKGROUND', None)
+            self.assertEqual(live_priority.wait_for_live(fetch=lambda url: 1 / 0), 0)
+
+
+if __name__ == '__main__':
+    unittest.main()
