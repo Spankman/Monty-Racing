@@ -137,6 +137,9 @@ def bundle(forecast,now=None):
         provisional_intelligence=_intelligence_stamp(), png_delivery_status=png_status, files={name:sha(raw) for name,raw in files.items()})
     if not scoped:
         receipt['daily_selection_rule'] = 'best_bet_race_precedence.v1'
+        from operations.day_board import pool_document
+        files['candidate-pool.json'] = encoded(pool_document(data, now))
+        receipt['files']['candidate-pool.json'] = sha(files['candidate-pool.json'])
     files['receipt.json']=encoded(receipt)
     if sum(map(len,files.values()))>10_000_000:raise PrivateDeliveryError('private_derived_bundle_bound')
     prefix='runs/'+day+'/'+run+'/'
@@ -162,7 +165,8 @@ def bundle(forecast,now=None):
     return {prefix+name:raw for name,raw in files.items()},index
 
 def day_board(forecast, files, index, sink, now):
-    """Add today's merged, globally reranked best bets and roughies (whole-day runs only). Never blocks delivery."""
+    """Add today's day board (both engines, full candidate pools, globally reranked). Whole-day runs only.
+    Never blocks delivery."""
     receipt = json.loads(files[index['receipt_path']])
     if receipt.get('daily_selection_rule') != 'best_bet_race_precedence.v1':
         return
@@ -172,16 +176,24 @@ def day_board(forecast, files, index, sink, now):
         from monty_operations import utcnow
         now = now or utcnow()
         day = forecast['date']
-        runs = board_mod.gather(sink, day, (index['run_id'], receipt, forecast.get('races', [])), branch=BRANCH)
-        board = board_mod.merge(runs, now, current_run=index['run_id'])
-        view = board_mod.view(day, board)
         prefix = 'runs/' + day + '/' + index['run_id'] + '/'
-        files[prefix + 'day-board.json'] = encoded(dict(schema='monty.day-board.v1', runs=[r['run_id'] for r in runs], **board))
+        pool = json.loads(files[prefix + 'candidate-pool.json'])
+        runs = board_mod.gather(sink, day, (index['run_id'], receipt, pool, forecast.get('races', [])), branch=BRANCH)
+        boards = {v: board_mod.board(runs, now, v, current_run=index['run_id']) for v in board_mod.ENGINES}
+        merged = board_mod.combined(boards)
+        view = board_mod.view(day, merged)
+        files[prefix + 'day-board.json'] = encoded(dict(schema='monty.day-board.v2', runs=[r['run_id'] for r in runs],
+                                                        engines=boards, combined=merged))
+        files[prefix + 'day-board-audit.txt'] = board_mod.audit(boards).encode()
         files[prefix + 'day-board.txt'] = render_text(view, now, historical=True).encode()
         files[prefix + 'day-board.png'] = render_png(view, now, historical=True)
-        index['tickets'].update({name: prefix + name for name in ('day-board.txt', 'day-board.png')})
-        index['day_board'] = dict(runs=len(runs), best_bets=len(board['best_bets']), roughies=len(board['roughies']),
-                                  earlier_prices=board['earlier_prices'])
+        index['tickets'].update({name: prefix + name for name in ('day-board.txt', 'day-board.png', 'day-board-audit.txt')})
+        index['day_board'] = dict(runs=len(runs), best_bets=len(merged['best_bets']), roughies=len(merged['roughies']),
+                                  earlier_prices=merged['earlier_prices'],
+                                  v6=dict(best_bets=len(boards['V6']['best_bets']), roughies=len(boards['V6']['roughies']),
+                                          races=boards['V6']['races_considered']),
+                                  v7=dict(best_bets=len(boards['V7']['best_bets']), roughies=len(boards['V7']['roughies']),
+                                          races=boards['V7']['races_considered']))
     except Exception as error:  # the per-run slip is still delivered
         index['day_board'] = dict(status='UNAVAILABLE', reason=type(error).__name__)
 

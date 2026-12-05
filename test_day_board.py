@@ -1,56 +1,91 @@
-"""Day board: merge today's runs, rerank, keep roughie rules, never pass off earlier prices as current."""
+"""Day board: full candidate pools, latest-capture supersession, precedence, both engines, labels."""
 import unittest
 from datetime import datetime, timezone
 
 from operations import day_board
 
 NOW = datetime(2026, 12, 5, 1, 0, tzinfo=timezone.utc)
+SOON = '2026-12-05T01:20:00Z'
 
 
-def bb(meeting, race, p, q='RELAXED', start='2026-12-05T04:00:00Z'):
+def bb(meeting, race, p, q='RELAXED', start='2026-12-05T04:00:00Z', number='1'):
     return dict(country='AU', meeting=meeting, race=str(race), probability=p, qualification=q, assessment_type='WIN',
-                scheduled_start=start, capture_valid_until='2026-12-05T01:04:00+00:00',
-                selections=[dict(number='1', horse='H', odds=2.0)])
+                primary_number=number, scheduled_start=start, capture_valid_until='2026-12-05T01:04:00+00:00',
+                selections=[dict(number=number, horse='H' + number, odds=2.0)])
 
 
-def ro(meeting, race, score, odds=12.0, q='RELAXED', number='5', start='2026-12-05T04:00:00Z'):
-    return dict(country='AU', meeting=meeting, race=str(race), number=number, horse='R', odds=odds, ruffy_score=score,
-                qualification=q, scheduled_start=start, price_valid_until='2026-12-05T01:04:00+00:00')
+def ro(meeting, race, score, number='5', odds=12.0, q='RELAXED', start='2026-12-05T04:00:00Z'):
+    return dict(country='AU', meeting=meeting, race=str(race), number=number, horse='R' + number, odds=odds,
+                ruffy_score=score, numerical_expected_value=0.0, qualification=q, scheduled_start=start,
+                price_valid_until='2026-12-05T01:04:00+00:00')
 
 
-def run(rid, at, best=(), rough=()):
-    return dict(run_id=rid, captured_at=at, starts={}, receipt=dict(
-        captured_at=at, daily_best_bet_tracking=dict(V6=list(best)), daily_roughie_tracking=dict(V6=list(rough))))
+def race(meeting, n, start='2026-12-05T04:00:00Z'):
+    return dict(country='AU', meeting=meeting, race=str(n), scheduled_start=start)
+
+
+def run(rid, at, races, best=(), rough=(), v7=None):
+    engines = dict(V6=dict(assessed_races=list(races), best_bets=list(best), roughies=list(rough)))
+    engines['V7'] = v7 or dict(assessed_races=[], best_bets=[], roughies=[])
+    return dict(run_id=rid, captured_at=at, pool=dict(engines=engines))
+
+
+EARLY, LATE = '2026-12-04T23:00:00+00:00', '2026-12-05T00:59:00+00:00'
 
 
 class DayBoard(unittest.TestCase):
-    def test_merge_rerank_and_rules(self):
-        early = run('a', '2026-12-04T23:00:00+00:00',
-                    best=[bb('Ballarat', 1, 0.6), bb('Albury', 2, 0.5), bb('Gone', 1, 0.9, start='2026-12-05T00:30:00Z')],
-                    rough=[ro('Rosehill', 3, 0.05), ro('Ballarat', 1, 0.09), ro('Doomben', 2, 0.02, odds=8.0)])
-        late = run('b', '2026-12-05T00:59:00+00:00', best=[bb('Newcastle', 5, 0.55), bb('Albury', 2, 0.3)],
-                   rough=[ro('Toowoomba', 6, 0.04), ro('Rosehill', 3, 0.01, number='7'), ro('Albury', 7, 0.03)])
-        board = day_board.merge([late, early], NOW, current_run='b')
-        self.assertEqual([(r['meeting'], r['race']) for r in board['best_bets']],
-                         [('Ballarat', '1'), ('Newcastle', '5'), ('Albury', '2')])    # Gone has jumped
-        self.assertEqual(board['best_bets'][2]['probability'], 0.3)                  # latest assessment wins
-        rough = [(r['meeting'], r['race'], r['number']) for r in board['roughies']]
-        self.assertNotIn(('Ballarat', '1', '5'), rough)                               # best-bet race excluded
-        self.assertNotIn(('Doomben', '2', '5'), rough)                                # under $10
-        self.assertIn(('Rosehill', '3', '7'), rough)                                  # latest capture of that race
-        self.assertEqual(len({(m, r) for m, r, _ in rough}), len(rough))              # one per race
-        self.assertTrue(board['best_bets'][0]['note'].startswith('  ('))              # earlier price labelled
-        self.assertEqual(board['best_bets'][1]['note'], '')                           # current and fresh
-        late_now = datetime(2026, 12, 5, 1, 10, tzinfo=timezone.utc)
-        self.assertTrue(day_board.merge([late], late_now, current_run='b')['best_bets'][0]['note'])
+    def test_unshortlisted_candidate_rises_when_a_race_closes(self):
+        r = run('a', EARLY, [race('A', 1, SOON), race('B', 1), race('C', 1), race('D', 1)],
+                best=[bb('A', 1, .9, start=SOON), bb('B', 1, .8), bb('C', 1, .7), bb('D', 1, .6)])
+        self.assertEqual([x['meeting'] for x in day_board.board([r], NOW)['best_bets']], ['A', 'B', 'C'])
+        later = datetime(2026, 12, 5, 1, 25, tzinfo=timezone.utc)
+        self.assertEqual([x['meeting'] for x in day_board.board([r], later)['best_bets']], ['B', 'C', 'D'])
+
+    def test_latest_capture_supersedes_and_scratching_drops_runner(self):
+        a = run('a', EARLY, [race('A', 1), race('B', 1)], best=[bb('A', 1, .9)], rough=[ro('B', 1, .09, number='7')])
+        b = run('b', LATE, [race('A', 1), race('B', 1)], best=[bb('A', 1, .4)], rough=[ro('B', 1, .02, number='4')])
+        out = day_board.board([a, b], NOW, current_run='b')
+        self.assertEqual(out['best_bets'][0]['probability'], .4)          # older .9 does not resurface
+        self.assertEqual([x['number'] for x in out['roughies']], ['4'])   # scratched #7 gone
+
+    def test_precedence_frees_a_roughie_race(self):
+        a = run('a', EARLY, [race('A', 1), race('B', 1), race('C', 1), race('D', 1)],
+                best=[bb('A', 1, .9), bb('B', 1, .8), bb('C', 1, .7), bb('D', 1, .6)],
+                rough=[ro('D', 1, .2), ro('A', 1, .3)])
+        out = day_board.board([a], NOW)
+        self.assertEqual([x['meeting'] for x in out['roughies']], ['D'])    # A is a best-bet race; D is not
+        self.assertTrue(all((x['odds'] >= 10) for x in out['roughies']))
+
+    def test_both_engines_combined_without_duplicates(self):
+        v7 = dict(assessed_races=[race('A', 1), race('E', 1)], best_bets=[bb('A', 1, .5, number='3'), bb('E', 1, .5)],
+                  roughies=[ro('A', 1, .3)])
+        r = run('b', LATE, [race('A', 1)], best=[bb('A', 1, .9)], v7=v7)
+        boards = {v: day_board.board([r], NOW, v, current_run='b') for v in day_board.ENGINES}
+        merged = day_board.combined(boards)
+        keys = [(x['meeting'], x['race']) for x in merged['best_bets'] + merged['roughies']]
+        self.assertEqual(len(keys), len(set(keys)))
+        self.assertIn('V7 research', [x for x in merged['best_bets'] if x['meeting'] == 'E'][0]['note'])
+        audit = day_board.audit(boards)
+        self.assertIn('A R1: V6 best bet #1 · V7 best bet #3 · DISAGREE', audit)
+        self.assertIn('E R1: V6 — · V7 best bet #1 · V7 ONLY', audit)
+
+    def test_earlier_price_labelled_and_expires(self):
+        r = run('b', LATE, [race('A', 1)], best=[bb('A', 1, .9)])
+        self.assertEqual(day_board.board([r], NOW, current_run='b')['best_bets'][0]['note'], '')
+        later = datetime(2026, 12, 5, 1, 10, tzinfo=timezone.utc)
+        self.assertIn('price', day_board.board([r], later, current_run='b')['best_bets'][0]['note'])
+
+    def test_legacy_receipts_fall_back_to_shortlists(self):
+        legacy = dict(run_id='old', captured_at=EARLY, pool=None, starts={},
+                      receipt=dict(daily_best_bet_tracking=dict(V6=[bb('A', 1, .9)]), daily_roughie_tracking=dict(V6=[])))
+        self.assertEqual(len(day_board.board([legacy], NOW)['best_bets']), 1)
 
     def test_renders(self):
         from operations.ticket_png import render_text
-        board = day_board.merge([run('b', '2026-12-05T00:59:00+00:00', best=[bb('Albury', 2, 0.5)],
-                                     rough=[ro('Toowoomba', 6, 0.04)])], NOW, current_run='b')
-        text = render_text(day_board.view('2026-12-05', board), NOW, historical=True)
+        r = run('b', LATE, [race('A', 2), race('T', 6)], best=[bb('A', 2, .5)], rough=[ro('T', 6, .04)])
+        merged = day_board.combined({v: day_board.board([r], NOW, v, current_run='b') for v in day_board.ENGINES})
+        text = render_text(day_board.view('2026-12-05', merged), NOW, historical=True)
         self.assertIn('Day board', text)
-        self.assertIn('R2  BB', text)
         self.assertIn('RUFFIES', text)
 
 

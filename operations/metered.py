@@ -36,4 +36,12 @@ def spent(client, dataset):
     from operations.data_acquisition import usage_summary
     summary = usage_summary(getattr(client, 'usage', []))
     print(json.dumps(dict(stage='credits_spent', dataset=dataset, reserved=client.reserved, **summary)))
+    import os
+    if os.getenv('MONTY_PRIVATE_RESULTS_TOKEN') and summary['attempts']:
+        from operations import credit_ledger
+        amounts = dict.fromkeys(credit_ledger.CATEGORIES, 0)
+        amounts['research'] = summary['measured_credits']
+        amounts['unmeasured'] = summary['unknown_cost_attempts'] * COLLECTORS[dataset][3]
+        credit_ledger.record(dict(run=f"{dataset}:{os.getenv('GITHUB_RUN_ID', 'local')}", command='research',
+                                  amounts=amounts))
     return summary

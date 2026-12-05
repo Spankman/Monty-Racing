@@ -75,3 +75,43 @@ class Coverage(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class SponsoredMeetings(unittest.TestCase):
+    def setUp(self):
+        from puntersedge_adapter import resolve_sponsored_meetings
+        self.resolve = resolve_sponsored_meetings
+        self.board = [dict(venue='Newcastle', race_number=1, race_id='n1',
+                           runners=[dict(number=i, name=f'Horse {i}') for i in range(1, 9)])]
+
+    def decl(self, names):
+        return {('beaumont newcastle', '1'): ('Beaumont Newcastle', dict(
+            race_number=1, runners=[dict(number=i, runner_name=n) for i, n in enumerate(names, 1)]))}
+
+    def test_verified_alias_rekeys(self):
+        out, _, aliases = self.resolve(self.decl([f'HORSE {i} (NZ)' for i in range(1, 9)]), {}, self.board)
+        self.assertIn(('newcastle', '1'), out)
+        self.assertNotIn(('beaumont newcastle', '1'), out)
+        self.assertTrue(aliases[0]['verified'])
+
+    def test_runner_disagreement_stays_separate(self):
+        names = [f'Horse {i}' for i in range(1, 9)]
+        names[2] = 'Somebody Else'
+        out, _, aliases = self.resolve(self.decl(names), {}, self.board)
+        self.assertIn(('beaumont newcastle', '1'), out)
+        self.assertFalse(aliases[0]['verified'])
+
+    def test_name_must_end_with_venue(self):
+        decl = {('newcastle beaumont', '1'): ('Newcastle Beaumont', dict(race_number=1, runners=[]))}
+        out, _, aliases = self.resolve(decl, {}, self.board)
+        self.assertEqual((list(out), aliases), ([('newcastle beaumont', '1')], []))
+
+    def test_register_drops_verified_duplicate(self):
+        sink = Sink()
+        coverage.update('2026-12-05', result(omissions=[('Beaumont Newcastle', 1, 'Dated acceptance absent from priced rolling board')]),
+                        'a', sink=sink, now=NOW)
+        r = result(scored=[('Newcastle', 1)])
+        r['provider_acquisition_diagnostics']['sponsored_meeting_aliases'] = [
+            dict(sponsored='Beaumont Newcastle', canonical='newcastle', race='1', verified=True, matching_runners=8, declared_runners=8)]
+        s = coverage.update('2026-12-05', r, 'b', sink=sink, now=NOW)
+        self.assertEqual((s['identified'], s['sponsored_duplicates_removed'], s['not_covered_by_provider']), (1, 1, 0))
