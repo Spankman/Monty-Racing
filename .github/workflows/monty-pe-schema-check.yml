@@ -1,0 +1,13 @@
+name: Monty PuntersEdge schema check
+on:
+  push:
+    branches: [check/pe-schema]
+permissions:
+  contents: read
+jobs:
+  schema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 operations/pe_schema_check.py
