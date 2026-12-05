@@ -203,8 +203,10 @@ def main(argv=None):
     root = Path(args.archive)
     today = datetime.now(timezone(timedelta(hours=10))).date()
     sink, done = Sink(), []
-    for back in range(1, args.days + 1):
-        day = today - timedelta(days=back)
+    days = [today - timedelta(days=back) for back in range(1, args.days + 1)]
+    # An explicitly requested date (e.g. tonight, before every race has run) is settled too.
+    days += [d for d in (date.fromisoformat(x) for x in args.rescore) if d not in days]
+    for day in days:
         runs = sorted((root / 'runs' / str(day)).glob('*/receipt.json'))
         if not runs or ((root / 'scorecards' / f'{day}.json').exists() and str(day) not in args.rescore):
             continue
