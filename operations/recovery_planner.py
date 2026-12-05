@@ -35,7 +35,7 @@ def recovery_rate(register):
     return sum(rates) / len(rates) if len(rates) >= 2 else DEFAULT_RATE
 
 
-def plan(register, ledger, now, budget):
+def plan(register, ledger, now, budget, dispatched_today=None):
     cfg = budget['auto_recovery']
     lo, hi = (timedelta(minutes=m) for m in cfg['window_minutes'])
     outstanding, urgent = [], []
@@ -52,6 +52,10 @@ def plan(register, ledger, now, budget):
     last = max((_ts(a['at']) for a in attempts if a.get('at')), default=None)
     auto = [a for a in attempts if str(a.get('run', '')).endswith('-auto')]
     auto_credits = sum(((a.get('credits') or {}).get('measured_total') or 0) for a in auto)
+    if dispatched_today is not None and dispatched_today > len(auto):
+        # Runs this planner dispatched (counted from GitHub); unmeasured ones are charged at the estimate.
+        auto_credits += (dispatched_today - len(auto)) * cfg['estimated_credits_per_run']
+        auto = auto + [{}] * (dispatched_today - len(auto))
     reasons = []
     quiet = last is None or now - last >= timedelta(minutes=cfg['max_quiet_minutes'])
     if len(urgent) < cfg['min_recoverable_races'] and not quiet:
@@ -78,6 +82,21 @@ def plan(register, ledger, now, budget):
                 next_window_opens=(next_urgent - hi).isoformat() if next_urgent else None, reasons=reasons)
 
 
+def dispatched(now):
+    """Automatic RMR runs started today (Brisbane), read from GitHub; None if unavailable."""
+    import subprocess
+    from operations.credit_ledger import BRISBANE
+    start = now.astimezone(BRISBANE).replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc)
+    try:
+        out = subprocess.run(['gh', 'api', '--paginate',
+                              'repos/{owner}/{repo}/actions/workflows/monty-operations.yml/runs'
+                              f'?event=workflow_dispatch&created=>={start:%Y-%m-%dT%H:%M:%SZ}&per_page=100',
+                              '-q', '.workflow_runs[].display_title'], capture_output=True, text=True, timeout=30, check=True)
+    except Exception:
+        return None
+    return sum(1 for line in out.stdout.splitlines() if line.strip().endswith('RMR AUTO'))
+
+
 def main():
     import os
     import subprocess
@@ -91,7 +110,7 @@ def main():
     register = json.loads(raw) if raw else {}
     ledger_raw = sink.read(f"credits/{now.astimezone(BRISBANE):%Y-%m}.json")
     ledger = report(json.loads(ledger_raw), now) if ledger_raw else {}
-    decision = plan(register, ledger, now, BUDGET)
+    decision = plan(register, ledger, now, BUDGET, dispatched_today=dispatched(now))
     print(json.dumps(decision, indent=1))
     approved = BUDGET['auto_recovery'].get('approval') or os.getenv('MONTY_AUTO_RECOVERY_APPROVED') == 'yes'
     if decision['run'] and BUDGET['auto_recovery']['mode'] == 'live' and approved:

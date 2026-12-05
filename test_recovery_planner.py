@@ -56,6 +56,10 @@ class Planner(unittest.TestCase):
         reasons = plan(register(*self.busy()), dict(balance=505), NOW, self.budget)['reasons']
         self.assertIn('balance at operational reserve', reasons)
 
+    def test_dispatched_runs_count_toward_caps(self):
+        reasons = plan(register(*self.busy()), {}, NOW, self.budget, dispatched_today=8)['reasons']
+        self.assertIn('daily automatic run cap reached', reasons)
+
     def test_measured_rate_used(self):
         attempts = [dict(run='a', at='2026-12-05T01:55:00+00:00', newly_assessed=0, outstanding_before=60)] * 2
         d = plan(register(*self.busy(n=6), attempts=attempts), {}, NOW, self.budget)
