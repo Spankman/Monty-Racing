@@ -165,6 +165,35 @@ def daily_shortlist(races, version, now, *, excluded_races, intelligence=True):
     Callers must first finalise best bets, including provisional/exotic races.
     Raw research rankings and exotic legs are deliberately left untouched.
     """
+    return pick_roughies(roughie_pool(races, version, now, excluded_races=excluded_races,
+                                      intelligence=intelligence).values())
+
+
+def roughie_rank(row):
+    score = row.get('provisional_intelligence', {}).get('pi_ruffy_score', row['ruffy_score'])
+    return (-score, -row['numerical_expected_value'], row['country'],
+            row['meeting'].casefold(), int(row['race']), int(row['number']))
+
+
+def pick_roughies(rows):
+    """All standard qualifiers (one per race), relaxed fill to three; ranked by the unchanged score."""
+    from operations.daily_best_bets import race_key
+    ranked = sorted(rows, key=roughie_rank)
+    selected = {}
+    # Keep the highest-ranked standard candidate in each qualifying race.
+    for row in ranked:
+        if row['qualification'] == 'STANDARD':
+            selected.setdefault(race_key(row), row)
+    # The next highest ranked eligible race sets each relaxed cutoff.
+    for row in ranked:
+        if len(selected) >= 3:
+            break
+        selected.setdefault(race_key(row), row)
+    return sorted(selected.values(), key=roughie_rank)
+
+
+def roughie_pool(races, version, now, *, excluded_races=(), intelligence=True):
+    """Every eligible $10+ daily roughie candidate (before selection), keyed by race and runner."""
     candidates = {}
     from monty_operations import freshness
     from operations.daily_best_bets import race_key
@@ -194,23 +223,7 @@ def daily_shortlist(races, version, now, *, excluded_races, intelligence=True):
             if identity in candidates and candidates[identity] != entry:
                 raise ValueError('Conflicting daily roughie identity')
             candidates[identity] = entry
-    def rank(row):
-        score = row.get('provisional_intelligence', {}).get('pi_ruffy_score', row['ruffy_score'])
-        return (-score, -row['numerical_expected_value'], row['country'],
-                row['meeting'].casefold(), int(row['race']), int(row['number']))
-
-    ranked = sorted(candidates.values(), key=rank)
-    selected = {}
-    # Keep the highest-ranked standard candidate in each qualifying race.
-    for row in ranked:
-        if row['qualification'] == 'STANDARD':
-            selected.setdefault(race_key(row), row)
-    # The next highest ranked eligible race sets each relaxed cutoff.
-    for row in ranked:
-        if len(selected) >= 3:
-            break
-        selected.setdefault(race_key(row), row)
-    return sorted(selected.values(), key=rank)
+    return candidates
 
 
 def daily_text(view, now):

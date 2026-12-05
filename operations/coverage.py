@@ -14,6 +14,11 @@ Statuses (latest evidence wins, except "assessed", which is sticky):
   not_covered         in the official acceptances but PuntersEdge has no event (e.g. picnic meetings)
   other               any other omission
   closed              start time passed without an assessment
+
+V7 coverage is tracked separately (v7_status, sticky "assessed"); the headline status is V6, the
+official engine. Verified sponsored-name duplicates (e.g. "Beaumont Newcastle" = "Newcastle", see
+puntersedge_adapter.resolve_sponsored_meetings) are removed from the register and listed under
+"aliases"; unverified ones stay separate.
 """
 import json
 from datetime import datetime, timezone
@@ -62,21 +67,39 @@ def observe(result, now=None):
             status, reason = 'stale_prices', 'prices aged past 5 minutes before inference'
         else:
             status, reason = 'other', ';'.join(v6.get('no_bet_reasons') or [])[:120] or None
+        v7 = (race.get('models') or {}).get('V7') or {}
         seen[k] = dict(meeting=race.get('meeting'), race=str(race.get('race')), status=status, reason=reason,
-                       scheduled_start=race.get('scheduled_start') or starts.get(k))
+                       scheduled_start=race.get('scheduled_start') or starts.get(k),
+                       v7_status='assessed' if v7.get('status') == 'SCORED' else 'not_assessed')
     for k, start in starts.items():
         if k in seen and start:
             seen[k].setdefault('scheduled_start', start)
+    for alias in diag.get('sponsored_meeting_aliases') or []:
+        if alias.get('verified'):
+            seen.pop(_key(alias['sponsored'], alias['race']), None)
+            seen.setdefault('__aliases__', []).append(alias)
     return seen
 
 
 def merge(register, observations, run, credits, now=None):
     now = now or datetime.now(timezone.utc)
     races = register.setdefault('races', {})
+    observations = dict(observations)
+    for alias in observations.pop('__aliases__', []):
+        gone = races.pop(_key(alias['sponsored'], alias['race']), None)
+        known = register.setdefault('aliases', {})
+        known[_key(alias['sponsored'], alias['race'])] = dict(
+            sponsored=alias['sponsored'], canonical=alias['canonical'], race=str(alias['race']),
+            matching_runners=alias.get('matching_runners'), declared_runners=alias.get('declared_runners'),
+            removed_entry_status=(gone or {}).get('status'), verified_at=now.isoformat())
     for k, obs in observations.items():
         old = races.get(k, {})
         entry = dict(old, meeting=obs['meeting'], race=obs['race'], last_seen=now.isoformat(),
                      scheduled_start=obs.get('scheduled_start') or old.get('scheduled_start'))
+        if obs.get('v7_status') == STICKY or old.get('v7_status') == STICKY:
+            entry['v7_status'] = STICKY
+        elif obs.get('v7_status'):
+            entry['v7_status'] = obs['v7_status']
         if old.get('status') == STICKY:
             entry['latest_capture_status'] = obs['status']
         else:
@@ -98,7 +121,9 @@ def summary(register):
     counts = Counter(e.get('status') for e in register.get('races', {}).values())
     total = sum(counts.values())
     measured = sum(((a.get('credits') or {}).get('measured_total') or 0) for a in register.get('attempts', []))
-    return dict(identified=total, assessed=counts.get('assessed', 0),
+    v7 = sum(e.get('v7_status') == STICKY for e in register.get('races', {}).values())
+    return dict(identified=total, unique_races=total, assessed=counts.get('assessed', 0), assessed_v7=v7,
+                sponsored_duplicates_removed=len(register.get('aliases', {})),
                 outstanding=sum(v for k, v in counts.items() if k not in ('assessed', 'closed', 'not_covered')),
                 stale_prices=counts.get('stale_prices', 0), identity_conflicts=counts.get('identity_conflict', 0),
                 not_on_price_board=counts.get('not_on_price_board', 0), not_covered_by_provider=counts.get('not_covered', 0),
@@ -125,8 +150,11 @@ def update(day, result, run, *, sink=None, now=None):
 def plain(summary):
     if not summary or 'identified' not in summary:
         return None
-    return (f"Today so far: {summary['assessed']} of {summary['identified']} races assessed; "
+    return (f"Today so far: {summary['assessed']} of {summary['identified']} races assessed by V6"
+            f" ({summary.get('assessed_v7', 0)} by V7); "
             f"{summary['outstanding']} still to come or blocked ({summary['stale_prices']} stale prices, "
             f"{summary['not_on_price_board']} not yet priced, {summary['identity_conflicts']} runner-list conflicts); "
-            f"{summary['not_covered_by_provider']} not covered by PuntersEdge; {summary['closed_unassessed']} closed unassessed. "
+            f"{summary['not_covered_by_provider']} at meetings PuntersEdge doesn't price; {summary['closed_unassessed']} closed unassessed"
+            + (f"; {summary['sponsored_duplicates_removed']} sponsor-name duplicates removed" if summary.get('sponsored_duplicates_removed') else '')
+            + ". "
             f"Send RMR to recover outstanding races.")

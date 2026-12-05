@@ -10,6 +10,25 @@ def race_key(race):
 
 
 def select(forecast, version, now, *, intelligence=True):
+    return {race_key(row): row for row in pick_best_bets(candidate_pool(forecast, version, now, intelligence=intelligence).values())}
+
+
+def best_bet_rank(row):
+    score = row.get('provisional_intelligence', {}).get('pi_probability', row['probability'])
+    return (-score, row['country'], row['meeting'].casefold(), int(row['race']))
+
+
+def pick_best_bets(rows):
+    """All standard qualifiers, relaxed fill to three, ranked by the unchanged score; daily_rank set."""
+    ranked = sorted(rows, key=best_bet_rank)
+    standards = [row for row in ranked if row['qualification'] == 'STANDARD']
+    relaxed = [row for row in ranked if row['qualification'] == 'RELAXED']
+    selected = sorted(standards + relaxed[:max(0, 3 - len(standards))], key=best_bet_rank)
+    return [dict(row, daily_rank=i) for i, row in enumerate(selected, 1)]
+
+
+def candidate_pool(forecast, version, now, *, intelligence=True):
+    """Every eligible daily best-bet candidate (one per race, before selection), keyed by race."""
     from monty_operations import freshness
     from operations.provisional_intelligence import active_config, adjust, stamp
 
@@ -66,16 +85,7 @@ def select(forecast, version, now, *, intelligence=True):
         if key in candidates and candidates[key] != candidate:
             raise ValueError('Conflicting daily best-bet race')
         candidates[key] = candidate
-
-    def rank(row):
-        score = row.get('provisional_intelligence', {}).get('pi_probability', row['probability'])
-        return (-score, row['country'], row['meeting'].casefold(), int(row['race']))
-
-    ranked = sorted(candidates.values(), key=rank)
-    standards = [row for row in ranked if row['qualification'] == 'STANDARD']
-    relaxed = [row for row in ranked if row['qualification'] == 'RELAXED']
-    selected = sorted(standards + relaxed[:max(0, 3 - len(standards))], key=rank)
-    return {race_key(row): dict(row, daily_rank=i) for i, row in enumerate(selected, 1)}
+    return candidates
 
 
 def annotate(result, candidate):

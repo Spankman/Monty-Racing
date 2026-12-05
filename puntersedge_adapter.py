@@ -169,6 +169,51 @@ def dated_acceptances(client, day, command):
     return by_key, by_id
 
 
+def resolve_sponsored_meetings(declarations, acceptance_ids, board, *, threshold=0.8):
+    """Acceptances sometimes carry a sponsored meeting name ("Beaumont Newcastle") while the price
+    board uses the plain venue ("Newcastle"). Re-key an acceptance race to the board race only when
+    the sponsored name ends with the board venue as whole words, the race numbers match, every shared
+    saddlecloth names the same horse and at least 80% of the declared runners are on the board race.
+    Anything less stays separate (never merged on name alone). Returns (declarations, ids, aliases)."""
+    boards = {}
+    for source in board if isinstance(board, list) else []:
+        try:
+            boards[race_key(source, source['race_number'])] = source
+        except (ValueError, KeyError, TypeError, AttributeError):
+            continue
+    venues = {key[0] for key in boards}
+    out, aliases = dict(declarations), []
+    for (meeting, race), (name, decl) in declarations.items():
+        if (meeting, race) in boards or decl.get('race_id') in {s.get('race_id') for s in boards.values()}:
+            continue
+        plain = [v for v in venues if v != meeting and meeting.endswith(' ' + v)]
+        if len(plain) != 1:
+            continue
+        target = (plain[0], race)
+        source = boards.get(target)
+        record = dict(sponsored=name, canonical=plain[0], race=race, verified=False)
+        if source is None:
+            aliases.append(dict(record, reason='no board race with that number'))
+            continue
+        declared = {str(r.get('number')): identity_name(r.get('runner_name')) for r in decl.get('runners', [])}
+        observed = {str(r.get('number')): identity_name(r.get('name')) for r in source.get('runners', []) or []}
+        shared = declared.keys() & observed.keys()
+        agree = sum(declared[n] == observed[n] for n in shared)
+        record.update(declared_runners=len(declared), matching_runners=agree)
+        if not declared or agree != len(shared) or agree < threshold * len(declared):
+            aliases.append(dict(record, reason='runner identities do not verify'))
+            continue
+        del out[(meeting, race)]
+        if target in out:
+            record['duplicate_of_plain_acceptance'] = True   # the plain-name acceptance already covers it
+        else:
+            out[target] = (source.get('venue') or name, decl)
+            if decl.get('race_id'):
+                acceptance_ids = dict(acceptance_ids, **{decl['race_id']: target})
+        aliases.append(dict(record, verified=True))
+    return out, acceptance_ids, aliases
+
+
 def identity_name(name):
     """Horse identity for cross-checking two feeds: case, spacing, punctuation and a trailing
     country suffix like (NZ) are formatting, not identity. Different horses still disagree."""
@@ -308,6 +353,7 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
         query.update(venue=scoped_event['meeting'], num_races=20)
     board=client.get('/v1/racing/next-to-go',query,command=command)
     if not isinstance(board,list):raise ProviderError('Unexpected PuntersEdge board')
+    declarations, acceptance_ids, aliases = resolve_sponsored_meetings(declarations, acceptance_ids, board)
     # Do not call a capped board complete; continue safe observed races explicitly.
     capped=len(board)>=query['num_races']
     now=clock();cutoff=now-timedelta(seconds=MAX_AGE_SECONDS)
@@ -370,6 +416,7 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
         board_races=len(board),eligible_races=len(priced),board_at_limit=capped,discovered_races=inventory,
         dated_meeting_count=len({key[0] for key in declarations}), dated_race_count=len(declarations),
         dated_priced_count=len(priced.keys() & declarations.keys()), dated_acceptances_error=acceptance_error,
+        sponsored_meeting_aliases=aliases,
         tab_clock_counts=dict(clock_counts), duplicate_board_races=len(duplicates),
         discovery_error=inventory_error,omissions=omissions+absent,complete_national_coverage_verified=False,
         usage_summary=__import__('operations.data_acquisition',fromlist=['usage_summary']).usage_summary(client.usage[before:])))
