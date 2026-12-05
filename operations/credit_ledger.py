@@ -48,16 +48,23 @@ def record(entry, *, sink=None, now=None):
         if sink is None:
             from operations.private_delivery import Sink
             sink = Sink()
+        from operations.coverage import _no_retry
         month = now.astimezone(BRISBANE).strftime('%Y-%m')
         path = f'credits/{month}.json'
-        raw = sink.read(path)
-        ledger = json.loads(raw) if raw else dict(schema='monty.credit-ledger.v1', month=month, entries=[])
-        if any(e.get('run') == entry.get('run') for e in ledger['entries']):
-            return report(ledger, now)          # a retried delivery never double-counts
-        ledger['entries'].append(dict(entry, at=now.isoformat(), day=now.astimezone(BRISBANE).date().isoformat()))
-        ledger['report'] = report(ledger, now)
-        sink.commit({path: json.dumps(ledger, indent=1).encode()}, message='Monty credit ledger [skip ci]')
-        return ledger['report']
+        for attempt in range(5):   # concurrent runs: re-read and re-append on a branch race
+            raw = sink.read(path)
+            ledger = json.loads(raw) if raw else dict(schema='monty.credit-ledger.v1', month=month, entries=[])
+            if any(e.get('run') == entry.get('run') for e in ledger['entries']):
+                return report(ledger, now)          # a retried delivery never double-counts
+            ledger['entries'].append(dict(entry, at=now.isoformat(), day=now.astimezone(BRISBANE).date().isoformat()))
+            ledger['report'] = report(ledger, now)
+            try:
+                sink.commit({path: json.dumps(ledger, indent=1).encode()}, message='Monty credit ledger [skip ci]',
+                            **_no_retry(sink))
+                return ledger['report']
+            except Exception as error:
+                if type(error).__name__ != 'RefConflict' or attempt == 4:
+                    raise
     except Exception as error:
         return dict(status='LEDGER_UNAVAILABLE', reason=type(error).__name__)
 

@@ -135,6 +135,14 @@ def summary(register):
                 attempts=len(register.get('attempts', [])), measured_credits=measured)
 
 
+def _no_retry(sink):
+    import inspect
+    try:
+        return {'retries': 0} if 'retries' in inspect.signature(sink.commit).parameters else {}
+    except (TypeError, ValueError):
+        return {}
+
+
 def update(day, result, run, *, sink=None, now=None):
     """Merge this run into coverage/<day>.json; returns the summary. Never raises."""
     try:
@@ -142,11 +150,18 @@ def update(day, result, run, *, sink=None, now=None):
             from operations.private_delivery import Sink
             sink = Sink()
         path = f'coverage/{day}.json'
-        raw = sink.read(path)
-        register = json.loads(raw) if raw else dict(day=str(day))
-        merge(register, observe(result, now), run, result.get('credits'), now)
-        sink.commit({path: json.dumps(register, indent=1).encode()}, message='Monty coverage register [skip ci]')
-        return register['summary']
+        observations = observe(result, now)
+        for attempt in range(5):   # another run may write the register between our read and commit
+            raw = sink.read(path)
+            register = json.loads(raw) if raw else dict(day=str(day))
+            merge(register, observations, run, result.get('credits'), now)
+            try:
+                sink.commit({path: json.dumps(register, indent=1).encode()},
+                            message='Monty coverage register [skip ci]', **_no_retry(sink))
+                return register['summary']
+            except Exception as error:
+                if type(error).__name__ != 'RefConflict' or attempt == 4:
+                    raise
     except Exception as error:  # never blocks delivery
         return dict(status='COVERAGE_UNAVAILABLE', reason=type(error).__name__)
 

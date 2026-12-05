@@ -56,6 +56,54 @@ class Lanes(unittest.TestCase):
         self.assertEqual([n for n, _ in items], [504])
 
 
+class PrivateCommitRace(unittest.TestCase):
+    def test_commit_rebuilds_on_moved_head(self):
+        from operations import private_delivery as pd
+        heads = iter(['h1', 'h2', 'h2', 'h2'])
+        state = dict(patches=0)
+        sink = pd.Sink.__new__(pd.Sink)
+
+        def api(path, method='GET', body=None, optional=False):
+            if path == '':
+                return dict(private=True)
+            if path.startswith('git/ref/heads/'):
+                return dict(object=dict(sha=next(heads)))
+            if path.startswith('git/commits/') and method == 'GET':
+                return dict(tree=dict(sha='t'))
+            if path == 'git/refs/heads/' + pd.BRANCH and method == 'PATCH':
+                state['patches'] += 1
+                if state['patches'] == 1:
+                    raise pd.PrivateDeliveryError('not fast-forward')
+                return {}
+            return dict(sha='x' + str(state['patches']))
+        sink.api = api
+        with mock.patch.object(pd.time, 'sleep'):
+            self.assertTrue(sink.commit({'a.json': b'{}'}))
+        self.assertEqual(state['patches'], 2)
+
+    def test_ledger_reappends_after_conflict(self):
+        from operations import credit_ledger, private_delivery as pd
+        from test_coverage import Sink as Mem
+
+        class Racy(Mem):
+            fail = True
+
+            def commit(self, files, message='', retries=5):
+                if self.fail:
+                    self.fail = False
+                    self.files['credits/2026-12.json'] = b'{"entries": [{"run": "other", "day": "2026-12-05", "amounts": {"routine": 7}}]}'
+                    raise pd.RefConflict('moved')
+                super().commit(files, message)
+        sink = Racy()
+        amounts = dict.fromkeys(credit_ledger.CATEGORIES, 0)
+        rep = credit_ledger.record(dict(run='mine', amounts=dict(amounts, single_race=5)), sink=sink,
+                                   now=datetime(2026, 12, 5, 3, 0, tzinfo=timezone.utc))
+        import json
+        runs = [e['run'] for e in json.loads(sink.files['credits/2026-12.json'])['entries']]
+        self.assertEqual(runs, ['other', 'mine'])
+        self.assertEqual(rep['today'], 12)
+
+
 class LivePriority(unittest.TestCase):
     def test_background_waits_for_live_request(self):
         from operations import live_priority
