@@ -63,5 +63,30 @@ class Planner(unittest.TestCase):
         self.assertIn('daily automatic run cap reached', reasons)
 
 
+class Loop(unittest.TestCase):
+    def test_loops_every_10_min_until_racing_ends_then_stops(self):
+        from operations import recovery_planner as rp
+        t = [datetime(2026, 12, 6, 6, 0, tzinfo=timezone.utc)]
+        calls = []
+        n = rp.loop(clock=lambda: t[0], sleep=lambda s: t.__setitem__(0, t[0] + timedelta(seconds=s)),
+                    once=lambda: calls.append(t[0]), redispatch=lambda: calls.append('redispatch'))
+        self.assertEqual(n, len(calls))
+        self.assertEqual(calls[-1].strftime('%H:%M'), '09:40')      # last tick before 09:45Z
+
+    def test_hands_over_before_six_hours(self):
+        from operations import recovery_planner as rp
+        t = [datetime(2026, 12, 5, 23, 50, tzinfo=timezone.utc)]
+        events = []
+        rp.loop(clock=lambda: t[0], sleep=lambda s: t.__setitem__(0, t[0] + timedelta(seconds=s)),
+                once=lambda: events.append('tick'), redispatch=lambda: events.append('redispatch'))
+        self.assertEqual(events[-1], 'redispatch')
+        self.assertLessEqual(events.count('tick'), 35)
+
+    def test_outside_racing_hours_does_nothing(self):
+        from operations import recovery_planner as rp
+        t = datetime(2026, 12, 6, 10, 30, tzinfo=timezone.utc)
+        self.assertEqual(rp.loop(clock=lambda: t, sleep=lambda s: None, once=lambda: None), 0)
+
+
 if __name__ == '__main__':
     unittest.main()
