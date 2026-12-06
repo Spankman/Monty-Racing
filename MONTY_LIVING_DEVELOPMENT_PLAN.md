@@ -353,3 +353,8 @@ Research price-tape workflow disabled; collector now encrypts to the owner certi
 
 ## Owner key rotation · 6 December 2026 14:20 (Claude #562)
 Owner generated a passphrase-protected recovery key on his iPhone (iSH/OpenSSL) and proved decryption; no agent saw it. Certificate replaced (fingerprint `9B:4C:C3:3D…40:83`); cipher AES-256-CBC for phone compatibility (quote archive, research price tape, evidence store). 16 historical files re-locked (`.owner2026.cms`, archive `9452c54`). Data locked only to the retired key (a few 6 Dec summaries, short-retention evidence) is presumed unrecoverable. See RECOVERY_KEY_CUSTODY.md and QUOTE_RETENTION_COMPLIANCE.md §10.
+
+
+## Owner-approved IDEA-022 — 6 December 2026
+
+OWNER-APPROVED IDEA-022 — Favourite Vulnerability Intelligence. Card ideas/IDEA-022-favourite-vulnerability.md, registration 013a0bd4db5724d85321d7ea61970bfc4cee7985. Work #560 leads descriptive historical baseline and independent predictive validation when existing primary task is blocked or complete; Cody #561 independently challenges protocol and validates measurement through #564; Claude #562 supplies existing permitted aggregate market evidence and consensus context only, no new collector; ChatGPT coordinates overlap and review. One primary task per agent, preserve existing priorities/live racing, V6 frozen/V7 research only. No incremental paid calls or additional expenditure. Do not treat retrospective BSP as executable decision-time prices or previously examined periods as unseen. Record STARTED/DONE/BLOCKED, evidence, uncertainty, costs and card updates. No production changes.
