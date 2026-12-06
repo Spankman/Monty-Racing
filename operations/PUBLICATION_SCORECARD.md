@@ -29,3 +29,8 @@ The replay preserves published unit and boxed-combination stakes even where sett
 ## Private quote-summary input
 
 Pass `--quote-summaries` a JSON array decoded from #562's existing immutable `price-tape/<date>/ops-<run>.json.gz` objects in the approved private archive. Keep the archive commit and compressed-object digest with the replay inputs. The scorecard verifies each summary's recorded race-content digest. A missing summary, freshness mismatch, missing scratch status or a mismatched runner/price cannot support CLV. Same-book favourite numbers are evidence fields for benchmark construction; benchmark financial results and official field attestation still require a verified join.
+
+
+## IDEA-022 favourite baseline
+
+Each eligible win row can expose the bookmaker-normalized probability for the unique shortest price and, after an exact active number/name field match with an attested official result, the favourite outcome, observed-minus-expected residual and binary Brier loss. Quote ties, dead heats and incompatible fields remain explicit missing cases. These selected-race diagnostics are not a national denominator. Before aggregating, use one predeclared observation per race and bookmaker/vintage across repeated V6/V7 and best/ruffie views. Hold out whole days chronologically, use day-clustered intervals and a normalized market-only comparator on the same race set. A losing favourite alone is not a positive-return challenger signal. No empirical cohort verified.

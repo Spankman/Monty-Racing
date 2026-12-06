@@ -184,6 +184,10 @@ def publication_scorecard(anchors, read, results, closing_quotes=(), quote_summa
         total = summary.pop('sum_clv')
         summary['mean_clv'] = total / summary['matched'] if summary['matched'] else None
         groups[name]['closing_line'] = summary
+    official = {race_key(r.get('venue_canonical') or r['venue'], r['race_number']): r for r in trusted}
+    for row in rows:
+        key = race_key(row['meeting'], row['race'])
+        row['favourite_baseline'] = favourite_baseline(row['decision_market'], official.get(key))
     add_missing_evidence_sensitivity(rows, groups)
     return rows, groups
 
@@ -274,11 +278,33 @@ def decision_quote(row, pick, summary, published):
         except (KeyError, ValueError, TypeError, AttributeError):
             return decision
         if len(prices) > 1:
+            overround = sum(1 / price for price, _ in prices)
             shortest = min(price for price, _ in prices)
-            decision['same_book_favourites'] = sorted(n for price, n in prices if price == shortest)
+            favourites = sorted(n for price, n in prices if price == shortest)
+            decision['same_book_favourites'] = favourites
+            decision['favourite_probability'] = 1 / shortest / overround
+            decision['active_field'] = sorted((int(r['number']), r['name'].strip().casefold()) for r in active)
         return decision
     except (KeyError, ValueError, TypeError, AttributeError):
         return missing
+
+
+def favourite_baseline(decision, result):
+    """One observed favourite outcome with a normalized same-book expectation."""
+    favourites = decision.get('same_book_favourites', [])
+    if len(favourites) != 1 or result is None:
+        return {'status': 'MISSING_UNIQUE_FAVOURITE_OR_RESULT'}
+    field = [(int(p['number']), str(p.get('horse') or p.get('name') or '').strip().casefold())
+             for p in result.get('placings', []) if p.get('position') and p.get('scratched') is not True]
+    if sorted(field) != decision.get('active_field') or any(not name for _, name in field):
+        return {'status': 'FIELD_IDENTITY_MISMATCH'}
+    winners = [int(p['number']) for p in result['placings'] if str(p.get('position')) == '1']
+    if len(winners) != 1:
+        return {'status': 'AMBIGUOUS_WINNER'}
+    probability = decision['favourite_probability']
+    won = int(favourites[0] == winners[0])
+    return dict(status='MATCHED_DESCRIPTIVE', favourite=favourites[0], expected_win=probability,
+                observed_win=won, residual=won - probability, brier=(won - probability) ** 2)
 
 
 def closing_line(row, pick, quotes, published, decision):

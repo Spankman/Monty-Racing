@@ -130,3 +130,19 @@ class PublicationTests(TestCase):
         self.assertEqual(result['unresolved_stake'], 6)
         self.assertIsNone(result['settled_only_roi'])
         self.assertEqual(result['loss_scenario_roi'], -1)
+
+    def test_favourite_baseline_requires_unique_favourite_and_identical_field(self):
+        from operations.publication_scorecard import favourite_baseline
+
+        decision = dict(same_book_favourites=[1], favourite_probability=.6,
+                        active_field=[(1, 'a'), (2, 'b')])
+        result = dict(placings=[dict(number=1, horse='A', position=2),
+                                dict(number=2, horse='B', position=1)])
+        row = favourite_baseline(decision, result)
+        self.assertEqual(row['observed_win'], 0)
+        self.assertAlmostEqual(row['residual'], -.6)
+        self.assertAlmostEqual(row['brier'], .36)
+        self.assertEqual(favourite_baseline(dict(decision, same_book_favourites=[1, 2]), result)['status'],
+                         'MISSING_UNIQUE_FAVOURITE_OR_RESULT')
+        self.assertEqual(favourite_baseline(decision, dict(placings=result['placings'][:1]))['status'],
+                         'FIELD_IDENTITY_MISMATCH')

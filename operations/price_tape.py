@@ -5,8 +5,10 @@ next-to-go for the next 20 AU horse races (2 credits per read) and keeps the
 raw board with its read time. Each race is seen several times in its last
 hour (about 60/45/30/15 minutes before the jump at the default 15-minute
 interval), which builds timestamped prices for decision-point studies.
-Daily credit cap (--budget, default 48). Raw boards are licensed: stored
-gzip-compressed on Monty-Private-Archive branch `price-tape` only.
+Daily credit cap (--budget, default 48). Raw boards are licensed: stored on Monty-Private-Archive branch
+`price-tape` only, gzip then CMS AES-256-CBC encrypted to the owner recovery certificate (owner approval
+31f5d88, same mechanism as operations/quote_archive.py). No permission or no encryption -> nothing is read
+or stored (fail closed); boards are never written in plaintext.
 
 python -m operations.price_tape --hours 6 --every 15 --budget 48
 """
@@ -32,6 +34,10 @@ def main(argv=None, sleep=time.sleep, now=lambda: datetime.now(timezone.utc)):
     import operations.acquire_rq_form as rq
     rq.BRANCH = BRANCH
     token = os.environ['MONTY_PRIVATE_RESULTS_TOKEN']
+    ready = preflight()
+    if ready is not True:   # before any paid read: no credits spent when storage would be refused
+        print(json.dumps(dict(status='BLOCKED', reason=ready, credits_reserved=0)))
+        return
     client = Client(budget=args.budget)
     from operations import metered
     metered.estimate('puntersedge next-to-go price tape', int(args.hours * 60 / args.every) + 1, args.budget)
@@ -55,11 +61,34 @@ def main(argv=None, sleep=time.sleep, now=lambda: datetime.now(timezone.utc)):
     print(json.dumps(dict(credits_reserved=client.reserved)))
 
 
-def flush(reads, token):
+def preflight(now=None):
+    """True when retention is permitted, the review is current and encryption works; otherwise the reason."""
+    from operations import quote_archive
+    policy = quote_archive._policy()
+    if not policy['permitted'] or not policy['reference'] or not policy['review_expires_at']:
+        return 'PuntersEdge retention permission missing'
+    expires = datetime.fromisoformat(policy['review_expires_at'].replace('Z', '+00:00'))
+    if quote_archive.now_utc(now) >= expires:
+        return 'PuntersEdge permission review expired'
+    try:
+        quote_archive.encrypt(b'monty price tape preflight')
+    except Exception as error:  # noqa: BLE001
+        return f'encryption unavailable ({type(error).__name__})'
+    return True
+
+
+def flush(reads, token, encrypt=None):
+    from operations import quote_archive
     first = reads[0]['read_at']
     day, stamp = first[:10], first[11:16].replace(':', '')
     raw = gzip.compress(json.dumps(reads, separators=(',', ':')).encode(), mtime=0)
-    commit({f'price-tape/{day}/{stamp}.json.gz': raw}, f'Price tape {day} {stamp} [skip ci]', token)
+    try:
+        cipher = (encrypt or quote_archive.encrypt)(raw)
+    except Exception as error:  # noqa: BLE001 - fail closed: never store plaintext
+        print(json.dumps(dict(status='NOT_STORED', reason=f'encryption unavailable ({type(error).__name__})')))
+        return False
+    commit({f'price-tape/{day}/{stamp}.json.gz.cms': cipher}, f'Price tape {day} {stamp} (encrypted) [skip ci]', token)
+    return True
 
 
 if __name__ == '__main__':

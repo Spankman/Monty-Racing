@@ -96,7 +96,7 @@ class Recorder:
             with zipfile.ZipFile(buffer,'w',zipfile.ZIP_DEFLATED) as z:
                 z.writestr('manifest.json',encoded(manifest))
                 for name,raw in entries:z.writestr('private/'+name,raw)
-            encrypted=subprocess.run(['openssl','cms','-encrypt','-aes-256-gcm','-binary','-outform','DER',str(self.cert)],input=buffer.getvalue(),capture_output=True,check=True).stdout
+            encrypted=subprocess.run(['openssl','cms','-encrypt','-aes-256-cbc','-binary','-outform','DER',str(self.cert)],input=buffer.getvalue(),capture_output=True,check=True).stdout
             if sum(p.stat().st_size for p in base.glob('*.cms'))+len(encrypted)>self.policy['max_bundle_bytes']:raise ValueError('Cumulative checkpoint bound')
             prefix=base/f'{self.checkpoint_count:04}'
             write(prefix.with_suffix('.cms'),encrypted)
@@ -173,7 +173,7 @@ class Recorder:
                 with zipfile.ZipFile(archive,'x',zipfile.ZIP_DEFLATED) as z:
                     z.writestr('manifest.json',manifest_bytes)
                     for item in files:z.write(self.output/'private'/item['path'],'private/'+item['path'])
-                subprocess.run(['openssl','cms','-encrypt','-aes-256-gcm','-binary','-outform','DER','-in',str(archive),'-out',str(cipher),str(self.cert)],check=True,capture_output=True)
+                subprocess.run(['openssl','cms','-encrypt','-aes-256-cbc','-binary','-outform','DER','-in',str(archive),'-out',str(cipher),str(self.cert)],check=True,capture_output=True)
                 write(sealed/'evidence.cms',cipher.read_bytes())
             complete=not self.errors
             index=dict(base,status='SEALED' if complete else 'SEALED_INCOMPLETE',complete=complete,
@@ -234,7 +234,7 @@ def public_metadata(prediction,index):
     Detailed rows remain only in the encrypted private packet, never public Git.
     """
     keys=('schema','date','timezone','run_id','generated_at','receipt','source_mode','status','models','blockers',
-          'provider','coverage','provider_acquisition_diagnostics','captured_at','valid_until','provider_snapshot_sha256','operational_outcome','operational_reason','qualifying_forecasts','coverage_register','credit_ledger')
+          'provider','provider_fallback','coverage','provider_acquisition_diagnostics','captured_at','valid_until','provider_snapshot_sha256','operational_outcome','operational_reason','qualifying_forecasts','coverage_register','credit_ledger')
     value={k:prediction[k] for k in keys if k in prediction}
     value.update(races=[],evidence=index,private_assessment_count=len(prediction.get('races',[])),
         delivery_visibility='PRIVATE_EVIDENCE_ONLY',
@@ -247,7 +247,9 @@ def public_result(prediction,index,recorder):
     permitted=(allow.get('public_derived_forecasts_permitted') is True and bool(allow.get('public_display_permission_reference')))
     if prediction.get('source_mode')=='SIMULATED FIXTURE' or (recorder.enabled and permitted):return dict(prediction,evidence=index)
     value=public_metadata(prediction,index)
-    if os.getenv('MONTY_PRIVATE_RESULTS_TOKEN') and prediction.get('provider')=='PuntersEdge':
+    # Krok terms s6.1-6.2 permit personal internal tools; the owner approved a labelled fallback (6 Dec 13:42).
+    krok_fallback=prediction.get('provider')=='Krok' and (prediction.get('provider_fallback') or {}).get('outcome')=='USED'
+    if os.getenv('MONTY_PRIVATE_RESULTS_TOKEN') and (prediction.get('provider')=='PuntersEdge' or krok_fallback):
         try:
             from operations.private_delivery import publish
             private=publish(prediction)

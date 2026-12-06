@@ -170,6 +170,15 @@ def recent_scope_index(req, issue, now):
 
 
 BLOCKED_REUSE_SECONDS = 300
+# Provider identity faults that a fresh copy of the same board reproduces; not price staleness.
+STRUCTURAL_BLOCKERS = {'meeting_absent_from_provider_snapshot', 'race_absent_from_provider_snapshot',
+                       'ambiguous_meeting_identity', 'ambiguous_race_identity', 'provider_duplicate_race_identity',
+                       'meeting_outside_requested_country', 'provider_acceptance_runner_identity_mismatch'}
+
+
+def blocker_codes(blockers):
+    import re
+    return sorted({m for b in blockers or [] for m in re.findall(r'[a-z]+(?:_[a-z]+)+', str(b))})
 
 
 def fresh_retry_allowed(blocked, req):
@@ -185,6 +194,8 @@ def fresh_retry_allowed(blocked, req):
         return False
     if (blocked.get('request') or {}).get('fresh_retry_of') is not None:
         return False
+    if set(blocked.get('blocker_codes') or ()) & STRUCTURAL_BLOCKERS:
+        return False   # an identical capture minutes later reproduces an identity fault (#582/#583: 7 credits)
     return timestamp(requested) > timestamp(captured)
 
 
@@ -323,7 +334,7 @@ def publish(directory, run_id, day, issue=None, workflow_url=None, *, request=No
                forecast_sha256=receipt['forecast_sha256'],generated_at=receipt['generated_at'],
                workflow_url=workflow_url, captured_at=saved_forecast.get('captured_at'),
                valid_until=saved_forecast.get('valid_until'),models=receipt.get('models',{}),
-               forecast_integrity_verified=True,
+               forecast_integrity_verified=True, blocker_codes=blocker_codes(saved_forecast.get('blockers')),
                receipt_sha256=hashlib.sha256((Path(directory)/'receipt.json').read_bytes()).hexdigest())
     if receipt.get('delivery_manifest_sha256'):
         manifest_file=Path(directory)/'delivery-manifest.json'

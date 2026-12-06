@@ -101,8 +101,15 @@ def result_body(request, forecast, receipt, index):
     model = forecast.get('models', {}).get(request['version'], {})
     lines.append(f"Requested model: {request['version']} · {model.get('status', 'NOT RUN')} · "
                  f"{model.get('scored_races', 0)} races scored · Source mode: {forecast.get('source_mode', 'UNKNOWN')}")
+    fallback = forecast.get('provider_fallback') or {}
+    if fallback.get('outcome') == 'USED':
+        lines.append(f"**Prices: KROK FALLBACK** — PuntersEdge could not cover this race (`{fallback.get('primary_reason')}`). "
+                     "Data provided by Krok Odds.")
+    elif fallback.get('outcome'):
+        lines.append(f"Krok fallback tried: {fallback['outcome']} ({fallback.get('reason')}).")
     if forecast.get('provider_snapshot_sha256'):
-        lines.append('Field and odds data: '+forecast.get('evidence',{}).get('source','Provider')+' snapshot · SHA-256 `' + forecast['provider_snapshot_sha256'] + '`')
+        source = 'Krok' if fallback.get('outcome') == 'USED' else forecast.get('evidence',{}).get('source','Provider')
+        lines.append('Field and odds data: '+source+' snapshot · SHA-256 `' + forecast['provider_snapshot_sha256'] + '`')
     if index.get('reused_from_request'):
         lines.append(f"Shared verified forecast from request #{index['reused_from_request']}.")
     if forecast.get('captured_at'):

@@ -190,13 +190,57 @@ def projection(forecast, request, now=None):
         daily_ruffies['daily_best_bets_baseline'] = list(baseline.values())
         daily_ruffies['daily_ruffies_baseline'] = daily_shortlist(
             eligible, request['version'], now, excluded_races=baseline, intelligence=False)
+    if (forecast.get('provider_fallback') or {}).get('outcome')=='USED':
+        selected=[dict(r,note=(r.get('note') or '')+'  KROK') for r in selected]
     return dict(**daily_ruffies, schema=SCHEMA,run_id=forecast['run_id'],date=forecast['date'],view=request['view'],
                 version=request['version'],status=forecast['status'],races=selected,
                 receipt=forecast.get('receipt'),blockers=forecast.get('blockers',[]),
                 operational_outcome=forecast.get('operational_outcome'), operational_reason=forecast.get('operational_reason'),
                 operational_evidence=forecast.get('operational_evidence'),
-                provider=forecast.get('provider'),captured_at=forecast.get('captured_at'),valid_until=forecast.get('valid_until'),
+                provider=(KROK_LABEL if (forecast.get('provider_fallback') or {}).get('outcome')=='USED' else forecast.get('provider')),
+                captured_at=forecast.get('captured_at'),valid_until=forecast.get('valid_until'),
                 delivery_visibility=forecast.get('delivery_visibility'),privacy_notice=forecast.get('privacy_notice'))
+
+
+# PuntersEdge single-race gaps where Krok may still cover the race. Never jumped/closed/abandoned/stale-after-start.
+KROK_FALLBACK_CODES = {'meeting_absent_from_provider_snapshot', 'race_absent_from_provider_snapshot',
+                       'provider_duplicate_race_identity', 'ambiguous_meeting_identity', 'ambiguous_race_identity',
+                       'provider_dated_race_unpriced', 'provider_discovered_race_unpriced',
+                       'provider_tab_observation_expired'}
+KROK_LABEL = 'Krok fallback · Data provided by Krok Odds'
+KROK_FETCH = None   # test hook only; live runs use krok_adapter.fetch
+
+
+def krok_fallback(day, request, result, gap_code, fetch=None):
+    """One Krok read for a race PuntersEdge could not cover. Returns (payload, captured, source, facts) or None.
+
+    Labelled, never silent: the forecast records provider=Krok and provider_fallback, and every slip says so.
+    Raw Krok pages are not retained (evidence policy: Krok private retention not reviewed). Free-plan Krok
+    credits are limited; a missing key, error or a Krok-side block leaves the original PuntersEdge outcome."""
+    from operations.single_race import prepare
+    note = dict(primary='PuntersEdge', primary_reason=gap_code, label=KROK_LABEL, attempted_at=utcnow().isoformat())
+    key = os.environ.get('KROK_API_KEY', '').strip()
+    if not key:
+        result['provider_fallback'] = dict(note, outcome='NOT_ATTEMPTED', reason='Krok key not configured')
+        return None
+    try:
+        fetch = fetch or KROK_FETCH
+        if fetch is None:
+            from krok_adapter import fetch
+        usage = []
+        payload = fetch(day, key, meter=usage, command=request['command'], country=request.get('country'))
+        result.setdefault('provider_usage', []).extend(usage)
+        captured = utcnow()
+        source, facts = prepare(payload, day, request)
+    except RaceUnavailable as exc:
+        result['provider_fallback'] = dict(note, outcome='KROK_BLOCKED', reason=exc.code)
+        return None
+    except Exception as exc:
+        result['provider_fallback'] = dict(note, outcome='KROK_UNAVAILABLE', reason=type(exc).__name__)
+        return None
+    result['provider'] = 'Krok'
+    result['provider_fallback'] = dict(note, outcome='USED')
+    return payload, captured, source, facts
 
 
 def normalized_snapshot(payload, day, allow_restricted=False):
@@ -404,7 +448,23 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
         facts=None;model_ready=True
         if single:
             from operations.single_race import prepare
-            source,facts=prepare(payload,day,request)
+            try:
+                source,facts=prepare(payload,day,request)
+                pe_gap=facts.get('field_outcome')=='ODDS UNAVAILABLE' and result.get('provider')=='PuntersEdge'
+                gap_code='provider_odds_unavailable'
+            except RaceUnavailable as exc:
+                if not (result.get('provider')=='PuntersEdge' and exc.code in KROK_FALLBACK_CODES):raise
+                pe_gap,gap_code,pe_error=True,exc.code,exc
+            if pe_gap and (not fixture or KROK_FETCH is not None):
+                # Owner-approved labelled Krok fallback (6 Dec 13:42): only when PuntersEdge cannot cover the race.
+                fallback=krok_fallback(day,request,result,gap_code)
+                if fallback is not None:
+                    payload,captured,source,facts=fallback
+                    encoded=json.dumps(payload,sort_keys=True,separators=(',',':'),allow_nan=False).encode()
+                    result['provider_snapshot_sha256']=hashlib.sha256(encoded).hexdigest()
+                    result['captured_at']=captured.isoformat()
+                elif locals().get('pe_error'):
+                    raise pe_error
         else:
             source = payload
             if request.get('country') and isinstance(payload, dict) and isinstance(payload.get('data'), list):
@@ -593,11 +653,11 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
         with timed('coverage_register',run_id,enabled=timings):
             result['coverage_register']=coverage_update(day,dict(result,credits=credit_report(result)),
                                                         str(run_id)+('-auto' if request.get('automatic') else ''))
-    if not fixture and result.get('source_mode')=='LIVE' and result.get('provider')=='PuntersEdge':
+    if not fixture and result.get('source_mode')=='LIVE':
         if locals().get('quote_finish'):
             with timed('quote_archive_wait',run_id,enabled=timings):
                 result['quote_archive']=quote_finish()
-    if not fixture and result.get('source_mode')=='LIVE' and result.get('provider')=='PuntersEdge':
+    if not fixture and result.get('source_mode')=='LIVE' and (result.get('provider')=='PuntersEdge' or result.get('provider_fallback')):
         from operations import credit_ledger
         with timed('credit_ledger',run_id,enabled=timings):
             spent=credit_report(result)

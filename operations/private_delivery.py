@@ -96,7 +96,7 @@ def derived_forecast(forecast):
         'quote_capture_at','quoted_at','market_integrity','ruffies_to_watch','value_selection','most_likely',
         'provisional_classification','feature_evidence','input_evidence','model_inference'}
     value={k:forecast[k] for k in ('schema','date','timezone','run_id','generated_at','receipt','source_mode','status',
-        'provider','captured_at','valid_until','provider_snapshot_sha256','models','blockers','coverage','request_scope','rq_form_enrichment','pe_form_enrichment','betfair_history_enrichment','connections_enrichment','price_movement','betfair_exchange') if k in forecast}
+        'provider','provider_fallback','captured_at','valid_until','provider_snapshot_sha256','models','blockers','coverage','request_scope','rq_form_enrichment','pe_form_enrichment','betfair_history_enrichment','connections_enrichment','price_movement','betfair_exchange') if k in forecast}
     value['races']=[]
     for race in forecast.get('races',[]):
         row={k:v for k,v in race.items() if k in ('meeting','race','country','captured_at','scheduled_start','scratchings',
@@ -117,7 +117,8 @@ def bundle(forecast,now=None):
     from operations.tickets import combined as combined_ticket
     from operations.ticket_png import render_html, render_png, render_text, slip
     now=now or utcnow()
-    if forecast.get('source_mode')!='LIVE' or forecast.get('provider')!='PuntersEdge':
+    krok_fallback=forecast.get('provider')=='Krok' and (forecast.get('provider_fallback') or {}).get('outcome')=='USED'
+    if forecast.get('source_mode')!='LIVE' or not (forecast.get('provider')=='PuntersEdge' or krok_fallback):
         raise PrivateDeliveryError('personal_puntersedge_delivery_scope_required')
     run=str(forecast['run_id']);day=forecast['date']
     if not re.fullmatch(r'[A-Za-z0-9_-]{1,100}',run) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}',day):
