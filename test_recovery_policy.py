@@ -27,7 +27,7 @@ class Policy(unittest.TestCase):
         d = assess(register(), RMR)
         self.assertFalse(d['worthwhile'])
         self.assertEqual((d['outstanding'], d['live_tier'], d['newly_live']), (26, 1, []))   # M R0 already live at capture
-        self.assertEqual(d['next_useful_at'], '2026-12-06T00:20:00+00:00')                    # M R1 enters the live window
+        self.assertEqual(d['next_useful_at'], '2026-12-06T00:20:05+00:00')                    # 10-min gap after the 00:10:05 capture
         text = plain(d, ZoneInfo('Australia/Brisbane'))
         self.assertIn('No credits spent', text)
         self.assertIn('10:20 AM', text)
@@ -36,12 +36,19 @@ class Policy(unittest.TestCase):
         self.assertTrue(assess(register(), CAPTURE + timedelta(minutes=16))['worthwhile'])
 
     def test_race_entering_live_window_triggers_recovery(self):
-        now = datetime(2026, 12, 6, 0, 14, tzinfo=timezone.utc)          # 03:10Z race enters live tier at 00:10
+        now = datetime(2026, 12, 6, 0, 16, tzinfo=timezone.utc)          # 03:10Z race entered live tier at 00:10
         reg = register()
         reg['attempts'] = [dict(run='r', at='2026-12-06T00:05:00+00:00')]
         d = assess(reg, now)
         self.assertTrue(d['worthwhile'])
         self.assertEqual(d['newly_live'], ['M R0'])
+
+    def test_553_557_bundle_rmr_right_after_rm6_defers(self):
+        reg = register()
+        reg['attempts'] = [dict(run='553', at='2026-12-06T00:34:11+00:00')]
+        d = assess(reg, datetime(2026, 12, 6, 0, 35, 30, tzinfo=timezone.utc))
+        self.assertFalse(d['worthwhile'])
+        self.assertIn('minimum 10 min', d['reason'])
 
     def test_nothing_outstanding(self):
         d = assess(dict(races={'a|1': dict(meeting='A', race='1', status='assessed', scheduled_start='2026-12-06T05:00:00Z')}), RMR)

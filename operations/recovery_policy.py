@@ -28,7 +28,11 @@ def last_capture(register):
     return max(times) if times else None
 
 
-def assess(register, now, *, card_retry_minutes=15, last=None):
+MIN_GAP_MINUTES = 10
+
+
+def assess(register, now, *, card_retry_minutes=15, last=None, min_gap_minutes=MIN_GAP_MINUTES):
+    """min_gap: 6 Dec #553/#557 — RM6 and RMR sent together bought two captures 90 s apart (+0 for 7 credits)."""
     last = last or last_capture(register)
     outstanding, live, card, newly_live = [], [], [], []
     for entry in (register or {}).get('races', {}).values():
@@ -44,12 +48,19 @@ def assess(register, now, *, card_retry_minutes=15, last=None):
             card.append(entry)
     retry_at = (last + timedelta(minutes=card_retry_minutes)) if last else now
     card_due = bool(outstanding) and now >= retry_at
+    gap_open = last is None or now - last >= timedelta(minutes=min_gap_minutes)
     entering = sorted(_ts(e['scheduled_start']) - LIVE_TIER for e in card)
     upcoming = [t for t in entering if t > now]
     candidates = [t for t in [retry_at if outstanding else None, upcoming[0] if upcoming else None] if t and t > now]
     next_useful = min(candidates) if candidates else None
+    if not gap_open and outstanding:
+        earliest = last + timedelta(minutes=min_gap_minutes)
+        next_useful = max(next_useful, earliest) if next_useful else earliest
     if not outstanding:
         reason = 'no outstanding recoverable races'
+    elif not gap_open:
+        reason = (f'a capture ran {int((now - last).total_seconds() // 60)} min ago (minimum {min_gap_minutes} min between '
+                  'captures; its prices are still the latest available)')
     elif newly_live:
         reason = f'{len(newly_live)} outstanding races entered the 3-hour live-pricing window since the last capture'
     elif card_due:
@@ -58,7 +69,7 @@ def assess(register, now, *, card_retry_minutes=15, last=None):
         reason = (f'last capture {int((now - last).total_seconds() // 60)} min ago; the {len(outstanding)} outstanding races '
                   'were already captured in their current pricing tier, so a new capture now would return the same '
                   'out-of-date prices')
-    return dict(worthwhile=bool(newly_live) or card_due, reason=reason, outstanding=len(outstanding),
+    return dict(worthwhile=gap_open and (bool(newly_live) or card_due), reason=reason, outstanding=len(outstanding),
                 live_tier=len(live), card_tier=len(card), newly_live=sorted(f"{e['meeting']} R{e['race']}" for e in newly_live),
                 last_capture=last.isoformat() if last else None, next_useful_at=next_useful.isoformat() if next_useful else None)
 

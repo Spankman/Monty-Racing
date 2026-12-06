@@ -6,7 +6,7 @@ import math
 import re
 from collections import defaultdict
 
-from operations.scorecard import race_key, score, selections
+from operations.scorecard import EXOTIC, race_key, score, selections
 
 
 def clock(value):
@@ -176,7 +176,47 @@ def publication_scorecard(anchors, read, results, closing_quotes=()):
         total = summary.pop('sum_clv')
         summary['mean_clv'] = total / summary['matched'] if summary['matched'] else None
         groups[name]['closing_line'] = summary
+    add_missing_evidence_sensitivity(rows, groups)
     return rows, groups
+
+
+def add_missing_evidence_sensitivity(rows, groups):
+    """Report explicit loss scenarios for the published stake denominator."""
+    buckets = defaultdict(list)
+    for row in rows:
+        prefix = row['model'], row['source'], row['kind']
+        tag = 'RELAXED' if 'RELAX' in str(row['qualification']).upper() else 'STANDARD'
+        buckets[' | '.join((*prefix, row['bet'], tag))].append(row)
+        buckets[' | '.join((*prefix, 'ALL', 'ALL'))].append(row)
+    for name, picks in buckets.items():
+        published_stake = settled_stake = returned = 0.0
+        for pick in picks:
+            if pick['bet'] == 'WIN':
+                stake = 1
+            else:
+                exotic = next((v for key, v in EXOTIC.items() if key in pick['bet']), None)
+                if exotic is None:
+                    continue
+                _, legs, ordered = exotic
+                stake = (math.perm if ordered else math.comb)(len(pick['numbers']), legs)
+            published_stake += stake
+            if pick['outcome'] in ('WIN', 'LOSE', 'HIT', 'MISS'):
+                settled_stake += stake
+                returned += pick['hypothetical_return']
+        unresolved = published_stake - settled_stake
+        report = dict(published_stake=published_stake, settled_stake=settled_stake,
+                      unresolved_stake=unresolved, verified_return=returned,
+                      settled_only_roi=(returned / settled_stake - 1) if settled_stake else None,
+                      loss_scenario_roi=(returned / published_stake - 1) if published_stake else None,
+                      unresolved_return_to_break_even=max(0.0, published_stake - returned)
+                      if unresolved else None)
+        wins = [pick['closing_line'] for pick in picks if pick['bet'] == 'WIN']
+        if wins:
+            known = [line['clv'] for line in wins if 'clv' in line]
+            beats = sum(value > 0 for value in known)
+            report['beat_close_share_bounds'] = [beats / len(wins),
+                                               (beats + len(wins) - len(known)) / len(wins)]
+        groups[name]['missing_evidence_sensitivity'] = report
 
 
 def closing_line(row, pick, quotes, published):

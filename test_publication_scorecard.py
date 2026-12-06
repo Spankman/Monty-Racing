@@ -87,3 +87,35 @@ class PublicationTests(TestCase):
                                    'UNSETTLED')):
             rows, _ = publication_scorecard(anchors, lambda *k: files[k], [evidence])
             self.assertEqual({row['outcome'] for row in rows}, {outcome})
+
+    def test_missing_evidence_changes_published_cohort_conclusion(self):
+        from operations.publication_scorecard import add_missing_evidence_sensitivity
+
+        head = dict(model='V6', source='overlay', kind='best', qualification='STANDARD',
+                    bet='WIN', numbers=[1])
+        rows = [dict(head, outcome='WIN', hypothetical_return=9, closing_line={'clv': .1})]
+        rows += [dict(head, outcome='LOSE', hypothetical_return=0, closing_line={'clv': 0})] * 7
+        rows += [dict(head, outcome='UNSETTLED', hypothetical_return=0, closing_line={})] * 2
+        name = 'V6 | overlay | best | WIN | STANDARD'
+        groups = {name: {}, 'V6 | overlay | best | ALL | ALL': {}}
+        add_missing_evidence_sensitivity(rows, groups)
+        result = groups[name]['missing_evidence_sensitivity']
+        self.assertEqual(result['unresolved_stake'], 2)
+        self.assertAlmostEqual(result['settled_only_roi'], .125)
+        self.assertAlmostEqual(result['loss_scenario_roi'], -.1)
+        self.assertEqual(result['unresolved_return_to_break_even'], 1)
+        self.assertEqual(result['beat_close_share_bounds'], [.1, .3])
+
+    def test_missing_exotic_dividend_keeps_full_box_stake_unresolved(self):
+        from operations.publication_scorecard import add_missing_evidence_sensitivity
+
+        row = dict(model='V7', source='baseline', kind='best', qualification='RELAXED',
+                   bet='TRIFECTA BOXED', numbers=[1, 2, 3], outcome='HIT_NO_DIVIDEND',
+                   hypothetical_return=0, closing_line={})
+        key = 'V7 | baseline | best | TRIFECTA BOXED | RELAXED'
+        groups = {key: {}, 'V7 | baseline | best | ALL | ALL': {}}
+        add_missing_evidence_sensitivity([row], groups)
+        result = groups[key]['missing_evidence_sensitivity']
+        self.assertEqual(result['unresolved_stake'], 6)
+        self.assertIsNone(result['settled_only_roi'])
+        self.assertEqual(result['loss_scenario_roi'], -1)

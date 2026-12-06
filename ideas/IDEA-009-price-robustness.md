@@ -30,5 +30,15 @@ Script: `research/idea009_price_robustness_audit.py` (run inside the private arc
 - **Settlement basis:** the two 5 Dec roughie winners paid 10–13% less on the tote than the captured fixed price.
 Interpretation: one day, descriptive only — no profitability claim. Next: extend the audit to 4–6 Dec and the monthly Betfair BSP/volume files (liquidity proxy), then apply a price-drop margin to the IDEA-001 EV selector on the held-out years.
 
+### 2026-12-06 Claude — extended to 4 and 6 Dec (same script, no credits)
+| Day | Runner-captures | Quote age median / p90 | $10+ drift >5% / shorten >5% | Best bets after selection: shorter / longer | Roughies after selection: shorter / longer |
+|---|---|---|---|---|---|
+| 4 Dec | 1,645 | 68 s / 231 s | 43% / 28% | 50% / 38% (n=8) | 7% / 50% (n=14) |
+| 5 Dec | 5,422 | 29 s / 130 s | 42% / 23% | 46% / 8% (n=13) | 0% / 36% (n=14) |
+| 6 Dec (to 10:35) | 302 | 195 s / 263 s | 0% / 0% | 0 / 0 (n=4) | 0 / 0 (n=4) |
+- The pattern repeats on 4 and 5 Dec: **best bets tend to shorten after selection (bet early); roughies tend to drift (bet late)**.
+- 6 Dec morning shows no movement at all because every race was in PuntersEdge's *card* tier (re-priced ~every 15 min): successive captures saw the same quotes (median age 195 s). Execution-timing research must use live-tier captures only.
+- Next: Betfair monthly BSP + matched volume as the liquidity/closing proxy (owner-side home runner needed for live Betfair); then a pre-registered price-drop margin on the IDEA-001 EV selector.
+
 ### Earlier
 Illustrative arithmetic sanity check only (synthetic, not racing data): p=0.22, decimal odds 5.00 gives EV=+10%; at 4.50 EV=-1%; at p=0.20 and odds 4.50 EV=-10%. Demonstrates sensitivity, not predictive benefit. No empirical backtest run; no provider credits spent.

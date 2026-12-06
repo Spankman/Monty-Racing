@@ -1,10 +1,13 @@
 name: Monty recovery planner
-# Decides every 20 minutes during Australian racing whether an RMR capture is worth its credits.
-# Dry-run: prints the decision only. Live dispatch needs owner approval (credit_budget.json mode=live
-# and repository variable MONTY_AUTO_RECOVERY_APPROVED=yes).
+# Owner-approved automatic recovery trial (5 Dec). GitHub's cron proved unreliable (3 runs in 30 h), so one job
+# loops through racing hours: a GitHub read every 10 min, an RMR AUTO dispatch only when operations/recovery_policy.py
+# says new prices can exist and the caps allow. It re-dispatches itself before the 6-hour job limit. The crons are
+# only kick-starters; Monty request runs also kick it. Concurrency keeps a single loop.
 on:
   schedule:
-    - cron: '*/20 0-9 * * *'
+    - cron: '50 23 * * *'
+    - cron: '20 1 * * *'
+    - cron: '20 4 * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,11 +18,12 @@ concurrency:
 jobs:
   plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - run: python3 operations/recovery_planner.py
         env:
+          PLANNER_LOOP: '1'
           GH_TOKEN: ${{ github.token }}
           MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
           MONTY_AUTO_RECOVERY_APPROVED: ${{ vars.MONTY_AUTO_RECOVERY_APPROVED }}

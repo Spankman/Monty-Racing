@@ -24,6 +24,7 @@ on:
 permissions:
   contents: write
   issues: write
+  actions: write
 jobs:
   acknowledge:
     if: >-
@@ -153,6 +154,14 @@ jobs:
           else
             python operations/worker.py
           fi
+      - name: Make sure the automatic recovery loop is running (no provider calls; single loop by concurrency)
+        if: steps.event.outputs.settled != 'true' && github.event_name == 'issues'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          running=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/monty-recovery-planner.yml/runs?status=in_progress&per_page=1" -q '.total_count' || echo 1)
+          if [ "$running" = "0" ]; then gh workflow run monty-recovery-planner.yml || true; fi
       - name: Reconcile interrupted private evidence and remove plaintext
         if: always() && steps.event.outputs.settled != 'true'
         run: python -m operations.evidence.interrupted operations_output

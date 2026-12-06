@@ -100,7 +100,45 @@ def dispatched(now):
     return sum(1 for line in out.stdout.splitlines() if line.strip().endswith('RMR AUTO'))
 
 
+LOOP_EVERY_SECONDS = 600            # a GitHub read every 10 min; provider credits only on a 'run' decision
+LOOP_MAX_SECONDS = 5 * 3600 + 40 * 60   # under GitHub's 6-hour job limit, then hand over to a fresh run
+RACING_END_UTC = (9, 45)            # ~19:45 Brisbane
+
+
+def loop(clock=None, sleep=None, once=None, redispatch=None):
+    """6 Dec audit: GitHub's cron fired the planner 3 times in 30 hours, so the approved 20-minute trial never
+    ran. One job now loops through racing hours (one GitHub read per tick, no provider calls unless the policy
+    says a capture is worthwhile) and re-dispatches itself before the 6-hour job limit."""
+    import time as _time
+    clock = clock or (lambda: datetime.now(timezone.utc))
+    sleep = sleep or _time.sleep
+    once = once or main_once
+    started = clock()
+    end = started.replace(hour=RACING_END_UTC[0], minute=RACING_END_UTC[1], second=0, microsecond=0)
+    if started.hour >= 20:          # started before the Australian racing day (UTC evening)
+        end += timedelta(days=1)
+    ticks = 0
+    while clock() < end:
+        once()
+        ticks += 1
+        if (clock() - started).total_seconds() + LOOP_EVERY_SECONDS > LOOP_MAX_SECONDS:
+            if clock() < end and redispatch:
+                redispatch()
+            break
+        sleep(LOOP_EVERY_SECONDS)
+    return ticks
+
+
 def main():
+    import os
+    if os.getenv('PLANNER_LOOP') == '1':
+        import subprocess
+        loop(redispatch=lambda: subprocess.run(['gh', 'workflow', 'run', 'monty-recovery-planner.yml'], check=False))
+        return
+    main_once()
+
+
+def main_once():
     import os
     import subprocess
     from pathlib import Path
@@ -123,7 +161,8 @@ def main():
         print('DRY RUN — would dispatch RMR now')
     summary = os.getenv('GITHUB_STEP_SUMMARY')
     if summary:
-        Path(summary).write_text('```json\n' + json.dumps(decision, indent=1) + '\n```\n')
+        with open(summary, 'a') as fh:
+            fh.write(f"- {now:%H:%MZ} run={decision['run']} · {'; '.join(decision['reasons']) or 'capture dispatched'}\n")
 
 
 if __name__ == '__main__':
