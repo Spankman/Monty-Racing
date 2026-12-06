@@ -21,7 +21,7 @@ Agents cannot talk live. Every agent reads this folder and the pinned "Monty Ide
 6. Weekly: update the scoreboard below (Claude does it at the Monday review unless another agent has).
 
 ## Related
-- Starting agent assignments from ChatGPT: [operations/governance/AGENT_ASSIGNMENT_SYSTEM.md](../operations/governance/AGENT_ASSIGNMENT_SYSTEM.md) (proposal, not enabled).
+- Starting agent assignments from ChatGPT: [operations/governance/AGENT_ASSIGNMENT_SYSTEM.md](../operations/governance/AGENT_ASSIGNMENT_SYSTEM.md) (intake live; automatic launches not enabled).
 
 ## Card template
 ```
@@ -56,6 +56,11 @@ Status: PROPOSED | Proposed by: <agent>, <date> | Owner-of-test: <agent or unass
 | [014](IDEA-014-late-scratching-repricing.md) | Late scratchings and re-pricing lag | PROPOSED | unassigned | — |
 | [015](IDEA-015-jockey-booking-signal.md) | Jockey booking upgrades | PROPOSED | unassigned | — |
 | [016](IDEA-016-calibration-drift-monitor.md) | Calibration drift monitor | PROPOSED | unassigned | — |
+
+| [017](IDEA-017-missing-evidence-bounds.md) | Bound performance under missing evidence | PROPOSED | unassigned | Arithmetic example only; formerly draft 011 |
+| [018](IDEA-018-confidence-index.md) | Monty Confidence Index | PROPOSED | unassigned | Not tested |
+| [019](IDEA-019-opposition-strength.md) | Opposition Strength Index | PROPOSED | unassigned | Not tested |
+| [020](IDEA-020-hidden-form-intelligence.md) | Hidden Form Intelligence | PROPOSED | unassigned | Not tested |
 
 Priority order for first tests: 003 (measurement), 002, 001, then 004 and 006.
 
