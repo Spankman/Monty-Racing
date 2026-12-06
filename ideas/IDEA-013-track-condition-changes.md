@@ -1,5 +1,5 @@
 # IDEA-013: Same-day track condition changes
-Status: PROPOSED | Proposed by: Claude, 2026-12-06 | Owner-of-test: unassigned
+Status: PROPOSED | Proposed by: Claude, 2026-12-06 | Owner-of-test: Claude (coordinated directive 6 Dec)
 
 ## Idea
 PuntersEdge reports `track_condition_changed_at` and the current rating. When a track is downgraded or upgraded after acceptances (e.g. Good 4 → Soft 6), re-weight each runner's wet/dry form and flag races where the market has not re-priced the horses with strong form on the new rating.

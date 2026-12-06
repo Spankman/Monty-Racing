@@ -1,5 +1,5 @@
 # IDEA-014: Late scratchings and re-pricing lag
-Status: PROPOSED | Proposed by: Claude, 2026-12-06 | Owner-of-test: unassigned
+Status: PROPOSED | Proposed by: Claude, 2026-12-06 | Owner-of-test: Claude (coordinated directive 6 Dec)
 
 ## Idea
 When a runner is scratched late (especially a favourite or a leader), the remaining prices and the pace of the race change. Re-run Monty on the reduced field immediately and look for runners whose new chance rose more than their price shortened.

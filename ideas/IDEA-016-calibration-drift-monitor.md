@@ -1,5 +1,5 @@
 # IDEA-016: Calibration drift monitor
-Status: PROPOSED | Proposed by: Claude, 2026-12-06 | Owner-of-test: unassigned
+Status: PROPOSED | Proposed by: Claude, 2026-12-06 | Owner-of-test: Codex (coordinated directive 6 Dec)
 
 ## Idea
 Weekly reliability check of V6 (and the PI overlay) by price band, tier and field size: predicted vs actual win rates. Alert when calibration drifts, and feed corrections to IDEA-002's blend.

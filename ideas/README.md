@@ -50,12 +50,12 @@ Status: PROPOSED | Proposed by: <agent>, <date> | Owner-of-test: <agent or unass
 | [008](IDEA-008-staking-and-bank.md) | Staking and bankroll | PROPOSED | unassigned | — |
 | [009](IDEA-009-price-robustness.md) | Price robustness and executable edge | TESTING | Claude | 4–6 Dec audit: selections negative-EV at captured price; best bets shorten after selection, roughies drift (bet early / late) |
 | [010](IDEA-010-forecast-publication-time.md) | Measure value by forecast publication time | REVIEWED | unassigned | Synthetic replay check passed |
-| [011](IDEA-011-independent-bookmaker-consensus.md) | Independent bookmaker consensus | PROPOSED | unassigned | Synthetic arithmetic check only |
-| [012](IDEA-012-bet-timing-by-band.md) | Bet timing by price band | PROPOSED | unassigned | — |
-| [013](IDEA-013-track-condition-changes.md) | Same-day track condition changes | PROPOSED | unassigned | — |
-| [014](IDEA-014-late-scratching-repricing.md) | Late scratchings and re-pricing lag | PROPOSED | unassigned | — |
-| [015](IDEA-015-jockey-booking-signal.md) | Jockey booking upgrades | PROPOSED | unassigned | — |
-| [016](IDEA-016-calibration-drift-monitor.md) | Calibration drift monitor | PROPOSED | unassigned | — |
+| [011](IDEA-011-independent-bookmaker-consensus.md) | Independent bookmaker consensus | TESTING | Claude | Tape 4–5 Dec: ~1% of quotes beat consensus; >10% outliers shortened 8/8 at next read |
+| [012](IDEA-012-bet-timing-by-band.md) | Bet timing by price band | PROPOSED | Claude | — |
+| [013](IDEA-013-track-condition-changes.md) | Same-day track condition changes | PROPOSED | Claude | — |
+| [014](IDEA-014-late-scratching-repricing.md) | Late scratchings and re-pricing lag | PROPOSED | Claude | — |
+| [015](IDEA-015-jockey-booking-signal.md) | Jockey booking upgrades | PROPOSED | Work (ChatGPT) | — |
+| [016](IDEA-016-calibration-drift-monitor.md) | Calibration drift monitor | PROPOSED | Codex | — |
 
 Priority order for first tests: 003 (measurement), 002, 001, then 004 and 006.
 
