@@ -10,7 +10,7 @@ provider calls, existing storage/retention safeguards, private owner-only archiv
 * Encryption (owner conditional approval ebdb9f0): the PuntersEdge permission covers *encrypted* private
   retention of original responses, and GitHub's at-rest disk encryption is not shown to satisfy it. Quote
   summaries are licensed prices, so every file is encrypted with Monty's existing evidence mechanism
-  (OpenSSL CMS AES-256-GCM to `operations/evidence/recipient-public.pem`, the owner recovery certificate) before
+  (OpenSSL CMS AES-256-CBC to `operations/evidence/recipient-public.pem`, the owner recovery certificate) before
   it leaves the runner. If encryption is unavailable the summary is not stored at all (fail closed, no plaintext).
   Reading requires the owner's private key (operations/governance/RECOVERY_KEY_CUSTODY.md). Same access controls as the
   price tape and the private forecasts; never written to the public repository, issues or Actions artifacts.
@@ -45,7 +45,7 @@ def encrypt(raw, certificate=None):
     import subprocess
     from pathlib import Path
     cert = certificate or str(Path(__file__).resolve().parents[1] / CERTIFICATE)
-    out = subprocess.run(['openssl', 'cms', '-encrypt', '-aes-256-gcm', '-binary', '-outform', 'DER', cert],
+    out = subprocess.run(['openssl', 'cms', '-encrypt', '-aes-256-cbc', '-binary', '-outform', 'DER', cert],
                          input=raw, capture_output=True, check=True, timeout=30)
     if not out.stdout or raw[:64] in out.stdout:
         raise ValueError('encryption produced no ciphertext')

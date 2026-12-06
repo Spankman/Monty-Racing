@@ -96,7 +96,7 @@ class Recorder:
             with zipfile.ZipFile(buffer,'w',zipfile.ZIP_DEFLATED) as z:
                 z.writestr('manifest.json',encoded(manifest))
                 for name,raw in entries:z.writestr('private/'+name,raw)
-            encrypted=subprocess.run(['openssl','cms','-encrypt','-aes-256-gcm','-binary','-outform','DER',str(self.cert)],input=buffer.getvalue(),capture_output=True,check=True).stdout
+            encrypted=subprocess.run(['openssl','cms','-encrypt','-aes-256-cbc','-binary','-outform','DER',str(self.cert)],input=buffer.getvalue(),capture_output=True,check=True).stdout
             if sum(p.stat().st_size for p in base.glob('*.cms'))+len(encrypted)>self.policy['max_bundle_bytes']:raise ValueError('Cumulative checkpoint bound')
             prefix=base/f'{self.checkpoint_count:04}'
             write(prefix.with_suffix('.cms'),encrypted)
@@ -173,7 +173,7 @@ class Recorder:
                 with zipfile.ZipFile(archive,'x',zipfile.ZIP_DEFLATED) as z:
                     z.writestr('manifest.json',manifest_bytes)
                     for item in files:z.write(self.output/'private'/item['path'],'private/'+item['path'])
-                subprocess.run(['openssl','cms','-encrypt','-aes-256-gcm','-binary','-outform','DER','-in',str(archive),'-out',str(cipher),str(self.cert)],check=True,capture_output=True)
+                subprocess.run(['openssl','cms','-encrypt','-aes-256-cbc','-binary','-outform','DER','-in',str(archive),'-out',str(cipher),str(self.cert)],check=True,capture_output=True)
                 write(sealed/'evidence.cms',cipher.read_bytes())
             complete=not self.errors
             index=dict(base,status='SEALED' if complete else 'SEALED_INCOMPLETE',complete=complete,

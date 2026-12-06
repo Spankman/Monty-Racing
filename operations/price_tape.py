@@ -6,7 +6,7 @@ raw board with its read time. Each race is seen several times in its last
 hour (about 60/45/30/15 minutes before the jump at the default 15-minute
 interval), which builds timestamped prices for decision-point studies.
 Daily credit cap (--budget, default 48). Raw boards are licensed: stored on Monty-Private-Archive branch
-`price-tape` only, gzip then CMS AES-256-GCM encrypted to the owner recovery certificate (owner approval
+`price-tape` only, gzip then CMS AES-256-CBC encrypted to the owner recovery certificate (owner approval
 31f5d88, same mechanism as operations/quote_archive.py). No permission or no encryption -> nothing is read
 or stored (fail closed); boards are never written in plaintext.
 
