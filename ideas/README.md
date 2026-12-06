@@ -75,3 +75,10 @@ Priority order for first tests: 003 (measurement), 002, 001, then 004 and 006.
 ## #560 next-stage checkpoint · 6 December 2026
 
 Work updated 002, 001 and 006 with the follow-on calibration audit and retained-price coverage checks. Independent decision-time validation is blocked. 004/005/007 are deferred under the latest owner instruction. [next-stage aggregates](https://github.com/Spankman/Monty-Racing/blob/e9cfcaa0f6aa6b396131459ee6810e0e0c4959d4/operations/audit/IDEAS_LAB_NEXT_STAGE_20261206.json).
+
+
+## Owner-approved strategic reset — 6 December 2026
+
+Authority: [owner approval, Ideas Lab #559](https://github.com/Spankman/Monty-Racing/issues/559#issuecomment-7455796074); [coordinator synopsis](https://github.com/Spankman/Monty-Racing/issues/559#issuecomment-7455615006); [Claude response](https://github.com/Spankman/Monty-Racing/issues/559#issuecomment-7455618111).
+
+Restart Monday 7 December subject to available credits; no new execution tonight. Three bounded workstreams, one primary task per agent, reconcile existing assignments before kickoff: Work historical form feasibility (023/022), Cody independent frozen-model and market benchmark validation (024/026), Claude price intelligence (003/009/011/012). Coordinator prevents duplication and sets stop/go reviews. Reviewer-reported metrics remain pending independent reproduction. Market-blind form must exclude market-derived residuals; historical data feasibility precedes model fit. Price test conditional on permitted evidence and collector security; CLV and executable net ROI separately measured. No new engine, duplicate idea cards or additional expenditure. V6 frozen official, V7 research-only, approved rules unchanged. Collector stays disabled until owner-assisted recovery and security verification succeed; history rewrite and deletion deferred. Private key remains with owner.
