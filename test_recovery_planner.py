@@ -91,6 +91,16 @@ class Loop(unittest.TestCase):
                         active=lambda now: (now - last_request) < timedelta(minutes=rp.IDLE_MINUTES))
         self.assertEqual(ticks, 9)                                   # 0..80 min, stops at 90 without a new request
 
+    def test_keep_running_when_credits_plentiful_or_owner_active(self):
+        from operations import recovery_planner as rp
+        now = datetime(2026, 12, 6, 3, 0, tzinfo=timezone.utc)
+        with mock.patch.object(rp, 'credits_plentiful', return_value=True), mock.patch.object(rp, 'recent_single_race_request', return_value=False):
+            self.assertTrue(rp.keep_running(now))
+        with mock.patch.object(rp, 'credits_plentiful', return_value=False), mock.patch.object(rp, 'recent_single_race_request', return_value=True):
+            self.assertTrue(rp.keep_running(now))
+        with mock.patch.object(rp, 'credits_plentiful', return_value=False), mock.patch.object(rp, 'recent_single_race_request', return_value=False):
+            self.assertFalse(rp.keep_running(now))
+
     def test_single_race_titles_detected(self):
         from operations import recovery_planner as rp
         now = datetime(2026, 12, 6, 3, 0, tzinfo=timezone.utc)

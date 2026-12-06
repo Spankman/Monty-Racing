@@ -105,7 +105,28 @@ LOOP_MAX_SECONDS = 5 * 3600 + 40 * 60   # under GitHub's 6-hour job limit, then 
 RACING_END_UTC = (9, 45)            # ~19:45 Brisbane
 
 
-IDLE_MINUTES = 90   # owner 6 Dec: run only while he is making single-race requests
+IDLE_MINUTES = 90   # owner 6 Dec: run only while he is making single-race requests ...
+HEADROOM_FRACTION = 0.7   # ... unless credits are plentiful (owner 13:05): projected month under 70% of allowance
+
+
+def credits_plentiful(now):
+    """True when this month's projected PuntersEdge spend is under HEADROOM_FRACTION of the allowance and today
+    is under its soft limit (credit ledger; no provider calls). Unknown -> False (fall back to request-driven)."""
+    try:
+        from operations.credit_ledger import BRISBANE, report
+        from operations.private_delivery import Sink
+        raw = Sink().read(f"credits/{now.astimezone(BRISBANE):%Y-%m}.json")
+        if not raw:
+            return False
+        rep = report(json.loads(raw), now)
+        return (rep['projected_month'] < HEADROOM_FRACTION * rep['allowance']
+                and rep['today'] < rep['soft_limit_today'] and not rep['warnings'])
+    except Exception:
+        return False
+
+
+def keep_running(now):
+    return credits_plentiful(now) or recent_single_race_request(now)
 
 
 def recent_single_race_request(now, minutes=IDLE_MINUTES):
@@ -131,8 +152,9 @@ def recent_single_race_request(now, minutes=IDLE_MINUTES):
 
 
 def loop(clock=None, sleep=None, once=None, redispatch=None, active=None):
-    """Owner 6 Dec 13:04: runs only while the owner is making single-race requests -- started by a single-race
-    request, stopped after IDLE_MINUTES without one (or at the end of racing).
+    """Owner 6 Dec 13:04-13:05: runs through racing hours while credits are plentiful (projected month < 70% of the
+    allowance, today under its soft limit, no ledger warnings); otherwise only while the owner is making single-race
+    requests (stops after IDLE_MINUTES without one). Always stops at the end of racing.
     6 Dec audit: GitHub's cron fired the planner 3 times in 30 hours, so the approved 20-minute trial never
     ran. One job now loops through racing hours (one GitHub read per tick, no provider calls unless the policy
     says a capture is worthwhile) and re-dispatches itself before the 6-hour job limit."""
@@ -144,11 +166,11 @@ def loop(clock=None, sleep=None, once=None, redispatch=None, active=None):
     end = started.replace(hour=RACING_END_UTC[0], minute=RACING_END_UTC[1], second=0, microsecond=0)
     if started.hour >= 20:          # started before the Australian racing day (UTC evening)
         end += timedelta(days=1)
-    active = active or (lambda t: recent_single_race_request(t))
+    active = active or keep_running
     ticks = 0
     while clock() < end:
         if not active(clock()):
-            print(json.dumps(dict(stage='recovery_loop_stopped', reason=f'no single-race request in the last {IDLE_MINUTES} min')))
+            print(json.dumps(dict(stage='recovery_loop_stopped', reason=f'credits not plentiful and no single-race request in the last {IDLE_MINUTES} min')))
             break
         once()
         ticks += 1
