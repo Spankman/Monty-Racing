@@ -21,3 +21,7 @@ No additional expenditure authorised. Reuse existing evidence; review overlap wi
 
 ## Results
 Not tested.
+
+## Grok follow-up mapped · 7 December
+
+Evaluate past/current opposition around the class and distance change using independent pre-race ratings where verified. Keep the beaten-favourite interaction in the separate market-aware IDEA-022 comparison. No joint test undertaken. [Feasibility and boundaries](https://github.com/Spankman/Monty-Racing/blob/7a893f44b5126a6bed41260632e0ec995cc04b11/research/HISTORICAL_FORM_FEASIBILITY_2026-12-07.md).
