@@ -23,3 +23,8 @@ Run `python operations/audit/v6_market_validation.py monty_v6/results/frozen_mod
 Future models must preregister complete as-of inputs, a split by whole chronological days, untouched holdout, comparison cohorts and economically meaningful improvement before outcomes are opened. Compare raw market, recalibrated market and frozen V6 on identical decision-time quotes and races. Require the day-clustered 95% paired interval for candidate minus recalibrated-market log loss to be entirely below zero and meet the preregistered effect threshold. Report race-only interval as sensitivity, calibration by odds band, Brier, coverage, missingness and subgroup multiplicity. Require positive net ROI and positive same-book executable CLV with uncertainty on a prospectively locked policy, using verified timestamps, commission, scratches, deductions and voids. Keep hypothetical displayed-quote ROI apart from financial evidence, and win, roughie and exotic records separate. With absent evidence or underpowered intervals, stop before promotion.
 
 This consolidates IDEA-024 measurement and IDEA-026 attribution into one validation workflow. #564 and IDEA-022 remain untouched. Zero spending or provider calls; no production, model or selection change.
+
+
+### 7 December · verified sync
+
+Private-archive Git history cleanup is complete (`eb43e7d`, quote retention compliance §11). Owner recovery key rotation and 16/16 verification passed. Research decryption is restricted to GitHub Actions with derived outputs only. Owner-approved #593 slip text is live: “Market-led selections · edge not yet proven”, “BEST BET · MARKET-LED”, and “RUFFIES · LONGSHOTS · NO PROVEN EDGE”. The permanent shortcut register is case-insensitive and existing approvals still apply.

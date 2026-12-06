@@ -1,5 +1,5 @@
 # IDEA-023: Independent Form Model
-Status: PROPOSED | Proposed by: ChatGPT, 2026-12-06 | Owner-of-test: unassigned
+Status: DEFERRED | Proposed by: ChatGPT, 2026-12-06 | Owner-of-test: Work (feasibility only)
 
 ## Idea
 Train a market-blind race-relative form model, then test market blending.
@@ -21,3 +21,7 @@ No additional expenditure authorised. Reuse existing evidence; review overlap wi
 
 ## Results
 Not tested.
+
+## 7 December feasibility checkpoint
+
+**NO-GO. Deferred before fitting.** Missing 36 months of verified pre-decision Australian form and stable runner identity across complete fields. Exclude prior odds/favourite status and all market-derived targets, rates and residuals from the form-only model. [Weekly feasibility report](https://github.com/Spankman/Monty-Racing/blob/7a893f44b5126a6bed41260632e0ec995cc04b11/research/HISTORICAL_FORM_FEASIBILITY_2026-12-07.md).

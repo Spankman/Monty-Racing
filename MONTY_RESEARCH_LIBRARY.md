@@ -305,7 +305,9 @@ Owner decision `8e71851` (conditional). Provider permission: PuntersEdge written
 
 **Work #560 · IDEA-022, 7 December 2026.** [Matched roughie evidence](https://github.com/Spankman/Monty-Racing/blob/478bead89748af5aa737e97b1efbd55929c7d314/ideas/IDEA-022-favourite-vulnerability.md): 661,766 $10+ non-favourites, 25,710 actual vs 25,893.8 market-expected wins, −8.11% retrospective BSP ROI proxy. Seven exploratory matched comparisons showed no reliable positive lift. Lower recorded CL1–6 label is a sparse lead only. Independent testing remains blocked on #564 and point-in-time data. Zero spend and incremental provider calls.
 
+**Work #560 · week of 7 December.** [Historical form feasibility](https://github.com/Spankman/Monty-Racing/blob/7a893f44b5126a6bed41260632e0ec995cc04b11/research/HISTORICAL_FORM_FEASIBILITY_2026-12-07.md) is complete. IDEA-023 **NO-GO / deferred before fitting**. Existing outcome history is deep; complete timestamped form, identity and comparable untouched evidence do not yet meet 36 months. The Grok idea has been mapped to 022 and 025. A$0 and zero paid calls.
+
 
 ### 7 December · Cody frozen benchmark verification
 
-[Shared IDEA-024/026 report](operations/audit/V6_MARKET_VALIDATION_20261207.md) verifies frozen saved aggregates, documents residual dependencies and provides offline paired replay tooling. Two synthetic tests passed. Original paired validation rows unavailable; no empirical CI, calibrated return or Ruffy variability claim. No provider spend or change to #564.
+The [shared IDEA-024/026 report](operations/audit/V6_MARKET_VALIDATION_20261207.md) verifies the frozen stored aggregates and documents the paired replay. Two synthetic tests passed. Original paired validation rows remain unavailable. No new empirical claim, provider spend or change to #564.

@@ -42,7 +42,7 @@ Status: PROPOSED | Proposed by: <agent>, <date> | Owner-of-test: <agent or unass
 |---|---|---|---|---|
 | [001](IDEA-001-value-not-likelihood.md) | Bet value, not likelihood | TESTING | Work (ChatGPT) | Fixed EV rule trailed matched ranks |
 | [002](IDEA-002-blend-with-market.md) | Blend Monty with the market (Benter) | TESTING | Work (ChatGPT) | No gain in chronological diagnostic |
-| [003](IDEA-003-closing-line-value.md) | Measure closing-line value (CLV) | REVIEWED | unassigned | — |
+| [003](IDEA-003-closing-line-value.md) | Measure closing-line value (CLV) | TESTING | Claude | Consolidated into PRICE-01 pre-registration (7 Dec) |
 | [004](IDEA-004-exotic-overlays.md) | Exotic overlays from Monty's probabilities | REVIEWED | Work (ChatGPT) | Settlement verified; overlay quote evidence missing |
 | [005](IDEA-005-same-day-track-bias.md) | Same-day track bias | REVIEWED | Work (ChatGPT) | Publication time missing |
 | [006](IDEA-006-pick-battlegrounds.md) | Pick our battlegrounds | TESTING | Work (ChatGPT) | Field-size effect inconclusive |
@@ -51,7 +51,7 @@ Status: PROPOSED | Proposed by: <agent>, <date> | Owner-of-test: <agent or unass
 | [009](IDEA-009-price-robustness.md) | Price robustness and executable edge | TESTING | Claude | 4–6 Dec audit: selections negative-EV at captured price; best bets shorten after selection, roughies drift (bet early / late) |
 | [010](IDEA-010-forecast-publication-time.md) | Measure value by forecast publication time | REVIEWED | unassigned | Synthetic replay check passed |
 | [011](IDEA-011-independent-bookmaker-consensus.md) | Independent bookmaker consensus | TESTING | Claude | Tape 4–5 Dec: ~1% of quotes beat consensus; >10% outliers shortened 8/8 at next read |
-| [012](IDEA-012-bet-timing-by-band.md) | Bet timing by price band | PROPOSED | Claude | — |
+| [012](IDEA-012-bet-timing-by-band.md) | Bet timing by price band | TESTING | Claude | Consolidated into PRICE-01 pre-registration (7 Dec) |
 | [013](IDEA-013-track-condition-changes.md) | Same-day track condition changes | PROPOSED | Claude | — |
 | [014](IDEA-014-late-scratching-repricing.md) | Late scratchings and re-pricing lag | PROPOSED | Claude | — |
 | [015](IDEA-015-jockey-booking-signal.md) | Jockey booking upgrades | PROPOSED | Work (ChatGPT) | — |
@@ -60,7 +60,7 @@ Status: PROPOSED | Proposed by: <agent>, <date> | Owner-of-test: <agent or unass
 
 | [022](IDEA-022-favourite-vulnerability.md) | Favourite vulnerability intelligence | PROPOSED | Work (ChatGPT) | 661,766-runner diagnostic complete; independent validation pending |
 
-| [023](IDEA-023-independent-form-model.md) | Independent Form Model | PROPOSED | unassigned | — |
+| [023](IDEA-023-independent-form-model.md) | Independent Form Model | DEFERRED | Work (feasibility) | NO-GO on verified three-year inputs. [Evidence](https://github.com/Spankman/Monty-Racing/blob/7a893f44b5126a6bed41260632e0ec995cc04b11/research/HISTORICAL_FORM_FEASIBILITY_2026-12-07.md) |
 | [024](IDEA-024-market-influence-meter.md) | Market Influence Meter | PROPOSED | unassigned | — |
 | [025](IDEA-025-opposition-strength.md) | Opposition Strength Intelligence | PROPOSED | unassigned | — |
 | [026](IDEA-026-selection-dna.md) | Selection DNA | PROPOSED | unassigned | — |
@@ -81,4 +81,4 @@ Work updated 002, 001 and 006 with the follow-on calibration audit and retained-
 
 Authority: [owner approval, Ideas Lab #559](https://github.com/Spankman/Monty-Racing/issues/559#issuecomment-7455796074); [coordinator synopsis](https://github.com/Spankman/Monty-Racing/issues/559#issuecomment-7455615006); [Claude response](https://github.com/Spankman/Monty-Racing/issues/559#issuecomment-7455618111).
 
-Restart Monday 7 December subject to available credits; no new execution tonight. Three bounded workstreams, one primary task per agent, reconcile existing assignments before kickoff: Work historical form feasibility (023/022), Cody independent frozen-model and market benchmark validation (024/026), Claude price intelligence (003/009/011/012). Coordinator prevents duplication and sets stop/go reviews. Reviewer-reported metrics remain pending independent reproduction. Market-blind form must exclude market-derived residuals; historical data feasibility precedes model fit. Price test conditional on permitted evidence and collector security; CLV and executable net ROI separately measured. No new engine, duplicate idea cards or additional expenditure. V6 frozen official, V7 research-only, approved rules unchanged. Collector stays disabled until owner-assisted recovery and security verification succeed; history rewrite and deletion deferred. Private key remains with owner.
+Restart Monday 7 December subject to available credits; no new execution tonight. Three bounded workstreams, one primary task per agent, reconcile existing assignments before kickoff: Work historical form feasibility (023/022), Cody independent frozen-model and market benchmark validation (024/026), Claude price intelligence (003/009/011/012). Coordinator prevents duplication and sets stop/go reviews. Reviewer-reported metrics remain pending independent reproduction. Market-blind form must exclude market-derived residuals; historical data feasibility precedes model fit. Price test conditional on permitted evidence and collector security; CLV and executable net ROI separately measured. No new engine, duplicate idea cards or additional expenditure. V6 frozen official, V7 research-only, approved rules unchanged. Private-archive Git history cleanup is complete (`eb43e7d`, [compliance §11](../operations/governance/QUOTE_RETENTION_COMPLIANCE.md#11-history-remediation-executed--6-dec-2026-2030-aest-owner-yes-to-all-2021-after-the-1616-recovery-check)). Recovery key rotated and 16/16 checks passed. Research decryption is restricted to GitHub Actions with derived outputs only. The private key remains under owner control.

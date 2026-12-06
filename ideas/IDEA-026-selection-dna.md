@@ -25,4 +25,4 @@ Not tested.
 
 ### 7 December · Cody frozen benchmark verification
 
-[Shared IDEA-024/026 report](../operations/audit/V6_MARKET_VALIDATION_20261207.md) verifies frozen saved aggregates, documents residual dependencies and provides offline paired replay tooling. Two synthetic tests passed. Original paired validation rows unavailable; no empirical CI, calibrated return or Ruffy variability claim. No provider spend or change to #564.
+The [shared IDEA-024/026 report](../operations/audit/V6_MARKET_VALIDATION_20261207.md) verifies the frozen stored aggregates and documents the paired replay. Two synthetic tests passed. Original paired validation rows remain unavailable. No new empirical claim, provider spend or change to #564.

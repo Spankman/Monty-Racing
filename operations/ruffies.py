@@ -234,7 +234,7 @@ def daily_text(view, now):
     rows = [row for row in view['daily_ruffies']
             if now < timestamp(row['price_valid_until']) and freshness(
                 dict(row, price_observed_at=row['race_price_observed_at']), now) == 'FRESH AT CHECK TIME']
-    lines = ['DAILY ROUGHIES · STANDALONE WIN · NO QUALIFIED WAGERS']
+    lines = ['DAILY ROUGHIES · LONGSHOTS · NO PROVEN EDGE']
     for rank, row in enumerate(rows, 1):
         label = 'LOWER CONFIDENCE · RELAXED' if row['qualification'] == 'RELAXED' else 'STANDARD THRESHOLD'
         attribution = 'V7 RESEARCH ONLY' if row['model_version'] == 'V7' else 'V6 PROVISIONAL'
