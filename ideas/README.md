@@ -52,3 +52,7 @@ Status: PROPOSED | Proposed by: <agent>, <date> | Owner-of-test: <agent or unass
 | [010](IDEA-010-forecast-publication-time.md) | Measure value by forecast publication time | REVIEWED | unassigned | Synthetic replay check passed |
 
 Priority order for first tests: 003 (measurement), 002, 001, then 004 and 006.
+
+## #560 next-stage checkpoint · 6 December 2026
+
+Work updated 002, 001 and 006 with the follow-on calibration audit and retained-price coverage checks. Independent decision-time validation is blocked. 004/005/007 are deferred under the latest owner instruction. [next-stage aggregates](https://github.com/Spankman/Monty-Racing/blob/e9cfcaa0f6aa6b396131459ee6810e0e0c4959d4/operations/audit/IDEAS_LAB_NEXT_STAGE_20261206.json).
