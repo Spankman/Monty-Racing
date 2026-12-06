@@ -199,6 +199,33 @@ def live_state(event, board_race, now, advertised_start):
     return dict(base, state='UNVERIFIED', reason='Live race status unverified after advertised start')
 
 
+def merge_provider_duplicates(board):
+    """PuntersEdge sometimes lists one race twice under two race_ids (6 Dec: Hawkesbury R2-R7). Two entries
+    are the same race only when venue, race number and advertised start agree AND every saddlecloth names the
+    same horse in both. Then the entry with the fresher oldest quote is kept. Anything less stays a conflict."""
+    if not isinstance(board, list):
+        return board, []
+    groups = {}
+    for i, source in enumerate(board):
+        if isinstance(source, dict):
+            k = (str(source.get('venue') or '').strip().casefold(), str(source.get('race_number')), str(source.get('start_time')))
+            groups.setdefault(k, []).append(i)
+    drop, merged = set(), []
+    for (venue, race, start), idx in groups.items():
+        if len(idx) != 2:
+            continue
+        a, b = (board[i] for i in idx)
+        names = [{str(r.get('number')): identity_name(r.get('name')) for r in (x.get('runners') or [])} for x in (a, b)]
+        if not names[0] or names[0] != names[1]:
+            continue
+        age = [x.get('data_age_seconds') if isinstance(x.get('data_age_seconds'), (int, float)) else float('inf') for x in (a, b)]
+        keep = 0 if age[0] <= age[1] else 1
+        drop.add(idx[1 - keep])
+        merged.append(dict(meeting=a.get('venue'), race=race, kept_race_id=(a, b)[keep].get('race_id'),
+                           dropped_race_id=(a, b)[1 - keep].get('race_id'), runners=len(names[0])))
+    return [x for i, x in enumerate(board) if i not in drop], merged
+
+
 POST_START_QUOTE_SECONDS = 90
 
 
@@ -422,6 +449,7 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
     board=client.get('/v1/racing/next-to-go',query,command=command)
     if not isinstance(board,list):raise ProviderError('Unexpected PuntersEdge board')
     declarations, acceptance_ids, aliases = resolve_sponsored_meetings(declarations, acceptance_ids, board)
+    board, merged_duplicates = merge_provider_duplicates(board)
     # Do not call a capped board complete; continue safe observed races explicitly.
     capped=len(board)>=query['num_races']
     now=clock();cutoff=now-timedelta(seconds=MAX_AGE_SECONDS)
@@ -491,7 +519,7 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
         board_races=len(board),eligible_races=len(priced),board_at_limit=capped,discovered_races=inventory,
         dated_meeting_count=len({key[0] for key in declarations}), dated_race_count=len(declarations),
         dated_priced_count=len(priced.keys() & declarations.keys()), dated_acceptances_error=acceptance_error,
-        sponsored_meeting_aliases=aliases, account_usage=account_usage,
+        sponsored_meeting_aliases=aliases, account_usage=account_usage, provider_duplicates_merged=merged_duplicates,
         tab_clock_counts=dict(clock_counts), duplicate_board_races=len(duplicates),
         discovery_error=inventory_error,omissions=omissions+absent,complete_national_coverage_verified=False,
         usage_summary=__import__('operations.data_acquisition',fromlist=['usage_summary']).usage_summary(client.usage[before:])))

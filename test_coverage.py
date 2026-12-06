@@ -77,6 +77,20 @@ if __name__ == '__main__':
     unittest.main()
 
 
+class ProviderDuplicates(unittest.TestCase):
+    def test_identical_duplicate_merged_and_different_kept(self):
+        from puntersedge_adapter import merge_provider_duplicates
+        runners = [dict(number=i, name=f'Horse {i}') for i in range(1, 6)]
+        a = dict(venue='Hawkesbury', race_number=2, start_time='2026-12-06T03:00:00Z', race_id='x', runners=runners, data_age_seconds=40)
+        b = dict(a, race_id='y', data_age_seconds=20)
+        board, merged = merge_provider_duplicates([a, b])
+        self.assertEqual([r['race_id'] for r in board], ['y'])
+        self.assertEqual(merged[0]['dropped_race_id'], 'x')
+        c = dict(b, runners=runners[:4] + [dict(number=5, name='Other')])
+        board, merged = merge_provider_duplicates([a, c])
+        self.assertEqual((len(board), merged), (2, []))
+
+
 class SponsoredMeetings(unittest.TestCase):
     def setUp(self):
         from puntersedge_adapter import resolve_sponsored_meetings

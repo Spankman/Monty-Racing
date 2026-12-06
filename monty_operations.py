@@ -379,7 +379,7 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
         result.setdefault('provider',(payload.get('meta') or {}).get('provider','Krok'))
         result['provider_acquisition_diagnostics']={k:v for k,v in (payload.get('meta') or {}).items() if k in ('board_scope','board_races','board_at_limit','discovered_races','discovery_error','omissions','usage_summary','complete_national_coverage_verified',
              'dated_meeting_count','dated_race_count','dated_priced_count','dated_acceptances_error',
-             'tab_clock_counts','duplicate_board_races','sponsored_meeting_aliases','account_usage')}
+             'tab_clock_counts','duplicate_board_races','sponsored_meeting_aliases','account_usage','provider_duplicates_merged')}
         durations['provider_acquisition_seconds']=monotonic()-phase_started
         durations['provider_supplied_by_caller']=payload is not None and not result.get('provider_credentials_configured',False)
         recorder.snapshot(payload)
