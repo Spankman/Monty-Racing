@@ -251,3 +251,5 @@ Read base `ccce9fa59c3f90ad676c8b50578e9d63411943aa`. Offline research branch `e
 ## Form-based betting systems · 6 December 2026
 
 Work completed public-source review and first offline diagnostic in [IDEA-021 form-based betting systems](ideas/IDEA-021-form-based-betting-systems.md), checkpoint `242d37f345a2516e8e71a71b254b478c4ae4702a`. Neither fixed rule showed a consistent edge against matched favourites. No production proposal. Next gate is permitted historical ratings with independently verified identities, earlier prices and untouched races. No provider credits or spend.
+
+**Expanded replay, 6 December 2026.** [IDEA-021 results](https://github.com/Spankman/Monty-Racing/blob/199b1379fe382d3cc28c99917908a81f560427fa/ideas/IDEA-021-form-based-betting-systems.md#expanded-public-systems-replay--6-december-2026) cover 24 published rule screens or variants on retained Australian racing data. No repeatable positive value over a matched market. Stewart and Fine Form lost in both periods. No production proposal, provider calls or additional spend. The next gate is untouched races with verified pre-race form and decision-time prices.
