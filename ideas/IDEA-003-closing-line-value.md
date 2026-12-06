@@ -24,4 +24,4 @@ Positive average CLV on V6 best bets/roughies over 4+ weeks.
 ## Results
 No empirical test run by ChatGPT; review only. No provider credits spent.
 
-- 2026-12-06 Cody: existing staged replay now reports IDEA-017 sensitivity without imputing missing evidence. Thirteen local tests passed. Authenticated complete event inventory, matching closing prices and live approval remain open. [Interface](../operations/PUBLICATION_SCORECARD.md).
+- 2026-12-06 Cody: existing replay adds same-vintage private quote corroboration before CLV, with an explicit missing status. Thirteen local tests passed. Complete authenticated cohorts and verified close/settlement remain open. No new collection or model fitting.

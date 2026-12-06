@@ -61,7 +61,7 @@ def github_publication_anchor(comment, request, day, read_public):
                 published_at=created.isoformat(), github_comment_id=comment['id'])
 
 
-def publication_scorecard(anchors, read, results, closing_quotes=()):
+def publication_scorecard(anchors, read, results, closing_quotes=(), quote_summaries=()):
     """Read immutable bytes by pinned archive commit and path.
 
     Anchors are supplied by a trusted event collector, outside the archive being
@@ -77,6 +77,12 @@ def publication_scorecard(anchors, read, results, closing_quotes=()):
         raise ValueError('Ambiguous publication order')
     reports, seen, vintages, publication_times = [], set(), set(), {}
     closing_quotes = tuple(closing_quotes)
+    summaries_by_run = {}
+    for summary in quote_summaries:
+        run = summary['run_id']
+        if run in summaries_by_run:
+            raise ValueError('Ambiguous decision quote summary')
+        summaries_by_run[run] = summary
     for anchor in sorted(anchors, key=lambda a: (clock(a['published_at']), a['run'])):
         run, day, commit = (anchor[key] for key in ('run', 'date', 'commit'))
         if (not re.fullmatch(r'[a-f0-9]{40}', commit)
@@ -161,7 +167,9 @@ def publication_scorecard(anchors, read, results, closing_quotes=()):
         pick = picks[(row['run'], row['model'], row['source'], row['kind'], race_key(row['meeting'], row['race']))]
         published = publication_times[row['run']]
         row['published_at'] = published.isoformat()
-        row['closing_line'] = closing_line(row, pick, closing_quotes, published)
+        decision = decision_quote(row, pick, summaries_by_run.get(row['run']), published)
+        row['decision_market'] = decision
+        row['closing_line'] = closing_line(row, pick, closing_quotes, published, decision)
         if row['bet'] == 'WIN':
             tag = 'RELAXED' if 'RELAX' in str(row['qualification']).upper() else 'STANDARD'
             name = ' | '.join((row['model'], row['source'], row['kind'], 'WIN', tag))
@@ -219,9 +227,65 @@ def add_missing_evidence_sensitivity(rows, groups):
         groups[name]['missing_evidence_sensitivity'] = report
 
 
-def closing_line(row, pick, quotes, published):
+def decision_quote(row, pick, summary, published):
+    """Corroborate a win price in the same operational capture's private tape."""
+    missing = {'status': 'MISSING_MATCHED_DECISION_QUOTE'}
+    if row['bet'] != 'WIN' or summary is None:
+        return missing
+    if summary.get('schema') != 'monty.quote-summary.v2' or summary.get('run_id') != row['run']:
+        return missing
+    expected = digest(json.dumps(summary['races'], sort_keys=True, separators=(',', ':')).encode())
+    if expected != summary.get('content_sha256'):
+        raise ValueError('Decision quote summary digest mismatch')
+    try:
+        read_at = clock(summary['read_at'])
+        if read_at > published:
+            return missing
+        key = race_key(row['meeting'], row['race'])
+        races = [r for r in summary['races'] if race_key(r['meeting'], r['race']) == key]
+        if len(races) != 1 or not races[0].get('race_id'):
+            return missing
+        leg = next((s for s in pick.get('selections', []) if str(s['number']) == str(row['numbers'][0])), pick)
+        book = leg['bookmaker'].casefold()
+        active = [r for r in races[0]['runners'] if r['scratched'] is False]
+        if len({str(r['number']) for r in active}) != len(active):
+            return missing
+        matched = [r for r in active if str(r['number']) == str(leg['number'])
+                   and r['name'].strip().casefold() == leg['horse'].strip().casefold()]
+        if len(matched) != 1:
+            return missing
+
+        def fresh_price(runner):
+            quote = runner['books'][book]
+            observed = clock(quote['last_update'])
+            odds = float(quote['win_price'])
+            if (quote.get('stale') is not False or not observed <= read_at
+                    or not (published - observed).total_seconds() < 300
+                    or not math.isfinite(odds) or odds <= 1):
+                raise ValueError('Ineligible decision quote')
+            return odds
+
+        odds = fresh_price(matched[0])
+        if odds != float(leg['odds']):
+            return missing
+        decision = {'status': 'MATCHED_CAPTURE_QUOTE', 'bookmaker': book, 'odds': odds}
+        try:
+            prices = [(fresh_price(r), int(r['number'])) for r in active]
+        except (KeyError, ValueError, TypeError, AttributeError):
+            return decision
+        if len(prices) > 1:
+            shortest = min(price for price, _ in prices)
+            decision['same_book_favourites'] = sorted(n for price, n in prices if price == shortest)
+        return decision
+    except (KeyError, ValueError, TypeError, AttributeError):
+        return missing
+
+
+def closing_line(row, pick, quotes, published, decision):
     if row['bet'] != 'WIN':
         return {'status': 'EXOTIC_NOT_COMPARABLE'}
+    if decision['status'] != 'MATCHED_CAPTURE_QUOTE':
+        return {'status': 'MISSING_MATCHED_DECISION_QUOTE'}
     leg = next((s for s in pick.get('selections', []) if str(s['number']) == str(row['numbers'][0])), pick)
     book = leg.get('bookmaker')
     odds = leg.get('odds')
@@ -258,6 +322,7 @@ def main():
     parser.add_argument('anchors', type=Path, help='Trusted first-publication anchors for one racing day')
     parser.add_argument('results', type=Path, help='Existing same-day settlement records')
     parser.add_argument('--closing-quotes', type=Path, help='Existing independently verified same-book closing quotes')
+    parser.add_argument('--quote-summaries', type=Path, help='JSON array of allowed private v2 quote summaries')
     args = parser.parse_args()
 
     def read(commit, path):
@@ -265,7 +330,8 @@ def main():
 
     quotes = json.loads(args.closing_quotes.read_text()) if args.closing_quotes else []
     rows, groups = publication_scorecard(json.loads(args.anchors.read_text()), read,
-                                         json.loads(args.results.read_text()), quotes)
+                                         json.loads(args.results.read_text()), quotes,
+                                         json.loads(args.quote_summaries.read_text()) if args.quote_summaries else [])
     print(json.dumps(dict(hypothetical=True, policy='first_verified_publication',
                           groups=groups, rows=rows), indent=2, allow_nan=False))
 

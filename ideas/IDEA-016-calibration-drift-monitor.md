@@ -1,5 +1,5 @@
 # IDEA-016: Calibration drift monitor
-Status: PROPOSED | Proposed by: Claude, 2026-12-06 | Owner-of-test: Cody
+Status: PROPOSED | Proposed by: Claude, 2026-12-06 | Owner-of-test: Codex (coordinated directive 6 Dec)
 
 ## Idea
 Weekly reliability check of V6 (and the PI overlay) by price band, tier and field size: predicted vs actual win rates. Alert when calibration drifts, and feed corrections to IDEA-002's blend.
@@ -22,4 +22,4 @@ No credits. Low risk; measurement only. Supports every other idea.
 ## Results
 _None yet._
 
-- 2026-12-06 Cody: defer fitting until a verified first-publication cohort exists. Reuse Work's chronological calibration split with same-decision-time market comparator; establish frozen reference windows, minimum sample and alert false-positive rates before monitoring. No automatic model changes.
+- 2026-12-06 Cody: existing replay adds same-vintage private quote corroboration before CLV, with an explicit missing status. Thirteen local tests passed. Complete authenticated cohorts and verified close/settlement remain open. No new collection or model fitting.

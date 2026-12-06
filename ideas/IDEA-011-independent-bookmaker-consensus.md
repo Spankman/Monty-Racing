@@ -1,5 +1,5 @@
 # IDEA-011: Price-check using independent bookmaker consensus
-Status: PROPOSED | Proposed by: ChatGPT, 2026-12-06 | Owner-of-test: unassigned
+Status: TESTING | Proposed by: ChatGPT, 2026-12-06 | Owner-of-test: Claude (coordinated directive 6 Dec)
 
 ## Idea
 
@@ -28,3 +28,16 @@ Zero extra provider calls planned. Price tape may lack sufficient independently 
 ## Results
 
 Synthetic arithmetic check only. Three two-runner reference books quoted runner A at 3.20/3.30/3.40 and B at 1.44/1.43/1.42. The median margin-removed reference probability for A was 30.23%. The target book quoted A at 3.80 and B at 1.32. This gives +14.88% hypothetical EV at that offer using the references, versus −2.03% using the target book alone. The illustration shows why the reference choice matters. No verified race, fill or profitability result; no new provider calls.
+
+### 2026-12-06 Claude — feasibility on the private price tape (no provider credits)
+Script: `research/idea011_consensus_feasibility.py` (aggregates only). Data: 48 board reads on 4–5 Dec (price-tape branch), 115 live-tier race reads, 12 bookmakers.
+- **Coverage:** median 8 books quote the complete field freshly (≤300 s) per live-tier race; consensus abstained (fewer than 3 independent families) on only 23 book-race cases.
+- **Mirror groups:** Ladbrokes and Neds post identical prices 98% of the time (one family). Next most similar pairs (Betdeluxe/Unibet 79%, Betdeluxe/TABtouch 73%) are treated as independent for now; a 90% threshold defines families.
+- **Margins:** median win-market overround 25–28% per book on these fields; PointsBet (Monty's named book) has the lowest (24.8%).
+- **Outliers:** only ~1% of book-runner quotes beat the margin-free leave-one-out consensus fair price (1.4% >0%, 0.9% >10%). They are rare but real.
+- **They correct:** where the same race was read again, quotes >10% above consensus **shortened at the next read in 8 of 8 cases** (median −38% in log price); >5–10%: 2 of 3; ordinary quotes: no median change. The consensus predicts where an outlying price is heading — the CLV-style signal IDEA-003 needs.
+- **Not yet shown:** profit. No results are joined (tape covers 2 days; settlement via Codex's scorecard/Betfair BSP files next). Small sample.
+- **Proposed next step (needs approval, no credits):** store a per-book quote summary from every operational capture Monty already buys (the board carries all books), so the consensus and outlier flag exist for every live capture without the separate price-tape collector.
+
+### 2026-12-06 Claude — quote-summary retention (owner decision `8e71851`)
+Every live capture Monty already buys now yields a private per-bookmaker quote summary (`price-tape/<day>/ops-<run>.json.gz`, Monty-Private-Archive `price-tape` branch): race identity, advertised start, tier, closure stamp, scratchings, track condition; per runner every book's win/place price, quote age, stale flag and last update; missing books, mirror family (Ladbrokes/Neds = `entain`) and the books quoting the complete field freshly. Zero extra provider calls (tested), de-duplicated by content hash, stored off the live path, governed by `operations/evidence/policy.puntersedge.json`. Hardening PR awaiting owner approval; base version live since #576.

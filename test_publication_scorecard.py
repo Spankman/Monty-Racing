@@ -33,11 +33,22 @@ class PublicationTests(TestCase):
                      basis='FINAL_PRE_JUMP_FIXED_WIN', status='VERIFIED_DEDUCTION_ADJUSTED',
                      adjusted_taken=3.6, odds=3.0, observed_at='2026-12-06T00:09:40Z',
                      actual_jump='2026-12-06T00:10:00Z')
-        rows, groups = publication_scorecard(reversed(anchors), lambda *k: files[k], [], [quote])
+        race = dict(meeting='Test', race=1, race_id='race-a', runners=[
+            dict(number=1, name='A', scratched=False, books={'tab': dict(
+                last_update='2026-12-06T00:01:00Z', stale=False, win_price=4)}),
+            dict(number=2, name='B', scratched=False, books={'tab': dict(
+                last_update='2026-12-06T00:01:00Z', stale=False, win_price=2)})])
+        summary = dict(schema='monty.quote-summary.v2', run_id='1',
+                       read_at='2026-12-06T00:02:00Z', races=[race],
+                       content_sha256=digest(json.dumps([race], sort_keys=True, separators=(',', ':')).encode()))
+        rows, groups = publication_scorecard(reversed(anchors), lambda *k: files[k], [], [quote], [summary])
+        self.assertEqual(rows[0]['decision_market']['same_book_favourites'], [2])
+        missing, _ = publication_scorecard(anchors, lambda *k: files[k], [], [quote])
+        self.assertEqual(missing[0]['closing_line']['status'], 'MISSING_MATCHED_DECISION_QUOTE')
         self.assertEqual([(r['model'], r['run'], r['numbers']) for r in rows],
                          [('V6', '1', [1]), ('V7', '1', [1])])
         self.assertAlmostEqual(groups['V6 | overlay | best | WIN | STANDARD']['closing_line']['mean_clv'], .2)
-        rows, _ = publication_scorecard(anchors, lambda *k: files[k], [], [dict(quote, bookmaker='Other')])
+        rows, _ = publication_scorecard(anchors, lambda *k: files[k], [], [dict(quote, bookmaker='Other')], [summary])
         self.assertEqual(rows[0]['closing_line']['status'], 'MISSING_COMPATIBLE_CLOSE')
 
     def test_replaced_receipt_is_rejected(self):

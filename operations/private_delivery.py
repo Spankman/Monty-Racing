@@ -29,7 +29,8 @@ class RefConflict(PrivateDeliveryError):
 
 
 class Sink:
-    def __init__(self,token=None):
+    def __init__(self,token=None,branch=None):
+        self.branch=branch or BRANCH
         self.token=token or os.getenv('MONTY_PRIVATE_RESULTS_TOKEN','')
         if not self.token:raise PrivateDeliveryError('private_writer_credential_absent')
     def api(self,path,method='GET',body=None,optional=False):
@@ -43,7 +44,7 @@ class Sink:
             raise PrivateDeliveryError('private_github_write_or_access_failed')
         return json.loads(r.stdout)
     def read(self,path):
-        item=self.api('contents/'+path+'?ref='+BRANCH,optional=True)
+        item=self.api('contents/'+path+'?ref='+self.branch,optional=True)
         if item is None:return None
         if not item.get('content'):
             item=self.api('git/blobs/'+item['sha'])
@@ -62,15 +63,15 @@ class Sink:
         # A null SHA removes a path from the new tree (expired evidence pruning).
         tree.extend(dict(path=name,mode='100644',type='blob',sha=None) for name in deletions)
         for attempt in range(retries+1):
-            head=self.api('git/ref/heads/'+BRANCH)['object']['sha']
+            head=self.api('git/ref/heads/'+self.branch)['object']['sha']
             parent=self.api('git/commits/'+head)
             made_tree=self.api('git/trees','POST',dict(base_tree=parent['tree']['sha'],tree=tree))
             made=self.api('git/commits','POST',dict(message=message,tree=made_tree['sha'],parents=[head]))
             try:
-                self.api('git/refs/heads/'+BRANCH,'PATCH',dict(sha=made['sha'],force=False))
+                self.api('git/refs/heads/'+self.branch,'PATCH',dict(sha=made['sha'],force=False))
                 return made['sha']
             except PrivateDeliveryError:
-                if self.api('git/ref/heads/'+BRANCH)['object']['sha'] == head:
+                if self.api('git/ref/heads/'+self.branch)['object']['sha'] == head:
                     raise                      # not a race: a real write failure
                 if attempt == retries:
                     raise RefConflict('private_branch_moved')

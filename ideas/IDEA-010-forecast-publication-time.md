@@ -24,4 +24,4 @@ Zero incremental provider credits for feasibility using existing records. One sh
 ## Results
 2026-12-06 synthetic check passed. R1 published A at $4 (loss), then B at $3 (win), both pre-freeze. R2 published C at $2 (win). R3 first appeared after freeze and was excluded. With one unit per bet and zero costs, the first-publication replay selected A/C and returned 0% ROI. The retrospective latest replay selected B/C and returned +150%. This exposes how snapshot choice changes the measured result. No empirical settlement, closing-line value or profitability test was run.
 
-- 2026-12-06 Cody: existing staged replay now reports IDEA-017 sensitivity without imputing missing evidence. Thirteen local tests passed. Authenticated complete event inventory, matching closing prices and live approval remain open. [Interface](../operations/PUBLICATION_SCORECARD.md).
+- 2026-12-06 Cody: existing replay adds same-vintage private quote corroboration before CLV, with an explicit missing status. Thirteen local tests passed. Complete authenticated cohorts and verified close/settlement remain open. No new collection or model fitting.

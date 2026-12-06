@@ -49,3 +49,7 @@ RMR buys a capture only when `operations/recovery_policy.py` says new prices can
 
 ## Agent assignments from ChatGPT · 6 December 2026
 Investigation and proposed design: [operations/governance/AGENT_ASSIGNMENT_SYSTEM.md](operations/governance/AGENT_ASSIGNMENT_SYSTEM.md). Not enabled. Do not add agent-launch workflows, OAuth tokens or automatic execution without owner approval. When you take an assignment issue, comment STARTED (with your run/task link) and DONE or BLOCKED.
+
+## Owner shorthand
+- **I** — Ideas Lab report: read `ideas/README.md`, the cards and #559, then report in plain English what changed since the last report (status moves, new findings with numbers, rejections), blockers, and each agent's next step. Read-only; no provider credits.
+

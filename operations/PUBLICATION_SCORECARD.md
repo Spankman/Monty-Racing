@@ -24,3 +24,8 @@ For gated settlement, supply one attested official record per race, with racing 
 ## Missing-evidence sensitivity (IDEA-017)
 
 The replay preserves published unit and boxed-combination stakes even where settlement is unavailable. An exotic hit without a dividend remains unresolved. Groups report settled-only ROI, a whole-cohort loss scenario, unresolved return needed to reach break-even and, for wins, worst/best share beating the close. These are arithmetic scenarios with no inferred payouts. They use the admitted publication denominator; missing publications and verified void/refund handling require separate evidence. The canonical card is owned by [numbering PR #573](https://github.com/Spankman/Monty-Racing/pull/573).
+
+
+## Private quote-summary input
+
+Pass `--quote-summaries` a JSON array decoded from #562's existing immutable `price-tape/<date>/ops-<run>.json.gz` objects in the approved private archive. Keep the archive commit and compressed-object digest with the replay inputs. The scorecard verifies each summary's recorded race-content digest. A missing summary, freshness mismatch, missing scratch status or a mismatched runner/price cannot support CLV. Same-book favourite numbers are evidence fields for benchmark construction; benchmark financial results and official field attestation still require a verified join.
