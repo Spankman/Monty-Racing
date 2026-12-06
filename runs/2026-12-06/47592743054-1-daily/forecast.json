@@ -1,0 +1,70 @@
+{
+  "schema": "monty.operations.v1",
+  "date": "2026-12-06",
+  "timezone": "Australia/Brisbane",
+  "run_id": "47592743054-1-daily",
+  "generated_at": "2026-12-06T01:22:43.881768+00:00",
+  "receipt": "runs/2026-12-06/47592743054-1-daily/receipt.json",
+  "source_mode": "LIVE",
+  "status": "FAILED",
+  "models": {},
+  "blockers": [
+    "frozen_artifact_verification: ArtifactError"
+  ],
+  "coverage": {},
+  "valid_until": null,
+  "operational_outcome": "EXECUTION FAILED",
+  "qualifying_forecasts": 0,
+  "coverage_register": {
+    "last_attempt": {
+      "run": "47592743054-1-daily",
+      "newly_assessed": 0,
+      "credits": 0
+    },
+    "identified": 41,
+    "unique_races": 41,
+    "assessed": 14,
+    "assessed_v7": 14,
+    "sponsored_duplicates_removed": 0,
+    "outstanding": 20,
+    "stale_prices": 13,
+    "identity_conflicts": 6,
+    "not_on_price_board": 0,
+    "not_covered_by_provider": 7,
+    "closed_unassessed": 0,
+    "other": 1,
+    "attempts": 5,
+    "measured_credits": 55
+  },
+  "races": [],
+  "evidence": {
+    "schema": "monty.evidence-index.v1",
+    "source": "PuntersEdge",
+    "status": "SEALED_INCOMPLETE",
+    "complete": false,
+    "raw_http_pages": 0,
+    "errors": [
+      "complete_canonical_provider_snapshot_missing",
+      "original_http_bytes_not_supplied"
+    ],
+    "encrypted_checkpoints": 0,
+    "checkpoint_errors": [],
+    "cipher_sha256": "0f23721ca0417e5f3b7813f4f9b7f12ff25fd9418c5e2a638825a6b937fe96f9",
+    "manifest_sha256": "ce4fb3dc1d3677bb6ecb0bef20143cefd3938c5771ead470f9fec32fc0f43aeb",
+    "prediction_sha256": "545436c3b91cb5eb0a9706b26df73605318701cdd0046138a27b419e9dc95cc8",
+    "policy_sha256": "cb7f6290ac49df5f2a8df01ad7bb6a9859f316f9350a69917a9efba001b58f4b",
+    "recipient_certificate_sha256": "d257c615b3d7195cbea4f99c167bc0664f29da4b65c4acf9d7ce13696b15b5b4",
+    "source_code_commit": "4bccb97a53178872cb4dec34354dd04c188d9ef6",
+    "source_checkout_clean": true,
+    "expires_at": "2026-12-13T01:22:43.672366+00:00",
+    "retention_days": 7,
+    "private_files": 4,
+    "model_diagnostics": [],
+    "original_capture": "CALLER_SUPPLIED_CANONICAL_SNAPSHOT_ONLY",
+    "artifact_name": "monty-inference-evidence-47592743054-1",
+    "artifact_file": "evidence.cms"
+  },
+  "private_assessment_count": 0,
+  "delivery_visibility": "PRIVATE_EVIDENCE_ONLY",
+  "privacy_notice": "Detailed predictions withheld from public GitHub: public derived-display rights are not established. This is a delivery/licensing restriction, not a predictive NO BET. Use authorised private evidence recovery."
+}
