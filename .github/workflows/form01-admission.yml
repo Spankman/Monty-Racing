@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Verify and profile encrypted development dates
+      - name: Verify encrypted dates and quantify prior observed starts
         env:
           MONTY_RECOVERY_KEY: ${{ secrets.MONTY_RECOVERY_KEY }}
           MONTY_RECOVERY_PASSPHRASE: ${{ secrets.MONTY_RECOVERY_PASSPHRASE }}
