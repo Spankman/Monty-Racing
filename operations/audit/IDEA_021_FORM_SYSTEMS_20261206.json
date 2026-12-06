@@ -1,0 +1,160 @@
+{
+  "coefficients": {
+    "beaten_favourite_steps_up_200m": -7.735334279886466e-06,
+    "last_winner_similar_trip_8_to_35_days": 0.0542769190126605
+  },
+  "train_races": 68094,
+  "db_integrity": "ok",
+  "periods": {
+    "validation_2024": {
+      "market": {
+        "races": 17035,
+        "log_loss": 1.7779955692853773,
+        "race_brier": 0.7729030362013015,
+        "leader_strike": 0.3531552685647197,
+        "leader_expected": 0.34595737349313366
+      },
+      "rules_plus_market": {
+        "races": 17035,
+        "log_loss": 1.778020523744616,
+        "race_brier": 0.7729171284410196,
+        "leader_strike": 0.35268564719694745,
+        "leader_expected": 0.3460620684645537
+      },
+      "delta_log_loss": 2.4954459238682406e-05,
+      "delta_95pct_day": [
+        -5.2909164663559376e-05,
+        0.00011069388977886065
+      ],
+      "rules": {
+        "beaten_favourite_steps_up_200m": {
+          "system": {
+            "n": 1437,
+            "wins": 249,
+            "strike": 0.1732776617954071,
+            "net_units": -33.42700000000004,
+            "roi": -0.023261656228253335,
+            "max_drawdown_daily_settlement": 153.35400000000004,
+            "longest_losing_sequence": 29
+          },
+          "market_same_races": {
+            "n": 1437,
+            "wins": 489,
+            "strike": 0.34029227557411273,
+            "net_units": -9.229000000000033,
+            "roi": -0.006422407794015332,
+            "max_drawdown_daily_settlement": 68.26550000000002,
+            "longest_losing_sequence": 13
+          },
+          "expected_wins_market": 250.4661983373689,
+          "paired_delta_roi": -0.016839248434238004,
+          "paired_delta_roi_day_95pct": [
+            -0.20214445297649666,
+            0.17964257964335817
+          ]
+        },
+        "last_winner_similar_trip_8_to_35_days": {
+          "system": {
+            "n": 1204,
+            "wins": 217,
+            "strike": 0.18023255813953487,
+            "net_units": -46.44300000000003,
+            "roi": -0.038573920265780756,
+            "max_drawdown_daily_settlement": 173.9615,
+            "longest_losing_sequence": 27
+          },
+          "market_same_races": {
+            "n": 1204,
+            "wins": 398,
+            "strike": 0.33056478405315615,
+            "net_units": -43.17850000000004,
+            "roi": -0.035862541528239235,
+            "max_drawdown_daily_settlement": 65.20850000000002,
+            "longest_losing_sequence": 19
+          },
+          "expected_wins_market": 217.1177409029769,
+          "paired_delta_roi": -0.002711378737541521,
+          "paired_delta_roi_day_95pct": [
+            -0.19032920976872966,
+            0.21608842662716474
+          ]
+        }
+      }
+    },
+    "later_2025_through_october_2026": {
+      "market": {
+        "races": 30929,
+        "log_loss": 1.7622429286156356,
+        "race_brier": 0.770229402214434,
+        "leader_strike": 0.3561382521258366,
+        "leader_expected": 0.34934240126627847
+      },
+      "rules_plus_market": {
+        "races": 30929,
+        "log_loss": 1.7622251548158432,
+        "race_brier": 0.7702238598155144,
+        "leader_strike": 0.3561382521258366,
+        "leader_expected": 0.34944317783751927
+      },
+      "delta_log_loss": -1.7773799792588112e-05,
+      "delta_95pct_day": [
+        -7.533110927272351e-05,
+        4.070292533077786e-05
+      ],
+      "rules": {
+        "beaten_favourite_steps_up_200m": {
+          "system": {
+            "n": 2568,
+            "wins": 452,
+            "strike": 0.17601246105919002,
+            "net_units": -206.9560000000001,
+            "roi": -0.08059034267912776,
+            "max_drawdown_daily_settlement": 262.41750000000013,
+            "longest_losing_sequence": 38
+          },
+          "market_same_races": {
+            "n": 2568,
+            "wins": 820,
+            "strike": 0.31931464174454827,
+            "net_units": -189.78150000000005,
+            "roi": -0.07390245327102805,
+            "max_drawdown_daily_settlement": 218.8090000000002,
+            "longest_losing_sequence": 13
+          },
+          "expected_wins_market": 439.278257157506,
+          "paired_delta_roi": -0.006687889408099692,
+          "paired_delta_roi_day_95pct": [
+            -0.12477522440974967,
+            0.11808391613826319
+          ]
+        },
+        "last_winner_similar_trip_8_to_35_days": {
+          "system": {
+            "n": 2112,
+            "wins": 396,
+            "strike": 0.1875,
+            "net_units": -32.229500000000094,
+            "roi": -0.01526017992424247,
+            "max_drawdown_daily_settlement": 125.33,
+            "longest_losing_sequence": 40
+          },
+          "market_same_races": {
+            "n": 2112,
+            "wins": 734,
+            "strike": 0.3475378787878788,
+            "net_units": 2.691999999999922,
+            "roi": 0.001274621212121175,
+            "max_drawdown_daily_settlement": 95.2895,
+            "longest_losing_sequence": 17
+          },
+          "expected_wins_market": 382.4504982683481,
+          "paired_delta_roi": -0.01653480113636364,
+          "paired_delta_roi_day_95pct": [
+            -0.16275316784268554,
+            0.1380911860824441
+          ]
+        }
+      }
+    }
+  }
+}
