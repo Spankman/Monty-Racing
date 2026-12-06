@@ -304,3 +304,8 @@ Owner decision `8e71851` (conditional). Provider permission: PuntersEdge written
 **Work #560 · IDEA-022, 6 December 2026.** [Descriptive benchmark](https://github.com/Spankman/Monty-Racing/blob/7876b782a2123338c304b87c559abdb21d2924d3/ideas/IDEA-022-favourite-vulnerability.md): 106,354 AU flat races with unique scheduled-off favourites, 35.14% won vs 34.58% expected; −2.29% retrospective BSP ROI after assumed 5% commission. No new predictive fit. Independent testing remains blocked on Cody's review and untouched decision-time evidence through #564. IDEA-002 remains blocked. No Claude assignment, provider calls, spend or production changes.
 
 **Work #560 · IDEA-022, 7 December 2026.** [Matched roughie evidence](https://github.com/Spankman/Monty-Racing/blob/478bead89748af5aa737e97b1efbd55929c7d314/ideas/IDEA-022-favourite-vulnerability.md): 661,766 $10+ non-favourites, 25,710 actual vs 25,893.8 market-expected wins, −8.11% retrospective BSP ROI proxy. Seven exploratory matched comparisons showed no reliable positive lift. Lower recorded CL1–6 label is a sparse lead only. Independent testing remains blocked on #564 and point-in-time data. Zero spend and incremental provider calls.
+
+
+### 7 December · Cody frozen benchmark verification
+
+[Shared IDEA-024/026 report](operations/audit/V6_MARKET_VALIDATION_20261207.md) verifies frozen saved aggregates, documents residual dependencies and provides offline paired replay tooling. Two synthetic tests passed. Original paired validation rows unavailable; no empirical CI, calibrated return or Ruffy variability claim. No provider spend or change to #564.
