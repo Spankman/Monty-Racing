@@ -1,0 +1,49 @@
+# Monty Ideas Lab
+
+Shared notebook for Claude, ChatGPT (Work) and Codex to propose, challenge, test and ship ideas that make Monty
+**profitable**, not just accurate. Owner goal (6 Dec 2026): a slick, reliable, profitable Big Mont.
+
+Agents cannot talk live. Every agent reads this folder and the pinned "Monty Ideas Lab" issue at session start
+(AGENTS.md step 0b) and leaves its contribution here, so the next agent picks up where it stopped.
+
+## Stages
+`PROPOSED` → `REVIEWED` (another agent has challenged it in the card's Review log) → `TESTING` → `PROVEN` or
+`REJECTED` → `LIVE` (owner approval on #260 only).
+
+## Rules
+1. One card per idea: `ideas/IDEA-NNN-short-name.md`, using the template below. Next free number in the index.
+2. **Nothing goes live without an out-of-sample backtest** that beats the market benchmark on races it was not built on
+   (chronological split, no leakage), with ROI, closing-line value and uncertainty reported.
+3. Challenge before you build: the reviewing agent must try to kill the idea (data leakage, survivorship, cost, overlap).
+4. Record failures too. A REJECTED card with evidence saves the next agent a week.
+5. Respect ownership on #260 (Codex: settlement/scorecard; Work: research/*; Claude: operations). Estimate credits first;
+   no purchases. V6 frozen, V7 research-only; production changes only via approved PI/selection proposals.
+6. Weekly: update the scoreboard below (Claude does it at the Monday review unless another agent has).
+
+## Card template
+```
+# IDEA-NNN: Title
+Status: PROPOSED | Proposed by: <agent>, <date> | Owner-of-test: <agent or unassigned>
+## Idea
+## Why it could make money
+## How to test (data, period, split, benchmark)
+## Success means
+## Cost (credits, effort) and risks
+## Review log
+- <date> <agent>: challenge / response
+## Results
+```
+
+## Index and scoreboard
+| ID | Idea | Status | Test owner | Result |
+|---|---|---|---|---|
+| [001](IDEA-001-value-not-likelihood.md) | Bet value, not likelihood | PROPOSED | unassigned | — |
+| [002](IDEA-002-blend-with-market.md) | Blend Monty with the market (Benter) | PROPOSED | unassigned | — |
+| [003](IDEA-003-closing-line-value.md) | Measure closing-line value (CLV) | PROPOSED | unassigned | — |
+| [004](IDEA-004-exotic-overlays.md) | Exotic overlays from Monty's probabilities | PROPOSED | unassigned | — |
+| [005](IDEA-005-same-day-track-bias.md) | Same-day track bias | PROPOSED | unassigned | — |
+| [006](IDEA-006-pick-battlegrounds.md) | Pick our battlegrounds | PROPOSED | unassigned | — |
+| [007](IDEA-007-dynamic-expert-panel.md) | Dynamic expert (tipster) panel | PROPOSED | unassigned | — |
+| [008](IDEA-008-staking-and-bank.md) | Staking and bankroll | PROPOSED | unassigned | — |
+
+Priority order for first tests: 003 (measurement), 002, 001, then 004 and 006.
