@@ -25,17 +25,51 @@ class FakeClient:
 
 
 class Collectors(unittest.TestCase):
-    def test_price_tape_respects_budget_and_commits_privately(self):
+    def test_price_tape_respects_budget_and_commits_encrypted(self):
+        import subprocess, tempfile
+        from operations import quote_archive
+        folder = tempfile.mkdtemp()
+        key, cert = folder + '/k.pem', folder + '/c.pem'
+        subprocess.run(['openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', key, '-out', cert,
+                        '-days', '1', '-subj', '/CN=t'], capture_output=True, check=True)
         clock = [datetime(2026, 12, 5, 2, 0, tzinfo=timezone.utc)]
         commits = []
         with mock.patch('puntersedge_adapter.Client', FakeClient), \
+                mock.patch.object(quote_archive, 'CERTIFICATE', cert), \
                 mock.patch.object(price_tape, 'commit', lambda files, msg, token: commits.append(files)), \
                 mock.patch.dict(os.environ, {'MONTY_PRIVATE_RESULTS_TOKEN': 't'}):
             price_tape.main(['--hours', '6', '--every', '15', '--budget', '10'],
                             sleep=lambda s: clock.__setitem__(0, clock[0] + timedelta(seconds=s)), now=lambda: clock[0])
-        reads = [r for files in commits for raw in files.values() for r in json.loads(gzip.decompress(raw))]
+        names = [k for f in commits for k in f]
+        self.assertTrue(names and all(k.startswith('price-tape/2026-12-05/') and k.endswith('.json.gz.cms') for k in names))
+        def decrypt(c):
+            return subprocess.run(['openssl', 'cms', '-decrypt', '-inform', 'DER', '-inkey', key, '-recip', cert],
+                                  input=c, capture_output=True, check=True).stdout
+        for f in commits:
+            for raw in f.values():
+                self.assertNotEqual(raw[:2], b'\x1f\x8b')                     # not plain gzip
+        reads = [r for f in commits for raw in f.values() for r in json.loads(gzip.decompress(decrypt(raw)))]
         self.assertEqual(len(reads), 5)                                  # 10 credits / 2 per read
-        self.assertTrue(all(k.startswith('price-tape/2026-12-05/') for f in commits for k in f))
+
+    def test_price_tape_fail_closed_before_any_paid_read(self):
+        commits, made = [], []
+        class Counting(FakeClient):
+            def __init__(self, *a, **k):
+                made.append(1); super().__init__(*a, **k)
+        for reason in ('encryption', 'expired'):
+            with self.subTest(reason=reason), mock.patch('puntersedge_adapter.Client', Counting), \
+                    mock.patch.object(price_tape, 'commit', lambda files, msg, token: commits.append(files)), \
+                    mock.patch.dict(os.environ, {'MONTY_PRIVATE_RESULTS_TOKEN': 't'}):
+                from operations import quote_archive
+                patch = (mock.patch.object(quote_archive, 'encrypt', side_effect=FileNotFoundError('openssl'))
+                         if reason == 'encryption' else
+                         mock.patch.object(quote_archive, '_policy', return_value=dict(
+                             permitted=True, reference='x', review_expires_at='2020-01-01T00:00:00Z')))
+                with patch:
+                    price_tape.main(['--hours', '1'], sleep=lambda s: None)
+        self.assertEqual((commits, made), ([], []))                      # no storage, no client, no credits
+        self.assertFalse(price_tape.flush([dict(read_at='2026-12-05T02:00:00+00:00', board=[])], 't',
+                                          encrypt=mock.Mock(side_effect=OSError)))
 
     def test_results_stop_at_budget(self):
         commits = []
