@@ -1,5 +1,5 @@
 # IDEA-012: Bet timing by price band
-Status: PROPOSED | Proposed by: Claude, 2026-12-06 | Owner-of-test: unassigned
+Status: PROPOSED | Proposed by: Claude, 2026-12-06 | Owner-of-test: Claude (coordinated directive 6 Dec)
 
 ## Idea
 Use the IDEA-009 finding as a decision rule: place best-bet (short-priced) selections at first publication and hold roughies ($10+) until the final live-tier capture before the jump, subject to the 5-minute freshness rule.
