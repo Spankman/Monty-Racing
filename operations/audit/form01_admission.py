@@ -4,8 +4,9 @@ import hashlib
 import json
 import os
 import re
-from collections import Counter
-from datetime import date, datetime
+from bisect import bisect_right
+from collections import Counter, defaultdict
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 ARCHIVE = "be288c1d6e02cfce418fe2c1f85811fd73962634"
@@ -22,7 +23,7 @@ RUNNER_FIELDS = {
 }
 RACE_FIELDS = {
     "distance": ("distance_m",), "class": ("race_class",), "going": ("track_condition",),
-    "race_last_600": ("last_600m_s",), "result_publication": ("result_published_at",),
+    "race_last_600": ("last_600m_s",), "result_publication": ("result_published_at", "resulted_at"),
     "distinct_predecision_card": ("predecision_card", "card_snapshot"),
 }
 
@@ -48,7 +49,7 @@ def summed_fields(item, specs, counts):
             counts[key] += 1
 
 
-def observe(rows, counts, races, runners):
+def observe(rows, counts, races, runners, history):
     if not isinstance(rows, list):
         raise ValueError("Unexpected daily results format")
     for row in rows:
@@ -79,6 +80,35 @@ def observe(rows, counts, races, runners):
             if isinstance(runner, dict):
                 counts["result_runner_records"] += 1
                 summed_fields(runner, RUNNER_FIELDS, runners)
+                horse = runner.get("horse_ref")
+                race_id = row.get("race_id")
+                position = runner.get("position", runner.get("finish_position"))
+                if (not isinstance(horse, str) or not horse or not race_id
+                        or runner.get("status") in {"scratched", "withdrawn"}
+                        or not isinstance(position, int) or isinstance(position, bool) or position < 1):
+                    continue
+                result = row.get("result_published_at") or row.get("resulted_at")
+                try:
+                    published = datetime.fromisoformat(result.replace("Z", "+00:00"))
+                    if published.utcoffset() is None or published <= start:
+                        published = None
+                except (AttributeError, ValueError):
+                    published = None
+                history[horse][race_id].append((start, published))
+
+
+def depth(history):
+    output = Counter()
+    for races in history.values():
+        records = [entries[0] for entries in races.values() if len(entries) == 1]
+        output["duplicate_runner_race_rows_excluded"] += sum(len(x) for x in races.values() if len(x) > 1)
+        published = sorted(stamp for _, stamp in records if stamp is not None)
+        for advertised, _ in records:
+            prior = bisect_right(published, advertised - timedelta(seconds=60))
+            output["candidate_result_runners"] += 1
+            for n in (1, 3, 5):
+                output[f"at_least_{n}_earlier_timestamped_results"] += prior >= n
+    return dict(output)
 
 
 def main():
@@ -94,6 +124,7 @@ def main():
         raise ValueError("No eligible encrypted development dates")
     decrypt, cleanup = decryptor(os.environ["MONTY_RECOVERY_KEY"], os.environ["MONTY_RECOVERY_PASSPHRASE"])
     counts, races, runners = Counter(), Counter(), Counter()
+    history = defaultdict(lambda: defaultdict(list))
     try:
         for entry in allowed.values():
             blob = sink.read(entry["encrypted_path"])
@@ -102,13 +133,13 @@ def main():
             raw = decrypt(blob)
             if hashlib.sha256(raw).hexdigest() != entry["plaintext_sha256"]:
                 raise ValueError("Recovered data digest mismatch")
-            observe(json.loads(gzip.decompress(raw)), counts, races, runners)
+            observe(json.loads(gzip.decompress(raw)), counts, races, runners, history)
     finally:
         cleanup()
     print(json.dumps({
         "status": "coverage_only", "archive": ARCHIVE, "development_dates": len(allowed),
         "first_file_date": str(min(allowed)), "last_file_date": str(max(allowed)),
-        "counts": dict(counts), "race_field_presence": {k: races[k] for k in RACE_FIELDS},
+        "counts": dict(counts), "name_key_history_proxy": depth(history), "race_field_presence": {k: races[k] for k in RACE_FIELDS},
         "result_runner_field_presence": {k: runners[k] for k in RUNNER_FIELDS},
     }, sort_keys=True))
 
