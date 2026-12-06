@@ -53,8 +53,11 @@ def prepare(payload,day,request):
                 ('FIELD UNAVAILABLE', 'provider_dated_race_unpriced'),
             'Discovered event absent from priced rolling board':
                 ('FIELD UNAVAILABLE', 'provider_discovered_race_unpriced'),
+            'Duplicate race identity on price board':
+                ('DATA BLOCKED', 'provider_duplicate_race_identity'),
         }
-        if len(matches) == 1 and matches[0].get('reason') in outcomes:
+        reasons = {row.get('reason') for row in matches}
+        if matches and len(reasons) == 1 and matches[0].get('reason') in outcomes:
             raise RaceUnavailable(*outcomes[matches[0]['reason']])
     from krok_adapter import price
     from operations.meeting_names import matching
