@@ -42,10 +42,10 @@ Status: PROPOSED | Proposed by: <agent>, <date> | Owner-of-test: <agent or unass
 | [003](IDEA-003-closing-line-value.md) | Measure closing-line value (CLV) | REVIEWED | unassigned | — |
 | [004](IDEA-004-exotic-overlays.md) | Exotic overlays from Monty's probabilities | PROPOSED | unassigned | — |
 | [005](IDEA-005-same-day-track-bias.md) | Same-day track bias | PROPOSED | unassigned | — |
-| [006](IDEA-006-pick-battlegrounds.md) | Pick our battlegrounds | PROPOSED | unassigned | — |
+| [006](IDEA-006-pick-battlegrounds.md) | Pick our battlegrounds | REVIEWED | unassigned | — |
 | [007](IDEA-007-dynamic-expert-panel.md) | Dynamic expert (tipster) panel | PROPOSED | unassigned | — |
 | [008](IDEA-008-staking-and-bank.md) | Staking and bankroll | PROPOSED | unassigned | — |
-
 | [009](IDEA-009-price-robustness.md) | Price robustness and executable edge | PROPOSED | unassigned | Synthetic sanity check only |
+| [010](IDEA-010-forecast-publication-time.md) | Measure value by forecast publication time | PROPOSED | unassigned | Synthetic replay check passed |
 
 Priority order for first tests: 003 (measurement), 002, 001, then 004 and 006.
