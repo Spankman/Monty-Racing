@@ -97,6 +97,18 @@ def render_html(view, now):
     return '<!doctype html><html lang="en"><meta charset="utf-8"><title>Monty Racing Smart Tipping Slip</title><pre>' + text + '</pre></html>'
 
 
+def wrap(text, font, bound):
+    lines, line = [], ''
+    for word in str(text).split(' '):
+        trial = (line + ' ' + word).strip()
+        if line and font.getlength(trial) > bound:
+            lines.append(line)
+            line = word
+        else:
+            line = trial
+    return lines + ([line] if line else []) or ['']
+
+
 def render_png(view, now, *, historical=False):
     from PIL import Image, ImageDraw, ImageFont, PngImagePlugin
 
@@ -111,12 +123,14 @@ def render_png(view, now, *, historical=False):
 
     width, margin = 960, 42
     gold, ink, gold_ink = '#D4AF37', '#101010', '#735716'
-    canvas = Image.new('RGB', (width, 266 + sum(
+    small = ImageFont.truetype('DejaVuSans.ttf', 25)
+    status_lines = wrap(status, small, width - 2 * margin)
+    extra = 30 * (len(status_lines) - 1)
+    canvas = Image.new('RGB', (width, extra + 266 + sum(
         66 + sum(48 + 42 * len(runners) for _, runners in races) for _, races in sections)), 'white')
     draw = ImageDraw.Draw(canvas)
     normal = ImageFont.truetype('DejaVuSans.ttf', 30)
     bold = ImageFont.truetype('DejaVuSans-Bold.ttf', 30)
-    small = ImageFont.truetype('DejaVuSans.ttf', 25)
     title = ImageFont.truetype('DejaVuSans-Bold.ttf', 50)
 
     def fitted(text, font, bound):
@@ -129,8 +143,9 @@ def render_png(view, now, *, historical=False):
     draw.text((heading_x, 38), TITLE, font=title, fill=ink)
     draw.text((heading_x, 101), SUBTITLE, font=bold, fill=ink)
     draw.text((heading_x, 145), racing_date, font=small, fill=ink)
-    draw.text((margin, 195), status, font=small, fill=ink)
-    y = 240
+    for i, line in enumerate(status_lines):          # long day-board status lines wrap instead of running off the page
+        draw.text((margin, 195 + 30 * i), line, font=small, fill=ink)
+    y = 240 + extra
     for meeting, races in sections:
         draw.rectangle((margin, y, width - margin, y + 48), fill=gold)
         heading = meeting.upper()
