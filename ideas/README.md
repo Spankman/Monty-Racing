@@ -58,6 +58,8 @@ Status: PROPOSED | Proposed by: <agent>, <date> | Owner-of-test: <agent or unass
 | [016](IDEA-016-calibration-drift-monitor.md) | Calibration drift monitor | PROPOSED | Codex | — |
 | [021](IDEA-021-form-based-betting-systems.md) | Form-based betting systems | TESTING | Work (ChatGPT) | 24 public-rule screens. No repeatable positive value over the matched market. |
 
+| [022](IDEA-022-favourite-vulnerability.md) | Favourite vulnerability intelligence | PROPOSED | Work (ChatGPT) | Owner approved; independent review pending |
+
 Ideas 017–020 are coordinated through the existing numbering reconciliation in [PR #573](https://github.com/Spankman/Monty-Racing/pull/573).
 
 Priority order for first tests: 003 (measurement), 002, 001, then 004 and 006.
