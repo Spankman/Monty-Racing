@@ -154,8 +154,8 @@ jobs:
           else
             python operations/worker.py
           fi
-      - name: Start the automatic recovery loop after a single-race request (owner 6 Dec; no provider calls)
-        if: steps.event.outputs.settled != 'true' && github.event_name == 'issues' && needs.acknowledge.outputs.lane == 'single'
+      - name: Make sure the automatic recovery loop is running (it decides by credits/requests; no provider calls)
+        if: steps.event.outputs.settled != 'true' && github.event_name == 'issues'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
