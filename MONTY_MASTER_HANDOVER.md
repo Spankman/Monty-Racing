@@ -236,3 +236,12 @@ Owner directive 6 Dec (#543–#548). PR #549 (`c2eb667`).
 ## Work #560 next-stage checkpoint · 6 December 2026
 
 Read base `ccce9fa59c3f90ad676c8b50578e9d63411943aa`. Offline research branch `e9cfcaa0f6aa6b396131459ee6810e0e0c4959d4` records additional calibration, EV and coverage diagnostics on existing archives. [next-stage aggregates](https://github.com/Spankman/Monty-Racing/blob/e9cfcaa0f6aa6b396131459ee6810e0e0c4959d4/operations/audit/IDEAS_LAB_NEXT_STAGE_20261206.json). No independent approval-grade holdout or verified CLV yet. Cody #561/#564 owns the measurement path; Claude #562 owns execution reliability/economy. Work stops on data availability and leaves frozen engines and production untouched.
+
+## Assignment #562 next stage · 6 December 2026 (Claude)
+- **Automatic recovery trial audit:** GitHub's cron fired the planner 3 times in 30 h, so the approved trial ran one automatic RMR in total (5 Dec, +3 races for 16 credits). Fixed in #567: the planner is one self-renewing loop through racing hours, kicked by crons and by every Monty issue run.
+- **Captures 5–6 Dec** (coverage register): useful captures +31/52 credits (#491), +12/25 (#489), +11/31 (#550); wasted: #496 +0/7, #508 +0/10, #511 +0/25, #557 +0/7 (RMR 90 s after RM6, now prevented by the 10-minute gap, #567). Form cache: #550 used 1 cached, fetched 8.
+- **Coverage gaps:** Hawkesbury R2–R7 (PuntersEdge listed each race twice; verified merge #567); Murray Bridge, Cooma, Cowra, Innisfail, Roma, Balnarring Picnic, Bundaberg not priced by PuntersEdge.
+- **Credits:** ledger 5 Dec 290 (single races 100, form 99, recovery 42, failed 35, routine 14), 6 Dec to 10:35 55; PuntersEdge month 1,613 of 7,500 used (5,887 left). Hobby plan retained.
+- **Slip:** branding verified (approved master hash-checked, gold bands, footer); long status line now wraps (#568).
+- **Intake:** labels, confirmation and duplicate closure verified live (#566, #569/#570). Assignments must be opened with the form/`[Assignment]` title to be tracked; #562 predates the intake.
+- **IDEA-009:** extended to 4–6 Dec (card). **Betfair home runner:** `operations/governance/BETFAIR_HOME_RUNNER.md`.
