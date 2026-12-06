@@ -115,3 +115,17 @@ AES-256-CBC (see RECOVERY_KEY_CUSTODY.md). The 16 historical files were re-locke
 (locked to the retired key) are left in place, not deleted. **Loss:** operational summaries written between #579 and
 the rotation (runs 47603052247, 47603216439, 47604015721 and any later before deployment) exist only under the retired
 key and are presumed unreadable. Raw evidence bundles under the retired key likewise (7-day retention).
+
+## 11. History remediation EXECUTED · 6 Dec 2026 ~20:30 AEST (owner "yes to all" 20:21, after the 16/16 recovery check)
+- Mirror clone; `git filter-branch --index-filter 'git rm --cached …' --prune-empty` on `price-tape` and
+  `monty-operational-private-results` for exactly the 17 paths in §8 (path set verified equal to every plaintext
+  `.json.gz` ever on those branches). No other branch contained them.
+- Force-pushed with lease: `price-tape` 0fa2a018 → b0fe7756 (28 → 15 commits; empty plaintext-only commits pruned);
+  `monty-operational-private-results` c16550ec → 3df96898 (tip tree unchanged; 2 commits pruned).
+- Verified on a fresh clone: 0 plaintext price files in the history of any ref. Encrypted copies kept; recovery check
+  re-run after the rewrite (run 47638258553): 16/16 match.
+- New SHAs for commits cited above: protected copies 1c82f3e → a7a843f3; re-lock 9452c54 → 56f7d5ad.
+- Agent sandbox clones deleted.
+- **Outstanding (owner):** old commits are still reachable by SHA through GitHub (e.g. 19c330d) until GitHub
+  garbage-collects. Owner to ask GitHub Support to purge cached views/unreachable objects for the private
+  repository Spankman/Monty-Private-Archive. GitHub backups and any non-GitHub copies are outside our control.
