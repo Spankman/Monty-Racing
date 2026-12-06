@@ -57,7 +57,7 @@ class Coverage(unittest.TestCase):
         reg = json.loads(sink.files['coverage/2026-12-05.json'])
         self.assertEqual(reg['races']['ballarat|1']['latest_capture_status'], 'stale_prices')
         self.assertEqual((s2['attempts'], s2['measured_credits']), (2, 14))
-        self.assertIn('Send RMR', coverage.plain(s2))
+        self.assertIn('Automatic recovery', coverage.plain(s2))
 
     def test_unassessed_race_closes_after_start(self):
         sink = Sink()

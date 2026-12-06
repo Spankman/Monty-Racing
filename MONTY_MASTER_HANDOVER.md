@@ -214,3 +214,13 @@ Owner directive 5 Dec 14:07 (#518 Rosehill R5, #519 Doomben R4 stopped by the T�
 - Rule (`puntersedge_adapter.live_state`, `quotes_after_start`): no T−1 freeze. Any closure stamp, CLOSED/SUSPENDED or in-play stops the race at once. After the advertised start a race is assessed only when verified open: `market_status == OPEN`, or every runner's price used was polled after the advertised start (oldest < 90 s) with no closure stamp. Otherwise DATA BLOCKED (live status unverified). Closure and the events check happen before any priced board is bought.
 - Results after the advertised start stay current for 120 s after capture (`POST_START_SECONDS`), inside the 300 s price limit; slips expire at the advertised start or, for verified delayed starts, capture + 120 s. Records carry `live_status`, `market_open_verified`, `assessed_after_advertised_start` so evaluation can separate them (Codex: scorecard should report them separately).
 - Live evidence: #525 Morphettville R4 requested 2 min after its advertised start → PointsBet CLOSED at 04:23:17Z → RACE ALREADY JUMPED, no board bought. #522 Gold Coast R3 (before #523) → unverified. The delayed-and-open path is covered by tests; first live case pending.
+
+## RMR intelligent recovery · 6 December 2026 (Claude)
+
+Owner directive 6 Dec (#543–#548). PR #549 (`c2eb667`).
+
+- **Root cause:** RMR shares RM6's whole-day scope, so the worker's shared-capture rule returned RM6 #543's 2/41 forecast to RMR #548.
+- **Provider behaviour (published `refresh_tier`):** live tier inside 3 h of the jump, books re-priced every 8–20 s; card tier further out, about every 15 min. With Monty's 5-minute freshness rule, card-tier races are usually stale, and a capture a minute later returns the same quotes. At 10:10 every stale race was 3+ h out.
+- **Fix:** RMR never reuses an ordinary capture; shares a recovery capture < 120 s old (duplicate RMRs). `operations/recovery_policy.py` buys a capture only when outstanding races have entered the 3-hour live window since the last capture, or 15 min (manual) / 30 min (automatic, `card_retry_minutes`) have passed. Otherwise: RECOVERY DEFERRED with reason, live/card split and next useful time, no credits. The automatic planner uses the same policy plus its caps.
+- **Live (6 Dec):** #550 RMR at 10:18 → 2 → 13 of 41 assessed, +11 for 31 credits (capture 7, form 24). #551 RMR 2 min later → deferred, next useful 10:34, 0 credits.
+- **Targeting:** venue-filtered boards cost 2 credits per venue vs 4 for the whole board; with 2+ outstanding venues the whole board remains cheaper.

@@ -183,4 +183,4 @@ def plain(summary):
             f"{summary['not_covered_by_provider']} at meetings PuntersEdge doesn't price; {summary['closed_unassessed']} closed unassessed"
             + (f"; {summary['sponsored_duplicates_removed']} sponsor-name duplicates removed" if summary.get('sponsored_duplicates_removed') else '')
             + ". "
-            f"Send RMR to recover outstanding races.")
+            f"Automatic recovery picks these up as they enter the 3-hour live-pricing window; RMR forces a check.")
