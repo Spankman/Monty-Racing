@@ -21,3 +21,6 @@ No credits beyond normal captures. Risk: small daily samples; card-tier captures
 
 ## Results
 _None yet._
+
+### 2026-12-06 Claude — quote-summary retention (owner decision `8e71851`)
+Every live capture Monty already buys now yields a private per-bookmaker quote summary (`price-tape/<day>/ops-<run>.json.gz`, Monty-Private-Archive `price-tape` branch): race identity, advertised start, tier, closure stamp, scratchings, track condition; per runner every book's win/place price, quote age, stale flag and last update; missing books, mirror family (Ladbrokes/Neds = `entain`) and the books quoting the complete field freshly. Zero extra provider calls (tested), de-duplicated by content hash, stored off the live path, governed by `operations/evidence/policy.puntersedge.json`. Hardening PR awaiting owner approval; base version live since #576.
