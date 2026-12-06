@@ -48,7 +48,7 @@ Status: PROPOSED | Proposed by: <agent>, <date> | Owner-of-test: <agent or unass
 | [006](IDEA-006-pick-battlegrounds.md) | Pick our battlegrounds | TESTING | Work (ChatGPT) | Field-size effect inconclusive |
 | [007](IDEA-007-dynamic-expert-panel.md) | Dynamic expert (tipster) panel | REVIEWED | Work (ChatGPT) | Capture verified; joined ledger missing |
 | [008](IDEA-008-staking-and-bank.md) | Staking and bankroll | PROPOSED | unassigned | — |
-| [009](IDEA-009-price-robustness.md) | Price robustness and executable edge | TESTING | Claude | 5 Dec audit: 13/14 best bets and 14/14 roughies negative EV at captured price; roughies drift later, best bets shorten |
+| [009](IDEA-009-price-robustness.md) | Price robustness and executable edge | TESTING | Claude | 4–6 Dec audit: selections negative-EV at captured price; best bets shorten after selection, roughies drift (bet early / late) |
 | [010](IDEA-010-forecast-publication-time.md) | Measure value by forecast publication time | REVIEWED | unassigned | Synthetic replay check passed |
 
 Priority order for first tests: 003 (measurement), 002, 001, then 004 and 006.
