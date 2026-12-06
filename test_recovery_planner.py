@@ -1,6 +1,7 @@
 """Recovery planner: urgency window, measured rate, spacing and budget caps (dry-run logic)."""
 import json
 import unittest
+from unittest import mock
 from datetime import datetime, timedelta, timezone
 
 from operations.recovery_planner import plan
@@ -69,7 +70,7 @@ class Loop(unittest.TestCase):
         t = [datetime(2026, 12, 6, 6, 0, tzinfo=timezone.utc)]
         calls = []
         n = rp.loop(clock=lambda: t[0], sleep=lambda s: t.__setitem__(0, t[0] + timedelta(seconds=s)),
-                    once=lambda: calls.append(t[0]), redispatch=lambda: calls.append('redispatch'))
+                    once=lambda: calls.append(t[0]), redispatch=lambda: calls.append('redispatch'), active=lambda t: True)
         self.assertEqual(n, len(calls))
         self.assertEqual(calls[-1].strftime('%H:%M'), '09:40')      # last tick before 09:45Z
 
@@ -78,9 +79,26 @@ class Loop(unittest.TestCase):
         t = [datetime(2026, 12, 5, 23, 50, tzinfo=timezone.utc)]
         events = []
         rp.loop(clock=lambda: t[0], sleep=lambda s: t.__setitem__(0, t[0] + timedelta(seconds=s)),
-                once=lambda: events.append('tick'), redispatch=lambda: events.append('redispatch'))
+                once=lambda: events.append('tick'), redispatch=lambda: events.append('redispatch'), active=lambda t: True)
         self.assertEqual(events[-1], 'redispatch')
         self.assertLessEqual(events.count('tick'), 35)
+
+    def test_stops_when_owner_idle(self):
+        from operations import recovery_planner as rp
+        t = [datetime(2026, 12, 6, 2, 0, tzinfo=timezone.utc)]
+        last_request = datetime(2026, 12, 6, 2, 0, tzinfo=timezone.utc)
+        ticks = rp.loop(clock=lambda: t[0], sleep=lambda s: t.__setitem__(0, t[0] + timedelta(seconds=s)), once=lambda: None,
+                        active=lambda now: (now - last_request) < timedelta(minutes=rp.IDLE_MINUTES))
+        self.assertEqual(ticks, 9)                                   # 0..80 min, stops at 90 without a new request
+
+    def test_single_race_titles_detected(self):
+        from operations import recovery_planner as rp
+        now = datetime(2026, 12, 6, 3, 0, tzinfo=timezone.utc)
+        rows = '2026-12-06T02:30:00Z\tRM6\n2026-12-06T02:40:00Z\tDoomben 3\n'
+        with mock.patch('subprocess.run', return_value=mock.Mock(stdout=rows)):
+            self.assertTrue(rp.recent_single_race_request(now))
+        with mock.patch('subprocess.run', return_value=mock.Mock(stdout='2026-12-06T02:30:00Z\tRMR\n')):
+            self.assertFalse(rp.recent_single_race_request(now))
 
     def test_outside_racing_hours_does_nothing(self):
         from operations import recovery_planner as rp
