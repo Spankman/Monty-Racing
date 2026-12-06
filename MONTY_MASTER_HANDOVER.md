@@ -247,3 +247,7 @@ Read base `ccce9fa59c3f90ad676c8b50578e9d63411943aa`. Offline research branch `e
 - **IDEA-009:** extended to 4–6 Dec (card). **Betfair home runner:** `operations/governance/BETFAIR_HOME_RUNNER.md`.
 
 **Work #560 coordinated follow-up · 6 December.** Research checkpoint `42852874173d27c3c84da32a841db0e7fb32ff81` records the opposition-strength test and 015 source audit. Preserve Cody #564 and Claude operations ownership. Research ownership 001/002/004/005/006/007/015/019. No extra spending, model or production changes. Next gate is authenticated matched decision time; see #560 and #573.
+
+## Form-based betting systems · 6 December 2026
+
+Work completed public-source review and first offline diagnostic in [IDEA-021 form-based betting systems](ideas/IDEA-021-form-based-betting-systems.md), checkpoint `242d37f345a2516e8e71a71b254b478c4ae4702a`. Neither fixed rule showed a consistent edge against matched favourites. No production proposal. Next gate is permitted historical ratings with independently verified identities, earlier prices and untouched races. No provider credits or spend.
