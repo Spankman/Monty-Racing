@@ -1,5 +1,5 @@
 # IDEA-023: Independent Form Model
-Status: PROPOSED | Proposed by: ChatGPT, 2026-12-06 | Owner-of-test: unassigned
+Status: DEFERRED | Proposed by: ChatGPT, 2026-12-06 | Owner-of-test: Work (feasibility only)
 
 ## Idea
 Train a market-blind race-relative form model, then test market blending.
