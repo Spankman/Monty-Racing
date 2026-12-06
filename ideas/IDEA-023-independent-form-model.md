@@ -1,5 +1,5 @@
 # IDEA-023: Independent Form Model
-Status: BLOCKED | Proposed by: ChatGPT, 2026-12-06 | Owner-of-test: Work (development); Cody (evaluation)
+Status: DEVELOPMENT COMPLETE / CONFIRMATION BLOCKED | Proposed by: ChatGPT, 2026-12-06 | Owner-of-test: Work (development); Cody (evaluation)
 
 ## Idea
 Train a market-blind race-relative form model, then test market blending.
@@ -53,3 +53,32 @@ Cody's independent exposure manifest and revised pre-registration are pinned at 
 Name-key history proxy among 29,965 candidate result runners with a position: 17,312 had at least one earlier timestamped result, 3,460 at least three and 208 at least five. This uses provider horse references and prior result timestamps through the advertised off minus 60 seconds. It does not establish lifetime identity, independent scratch status, runner-field publication time or complete career histories. Counts above are field presence, not admitted feature coverage.
 
 **DONE — development source audit. BLOCKED — model admission and fit.** The nominated archive is settlement evidence. It supplies no confirmed race fields and scratch status captured by the decision cutoff. Under #595, no race was admitted for fitting from these files alone. Need a permitted July–October pre-decision field/scratch snapshot join keyed by race and runner, with a complete SP vector and final unique winner for the shared modelling cohort. No factor fit, candidate freeze, handoff or performance estimate. Cody's November-onward outcomes stayed sealed. $0, zero paid provider calls, no production change.
+
+## FORM-01 Betfair development · 7 December 2026
+
+Owner switch #559 comment 7467217959 and Cody's DONE #561 comment 7467248449. [Protocol](https://github.com/Spankman/Monty-Racing/blob/1d7e9b62fd824c3becbb6da69dc09679394b0cb5/research/FORM_MODEL_PREREGISTRATION.md). SQL read-only date predicate restricted AU thoroughbreds to 2020–2023. Of 68,360 archived markets, 67,933 met the unique winner, flat-category, runner identity/saddlecloth and complete BSP criteria; 659,213 runner records. Use retrospective starters as the denominator under owner approval. Outcome-linked prior results use strictly earlier archive meeting days, not attested publication timestamps. Exact selection ID + casefolded name preserves a conservative observed-history proxy without bridging fragmented IDs. No 2024 rows accessed. No prediction file can be frozen for a yet-undesignated prospective cohort.
+
+History depth ≥1 / ≥3 / ≥5 / ≥10: **313,172 / 82,166 / 23,357 / 1,640** runners. Three/five/ten prior place rates populated for **80,709 / 22,600 / 1,531** runners. Place means recorded Betfair two- or three-place settlement in a complete place market, without inventing exact finishing rank. Earlier track, distance band and same coarse type win-rate available for **95,404 / 209,097 / 217,564**. Distance and class bins are coarse and use the archived race-type code. No trainer/jockey/sectional inputs, no fabricated rank. Missing tab/invalid BSP or outcome and rejected markets excluded at field level. Cold history is unknown rather than debut.
+
+Held-forward development uses 2020→2021, 2020–21→2022, 2020–22→2023. Selection and tuning were confined to development; common validation denominator 51,165 races. Table CIs are paired day-bootstrap differences vs recalibrated BSP and descriptive after development selection. Confirmatory Holm assessment remains reserved for Cody. 5% commission applied to positive net per race. No stake or live execution claim.
+
+| Variant | Log loss | Brier | 95% day interval for difference | Top-pick BSP proxy ROI |
+| --- | ---: | ---: | ---: | ---: |
+| recalibrated_bsp | 1.78070669 | 0.77471406 | 0.00000000 to 0.00000000 | -2.65% |
+| raw_bsp | 1.78069986 | 0.77471024 | -0.00003513 to 0.00002089 | -2.65% |
+| core_blind | 2.22006916 | 0.88603968 | 0.43217036 to 0.44648684 | -4.43% |
+| core_blend | 1.78072366 | 0.77472236 | -0.00001039 to 0.00004406 | -2.62% |
+| 02_recent_form_trip_blind | 2.21931681 | 0.88531848 | 0.43139011 to 0.44580874 | -3.27% |
+| 02_recent_form_trip_blend | 1.78074466 | 0.77473422 | -0.00000836 to 0.00008500 | -2.67% |
+| 03_track_trip_blind | 2.21994480 | 0.88600184 | 0.43205897 to 0.44639106 | -4.52% |
+| 03_track_trip_blend | 1.78072810 | 0.77472443 | -0.00001662 to 0.00005899 | -2.65% |
+| 04_race_type_record_blind | 2.21912455 | 0.88581696 | 0.43121590 to 0.44550499 | -4.13% |
+| 04_race_type_record_blend | 1.78072768 | 0.77472463 | -0.00001359 to 0.00005555 | -2.63% |
+| 05_prior_bsp_residual_rest_blend | 1.78075708 | 0.77473250 | -0.00003639 to 0.00013391 | -2.72% |
+| 06_beaten_favourite_trip_change_blend | 1.78075470 | 0.77473058 | -0.00003538 to 0.00012879 | -2.66% |
+| 07_distance_place_roughie_profile_blind | 2.22005492 | 0.88603559 | 0.43214310 to 0.44647219 | -4.20% |
+| 07_distance_place_roughie_profile_blend | 1.78072395 | 0.77472303 | -0.00001138 to 0.00004559 | -2.63% |
+
+Exact rank × rest omitted: exact prior finish rank beyond first is unavailable. Historical favourite and market residual inputs are blend-only. None of the fitted blends beat recalibrated BSP on the development comparison. The best primary core blend's final fitted form slope is 0.00000563, effectively zero. Flat backing of all $10+ BSP runners contributed 313,951 stakes with −6.66% net BSP proxy ROI (95% day interval −9.19% to −4.03%), allowing same-market net commission. These are historical descriptive results.
+
+**DONE** — frozen development models and [handoff to Cody](https://github.com/Spankman/Monty-Racing/issues/561#issuecomment-7467320179). [Code](https://github.com/Spankman/Monty-Racing/blob/7f4bb630ccf0ac74a6b6885b9b616c5c55048f63/operations/audit/betfair_form01.py) · [Frozen coefficients, transforms, coverage, calibration and development roster digest](https://github.com/Spankman/Monty-Racing/blob/7f4bb630ccf0ac74a6b6885b9b616c5c55048f63/operations/audit/FORM_01_BETFAIR_DEVELOPMENT_20261207.json). Synthetic exclusion, same-day, target-outcome and BSP isolation checks passed. **BLOCKED** — untouched confirmation. Prior form studies exposed 2024, which remains closed to Work. Cody's proposed prospective alternative awaits separate owner designation and compatible coverage. $0; no provider calls or production changes.
