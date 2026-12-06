@@ -55,3 +55,42 @@ For the free PDF's System Six, screen runners whose last observed run was a defe
 | 2025–Oct 2026 | 29,845 | 213 / 34 | −11.08% | +6.84% | [−67.98, +51.84] pp |
 
 Data integrity passed. Both intervals span zero, and returns reversed. This is a rare screen on previously examined periods, with incomplete race histories and no official identity crosswalk, authenticated CLV or executable pricing claim. No change to selections. No incremental cost or provider credits. [Code](https://github.com/Spankman/Monty-Racing/blob/6455aebb4a2be759e8c2da5626624d9bd01804d5/operations/audit/idea021_published_course_distance.py) · [Aggregates](https://github.com/Spankman/Monty-Racing/blob/6455aebb4a2be759e8c2da5626624d9bd01804d5/operations/audit/IDEA_021_PUBLISHED_COURSE_DISTANCE_20261206.json)
+
+## Expanded public-systems replay · 6 December 2026
+
+Sources: [Stewart's Australian betting system](https://www.slideshare.net/slideshow/australian-betting-system/250438843), [Scribd's 50 Pro Horse Racing Systems](https://www.scribd.com/doc/79149481/50-Pro-Horse-Racing-Systems), [public rules](https://melbournecupmethod.wordpress.com/horse-racing-betting-systems/) and [free rules PDF](https://melbournecupmethod.wordpress.com/wp-content/uploads/2023/02/free-horse-racing-systems.pdf). Stewart uses the ten listed Australian tracks (publisher's Morphetville spelling mapped to archive Morphettville); every qualifying horse is backed. His Flemington bonus expressly permits use anywhere, so the proxy tests it Australia-wide. Untested original systems include prize-money and beaten-margin screens, UK course-group and proprietary rating inputs, timestamped early-market moves, and betting products without comparable settlement. The class-suitability rules here use exchange race labels. These are archive replays or explicitly labelled components, never reproductions of inputs we do not possess.
+
+Fixed definitions, no fitting or tuning: 24 screens or variants, including one previously tested screen rerun on the common flat-race cohort. 21 produced stakes in both periods, 23 in the later period. 16,275 eligible Australian flat races in 2024 and 29,742 in 2025–October 2026. Exclude invalid or incomplete quote/BSP fields, underrounds and jump categories when scoring. Complete three-place markets support top-three evidence in 104,412 historical races; 28,950 retained runner finish positions matched race/runner keys, a unique corroborating exchange winner, and place flags where available. Use position ranges when the place market cannot distinguish second from third and admit only a clear score leader for Fine Form and Curtis. Omit unresolved rules or ties according to the code. Earlier-date starts only, using an August season boundary where needed. Retained exchange history can omit starts and uses a whole-archive inconsistent-name quarantine. No authority identity crosswalk or complete independently verified careers. The later period had previous project exposure. The common cohort omits jump races, so PDF System Six has one fewer later stake than its first replay.
+
+One unit per selected runner, matched to the same number of shortest-priced exchange runners in each race, with 5% assumed exchange commission on positive race profit. The paired day bootstrap and Bonferroni family intervals are in the aggregate. BSP is retrospective. Scheduled-off quote returns are separate diagnostics without a verified executable earlier timestamp or fill. No CLV, certified ROI, frozen-engine comparison or holdout claim. Actual spend $0 and zero provider calls.
+
+| Rule | 2024 stakes / wins | Rule BSP ROI | Matched market | Later stakes / wins | Rule BSP ROI | Matched market |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Stewart same track last winner | 644 / 94 | -17.68% | -10.29% | 1,194 / 167 | -16.25% | 0.19% |
+| Stewart Flemington 80pct placed | 117 / 5 | -84.22% | -2.07% | 219 / 27 | 27.11% | -5.56% |
+| Free PDF 1 quick return previous market top3 | 719 / 103 | -17.02% | -7.15% | 1,257 / 186 | -14.12% | -5.54% |
+| Free PDF 3 all observed wins at course | 4,469 / 566 | -4.81% | -0.19% | 7,860 / 1043 | -2.57% | -3.57% |
+| Free PDF 5 favourite half observed starts | 12,107 / 1777 | -7.98% | -2.71% | 21,975 / 3392 | -5.40% | -2.53% |
+| Web promising horse | 667 / 129 | -0.02% | -3.37% | 1,261 / 236 | -0.97% | -0.79% |
+| Web 75pct observed win rate | 109 / 21 | 12.92% | -7.25% | 254 / 53 | -3.54% | -2.52% |
+| Web 50pct win rate after Group 1 | 71 / 12 | 5.70% | -11.90% | 137 / 24 | -17.87% | 3.89% |
+| Web all wins here returns from elsewhere | 1,093 / 128 | 35.73% | -0.12% | 1,896 / 214 | -0.14% | -1.43% |
+| Web last winner unbeaten here | 1,973 / 284 | -21.12% | -0.51% | 3,574 / 581 | -6.73% | -4.98% |
+| Web seven day second | 0 / — | — | — | 51 / 9 | -39.12% | 0.84% |
+| Web last start favourite plus half observed starts | 8,716 / 1382 | -7.10% | -1.74% | 15,722 / 2627 | -6.96% | -3.04% |
+| Web Class Horse Group 1 this season | 57 / 10 | 19.13% | -7.05% | 75 / 13 | 9.55% | 27.18% |
+| Web two places | 274 / 44 | -29.47% | -12.99% | 543 / 95 | -23.64% | -5.27% |
+| Free PDF 6 beaten favourite course and distance | 127 / 28 | 25.49% | -12.84% | 212 / 34 | -10.66% | 7.34% |
+| Web most recent beaten favourite | 2,869 / 500 | -19.41% | 5.21% | 5,281 / 961 | -9.19% | -5.58% |
+| Web two consecutive wins | 223 / 28 | -36.63% | -9.91% | 441 / 93 | 1.02% | 2.20% |
+| Scribd 44 Dream sole last start winner component | 305 / 63 | 5.12% | -4.27% | 576 / 107 | -18.36% | 0.11% |
+| Scribd 39 Winning Outsider flat stakes | 2,375 / 60 | -15.30% | -5.15% | 4,581 / 136 | -18.09% | -1.37% |
+| Scribd 13 Fine Form clear leader | 526 / 99 | -9.48% | 3.75% | 1,026 / 188 | -13.56% | 0.81% |
+| Scribd 13 Fine Form maximum score variant | 12 / 2 | -56.89% | -45.07% | 20 / 5 | -38.61% | 39.61% |
+| Scribd 9 Curtis clear leader | 274 / 39 | -40.55% | -2.17% | 530 / 80 | -22.87% | -4.31% |
+| Web 65plus Australian clear leader transfer | 0 / — | — | — | 6 / 3 | 0.83% | 66.57% |
+| Scribd 43 Amazing Secret confirmed pair flat stakes | 0 / — | — | — | 0 / — | — | — |
+
+**Decision:** no screen demonstrated repeatable positive value over the matched market. Stewart's main rule and Fine Form lost in both periods. The class rule had positive raw BSP ROI in both periods, but trailed the market on the same later races, on 75 stakes. The same-course specialist returning from another venue faded from +35.73% to −0.14% BSP and −2.20% at the recorded quote proxy. The 80%-placed bonus switched from −84.22% to +27.11%, with a wide later interval and incomplete career coverage. The mostly recent beaten-favourite screen underperformed detectably in 2024 after family adjustment. The Amazing Secret pair screen had no sufficiently verified qualifying races. No production changes recommended. Prioritise untouched pre-race ratings evidence over further mining these periods.
+
+[Batch code](https://github.com/Spankman/Monty-Racing/blob/c1c4c658addbab200a77df6467c683f7098ba90c/operations/audit/idea021_published_batch.py) · [All metrics](https://github.com/Spankman/Monty-Racing/blob/c1c4c658addbab200a77df6467c683f7098ba90c/operations/audit/IDEA_021_PUBLISHED_BATCH_20261206.json). Run with the private SQLite (SHA-256 `629a2771287adda5680c9622d26876c9f436eb51e89ce1f42b6ab76908c7ee04`) and retained Monty checkpoint ZIP (`77bdbd3812bbc2f7e763e206dbf285ca140d3a307b72a61b0c33a176ea32cc1a`), in that order.
