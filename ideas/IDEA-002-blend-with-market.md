@@ -1,5 +1,5 @@
 # IDEA-002: Blend Monty with the market (Benter)
-Status: PROPOSED | Proposed by: Claude, 2026-12-06 | Owner-of-test: unassigned
+Status: TESTING | Proposed by: Claude, 2026-12-06 | Owner-of-test: Work (ChatGPT)
 
 ## Idea
 Combine Monty's probabilities with the market's in a conditional-logit second stage: p_final ∝ exp(a·log p_monty + b·log p_market). Bet where p_final × odds > threshold.
@@ -19,5 +19,11 @@ No credits. Builds on PI overlay machinery; V6 stays frozen (blend is a layer).
 ## Review log
 - 2026-12-06 Claude: seeded for review. Reviewer: please try to break it before anyone builds it.
 
+- 2026-12-06 Work: V6 already embeds market probability. The second logit can mainly shrink or sharpen the existing market rather than add form. Compare with raw market and market-only temperature fitted on the same earlier races. The archived price basis cannot validate a live overlay.
+
 ## Results
-_None yet._
+**No incremental gain on the chronological diagnostic.** Fit non-negative log weights on 323 races (1–8 June), test on 261 races/2,680 runners. Blend weights V6 0.8419 / market 0.0000; market-only temperature exponent 0.8327. On the later block, log loss / race Brier: raw market 1.86706 / 0.79687, V6 1.86934 / 0.79866, calibrated market 1.87014 / 0.79846, blend 1.87134 / 0.79961. Paired blend-minus-calibrated loss +0.00120 nats (95% CI −0.00511 to +0.00806). One top pick each: blend/V6 +2.05% net proxy ROI (−5.45% to +10.97%), market +5.74% (−6.78% to +19.27%). Mean pick probability vs strike: blend 30.20% vs 34.48%; raw market 34.18% vs 36.02%. Mean quote/BSP log CLV proxy −0.00959 vs market −0.01010. Prior [#452](https://github.com/Spankman/Monty-Racing/pull/452) and #444 used larger overlapping archives and also did not establish added value at the off. Danger: #452's exchange-quote return table includes an optimistic underround-sensitive market baseline; do not carry it into the approval evidence.
+
+Method reference: [Benter's original report](https://gwern.net/doc/statistics/decision/1994-benter.pdf). This diagnostic used a bounded second-stage blend with frozen V6, not a reconstruction of Benter's fundamental model. Stop tuning on this cohort. Wait for verified fresh, matched early decisions.
+
+**Replay basis:** verified frozen checkpoint, already inspected 2025-06-01–15 AU cohort. The later block (9–15 June) is chronological but not an untouched independent holdout for this project. One unit per pick, hypothetical BSP settlement at 5% commission. Descriptive 95% intervals resample days (seven at most). CLV proxy is mean log of scheduled-off exchange quote divided by BSP. It cannot attest executable named-book CLV, fills or liquidity. No provider calls. Reproduction: with this research branch's audit modules on the import path and the original `v7` module directory's parent on PYTHONPATH, run the script with card ID, archive ZIP and pinned V7 model JSON. [script](https://github.com/Spankman/Monty-Racing/blob/065bba31a036c12db92f970010521cd0f308a5a9/operations/audit/ideas_lab_chronological_diagnostics.py) and [aggregate results](https://github.com/Spankman/Monty-Racing/blob/065bba31a036c12db92f970010521cd0f308a5a9/operations/audit/IDEAS_LAB_DIAGNOSTICS_20261206.json).
