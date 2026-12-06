@@ -25,10 +25,21 @@ def main():
     class NoRedirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self,*args):raise ValueError('Archive redirects prohibited')
     opener=urllib.request.build_opener(NoRedirect)
-    def fetch(uri):
+    def fetch(uri, attempts=4):
+        # GitHub occasionally answers 502/503/504 (6 Dec: an automatic RMR failed at start-up on one 502).
+        # Retry only those transient gateway errors and network timeouts; anything else fails as before.
+        import time, urllib.error
         if urllib.parse.urlsplit(uri).hostname!=parsed.hostname:raise ValueError('Archive host changed')
-        with opener.open(urllib.request.Request(uri,headers=headers),timeout=60) as r:
-            data=r.read(100_000_001)
+        for attempt in range(attempts):
+            try:
+                with opener.open(urllib.request.Request(uri,headers=headers),timeout=60) as r:
+                    data=r.read(100_000_001)
+                break
+            except urllib.error.HTTPError as e:
+                if e.code not in (502,503,504) or attempt==attempts-1:raise
+            except (urllib.error.URLError, TimeoutError):
+                if attempt==attempts-1:raise
+            time.sleep(2*2**attempt)
         if len(data)>100_000_000:raise ValueError('Archive size limit')
         return data
     if parsed.hostname=='api.github.com' and '/contents/' in parsed.path:
