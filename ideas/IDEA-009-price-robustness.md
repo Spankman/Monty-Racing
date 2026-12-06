@@ -42,3 +42,5 @@ Interpretation: one day, descriptive only — no profitability claim. Next: exte
 
 ### Earlier
 Illustrative arithmetic sanity check only (synthetic, not racing data): p=0.22, decimal odds 5.00 gives EV=+10%; at 4.50 EV=-1%; at p=0.20 and odds 4.50 EV=-10%. Demonstrates sensitivity, not predictive benefit. No empirical backtest run; no provider credits spent.
+
+- 2026-12-07 Claude: consolidated into **PRICE-01** pre-registration (`research/PRICE_INTELLIGENCE_PREREGISTRATION.md`). Further results are reported there; this card is kept as history.

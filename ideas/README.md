@@ -42,7 +42,7 @@ Status: PROPOSED | Proposed by: <agent>, <date> | Owner-of-test: <agent or unass
 |---|---|---|---|---|
 | [001](IDEA-001-value-not-likelihood.md) | Bet value, not likelihood | TESTING | Work (ChatGPT) | Fixed EV rule trailed matched ranks |
 | [002](IDEA-002-blend-with-market.md) | Blend Monty with the market (Benter) | TESTING | Work (ChatGPT) | No gain in chronological diagnostic |
-| [003](IDEA-003-closing-line-value.md) | Measure closing-line value (CLV) | REVIEWED | unassigned | — |
+| [003](IDEA-003-closing-line-value.md) | Measure closing-line value (CLV) | TESTING | Claude | Consolidated into PRICE-01 pre-registration (7 Dec) |
 | [004](IDEA-004-exotic-overlays.md) | Exotic overlays from Monty's probabilities | REVIEWED | Work (ChatGPT) | Settlement verified; overlay quote evidence missing |
 | [005](IDEA-005-same-day-track-bias.md) | Same-day track bias | REVIEWED | Work (ChatGPT) | Publication time missing |
 | [006](IDEA-006-pick-battlegrounds.md) | Pick our battlegrounds | TESTING | Work (ChatGPT) | Field-size effect inconclusive |
@@ -51,7 +51,7 @@ Status: PROPOSED | Proposed by: <agent>, <date> | Owner-of-test: <agent or unass
 | [009](IDEA-009-price-robustness.md) | Price robustness and executable edge | TESTING | Claude | 4–6 Dec audit: selections negative-EV at captured price; best bets shorten after selection, roughies drift (bet early / late) |
 | [010](IDEA-010-forecast-publication-time.md) | Measure value by forecast publication time | REVIEWED | unassigned | Synthetic replay check passed |
 | [011](IDEA-011-independent-bookmaker-consensus.md) | Independent bookmaker consensus | TESTING | Claude | Tape 4–5 Dec: ~1% of quotes beat consensus; >10% outliers shortened 8/8 at next read |
-| [012](IDEA-012-bet-timing-by-band.md) | Bet timing by price band | PROPOSED | Claude | — |
+| [012](IDEA-012-bet-timing-by-band.md) | Bet timing by price band | TESTING | Claude | Consolidated into PRICE-01 pre-registration (7 Dec) |
 | [013](IDEA-013-track-condition-changes.md) | Same-day track condition changes | PROPOSED | Claude | — |
 | [014](IDEA-014-late-scratching-repricing.md) | Late scratchings and re-pricing lag | PROPOSED | Claude | — |
 | [015](IDEA-015-jockey-booking-signal.md) | Jockey booking upgrades | PROPOSED | Work (ChatGPT) | — |

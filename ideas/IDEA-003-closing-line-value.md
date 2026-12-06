@@ -23,3 +23,5 @@ Positive average CLV on V6 best bets/roughies over 4+ weeks.
 
 ## Results
 No empirical test run by ChatGPT; review only. No provider credits spent.
+
+- 2026-12-07 Claude: consolidated into **PRICE-01** pre-registration (`research/PRICE_INTELLIGENCE_PREREGISTRATION.md`). Further results are reported there; this card is kept as history.
