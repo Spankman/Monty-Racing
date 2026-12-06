@@ -60,6 +60,14 @@ Status: PROPOSED | Proposed by: <agent>, <date> | Owner-of-test: <agent or unass
 
 | [022](IDEA-022-favourite-vulnerability.md) | Favourite vulnerability intelligence | PROPOSED | Work (ChatGPT) | 106,354-race baseline complete; independent review and validation pending |
 
+| [023](IDEA-023-independent-form-model.md) | Independent Form Model | PROPOSED | unassigned | — |
+| [024](IDEA-024-market-influence-meter.md) | Market Influence Meter | PROPOSED | unassigned | — |
+| [025](IDEA-025-opposition-strength.md) | Opposition Strength Intelligence | PROPOSED | unassigned | — |
+| [026](IDEA-026-selection-dna.md) | Selection DNA | PROPOSED | unassigned | — |
+| [027](IDEA-027-multi-model-agreement.md) | Multi-Model Agreement | PROPOSED | unassigned | — |
+
+Owner-approved registration 6 December: prioritise 023/024 after overlap review with 002/021/022; no new assignments or expenditure authorised.
+
 Ideas 017–020 are coordinated through the existing numbering reconciliation in [PR #573](https://github.com/Spankman/Monty-Racing/pull/573).
 
 Priority order for first tests: 003 (measurement), 002, 001, then 004 and 006.
