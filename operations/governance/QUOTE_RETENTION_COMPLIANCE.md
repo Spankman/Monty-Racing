@@ -27,10 +27,11 @@ Every write checks the policy: retention not permitted → BLOCKED; permission r
 BLOCKED; review date (2027-06-30) passed → BLOCKED. Tested.
 
 ## 3. Existing plaintext copies (before PR #579)
-Three unencrypted summaries were written under #576/#578 on 6 Dec 2026:
+Four unencrypted summaries were written under #576/#578 on 6 Dec 2026 (the last by a run already in flight when #579 merged):
 - `price-tape/2026-12-06/ops-47597016467-1-daily.v1.json.gz` (moved from the results branch)
 - `price-tape/2026-12-06/ops-47598764428-1-daily.json.gz`
 - `price-tape/2026-12-06/ops-47601222816-1-daily.json.gz` (13:03 AEST, commit b91a922)
+- `price-tape/2026-12-06/ops-47602016681-1-daily.json.gz` (13:12 AEST, started on pre-#579 code)
 and the original `quotes/2026-12-06/47597016467-1-daily.json.gz` remains in the **history** of the
 `monty-operational-private-results` branch (deleted from its tip). All are in the private repository only.
 They are **not deleted** — deletion and history rewriting need separate owner approval.
