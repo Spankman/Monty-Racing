@@ -245,3 +245,5 @@ Read base `ccce9fa59c3f90ad676c8b50578e9d63411943aa`. Offline research branch `e
 - **Slip:** branding verified (approved master hash-checked, gold bands, footer); long status line now wraps (#568).
 - **Intake:** labels, confirmation and duplicate closure verified live (#566, #569/#570). Assignments must be opened with the form/`[Assignment]` title to be tracked; #562 predates the intake.
 - **IDEA-009:** extended to 4–6 Dec (card). **Betfair home runner:** `operations/governance/BETFAIR_HOME_RUNNER.md`.
+
+**Work #560 coordinated follow-up · 6 December.** Research checkpoint `42852874173d27c3c84da32a841db0e7fb32ff81` records the opposition-strength test and 015 source audit. Preserve Cody #564 and Claude operations ownership. Research ownership 001/002/004/005/006/007/015/019. No extra spending, model or production changes. Next gate is authenticated matched decision time; see #560 and #573.
