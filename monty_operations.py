@@ -377,6 +377,12 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
                     from krok_adapter import fetch
                     payload=fetch(day,key,meter=result['provider_usage'],command=request['command'],country=request.get('country'),**({'observer':recorder.raw} if recorder.enabled else {}))
         result.setdefault('provider',(payload.get('meta') or {}).get('provider','Krok'))
+        quote_finish=None
+        if not fixture and locals().get('provider')=='PuntersEdge':
+            # IDEA-011/012 private quote summary (owner decision 8e71851): stored in the background from the board
+            # just read -- no provider calls, and it never delays scoring or delivery.
+            from operations import quote_archive
+            quote_finish=quote_archive.start(day,str(run_id))
         result['provider_acquisition_diagnostics']={k:v for k,v in (payload.get('meta') or {}).items() if k in ('board_scope','board_races','board_at_limit','discovered_races','discovery_error','omissions','usage_summary','complete_national_coverage_verified',
              'dated_meeting_count','dated_race_count','dated_priced_count','dated_acceptances_error',
              'tab_clock_counts','duplicate_board_races','sponsored_meeting_aliases','account_usage','provider_duplicates_merged')}
@@ -588,11 +594,9 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
             result['coverage_register']=coverage_update(day,dict(result,credits=credit_report(result)),
                                                         str(run_id)+('-auto' if request.get('automatic') else ''))
     if not fixture and result.get('source_mode')=='LIVE' and result.get('provider')=='PuntersEdge':
-        # Owner approval 6 Dec: keep every bookmaker's quotes from captures Monty already buys (no extra credits),
-        # private archive only, for IDEA-011 (bookmaker consensus) and IDEA-012 (bet timing).
-        from operations import quote_archive
-        with timed('quote_archive',run_id,enabled=timings):
-            result['quote_archive']=quote_archive.store(day,str(run_id))
+        if locals().get('quote_finish'):
+            with timed('quote_archive_wait',run_id,enabled=timings):
+                result['quote_archive']=quote_finish()
     if not fixture and result.get('source_mode')=='LIVE' and result.get('provider')=='PuntersEdge':
         from operations import credit_ledger
         with timed('credit_ledger',run_id,enabled=timings):

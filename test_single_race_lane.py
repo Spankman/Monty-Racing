@@ -62,6 +62,7 @@ class PrivateCommitRace(unittest.TestCase):
         heads = iter(['h1', 'h2', 'h2', 'h2'])
         state = dict(patches=0)
         sink = pd.Sink.__new__(pd.Sink)
+        sink.branch = pd.BRANCH
 
         def api(path, method='GET', body=None, optional=False):
             if path == '':
