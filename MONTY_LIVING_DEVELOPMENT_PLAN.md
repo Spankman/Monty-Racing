@@ -319,3 +319,5 @@ Work owns 002 → 001 → 004 → 006 → 005 → 007 ([card index](ideas/README
 ## Form-based betting systems · 6 December 2026
 
 [IDEA-021 form-based betting systems](ideas/IDEA-021-form-based-betting-systems.md) stays in research. Retain both negative/inconclusive rule results and only revisit with verified new evidence, prioritising archived pre-race class and weight-adjusted ratings that can be compared on untouched Australian races. The broader decision-time market comparison remains under IDEA-002 and IDEA-001. No production proposal. Card checkpoint `242d37f345a2516e8e71a71b254b478c4ae4702a`.
+
+**Expanded replay, 6 December 2026.** [IDEA-021 results](https://github.com/Spankman/Monty-Racing/blob/199b1379fe382d3cc28c99917908a81f560427fa/ideas/IDEA-021-form-based-betting-systems.md#expanded-public-systems-replay--6-december-2026) cover 24 published rule screens or variants on retained Australian racing data. No repeatable positive value over a matched market. Stewart and Fine Form lost in both periods. No production proposal, provider calls or additional spend. The next gate is untouched races with verified pre-race form and decision-time prices.
