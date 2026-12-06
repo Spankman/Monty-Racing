@@ -358,3 +358,8 @@ Owner generated a passphrase-protected recovery key on his iPhone (iSH/OpenSSL) 
 ## Owner-approved IDEA-022 — 6 December 2026
 
 OWNER-APPROVED IDEA-022 — Favourite Vulnerability Intelligence. Card ideas/IDEA-022-favourite-vulnerability.md, registration 013a0bd4db5724d85321d7ea61970bfc4cee7985. Work #560 leads descriptive historical baseline and independent predictive validation when existing primary task is blocked or complete; Cody #561 independently challenges protocol and validates measurement through #564; Claude #562 supplies existing permitted aggregate market evidence and consensus context only, no new collector; ChatGPT coordinates overlap and review. One primary task per agent, preserve existing priorities/live racing, V6 frozen/V7 research only. No incremental paid calls or additional expenditure. Do not treat retrospective BSP as executable decision-time prices or previously examined periods as unseen. Record STARTED/DONE/BLOCKED, evidence, uncertainty, costs and card updates. No production changes.
+
+
+## Owner reassignment — 6 December 2026
+
+OWNER DIRECTIVE — IDEA-022 reassignment: Claude is stood down from new research assignments for now to conserve credits. No Claude work or kickoff required for IDEA-022. Work leads historical baseline, feature research and existing permitted aggregate market evidence; Cody independently challenges methodology, handles measurement/validation and any necessary offline market-evidence integration through existing #564. ChatGPT coordinates. Preserve existing live operations and one primary task per agent; no extra paid calls or expenditure. Do not interrupt existing automated collectors or assign new Claude tasks until owner approval.
