@@ -201,29 +201,48 @@ def live_state(event, board_race, now, advertised_start):
 
 
 def merge_provider_duplicates(board):
-    """PuntersEdge sometimes lists one race twice under two race_ids (6 Dec: Hawkesbury R2-R7). Two entries
-    are the same race only when venue, race number and advertised start agree AND every saddlecloth names the
-    same horse in both. Then the entry with the fresher oldest quote is kept. Anything less stays a conflict."""
+    """PuntersEdge sometimes lists one race twice under two race_ids.
+
+    * 6 Dec (#567): Hawkesbury R2-R7 twice with the same start time.
+    * 6 Dec (#582/#583): Hawkesbury listed again as a single-book (Unibet) shadow meeting whose advertised
+      starts were wrong (real R7 03:35Z, shadow R7 06:30Z). The two R7s collided on (venue, race) and the
+      board dropped BOTH, so the whole meeting vanished.
+
+    Two entries are the same race only when venue and race number agree AND every saddlecloth names the same
+    horse in both. Same start: keep the fresher oldest quote. Different starts: keep the EARLIER advertised
+    start (the conservative start-time safeguard -- a passed start still needs a verified open market) and
+    record the conflict. Anything less stays a conflict (both dropped, as before)."""
     if not isinstance(board, list):
         return board, []
     groups = {}
     for i, source in enumerate(board):
         if isinstance(source, dict):
-            k = (str(source.get('venue') or '').strip().casefold(), str(source.get('race_number')), str(source.get('start_time')))
+            k = (str(source.get('venue') or '').strip().casefold(), str(source.get('race_number')))
             groups.setdefault(k, []).append(i)
     drop, merged = set(), []
-    for (venue, race, start), idx in groups.items():
+    for (venue, race), idx in groups.items():
         if len(idx) != 2:
             continue
         a, b = (board[i] for i in idx)
         names = [{str(r.get('number')): identity_name(r.get('name')) for r in (x.get('runners') or [])} for x in (a, b)]
         if not names[0] or names[0] != names[1]:
             continue
-        age = [x.get('data_age_seconds') if isinstance(x.get('data_age_seconds'), (int, float)) else float('inf') for x in (a, b)]
-        keep = 0 if age[0] <= age[1] else 1
+        starts = [str(x.get('start_time')) for x in (a, b)]
+        if starts[0] == starts[1]:
+            age = [x.get('data_age_seconds') if isinstance(x.get('data_age_seconds'), (int, float)) else float('inf') for x in (a, b)]
+            keep = 0 if age[0] <= age[1] else 1
+            conflict = None
+        else:
+            from operations.market_integrity import timestamp
+            try:
+                keep = 0 if timestamp(starts[0]) <= timestamp(starts[1]) else 1
+            except (TypeError, ValueError):
+                continue
+            conflict = dict(kept=starts[keep], dropped=starts[1 - keep])
         drop.add(idx[1 - keep])
         merged.append(dict(meeting=a.get('venue'), race=race, kept_race_id=(a, b)[keep].get('race_id'),
-                           dropped_race_id=(a, b)[1 - keep].get('race_id'), runners=len(names[0])))
+                           dropped_race_id=(a, b)[1 - keep].get('race_id'), runners=len(names[0]),
+                           **(dict(start_time_conflict=conflict) if conflict else {})))
     return [x for i, x in enumerate(board) if i not in drop], merged
 
 
@@ -423,6 +442,10 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
                      and str(event.get('meeting') or '') in names
                      and str(event.get('race')) == str(scope['race'])]
     scoped_event = scoped_events[0] if len(scoped_events) == 1 else None
+    # The same race listed twice at ONE meeting (provider shadow listings, #582) still identifies the venue:
+    # buy the venue-scoped board, not the national one. No early closure decision is taken on an ambiguous pair.
+    scoped_venues = {str(e.get('meeting')) for e in scoped_events}
+    scoped_venue = scoped_event['meeting'] if scoped_event else (scoped_venues.pop() if len(scoped_venues) == 1 else None)
     if scoped_event is not None:
         now = clock()
         state = live_state(live_events.get(scoped_event['race_id']), None, now, scoped_event['scheduled_start'])
@@ -445,8 +468,8 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
         declarations, acceptance_ids = {}, {}
         acceptance_error = 'Dated acceptance inventory unavailable'
     query = dict(num_races=200, categories='horse', country='AU', include_unresolved='true')
-    if scoped_event is not None:
-        query.update(venue=scoped_event['meeting'], num_races=20)
+    if scoped_venue is not None:
+        query.update(venue=scoped_venue, num_races=20)
     board=client.get('/v1/racing/next-to-go',query,command=command)
     global LAST_BOARD
     LAST_BOARD = dict(read_at=clock().isoformat(), board=board if isinstance(board, list) else [])   # private quote archive
@@ -458,6 +481,8 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
     now=clock();cutoff=now-timedelta(seconds=MAX_AGE_SECONDS)
     meetings, priced, duplicates, omissions = {}, {}, set(), []
     seen_ids, seen_keys = set(), set()
+    # a merged-away duplicate listing is accounted for, not an "absent" discovered race
+    seen_ids.update(m['dropped_race_id'] for m in merged_duplicates if m.get('dropped_race_id'))
     clock_counts = Counter()
     for source in board:
         if not isinstance(source, dict):
@@ -506,7 +531,7 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
 
     omitted_ids = set()
     for key, (meeting, race) in declarations.items():
-        if scoped_event is not None and key[0] != str(scoped_event['meeting']).strip().casefold():
+        if scoped_venue is not None and key[0] != str(scoped_venue).strip().casefold():
             continue
         race_id = race.get('race_id')
         if key not in seen_keys and race_id not in seen_ids:
@@ -516,7 +541,7 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
                 omitted_ids.add(race_id)
     absent = [dict(race, reason='Discovered event absent from priced rolling board')
               for race in inventory if race['race_id'] and race['race_id'] not in seen_ids | omitted_ids
-              and (scoped_event is None or race['meeting'] == scoped_event['meeting'])]
+              and (scoped_venue is None or race['meeting'] == scoped_venue)]
     payload=dict(success=True,data=list(meetings.values()),meta=dict(has_more=False,provider='PuntersEdge',
         board_scope='AU rolling board; discovery horizon24h; independent TAB national completeness unverified',
         board_races=len(board),eligible_races=len(priced),board_at_limit=capped,discovered_races=inventory,
