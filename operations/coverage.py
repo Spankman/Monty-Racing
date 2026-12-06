@@ -126,7 +126,11 @@ def summary(register):
     total = sum(counts.values())
     measured = sum(((a.get('credits') or {}).get('measured_total') or 0) for a in register.get('attempts', []))
     v7 = sum(e.get('v7_status') == STICKY for e in register.get('races', {}).values())
-    return dict(identified=total, unique_races=total, assessed=counts.get('assessed', 0), assessed_v7=v7,
+    attempts = register.get('attempts', [])
+    last_attempt = {k: attempts[-1].get(k) for k in ('run', 'newly_assessed')} if attempts else None
+    if last_attempt is not None:
+        last_attempt['credits'] = (attempts[-1].get('credits') or {}).get('measured_total')
+    return dict(last_attempt=last_attempt, identified=total, unique_races=total, assessed=counts.get('assessed', 0), assessed_v7=v7,
                 sponsored_duplicates_removed=len(register.get('aliases', {})),
                 outstanding=sum(v for k, v in counts.items() if k not in ('assessed', 'closed', 'not_covered')),
                 stale_prices=counts.get('stale_prices', 0), identity_conflicts=counts.get('identity_conflict', 0),
@@ -169,7 +173,10 @@ def update(day, result, run, *, sink=None, now=None):
 def plain(summary):
     if not summary or 'identified' not in summary:
         return None
-    return (f"Today so far: {summary['assessed']} of {summary['identified']} races assessed by V6"
+    last = summary.get('last_attempt') or {}
+    gained = (f"This capture: +{last['newly_assessed']} newly assessed for {last.get('credits') or 0} credits. "
+              if last.get('newly_assessed') is not None else '')
+    return gained + (f"Today so far: {summary['assessed']} of {summary['identified']} races assessed by V6"
             f" ({summary.get('assessed_v7', 0)} by V7); "
             f"{summary['outstanding']} still to come or blocked ({summary['stale_prices']} stale prices, "
             f"{summary['not_on_price_board']} not yet priced, {summary['identity_conflicts']} runner-list conflicts); "

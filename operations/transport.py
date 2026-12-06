@@ -188,6 +188,14 @@ def fresh_retry_allowed(blocked, req):
     return timestamp(requested) > timestamp(captured)
 
 
+def recent(index, now, seconds):
+    captured = index.get('captured_at')
+    try:
+        return bool(captured) and 0 <= (now - timestamp(captured)).total_seconds() <= seconds
+    except (TypeError, ValueError):
+        return False
+
+
 def blocked_reusable(index, req, now):
     """A same-scope live capture blocked within the last 5 minutes.
 
