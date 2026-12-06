@@ -232,3 +232,7 @@ Owner directive 6 Dec (#543–#548). PR #549 (`c2eb667`).
 ## Ideas Lab research · 6 December 2026
 
 [Work-owned ideas and results](ideas/README.md) on #559; startup base `6594c1b180767084426e1b1882a7c84b27dc4f0c`, offline evidence `065bba31a036c12db92f970010521cd0f308a5a9`. Next usable step is verify retained pre-decision price, publication and outcome joins, before any fresh independent holdout. No deployment approval requested and no engine or workflow changes.
+
+## Work #560 next-stage checkpoint · 6 December 2026
+
+Read base `ccce9fa59c3f90ad676c8b50578e9d63411943aa`. Offline research branch `e9cfcaa0f6aa6b396131459ee6810e0e0c4959d4` records additional calibration, EV and coverage diagnostics on existing archives. [next-stage aggregates](https://github.com/Spankman/Monty-Racing/blob/e9cfcaa0f6aa6b396131459ee6810e0e0c4959d4/operations/audit/IDEAS_LAB_NEXT_STAGE_20261206.json). No independent approval-grade holdout or verified CLV yet. Cody #561/#564 owns the measurement path; Claude #562 owns execution reliability/economy. Work stops on data availability and leaves frozen engines and production untouched.
