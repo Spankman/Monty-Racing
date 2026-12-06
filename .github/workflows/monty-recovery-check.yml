@@ -1,6 +1,9 @@
 name: Monty recovery check (decrypt in runner, hashes only)
 on:
   workflow_dispatch:
+    inputs:
+      branch: {description: 'Archive branch', required: true, default: 'price-tape'}
+      manifest: {description: 'Manifest path', required: true, default: 'price-tape/PROTECTED_COPIES.json'}
 permissions:
   contents: read
 jobs:
@@ -17,4 +20,6 @@ jobs:
           MONTY_RECOVERY_KEY: ${{ secrets.MONTY_RECOVERY_KEY }}
           MONTY_RECOVERY_PASSPHRASE: ${{ secrets.MONTY_RECOVERY_PASSPHRASE }}
           MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          RECOVERY_BRANCH: ${{ inputs.branch }}
+          RECOVERY_MANIFEST: ${{ inputs.manifest }}
         run: python -m operations.recovery_check
