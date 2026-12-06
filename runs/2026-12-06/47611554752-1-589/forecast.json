@@ -1,0 +1,408 @@
+{
+  "schema": "monty.operations.v1",
+  "date": "2026-12-06",
+  "timezone": "Australia/Brisbane",
+  "run_id": "47611554752-1-589",
+  "generated_at": "2026-12-06T05:08:49.487937+00:00",
+  "receipt": "runs/2026-12-06/47611554752-1-589/receipt.json",
+  "source_mode": "LIVE",
+  "status": "COMPLETED_ASSESSMENTS",
+  "models": {
+    "V6": {
+      "commit": "d5dd6d1716502781715e748e3b76041835090c86",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "blockers": [
+    "Betting approval DATA BLOCKED: no independent field/conditions attestation, compatible as-of history or validated prospective approval evaluator",
+    "V7 remains research only"
+  ],
+  "provider": "PuntersEdge",
+  "coverage": {
+    "provider_inventory": {
+      "pages_fetched": null,
+      "meetings": [
+        {
+          "meeting": "Rockhampton",
+          "country": "AU",
+          "races": 1
+        }
+      ],
+      "outside_au_nz_meetings": 0,
+      "provider_condition_observations": 1,
+      "runner_field_availability": {
+        "jockey": 10,
+        "trainer": 10,
+        "weight": 10
+      },
+      "priced_active_runners": 10,
+      "named_selected_price_runners": 10,
+      "unknown_scratching_statuses": 0,
+      "historical_feature_compatibility_verified": false,
+      "limitation": "Presence counts only; form strings, BSP and aggregates are not original V6 residual features"
+    },
+    "provider_meetings": 1,
+    "provider_races": 1,
+    "accepted_races": 1,
+    "scored_both": 1,
+    "independently_verified": 0,
+    "complete_au_nz_coverage_verified": false,
+    "provider_skips": [],
+    "jurisdictions_observed": [
+      "AU"
+    ],
+    "limitation": "Provider-only AU/NZ card; independent TAB meeting completeness unavailable"
+  },
+  "provider_acquisition_diagnostics": {
+    "board_scope": "AU rolling board; discovery horizon24h; independent TAB national completeness unverified",
+    "board_races": 3,
+    "board_at_limit": false,
+    "discovered_races": [
+      {
+        "race_id": "3c4c3b39-2160-48dd-a21c-80e214fda45b",
+        "meeting": "Rockhampton",
+        "race": 5,
+        "scheduled_start": "2026-12-06T05:10:00Z"
+      },
+      {
+        "race_id": "1dd83039-7266-4889-8b6f-a8a0fbc7ff92",
+        "meeting": "Murray Bridge",
+        "race": 1,
+        "scheduled_start": "2026-12-06T05:10:00Z"
+      },
+      {
+        "race_id": "95679ff9-6d00-4935-a049-ef5891131384",
+        "meeting": "Hawkesbury",
+        "race": 5,
+        "scheduled_start": "2026-12-06T05:20:00Z"
+      },
+      {
+        "race_id": "e1be5e68-c181-46b1-b68d-44d56dae76cf",
+        "meeting": "Pinjarra",
+        "race": 1,
+        "scheduled_start": "2026-12-06T05:25:00Z"
+      },
+      {
+        "race_id": "913bac3c-4af7-4805-84ea-d8d2102d106d",
+        "meeting": "Armidale",
+        "race": 6,
+        "scheduled_start": "2026-12-06T05:30:00Z"
+      },
+      {
+        "race_id": "4216c5e4-15c5-4c43-9d8b-a868b614f9de",
+        "meeting": "Werribee",
+        "race": 6,
+        "scheduled_start": "2026-12-06T05:35:00Z"
+      },
+      {
+        "race_id": "1f4d5280-21bf-4f90-86ae-15d240f4f94e",
+        "meeting": "Rockhampton",
+        "race": 6,
+        "scheduled_start": "2026-12-06T05:40:00Z"
+      },
+      {
+        "race_id": "ab881b7d-580a-4e05-9a4b-d5e2717ae21a",
+        "meeting": "Murray Bridge",
+        "race": 2,
+        "scheduled_start": "2026-12-06T05:50:00Z"
+      },
+      {
+        "race_id": "c6d53446-53c7-458c-876b-62de5a20f6ac",
+        "meeting": "Hawkesbury",
+        "race": 6,
+        "scheduled_start": "2026-12-06T05:55:00Z"
+      },
+      {
+        "race_id": "d0d9859b-6a95-4548-afb6-82a0b135bbc4",
+        "meeting": "Pinjarra",
+        "race": 2,
+        "scheduled_start": "2026-12-06T06:00:00Z"
+      },
+      {
+        "race_id": "42edb608-27e6-463b-9911-031807233635",
+        "meeting": "Armidale",
+        "race": 7,
+        "scheduled_start": "2026-12-06T06:05:00Z"
+      },
+      {
+        "race_id": "8a089f74-c384-4579-9673-4c87f225088a",
+        "meeting": "Werribee",
+        "race": 7,
+        "scheduled_start": "2026-12-06T06:10:00Z"
+      },
+      {
+        "race_id": "ffb15b84-e9c6-462d-8740-8c5356e0145b",
+        "meeting": "Rockhampton",
+        "race": 7,
+        "scheduled_start": "2026-12-06T06:20:00Z"
+      },
+      {
+        "race_id": "0222bb3b-5573-410b-943e-29be9f997bb2",
+        "meeting": "Murray Bridge",
+        "race": 3,
+        "scheduled_start": "2026-12-06T06:25:00Z"
+      },
+      {
+        "race_id": "90dba313-62b1-4d18-878c-9e3ca55bd83f",
+        "meeting": "Hawkesbury",
+        "race": 7,
+        "scheduled_start": "2026-12-06T06:30:00Z"
+      },
+      {
+        "race_id": "913c606f-d6f8-449c-96db-fbcc1b3ff4dc",
+        "meeting": "Pinjarra",
+        "race": 3,
+        "scheduled_start": "2026-12-06T06:35:00Z"
+      },
+      {
+        "race_id": "e16d1397-bf4a-4c8e-a41a-26d97d7a03da",
+        "meeting": "Werribee",
+        "race": 8,
+        "scheduled_start": "2026-12-06T06:45:00Z"
+      },
+      {
+        "race_id": "47e873cc-93f2-472e-9b78-6f26cc2ae38e",
+        "meeting": "Pinjarra",
+        "race": 4,
+        "scheduled_start": "2026-12-06T07:17:00Z"
+      },
+      {
+        "race_id": "120c5e2e-4887-4952-af6f-8f77844c6c67",
+        "meeting": "Pinjarra",
+        "race": 5,
+        "scheduled_start": "2026-12-06T07:47:00Z"
+      },
+      {
+        "race_id": "36e6608d-a8b2-4a13-a79f-aea035e3fb48",
+        "meeting": "Pinjarra",
+        "race": 6,
+        "scheduled_start": "2026-12-06T08:20:00Z"
+      },
+      {
+        "race_id": "a75ed91f-f2c7-4a47-8415-3f72ce0bed9e",
+        "meeting": "Pinjarra",
+        "race": 7,
+        "scheduled_start": "2026-12-06T08:50:00Z"
+      },
+      {
+        "race_id": "c1f85881-9f95-40dc-842e-7ba58160cfb6",
+        "meeting": "Pinjarra",
+        "race": 8,
+        "scheduled_start": "2026-12-06T09:30:00Z"
+      }
+    ],
+    "dated_meeting_count": 6,
+    "dated_race_count": 44,
+    "dated_priced_count": 3,
+    "dated_acceptances_error": null,
+    "sponsored_meeting_aliases": [],
+    "account_usage": {
+      "plan": "hobby",
+      "credits_used": 1718,
+      "credits_limit": 7500,
+      "credits_remaining": 5782,
+      "period_start": "2026-12-01T00:00:15.832435",
+      "next_reset_at": "2027-01-01T00:00:00",
+      "reset_at": "2026-12-01T00:00:15.832435"
+    },
+    "provider_duplicates_merged": [],
+    "tab_clock_counts": {
+      "live/cache-unreported-or-fresh/fresh": 3
+    },
+    "duplicate_board_races": 0,
+    "discovery_error": null,
+    "omissions": [
+      {
+        "race_id": "7f20ef87-1657-4c9a-8f8d-671454b61d30",
+        "meeting": "Rockhampton",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "9a5bb3ac-fadd-4c87-a171-323898ab5180",
+        "meeting": "Rockhampton",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "ab193c9a-6dda-4d7b-aabf-9d5d0f95c21e",
+        "meeting": "Rockhampton",
+        "race": 3,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "1eeefd67-84de-43d1-bea4-6543d18adaed",
+        "meeting": "Rockhampton",
+        "race": 4,
+        "reason": "Dated acceptance absent from priced rolling board"
+      }
+    ],
+    "complete_national_coverage_verified": false,
+    "usage_summary": {
+      "attempts": 4,
+      "measured_credits": 5,
+      "unknown_cost_attempts": 0,
+      "total_credits": 5,
+      "remaining_balance_is_not_monty_usage": true
+    }
+  },
+  "captured_at": "2026-12-06T05:08:47.144134+00:00",
+  "valid_until": "2026-12-06T05:13:47.144134+00:00",
+  "provider_snapshot_sha256": "afbf547aeab4add7e7405edcf0d069448da07228d155def12c06aa36b6d8c91f",
+  "qualifying_forecasts": 0,
+  "credit_ledger": {
+    "plan_used_month": 1718,
+    "plan_used_today_between_snapshots": 153,
+    "untracked_today": 0,
+    "today": 158,
+    "today_by_category": {
+      "routine": 21,
+      "recovery": 70,
+      "single_race": 5,
+      "historical_form": 48,
+      "research": 0,
+      "failed": 14,
+      "unmeasured": 0
+    },
+    "last_7_days": 448,
+    "month_to_date": 448,
+    "projected_month": 4794,
+    "allowance": 7500,
+    "allowance_verified": true,
+    "balance": 5782,
+    "balance_reset": "2027-01-01T00:00:00",
+    "soft_limit_today": 200,
+    "warnings": []
+  },
+  "races": [],
+  "evidence": {
+    "schema": "monty.evidence-index.v1",
+    "source": "PuntersEdge",
+    "status": "SEALED",
+    "complete": true,
+    "raw_http_pages": 3,
+    "errors": [],
+    "encrypted_checkpoints": 5,
+    "checkpoint_errors": [],
+    "cipher_sha256": "9a37d0875e807e4c89e98c56e6171dda163c8fb31e40b1696b6e2dffe6b202c8",
+    "manifest_sha256": "3ab323a1587c9b24737d1134346392fd6abd83d135bff981749fb9d615963499",
+    "prediction_sha256": "10de74588ad1b44429c6a8fdfda6c31d994574d4bd00d535db71e3f89f204e09",
+    "policy_sha256": "cb7f6290ac49df5f2a8df01ad7bb6a9859f316f9350a69917a9efba001b58f4b",
+    "recipient_certificate_sha256": "1537670b6c016cfe1ed86ddbb46450d45b0d864265ca7cb14c3ace39e09b3468",
+    "source_code_commit": "d5dd6d1716502781715e748e3b76041835090c86",
+    "source_checkout_clean": true,
+    "expires_at": "2026-12-13T05:08:41.102147+00:00",
+    "retention_days": 7,
+    "private_files": 30,
+    "model_diagnostics": [
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "9bc4fecaeee5b9dbe2a12d02350f038352b190b4286d40e4097be536e7eba400",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 1.1102230246251565e-16,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 10,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "7a8d6843c64a7fbac8b9d1680eb59ce7eb26916f0ee5e2256be5ceacef2120dc",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "037b686d72d2c1c7173fdd9a12008c040afa98adc6f31bb05ebf582068cef8cd",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 8.326672684688674e-17,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 10,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "97f844e15e2004d64383a5a6ea5e48cb7242784c42403c60458cc7e5a72616c9",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      }
+    ],
+    "original_capture": "RAW_HTTP_PAGES_AND_CANONICAL_SNAPSHOT",
+    "artifact_name": "monty-inference-evidence-47611554752-1",
+    "artifact_file": "evidence.cms"
+  },
+  "private_assessment_count": 1,
+  "delivery_visibility": "PRIVATE_RESULTS_AVAILABLE",
+  "privacy_notice": "Owner-private detailed forecasts available in the authenticated private repository; public price display remains disabled.",
+  "private_delivery": {
+    "race_validity": [
+      {
+        "meeting": "Rockhampton",
+        "race": "5",
+        "country": "AU",
+        "captured_at": "2026-12-06T05:08:47.144134+00:00",
+        "price_observed_at": "2026-12-06T05:08:37.398135+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-06T05:10:00+00:00"
+      }
+    ],
+    "schema": "monty.private-result-index.v1",
+    "repository": "Spankman/Monty-Private-Archive",
+    "ref": "monty-operational-private-results",
+    "run_id": "47611554752-1-589",
+    "date": "2026-12-06",
+    "status": "COMPLETED_ASSESSMENTS",
+    "provider": "PuntersEdge",
+    "captured_at": "2026-12-06T05:08:47.144134+00:00",
+    "valid_until": "2026-12-06T05:13:47.144134+00:00",
+    "forecast_path": "runs/2026-12-06/47611554752-1-589/forecast.json",
+    "forecast_sha256": "d96902de99fa5987cbd77e32b41a0a31d98ab657d32957436669def5059df2b3",
+    "receipt_path": "runs/2026-12-06/47611554752-1-589/receipt.json",
+    "receipt_sha256": "b9fddaf04ad70e66c5fc7cfb922749307d9dd9eb6ac5ba042142fd630b2a93c5",
+    "png_delivery_status": "AVAILABLE",
+    "png_valid_until": "2026-12-06T05:10:00+00:00",
+    "tickets": {
+      "v6-official.txt": "runs/2026-12-06/47611554752-1-589/v6-official.txt",
+      "v6-provisional.txt": "runs/2026-12-06/47611554752-1-589/v6-provisional.txt",
+      "v7-shadow.txt": "runs/2026-12-06/47611554752-1-589/v7-shadow.txt",
+      "v7-provisional.txt": "runs/2026-12-06/47611554752-1-589/v7-provisional.txt",
+      "combined-assessments.txt": "runs/2026-12-06/47611554752-1-589/combined-assessments.txt",
+      "combined-assessments.html": "runs/2026-12-06/47611554752-1-589/combined-assessments.html",
+      "combined-qualified.txt": "runs/2026-12-06/47611554752-1-589/combined-qualified.txt",
+      "combined-assessments.png": "runs/2026-12-06/47611554752-1-589/combined-assessments.png",
+      "research-slip.txt": "runs/2026-12-06/47611554752-1-589/research-slip.txt",
+      "research-slip.png": "runs/2026-12-06/47611554752-1-589/research-slip.png"
+    },
+    "commit": "b071f7c9ce86aa93d0a9360eceb655efb24b6276"
+  }
+}
