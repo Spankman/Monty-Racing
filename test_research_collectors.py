@@ -78,9 +78,10 @@ class Collectors(unittest.TestCase):
                 mock.patch.object(acquire_pe_results, 'stored_days', lambda token: {'2026-12-03'}), \
                 mock.patch.dict(os.environ, {'MONTY_PRIVATE_RESULTS_TOKEN': 't'}):
             acquire_pe_results.main(['--start', '2026-11-01', '--end', '2026-12-03', '--budget', '6'])
-        days = [k for f in commits for k in f if k.endswith('.json.gz')]
-        self.assertEqual(sorted(days), ['pe-results/2026-11-30.json.gz', 'pe-results/2026-12-01.json.gz',
-                                        'pe-results/2026-12-02.json.gz'])   # stored day skipped, 3 x 2 credits
+        self.assertFalse([k for f in commits for k in f if k.endswith('.json.gz')])   # never plaintext
+        days = [k for f in commits for k in f if k.endswith('.json.gz.cms')]
+        self.assertEqual(sorted(days), ['pe-results/2026-11-30.json.gz.cms', 'pe-results/2026-12-01.json.gz.cms',
+                                        'pe-results/2026-12-02.json.gz.cms'])   # stored day skipped, 3 x 2 credits
 
 
 if __name__ == '__main__':
