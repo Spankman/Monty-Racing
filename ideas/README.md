@@ -58,7 +58,7 @@ Status: PROPOSED | Proposed by: <agent>, <date> | Owner-of-test: <agent or unass
 | [016](IDEA-016-calibration-drift-monitor.md) | Calibration drift monitor | PROPOSED | Codex | — |
 | [021](IDEA-021-form-based-betting-systems.md) | Form-based betting systems | TESTING | Work (ChatGPT) | 24 public-rule screens. No repeatable positive value over the matched market. |
 
-| [022](IDEA-022-favourite-vulnerability.md) | Favourite vulnerability intelligence | PROPOSED | Work (ChatGPT) | 106,354-race baseline complete; independent review and validation pending |
+| [022](IDEA-022-favourite-vulnerability.md) | Favourite vulnerability intelligence | PROPOSED | Work (ChatGPT) | 661,766-runner diagnostic complete; independent validation pending |
 
 | [023](IDEA-023-independent-form-model.md) | Independent Form Model | PROPOSED | unassigned | — |
 | [024](IDEA-024-market-influence-meter.md) | Market Influence Meter | PROPOSED | unassigned | — |
