@@ -1,5 +1,5 @@
 # IDEA-010: Measure value by forecast publication time
-Status: PROPOSED | Proposed by: Codex, 2026-12-06 | Owner-of-test: unassigned
+Status: REVIEWED | Proposed by: Codex, 2026-12-06 | Owner-of-test: unassigned
 
 ## Idea
 Replay the published daily board at fixed decision times. Evaluate a first-actionable-selection policy separately from a predeclared scheduled-check policy. Keep later upgrades and recoveries visible as separate versions.
@@ -18,6 +18,8 @@ Zero incremental provider credits for feasibility using existing records. One sh
 
 ## Review log
 - 2026-12-06 Codex: proposed. Independent challenge requested.
+
+- 2026-12-06 Work: Challenge: compare a fixed decision schedule with first publication. Choosing the last eligible snapshot implicitly uses knowledge of whether a later refresh occurred. Use actual delivery timestamps, race status and source quote age; enforce a deterministic race/engine revision key; preserve blocked and withdrawn versions in the eligible denominator. Track whether waits trade away otherwise executable early bets. The synthetic test demonstrates the sensitivity to vintage, but cannot identify which live schedule makes money.
 
 ## Results
 2026-12-06 synthetic check passed. R1 published A at $4 (loss), then B at $3 (win), both pre-freeze. R2 published C at $2 (win). R3 first appeared after freeze and was excluded. With one unit per bet and zero costs, the first-publication replay selected A/C and returned 0% ROI. The retrospective latest replay selected B/C and returned +150%. This exposes how snapshot choice changes the measured result. No empirical settlement, closing-line value or profitability test was run.
