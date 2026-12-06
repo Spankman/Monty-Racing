@@ -37,6 +37,38 @@ def lifecycle(req, issue, run_id, workflow_url, state, reason=None):
     return index
 
 
+RECOVERY_SHARE_SECONDS = 120
+
+
+def recovery_decision(req, now):
+    """Recovery policy for today's register; None (capture as normal) if the register can't be read."""
+    try:
+        from operations.private_delivery import Sink
+        from operations.recovery_policy import assess
+        raw = Sink().read(f"coverage/{req['date']}.json")
+        return assess(json.loads(raw), now) if raw else None
+    except Exception as exc:
+        print(json.dumps(dict(stage='recovery_policy_unavailable', error=type(exc).__name__)), file=sys.stderr)
+        return None
+
+
+def deliver_recovery_deferral(req, number, run_id, workflow_url, decision):
+    from operations.recovery_policy import plain
+    index = dict(schema='monty.operations.index.v1', date=req['date'], request_id=number, run_id=run_id,
+                 workflow_url=workflow_url, request_status='COMPLETED', status='RECOVERY_DEFERRED',
+                 updated_at=utcnow().isoformat(), request=req, recovery_decision=decision)
+    try:
+        transport.retry(lambda: record_request(index), conflicts=True)
+    except issue_delivery.DELIVERY_ERRORS as exc:
+        print(json.dumps(dict(request_id=number, stage='recovery_deferral_index',
+                              github_status=getattr(exc, 'status', None))), file=sys.stderr)
+    body = (f'**Monty COMPLETED — RECOVERY DEFERRED**\nRun: `{run_id}` · [Workflow]({workflow_url})\n\n'
+            + plain(decision, ZoneInfo('Australia/Brisbane')))
+    if not issue_delivery.report(number, 'terminal', body):
+        raise RuntimeError('issue_result_delivery_failed')
+    print(json.dumps(dict(request_id=number, stage='recovery_deferred', **decision)))
+
+
 def operate(req, issue, run_id, workflow_url, out):
     issue_output = issue is not None and issue_delivery.enabled()
     if issue_output:
@@ -244,6 +276,18 @@ def main():
                     print(json.dumps(dict(request_id=number, stage='reuse_lookup_deferred',
                                           error=type(exc).__name__)), file=sys.stderr)
                     continue
+            if req.get('recovery'):
+                # RMR never reuses an ordinary capture (#548 returned #543's 2/41 forecast). It may share a
+                # recovery capture under RECOVERY_SHARE_SECONDS old (duplicate concurrent RMRs), and it only
+                # buys a capture when the recovery policy says new prices can exist.
+                if source and not ((source.get('request') or {}).get('recovery')
+                                   and transport.recent(source, utcnow(), RECOVERY_SHARE_SECONDS)):
+                    source = None
+                if source is None and number is not None and issue_output:
+                    decision = recovery_decision(req, utcnow())
+                    if decision is not None and not decision['worthwhile']:
+                        deliver_recovery_deferral(req, number, run_id, workflow_url, decision)
+                        continue
             if (number is not None and issue_output and source
                     and not transport.reusable(source, req, utcnow())
                     and transport.blocked_reusable(source, req, utcnow())

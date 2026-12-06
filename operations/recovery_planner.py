@@ -1,4 +1,11 @@
-"""Event-driven supplementary recovery planner (dry-run until the owner approves a schedule).
+"""Event-driven supplementary recovery planner.
+
+6 Dec: the decision now comes from operations/recovery_policy.py (PuntersEdge refresh tiers: a capture
+is bought when outstanding races have entered the 3-hour live-pricing window since the last capture,
+or card_retry_minutes have passed). The text below describes the earlier rate-based rule; the caps,
+spacing, soft limit and reserve still apply.
+
+Earlier description: (dry-run until the owner approves a schedule).
 
 Every few minutes the planner reads the private coverage register and credit ledger and decides whether
 one shared whole-day capture (RMR) is worth its credits now. It recovers races before they close:
@@ -56,13 +63,9 @@ def plan(register, ledger, now, budget, dispatched_today=None):
         # Runs this planner dispatched (counted from GitHub); unmeasured ones are charged at the estimate.
         auto_credits += (dispatched_today - len(auto)) * cfg['estimated_credits_per_run']
         auto = auto + [{}] * (dispatched_today - len(auto))
-    reasons = []
-    quiet = last is None or now - last >= timedelta(minutes=cfg['max_quiet_minutes'])
-    if len(urgent) < cfg['min_recoverable_races'] and not quiet:
-        reasons.append(f"only {len(urgent)} outstanding races jump in the next {cfg['window_minutes'][0]}-{cfg['window_minutes'][1]} min "
-                       f"and a capture ran within {cfg['max_quiet_minutes']} min")
-    if expected < cfg['min_expected_recoveries']:
-        reasons.append(f"expected recoveries {expected:.1f} < {cfg['min_expected_recoveries']} (rate {rate:.0%})")
+    from operations.recovery_policy import assess
+    policy = assess(register or {}, now, card_retry_minutes=cfg.get('card_retry_minutes', 30), last=last)
+    reasons = [] if policy['worthwhile'] else [policy['reason']]
     if last and now - last < timedelta(minutes=10):
         reasons.append('a capture ran in the last 10 minutes')
     if len(auto) >= cfg['max_runs_per_day']:
@@ -75,7 +78,7 @@ def plan(register, ledger, now, budget, dispatched_today=None):
     if rep.get('balance') is not None and rep['balance'] < budget['operational_reserve'] + cfg['estimated_credits_per_run']:
         reasons.append('balance at operational reserve')
     next_urgent = min((_ts(e['scheduled_start']) for e in outstanding if _ts(e['scheduled_start']) > now + hi), default=None)
-    return dict(run=not reasons, mode=cfg['mode'], at=now.isoformat(), outstanding=len(outstanding),
+    return dict(run=not reasons, mode=cfg['mode'], at=now.isoformat(), outstanding=len(outstanding), policy=policy,
                 urgent=sorted(f"{e['meeting']} R{e['race']}" for e in urgent), recovery_rate=round(rate, 3),
                 expected_recoveries=round(expected, 2), estimated_credits=cfg['estimated_credits_per_run'],
                 automatic_runs_today=len(auto), automatic_credits_today=auto_credits,

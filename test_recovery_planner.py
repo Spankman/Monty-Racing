@@ -26,28 +26,30 @@ class Planner(unittest.TestCase):
     def busy(self, n=14, minutes=8):
         return [entry('stale_prices', minutes, race=str(i)) for i in range(1, n + 1)]
 
-    def test_runs_when_enough_urgent_races(self):
-        d = plan(register(*self.busy()), {}, NOW, self.budget)
+    def test_runs_when_races_enter_live_window(self):
+        reg = register(*self.busy(), attempts=[dict(run='a', at=(NOW - timedelta(hours=3)).isoformat())])
+        d = plan(reg, {}, NOW, self.budget)
         self.assertTrue(d['run'], d['reasons'])
         self.assertEqual(d['mode'], 'dry-run')
 
-    def test_excludes_closed_unsupported_assessed_and_far_races(self):
+    def test_excludes_closed_unsupported_assessed(self):
         reg = register(entry('assessed', 8, race='1'), entry('not_covered', 8, race='2'), entry('closed', -5, race='3'),
-                       entry('stale_prices', 60, race='4'), entry('stale_prices', 0.5, race='5'))
+                       attempts=[dict(run='a', at=(NOW - timedelta(minutes=12)).isoformat())])
         d = plan(reg, {}, NOW, self.budget)
         self.assertFalse(d['run'])
-        self.assertEqual((d['outstanding'], d['urgent']), (1, []))
+        self.assertEqual(d['policy']['outstanding'], 0)
 
-    def test_quiet_period_triggers_without_urgent_races(self):
-        reg = register(*[entry('stale_prices', 120, race=str(i)) for i in range(1, 30)],
-                       attempts=[dict(run='a', at=(NOW - timedelta(minutes=50)).isoformat())])
-        self.assertTrue(plan(reg, {}, NOW, self.budget)['run'])
-        reg['attempts'] = [dict(run='a', at=(NOW - timedelta(minutes=20)).isoformat())]
-        self.assertFalse(plan(reg, {}, NOW, self.budget)['run'])
+    def test_card_races_wait_for_reprice(self):
+        far = [entry('stale_prices', 300, race=str(i)) for i in range(1, 30)]
+        recent = [dict(run='a', at=(NOW - timedelta(minutes=12)).isoformat())]
+        self.assertFalse(plan(register(*far, attempts=recent), {}, NOW, self.budget)['run'])
+        older = [dict(run='a', at=(NOW - timedelta(minutes=35)).isoformat())]
+        self.assertTrue(plan(register(*far, attempts=older), {}, NOW, self.budget)['run'])
 
     def test_spacing_and_caps(self):
         recent = [dict(run='x', at=(NOW - timedelta(minutes=4)).isoformat())]
         self.assertIn('a capture ran in the last 10 minutes', plan(register(*self.busy(), attempts=recent), {}, NOW, self.budget)['reasons'])
+        autos = None
         autos = [dict(run=f'{i}-auto', at='2026-12-05T00:00:00+00:00', credits=dict(measured_total=7)) for i in range(8)]
         reasons = plan(register(*self.busy(), attempts=autos), {}, NOW, self.budget)['reasons']
         self.assertIn('daily automatic run cap reached', reasons)
@@ -59,12 +61,6 @@ class Planner(unittest.TestCase):
     def test_dispatched_runs_count_toward_caps(self):
         reasons = plan(register(*self.busy()), {}, NOW, self.budget, dispatched_today=8)['reasons']
         self.assertIn('daily automatic run cap reached', reasons)
-
-    def test_measured_rate_used(self):
-        attempts = [dict(run='a', at='2026-12-05T01:55:00+00:00', newly_assessed=0, outstanding_before=60)] * 2
-        d = plan(register(*self.busy(n=6), attempts=attempts), {}, NOW, self.budget)
-        self.assertEqual(d['recovery_rate'], 0)
-        self.assertFalse(d['run'])
 
 
 if __name__ == '__main__':
