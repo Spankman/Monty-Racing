@@ -320,3 +320,6 @@ OWNER APPROVAL — 6 December 2026 — both historical data protection and futur
 
 ## Historical data protection and encrypted research collector · 6 December 2026 (Claude #562, owner approval `31f5d88`)
 Research price-tape workflow disabled; collector now encrypts to the owner certificate and fails closed before any paid read. 16 historical plaintext price files (12 raw boards, 4 operational summaries; plus 1 identical history copy in `quotes/`) now have verified encrypted copies + manifest (`price-tape/PROTECTED_COPIES.json`, archive commit `1c82f3e`); originals kept. Owner-assisted decryption sample needed before any deletion. History remediation plan prepared, not executed. Record: `operations/governance/QUOTE_RETENTION_COMPLIANCE.md` §6, §8, §9. $0; 0 provider calls.
+
+## Owner key rotation · 6 December 2026 14:20 (Claude #562)
+Owner generated a passphrase-protected recovery key on his iPhone (iSH/OpenSSL) and proved decryption; no agent saw it. Certificate replaced (fingerprint `9B:4C:C3:3D…40:83`); cipher AES-256-CBC for phone compatibility (quote archive, research price tape, evidence store). 16 historical files re-locked (`.owner2026.cms`, archive `9452c54`). Data locked only to the retired key (a few 6 Dec summaries, short-retention evidence) is presumed unrecoverable. See RECOVERY_KEY_CUSTODY.md and QUOTE_RETENTION_COMPLIANCE.md §10.

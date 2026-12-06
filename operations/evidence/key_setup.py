@@ -40,7 +40,7 @@ def setup(out, passphrase):
     sample = b'Monty synthetic restore test ' + datetime.now(timezone.utc).isoformat().encode()
     with tempfile.TemporaryDirectory() as temp:
         cipher = Path(temp) / 'sample.cms'
-        run(['openssl', 'cms', '-encrypt', '-aes-256-gcm', '-binary', '-outform', 'DER', '-out', str(cipher), str(cert)],
+        run(['openssl', 'cms', '-encrypt', '-aes-256-cbc', '-binary', '-outform', 'DER', '-out', str(cipher), str(cert)],
             input=sample)
         restored = run(['openssl', 'cms', '-decrypt', '-binary', '-inform', 'DER', '-in', str(cipher),
                         '-inkey', str(key), '-passin', 'env:MONTY_KEY_PASS'], env=env).stdout

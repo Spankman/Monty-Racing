@@ -106,3 +106,12 @@ commit SHAs on both branches, so links in issues to those commits will break.
 ## 7. Calls and cost
 Zero incremental provider calls (summaries are built from the board already read; tested by making the
 provider client and network fail). Spend: $0. Live captures continue unchanged.
+
+## 10. Key rotation · 6 Dec 2026 14:20 (owner "rotate")
+The owner held no private key for the original certificate, so §8's first encrypted copies could not be recovered.
+The owner generated a new key on his phone and proved decryption. Monty now encrypts to the new certificate with
+AES-256-CBC (see RECOVERY_KEY_CUSTODY.md). The 16 historical files were re-locked from the kept plaintext originals as
+`<path>.owner2026.cms`; manifest `price-tape/PROTECTED_COPIES.json` v2 (archive commit `9452c54`). The first copies
+(locked to the retired key) are left in place, not deleted. **Loss:** operational summaries written between #579 and
+the rotation (runs 47603052247, 47603216439, 47604015721 and any later before deployment) exist only under the retired
+key and are presumed unreadable. Raw evidence bundles under the retired key likewise (7-day retention).
