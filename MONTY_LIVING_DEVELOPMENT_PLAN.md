@@ -315,3 +315,7 @@ Work owns 002 → 001 → 004 → 006 → 005 → 007 ([card index](ideas/README
 - **IDEA-009:** extended to 4–6 Dec (card). **Betfair home runner:** `operations/governance/BETFAIR_HOME_RUNNER.md`.
 
 **Coordinated Work #560 · 6 December.** Order 002 → 001 → 006 still blocked on decision-time evidence. Completed original 019 offline diagnostic and 015 data-grain audit. 019 not established; 015 needs historic declared rider and time linkage; 004/005/007 deferred. #573 carries 019 pending numbering integration. No new expenditure or activation. [019 evidence](https://github.com/Spankman/Monty-Racing/blob/42852874173d27c3c84da32a841db0e7fb32ff81/operations/audit/IDEA_019_OPPOSITION_20261206.json).
+
+## Form-based betting systems · 6 December 2026
+
+[IDEA-021 form-based betting systems](ideas/IDEA-021-form-based-betting-systems.md) stays in research. Retain both negative/inconclusive rule results and only revisit with verified new evidence, prioritising archived pre-race class and weight-adjusted ratings that can be compared on untouched Australian races. The broader decision-time market comparison remains under IDEA-002 and IDEA-001. No production proposal. Card checkpoint `242d37f345a2516e8e71a71b254b478c4ae4702a`.
