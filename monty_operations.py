@@ -63,6 +63,14 @@ def command(text, date=None, country=None):
     match = re.fullmatch(r'(RM[67](?:PS)?)(?:\s+' + track_name + race_suffix + r')?', text, re.I)
     if text.strip().upper() == 'C':
         return dict(command='C', view='status')
+    if text.strip().upper() in ('RMA', 'ALL RM', 'RUN MONTY ALL', 'ALL'):
+        # RMA (Run Monty All, 7 Dec 2026): one daily command. Every capture already scores V6 and V7 in all
+        # four views and rebuilds the day board across all of today's runs. The first RMA of the day captures;
+        # later ones follow the recovery policy (buy only when new prices can exist), share concurrent
+        # captures, and otherwise reply with the current day board without spending.
+        day = date or utcnow().astimezone(TZ).date().isoformat()
+        return dict(command='RMA', version='V6', view='provisional', date=day, meeting=None, race=None,
+                    country=country, provisional_requested=True, recovery=True, consolidated=True, automatic=False)
     if text.strip().upper() in ('RMR', 'RECOVERY', 'RUN MONTY RECOVERY', 'RMR AUTO'):
         # Recovery: a fresh shared whole-day capture (V6 and V7), merged into the daily coverage register;
         # delivered as the combined provisional slip of everything currently priced.
@@ -71,7 +79,7 @@ def command(text, date=None, country=None):
                     country=country, provisional_requested=True, recovery=True,
                     automatic=text.strip().upper() == 'RMR AUTO')
     if not match:
-        raise ValueError('Use RM6, RM7, RM6PS, RM7PS, RMR, RM6 track race, RM7 track race, or C')
+        raise ValueError('Use RMA, RM6, RM7, RM6PS, RM7PS, RMR, RM6 track race, RM7 track race, or C')
     model, track, race = match.groups()
     day = date or utcnow().astimezone(TZ).date().isoformat()
     if datetime.strptime(day, '%Y-%m-%d').date().isoformat() != day:

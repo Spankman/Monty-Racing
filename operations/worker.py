@@ -52,6 +52,24 @@ def recovery_decision(req, now):
         return None
 
 
+def current_day_board(day, sink=None):
+    """RMA without a new capture: point to the day board of today's latest run (no provider calls)."""
+    from operations.private_delivery import BRANCH, Sink
+    try:
+        sink = sink or Sink()
+        register = json.loads(sink.read(f'coverage/{day}.json') or b'{}')
+        for attempt in reversed(register.get('attempts', [])):
+            prefix = f"runs/{day}/{attempt.get('run')}/"
+            if attempt.get('run') and sink.read(prefix + 'day-board.png'):
+                base = f'https://github.com/Spankman/Monty-Private-Archive/blob/{BRANCH}/{prefix}'
+                return (f"**Current day board** (all of today's runs, unchanged since run `{attempt['run']}`): "
+                        f"[PNG]({base}day-board.png) · [Copyable text]({base}day-board.txt) · "
+                        "prices shown are from that run; recheck before betting. No credits spent.")
+    except Exception as exc:  # never blocks the deferral reply
+        print(json.dumps(dict(stage='rma_day_board_lookup', error=type(exc).__name__)), file=sys.stderr)
+    return 'No day board is available yet today.'
+
+
 def deliver_recovery_deferral(req, number, run_id, workflow_url, decision):
     from operations.recovery_policy import plain
     index = dict(schema='monty.operations.index.v1', date=req['date'], request_id=number, run_id=run_id,
@@ -64,6 +82,8 @@ def deliver_recovery_deferral(req, number, run_id, workflow_url, decision):
                               github_status=getattr(exc, 'status', None))), file=sys.stderr)
     body = (f'**Monty COMPLETED — RECOVERY DEFERRED**\nRun: `{run_id}` · [Workflow]({workflow_url})\n\n'
             + plain(decision, ZoneInfo('Australia/Brisbane')))
+    if req.get('consolidated'):
+        body += '\n\n' + current_day_board(req['date'])
     if not issue_delivery.report(number, 'terminal', body):
         raise RuntimeError('issue_result_delivery_failed')
     print(json.dumps(dict(request_id=number, stage='recovery_deferred', **decision)))
@@ -281,7 +301,9 @@ def main():
                 # recovery capture under RECOVERY_SHARE_SECONDS old (duplicate concurrent RMRs), and it only
                 # buys a capture when the recovery policy says new prices can exist.
                 if source and not ((source.get('request') or {}).get('recovery')
-                                   and transport.recent(source, utcnow(), RECOVERY_SHARE_SECONDS)):
+                                   and transport.recent(source, utcnow(), RECOVERY_SHARE_SECONDS)) \
+                        and not (req.get('consolidated') and transport.reusable(source, req, utcnow())):
+                    # RMA may share any still-valid whole-day capture (e.g. an RM6 sent moments earlier).
                     source = None
                 if source is None and number is not None and issue_output:
                     decision = recovery_decision(req, utcnow())

@@ -9,6 +9,7 @@ from pathlib import Path
 MASTER_SHA256 = '869edf57280ab071c42b7abee44c8fc9267ab71f793b9722787ead1a60076125'
 TITLE = 'MONTY RACING'
 SUBTITLE = 'SMART TIPPING SLIP'
+HEADLINE = 'BEST BETS & ROUGHIES'   # owner heading, 7 Dec 2026
 FOOTER = 'IN MONTY WE TRUST'
 # Owner-approved wording, 7 Dec 2026 08:47 (strategic reset): no implied edge.
 TAGLINE = 'Market-led selections · edge not yet proven'
@@ -87,7 +88,7 @@ def runner_text(runner):
 
 def render_text(view, now, *, historical=False):
     racing_date, status, sections = slip(view, now, historical=historical)
-    lines = [TITLE, SUBTITLE, racing_date, status]
+    lines = [TITLE, SUBTITLE, HEADLINE, racing_date, status]
     for meeting, races in sections:
         lines.extend(('', meeting.upper()))
         for label, runners in races:
@@ -129,7 +130,7 @@ def render_png(view, now, *, historical=False):
     gold, ink, gold_ink = '#D4AF37', '#101010', '#735716'
     small = ImageFont.truetype('DejaVuSans.ttf', 25)
     status_lines = wrap(status, small, width - 2 * margin)
-    extra = 30 * (len(status_lines) - 1)
+    extra = 30 * (len(status_lines) - 1) + 34   # +34: the BEST BETS & ROUGHIES heading line
     canvas = Image.new('RGB', (width, extra + 266 + sum(
         66 + sum(48 + 42 * len(runners) for _, runners in races) for _, races in sections)), 'white')
     draw = ImageDraw.Draw(canvas)
@@ -146,9 +147,10 @@ def render_png(view, now, *, historical=False):
     heading_x = margin + 220
     draw.text((heading_x, 38), TITLE, font=title, fill=ink)
     draw.text((heading_x, 101), SUBTITLE, font=bold, fill=ink)
-    draw.text((heading_x, 145), racing_date, font=small, fill=ink)
+    draw.text((heading_x, 141), HEADLINE, font=bold, fill=gold_ink)
+    draw.text((heading_x, 182), racing_date, font=small, fill=ink)
     for i, line in enumerate(status_lines):          # long day-board status lines wrap instead of running off the page
-        draw.text((margin, 195 + 30 * i), line, font=small, fill=ink)
+        draw.text((margin, 229 + 30 * i), line, font=small, fill=ink)
     y = 240 + extra
     for meeting, races in sections:
         draw.rectangle((margin, y, width - margin, y + 48), fill=gold)
