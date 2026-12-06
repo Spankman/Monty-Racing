@@ -47,6 +47,39 @@ class QuoteArchive(unittest.TestCase):
         with mock.patch.object(quote_archive, '_policy', return_value=dict(permitted=False)):
             self.assertEqual(quote_archive.store('d', 'r', snapshot=board(), sink=Sink())['status'], 'BLOCKED')
 
+    def test_permission_review_expiry_enforced(self):
+        from datetime import datetime, timezone
+        late = datetime(2027, 7, 1, tzinfo=timezone.utc)
+        out = quote_archive.store('2027-07-01', 'r', snapshot=board(), sink=Sink(), now=late)
+        self.assertEqual(out['status'], 'BLOCKED')
+        self.assertIn('review expired', out['reason'])
+
+    def test_retention_review_dry_run_and_owner_gate(self):
+        import os
+        from datetime import datetime, timezone
+
+        class Listing(Sink):
+            deleted = None
+
+            def api(self, path, method='GET', body=None, optional=False):
+                if path.startswith('contents/price-tape?'):
+                    return [dict(name='2015-01-01'), dict(name='2026-12-06'), dict(name='notes')]
+                if '2015-01-01' in path:
+                    return [dict(name='ops-a.json.gz'), dict(name='0839.json.gz')]
+                return [dict(name='ops-b.json.gz')]
+
+            def commit(self, files, deletions=(), message='', retries=5):
+                Listing.deleted = list(deletions)
+        now = datetime(2026, 12, 6, 3, 0, tzinfo=timezone.utc)
+        out = quote_archive.retention_review(Listing(), now)
+        self.assertEqual((out['deleted'], out['applied']), (['price-tape/2015-01-01/ops-a.json.gz'], False))
+        out = quote_archive.retention_review(Listing(), now, apply=True)
+        self.assertFalse(out['applied'])                         # no owner approval in the environment
+        with mock.patch.dict(os.environ, QUOTE_DELETION_OWNER_APPROVED='yes'):
+            out = quote_archive.retention_review(Listing(), now, apply=True)
+        self.assertTrue(out['applied'])
+        self.assertEqual(Listing.deleted, ['price-tape/2015-01-01/ops-a.json.gz'])   # price-tape research reads untouched
+
     def test_zero_provider_calls(self):
         import puntersedge_adapter
         with mock.patch.object(puntersedge_adapter.Client, 'get', side_effect=AssertionError('provider called')), \

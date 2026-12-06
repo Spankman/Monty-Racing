@@ -82,12 +82,16 @@ def fingerprint(summary):
     return hashlib.sha256(json.dumps(summary['races'], sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 
-def store(day, run_id, *, snapshot=None, sink=None):
+def store(day, run_id, *, snapshot=None, sink=None, now=None):
     """Store one capture's quote summary privately. Never raises; never calls the provider."""
     try:
         policy = _policy()
         if not policy['permitted']:
             return dict(status='BLOCKED', reason='PuntersEdge private retention not permitted by policy')
+        from datetime import datetime, timezone
+        if not policy['review_expires_at'] or now_utc(now) >= datetime.fromisoformat(
+                policy['review_expires_at'].replace('Z', '+00:00')):
+            return dict(status='BLOCKED', reason='PuntersEdge permission review expired; retention stopped until renewed')
         if snapshot is None:
             import puntersedge_adapter
             snapshot = puntersedge_adapter.LAST_BOARD
@@ -112,6 +116,11 @@ def store(day, run_id, *, snapshot=None, sink=None):
         return dict(status='QUOTE_ARCHIVE_UNAVAILABLE', reason=type(error).__name__)
 
 
+def now_utc(now=None):
+    from datetime import datetime, timezone
+    return now or datetime.now(timezone.utc)
+
+
 def start(day, run_id, **kwargs):
     """Run store() in a background thread so live requests are not delayed. Returns a finish() callable."""
     box = {}
@@ -124,7 +133,28 @@ def start(day, run_id, **kwargs):
     return finish
 
 
-def expired(paths_with_dates, now):
-    """Files past the policy review window (for owner-approved deletion; nothing is deleted automatically)."""
+def retention_review(sink, now=None, *, apply=False):
+    """List operational quote summaries due for deletion: older than the policy's retention_days, or every file
+    once the permission review has expired. Dry run by default; deletion needs apply=True AND the environment
+    variable QUOTE_DELETION_OWNER_APPROVED=yes (owner decision). Returns what was (or would be) deleted."""
+    import os
+    from datetime import date, datetime, timedelta, timezone
+    from pathlib import Path
+    now = now_utc(now)
+    policy_file = json.loads((Path(__file__).parent / 'evidence' / 'policy.puntersedge.json').read_text())
+    days = int(policy_file.get('retention_days') or 0)
     review = _policy()['review_expires_at']
-    return [p for p, _ in paths_with_dates if review and now.isoformat() > review]
+    review_lapsed = not review or now >= datetime.fromisoformat(review.replace('Z', '+00:00'))
+    due = []
+    for entry in sink.api(f'contents/price-tape?ref={BRANCH}', optional=True) or []:
+        try:
+            folder_day = date.fromisoformat(entry.get('name', ''))
+        except ValueError:
+            continue
+        if review_lapsed or (days and folder_day < (now - timedelta(days=days)).date()):
+            files = sink.api(f"contents/price-tape/{entry['name']}?ref={BRANCH}", optional=True) or []
+            due += [f"price-tape/{entry['name']}/{f['name']}" for f in files if f.get('name', '').startswith('ops-')]
+    if apply and due and os.getenv('QUOTE_DELETION_OWNER_APPROVED') == 'yes':
+        sink.commit({}, deletions=due, message='Delete expired operational quote summaries (owner-approved) [skip ci]')
+        return dict(deleted=due, applied=True)
+    return dict(deleted=due, applied=False, review_lapsed=review_lapsed, retention_days=days)
