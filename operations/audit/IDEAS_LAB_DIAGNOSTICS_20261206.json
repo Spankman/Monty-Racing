@@ -1,0 +1,280 @@
+{
+  "002": {
+    "training_races": 323,
+    "test_races": 261,
+    "test_runners": 2680,
+    "test_days": 7,
+    "calibrated_market_coefficients": [
+      0.8326554921889795
+    ],
+    "blend_coefficients": [
+      0.8418565581548609,
+      0.0
+    ],
+    "market": {
+      "log_loss": 1.8670620085198846,
+      "race_brier": 0.7968676818668586,
+      "loss_delta_vs_calibrated_market": -0.0030769808751809633,
+      "loss_delta_ci95_descriptive": [
+        -0.014366889587027278,
+        0.008490858794842928
+      ],
+      "bets": 261,
+      "wins": 94,
+      "net_units_bsp_proxy": 14.97249999999999,
+      "roi_bsp_proxy": 0.057365900383141724,
+      "roi_ci95_descriptive": [
+        -0.0677989130434783,
+        0.19270222222222216
+      ],
+      "selected_mean_probability": 0.3418119856020553,
+      "strike": 0.36015325670498083,
+      "clv_proxy_n": 261,
+      "clv_proxy_mean_log_quote_over_bsp": -0.010095378756948138
+    },
+    "V6": {
+      "log_loss": 1.8693355360393804,
+      "race_brier": 0.7986604589590156,
+      "loss_delta_vs_calibrated_market": -0.0008034533556851259,
+      "loss_delta_ci95_descriptive": [
+        -0.012075585503604118,
+        0.013481068220828238
+      ],
+      "bets": 261,
+      "wins": 90,
+      "net_units_bsp_proxy": 5.348499999999991,
+      "roi_bsp_proxy": 0.02049233716475092,
+      "roi_ci95_descriptive": [
+        -0.05454530201342286,
+        0.10969308943089429
+      ],
+      "selected_mean_probability": 0.3417213751666773,
+      "strike": 0.3448275862068966,
+      "clv_proxy_n": 261,
+      "clv_proxy_mean_log_quote_over_bsp": -0.009587441245965968
+    },
+    "calibrated_market": {
+      "log_loss": 1.8701389893950655,
+      "race_brier": 0.798455776102544,
+      "loss_delta_vs_calibrated_market": 0.0,
+      "loss_delta_ci95_descriptive": [
+        0.0,
+        0.0
+      ],
+      "bets": 261,
+      "wins": 94,
+      "net_units_bsp_proxy": 14.97249999999999,
+      "roi_bsp_proxy": 0.057365900383141724,
+      "roi_ci95_descriptive": [
+        -0.0677989130434783,
+        0.19270222222222216
+      ],
+      "selected_mean_probability": 0.29974920957094325,
+      "strike": 0.36015325670498083,
+      "clv_proxy_n": 261,
+      "clv_proxy_mean_log_quote_over_bsp": -0.010095378756948138
+    },
+    "blend": {
+      "log_loss": 1.871337524468007,
+      "race_brier": 0.7996126979936222,
+      "loss_delta_vs_calibrated_market": 0.0011985350729413558,
+      "loss_delta_ci95_descriptive": [
+        -0.0051066356023519175,
+        0.00805810207381548
+      ],
+      "bets": 261,
+      "wins": 90,
+      "net_units_bsp_proxy": 5.348499999999991,
+      "roi_bsp_proxy": 0.02049233716475092,
+      "roi_ci95_descriptive": [
+        -0.05454530201342286,
+        0.10969308943089429
+      ],
+      "selected_mean_probability": 0.3020131016824661,
+      "strike": 0.3448275862068966,
+      "clv_proxy_n": 261,
+      "clv_proxy_mean_log_quote_over_bsp": -0.009587441245965968
+    }
+  },
+  "001": {
+    "training_races": 323,
+    "test_races": 261,
+    "test_runners": 2680,
+    "test_days": 7,
+    "eligible_races": 250,
+    "compared_races": 52,
+    "v6_ev": {
+      "bets": 52,
+      "wins": 3,
+      "net_units_bsp_proxy": -27.720000000000002,
+      "roi_bsp_proxy": -0.5330769230769231,
+      "roi_ci95_descriptive": [
+        -1.0,
+        0.19199999999999998
+      ],
+      "selected_mean_probability": 0.08960789561214523,
+      "strike": 0.057692307692307696,
+      "clv_proxy_n": 52,
+      "clv_proxy_mean_log_quote_over_bsp": -0.029382807509420114
+    },
+    "market_same_races": {
+      "bets": 52,
+      "wins": 20,
+      "net_units_bsp_proxy": 6.161499999999997,
+      "roi_bsp_proxy": 0.11849038461538455,
+      "roi_ci95_descriptive": [
+        -0.16192857142857145,
+        0.3931808510638298
+      ],
+      "selected_mean_probability": 0.3394429621528936,
+      "strike": 0.38461538461538464,
+      "clv_proxy_n": 52,
+      "clv_proxy_mean_log_quote_over_bsp": -0.029082328394007293
+    },
+    "market_paired_vs_ev": {
+      "delta": -0.6515673076923076,
+      "ci95_descriptive": [
+        -1.2041836458333333,
+        0.06002727272727271
+      ]
+    },
+    "V6_same_races": {
+      "bets": 52,
+      "wins": 19,
+      "net_units_bsp_proxy": 7.004499999999997,
+      "roi_bsp_proxy": 0.13470192307692302,
+      "roi_ci95_descriptive": [
+        -0.2081511627906977,
+        0.4410028366815471
+      ],
+      "selected_mean_probability": 0.3349209987134374,
+      "strike": 0.36538461538461536,
+      "clv_proxy_n": 52,
+      "clv_proxy_mean_log_quote_over_bsp": -0.029354821054959693
+    },
+    "V6_paired_vs_ev": {
+      "delta": -0.667778846153846,
+      "ci95_descriptive": [
+        -1.0851170212765957,
+        -0.14928181818181818
+      ]
+    }
+  },
+  "006": {
+    "training_races": 323,
+    "test_races": 261,
+    "test_runners": 2680,
+    "test_days": 7,
+    "up_to_8": {
+      "market": {
+        "bets": 65,
+        "wins": 23,
+        "net_units_bsp_proxy": -7.762000000000002,
+        "roi_bsp_proxy": -0.11941538461538465,
+        "roi_ci95_descriptive": [
+          -0.3456544117647059,
+          0.21587301587301583
+        ],
+        "selected_mean_probability": 0.40576764285058436,
+        "strike": 0.35384615384615387,
+        "clv_proxy_n": 65,
+        "clv_proxy_mean_log_quote_over_bsp": 0.028786136219778668
+      },
+      "V6": {
+        "bets": 65,
+        "wins": 20,
+        "net_units_bsp_proxy": -17.336000000000002,
+        "roi_bsp_proxy": -0.2667076923076923,
+        "roi_ci95_descriptive": [
+          -0.60535375,
+          0.09904999999999999
+        ],
+        "selected_mean_probability": 0.40441448794111295,
+        "strike": 0.3076923076923077,
+        "clv_proxy_n": 65,
+        "clv_proxy_mean_log_quote_over_bsp": 0.029218043541637914
+      },
+      "V6_vs_market": {
+        "delta": -0.1472923076923077,
+        "ci95_descriptive": [
+          -0.4794285714285714,
+          0.0
+        ]
+      }
+    },
+    "9_to_12": {
+      "market": {
+        "bets": 165,
+        "wins": 62,
+        "net_units_bsp_proxy": 19.48349999999999,
+        "roi_bsp_proxy": 0.11808181818181811,
+        "roi_ci95_descriptive": [
+          -0.03956388888888891,
+          0.30421249999999994
+        ],
+        "selected_mean_probability": 0.3315623883000207,
+        "strike": 0.37575757575757573,
+        "clv_proxy_n": 165,
+        "clv_proxy_mean_log_quote_over_bsp": -0.022704381949091537
+      },
+      "V6": {
+        "bets": 165,
+        "wins": 60,
+        "net_units_bsp_proxy": 14.063499999999989,
+        "roi_bsp_proxy": 0.08523333333333327,
+        "roi_ci95_descriptive": [
+          -0.10376,
+          0.3222716049382716
+        ],
+        "selected_mean_probability": 0.3317339431956152,
+        "strike": 0.36363636363636365,
+        "clv_proxy_n": 165,
+        "clv_proxy_mean_log_quote_over_bsp": -0.021800301442050925
+      },
+      "V6_vs_market": {
+        "delta": -0.032848484848484835,
+        "ci95_descriptive": [
+          -0.16936513157894736,
+          0.09573636363636363
+        ]
+      }
+    },
+    "13_or_more": {
+      "market": {
+        "bets": 31,
+        "wins": 9,
+        "net_units_bsp_proxy": 3.2509999999999977,
+        "roi_bsp_proxy": 0.10487096774193541,
+        "roi_ci95_descriptive": [
+          -0.3731666666666667,
+          1.0955625
+        ],
+        "selected_mean_probability": 0.2622657221724203,
+        "strike": 0.2903225806451613,
+        "clv_proxy_n": 31,
+        "clv_proxy_mean_log_quote_over_bsp": -0.024508699620934656
+      },
+      "V6": {
+        "bets": 31,
+        "wins": 10,
+        "net_units_bsp_proxy": 8.620999999999995,
+        "roi_bsp_proxy": 0.2780967741935482,
+        "roi_ci95_descriptive": [
+          -0.3731666666666667,
+          1.0955625
+        ],
+        "selected_mean_probability": 0.26342698629206146,
+        "strike": 0.3225806451612903,
+        "clv_proxy_n": 31,
+        "clv_proxy_mean_log_quote_over_bsp": -0.025949847015005786
+      },
+      "V6_vs_market": {
+        "delta": 0.17322580645161287,
+        "ci95_descriptive": [
+          0.0,
+          0.25983870967741934
+        ]
+      }
+    }
+  }
+}
