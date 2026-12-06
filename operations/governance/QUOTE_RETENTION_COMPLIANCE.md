@@ -56,10 +56,52 @@ They are **not deleted** — deletion and history rewriting need separate owner 
    branches → request a GitHub Support cache purge for the private repository → delete all other clones.
 5. Record the approval, commands, verification output and date in this file.
 
-## 6. Related finding (outside PR #579)
-The separate research price-tape collector (`operations/price_tape.py`, owner-approved 4 Dec, daily cron
-`4 2 * * *`) stores **raw boards unencrypted** on the same branch (12 files, 4–5 Dec). The same reasoning
-applies. Recommended: owner decision to suspend it or switch it to the same encryption. Not changed here.
+## 6. Research price-tape collector (owner approval `31f5d88`, 6 Dec 13:53)
+- Workflow `monty-price-tape.yml` **disabled** 6 Dec 13:56 AEST (no run was in progress; its cron had never fired —
+  only two manual runs, 4 and 5 Dec).
+- `operations/price_tape.py` now checks permission, review date and a test encryption **before** creating the
+  provider client (no credits if storage would be refused), and writes `price-tape/<day>/<HHMM>.json.gz.cms`
+  (CMS AES-256-GCM to the owner certificate). Encryption failure → nothing stored. Tested with a temporary key
+  round trip. Re-enable the workflow only after the owner confirms (it stays disabled pending that).
+
+## 8. Historical inventory and protection (verified 6 Dec)
+All 11 branches of Monty-Private-Archive checked (tip and full history); no tags, forks or pull requests.
+| Ref | Plaintext files | Where |
+|---|---|---|
+| `price-tape` | 16 at tip and in history | 12 raw research boards `price-tape/2026-12-04/{0839,0940,1040,1140,1240,1340}.json.gz`, `price-tape/2026-12-05/{1030,1130,1230,1330,1431,1531}.json.gz`; 4 operational summaries `price-tape/2026-12-06/ops-{47597016467-1-daily.v1,47598764428-1-daily,47601222816-1-daily,47602016681-1-daily}.json.gz` |
+| `monty-operational-private-results` | 1, history only | `quotes/2026-12-06/47597016467-1-daily.json.gz`, added `d4f3ee5`, removed `86d0082`; byte-identical to the `.v1` file above |
+| all other branches | 0 | |
+Plaintext commits on `price-tape`: 5894849, cca584f, c00e821, 1ee7a93, c957eb3, a94322a, 5e0a0b6, b913aed, 87e5f13,
+6832a5c, ea9beba, fc2b6ce, d3d1687, 19c330d, b91a922, 1a6c8d4.
+Every operational summary since #579 (`3d22d12`) is `.json.gz.cms` addressed to `CN=Monty owner evidence recovery`,
+serial `63FE39D7…1355` (checked: runs 47603052247, 47603216439, 47604015721).
+
+**Encrypted copies:** all 16 files now also exist as `<path>.cms` (CMS AES-256-GCM to the owner certificate) with
+`price-tape/PROTECTED_COPIES.json` recording plaintext and ciphertext SHA-256 for each (commit `1c82f3e`). Verified on
+the remote: 16/16 hashes match; each ciphertext names the owner certificate and AES-256-GCM. The `quotes/` copy is
+covered by the identical `.v1` file's encrypted copy. **Originals not deleted.**
+**Recovery:** the same command and code path decrypts correctly with a test key (tests). Decrypting the real copies
+needs the owner's private key, which no agent holds — **owner-assisted recovery check required before any deletion**:
+`openssl cms -decrypt -inform DER -inkey <owner key> -recip recipient-public.pem -in <file>.cms | sha256sum` and
+compare with `plaintext_sha256` in the manifest (one or two files is enough as a sample).
+
+## 9. History remediation plan (for separate owner approval — NOT executed)
+Pre-conditions: owner confirms a sample decrypts and matches; owner approves this exact plan in writing.
+1. Fresh mirror: `git clone --mirror <Monty-Private-Archive>`; back it up as an encrypted bundle if the owner wants
+   a rollback (`git bundle create` then CMS-encrypt).
+2. Remove the 17 plaintext paths from every ref:
+   `git filter-repo --invert-paths --paths-from-file plaintext-paths.txt` (the 16 `price-tape/…json.gz` paths +
+   `quotes/2026-12-06/47597016467-1-daily.json.gz`). The `.cms` copies and manifest are untouched.
+3. Verify: `git log --all -- <each path>` empty; `.cms` count unchanged; other branches' tips unchanged.
+4. Force-push `price-tape` and `monty-operational-private-results` (`--force-with-lease`); pause Monty workflows that
+   write those branches during the push (operations and recovery planner) and restart after.
+5. Ask GitHub Support to run garbage collection and purge cached views for the private repository (old commit SHAs
+   stay reachable by direct URL until then).
+6. Delete or re-clone every other copy: agent sandboxes (this Claude session's `/home/claude/monty-private-archive`),
+   any owner or agent local clones, the self-hosted runner work folder if it ever checked out the archive.
+   GitHub-hosted runner checkouts are ephemeral.
+Limits: GitHub's own backups and any copies already outside GitHub can't be purged by us; the rewrite changes
+commit SHAs on both branches, so links in issues to those commits will break.
 
 ## 7. Calls and cost
 Zero incremental provider calls (summaries are built from the board already read; tested by making the
