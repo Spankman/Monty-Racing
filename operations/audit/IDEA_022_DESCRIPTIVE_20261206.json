@@ -1,0 +1,430 @@
+{
+  "archive_loader_inventory": {
+    "integrity": "ok",
+    "source_counts": [
+      [
+        "AU",
+        116498,
+        1128760
+      ],
+      [
+        "NZ",
+        16029,
+        169653
+      ]
+    ],
+    "raw_au_races": 116498,
+    "clean_au_races": 116058,
+    "overlapping_exclusions": {
+      "not_one_winner": 199,
+      "clock_missing_not_strictly_before_off": 241,
+      "incomplete_scheduled_field_quotes": 30,
+      "inconsistent_slot": 0,
+      "unrecognised_label": 0
+    },
+    "known_settlement_limits": "Raw database does not independently identify declared scratchings, dead heats, abandoned races or payouts."
+  },
+  "admission": {
+    "flat_after_loader": 115584,
+    "excluded_bad_books_or_missing_bsp": 7566,
+    "excluded_nonunique_favourite": 1664,
+    "excluded_invalid_identity_after_book": 0,
+    "missing_distance": 1,
+    "period": [
+      "2020-01-01",
+      "2026-10-31"
+    ],
+    "nonfavourite_winners": 68984,
+    "nonfavourite_winners_at_10_plus_scheduled_quote": 25710
+  },
+  "overall": {
+    "races": 106354,
+    "wins": 37370,
+    "win_rate": 0.351373714199748,
+    "win_rate_95pct_day": [
+      0.3484011042919107,
+      0.3543463241075853
+    ],
+    "expected_wins": 36773.09543178264,
+    "observed_minus_expected_rate": 0.005612431767656639,
+    "residual_95pct_day": [
+      0.0027848699538190733,
+      0.008439993581494205
+    ],
+    "net_bsp_roi_5pct_proxy": -0.022863249149068236
+  },
+  "strata": {
+    "odds_band": {
+      "1\u2013<2": {
+        "races": 13218,
+        "wins": 7730,
+        "win_rate": 0.58480859434105,
+        "win_rate_95pct_day": [
+          0.5764080921980976,
+          0.5932090964840024
+        ],
+        "expected_wins": 7682.568346986922,
+        "observed_minus_expected_rate": 0.003588413754961258,
+        "residual_95pct_day": [
+          -0.004692021495744088,
+          0.011868849005666603
+        ],
+        "net_bsp_roi_5pct_proxy": -0.023754463610228496
+      },
+      "2\u2013<4": {
+        "races": 71134,
+        "wins": 24829,
+        "win_rate": 0.34904546349143867,
+        "win_rate_95pct_day": [
+          0.3454875070380598,
+          0.35260341994481753
+        ],
+        "expected_wins": 24413.68449866884,
+        "observed_minus_expected_rate": 0.005838494971900366,
+        "residual_95pct_day": [
+          0.0023162120328742075,
+          0.009360777910926526
+        ],
+        "net_bsp_roi_5pct_proxy": -0.024679316501251193
+      },
+      "4\u2013<10": {
+        "races": 22002,
+        "wins": 4811,
+        "win_rate": 0.2186619398236524,
+        "win_rate_95pct_day": [
+          0.2131696231839536,
+          0.2241542564633512
+        ],
+        "expected_wins": 4676.842586126884,
+        "observed_minus_expected_rate": 0.006097509947873628,
+        "residual_95pct_day": [
+          0.0006136948245694567,
+          0.0115813250711778
+        ],
+        "net_bsp_roi_5pct_proxy": -0.01645636760294522
+      }
+    },
+    "size_band": {
+      "2\u20137": {
+        "races": 19434,
+        "wins": 8114,
+        "win_rate": 0.4175156941442832,
+        "win_rate_95pct_day": [
+          0.41061485621078003,
+          0.42441653207778635
+        ],
+        "expected_wins": 8095.318734650368,
+        "observed_minus_expected_rate": 0.0009612671271808382,
+        "residual_95pct_day": [
+          -0.005701872937680762,
+          0.007624407192042438
+        ],
+        "net_bsp_roi_5pct_proxy": -0.03184066584336732
+      },
+      "8\u201311": {
+        "races": 61823,
+        "wins": 21607,
+        "win_rate": 0.34949775973343256,
+        "win_rate_95pct_day": [
+          0.3456605363347776,
+          0.3533349831320875
+        ],
+        "expected_wins": 21267.58626918555,
+        "observed_minus_expected_rate": 0.005490088329819856,
+        "residual_95pct_day": [
+          0.0017724580702615077,
+          0.009207718589378204
+        ],
+        "net_bsp_roi_5pct_proxy": -0.024188813224851623
+      },
+      "12+": {
+        "races": 25097,
+        "wins": 7649,
+        "win_rate": 0.30477746344184564,
+        "win_rate_95pct_day": [
+          0.298882001080474,
+          0.31067292580321726
+        ],
+        "expected_wins": 7410.190427946731,
+        "observed_minus_expected_rate": 0.009515462886132553,
+        "residual_95pct_day": [
+          0.003800959202176493,
+          0.015229966570088613
+        ],
+        "net_bsp_roi_5pct_proxy": -0.012646192772044504
+      }
+    },
+    "distance_band": {
+      "<1200m": {
+        "races": 28157,
+        "wins": 10457,
+        "win_rate": 0.3713818943779522,
+        "win_rate_95pct_day": [
+          0.36572584038532735,
+          0.3770379483705771
+        ],
+        "expected_wins": 10218.625738296938,
+        "observed_minus_expected_rate": 0.008465896995527316,
+        "residual_95pct_day": [
+          0.003045017184462805,
+          0.013886776806591826
+        ],
+        "net_bsp_roi_5pct_proxy": -0.01682883474802006
+      },
+      "1200\u20131599m": {
+        "races": 51327,
+        "wins": 17815,
+        "win_rate": 0.3470882771250999,
+        "win_rate_95pct_day": [
+          0.34297763954143745,
+          0.3511989147087623
+        ],
+        "expected_wins": 17580.446475978115,
+        "observed_minus_expected_rate": 0.00456978829898268,
+        "residual_95pct_day": [
+          0.0006063104669360303,
+          0.00853326613102933
+        ],
+        "net_bsp_roi_5pct_proxy": -0.024125070625596698
+      },
+      "1600\u20131999m": {
+        "races": 18151,
+        "wins": 6153,
+        "win_rate": 0.3389895873505592,
+        "win_rate_95pct_day": [
+          0.3318139125760398,
+          0.34616526212507853
+        ],
+        "expected_wins": 6098.684170753067,
+        "observed_minus_expected_rate": 0.002992442799125825,
+        "residual_95pct_day": [
+          -0.003888831983730502,
+          0.009873717581982152
+        ],
+        "net_bsp_roi_5pct_proxy": -0.03270089802214757
+      },
+      "2000m+": {
+        "races": 8718,
+        "wins": 2945,
+        "win_rate": 0.33780683643037396,
+        "win_rate_95pct_day": [
+          0.32785735580921527,
+          0.34775631705153265
+        ],
+        "expected_wins": 2875.0198704725863,
+        "observed_minus_expected_rate": 0.008027085286466387,
+        "residual_95pct_day": [
+          -0.0015988117349400848,
+          0.017652982307872857
+        ],
+        "net_bsp_roi_5pct_proxy": -0.014329777471897254
+      }
+    },
+    "race_type": {
+      "Class 1\u20136": {
+        "races": 16513,
+        "wins": 5991,
+        "win_rate": 0.36280506267789014,
+        "win_rate_95pct_day": [
+          0.35536532114945635,
+          0.37024480420632394
+        ],
+        "expected_wins": 5859.953525975252,
+        "observed_minus_expected_rate": 0.00793595797400518,
+        "residual_95pct_day": [
+          0.0006957887566044919,
+          0.01517612719140587
+        ],
+        "net_bsp_roi_5pct_proxy": -0.015421576939381128
+      },
+      "Group/Listed": {
+        "races": 3664,
+        "wins": 1218,
+        "win_rate": 0.3324235807860262,
+        "win_rate_95pct_day": [
+          0.3168508133077043,
+          0.34799634826434805
+        ],
+        "expected_wins": 1210.1513421238149,
+        "observed_minus_expected_rate": 0.002142100948740484,
+        "residual_95pct_day": [
+          -0.012826156938349795,
+          0.01711035883583076
+        ],
+        "net_bsp_roi_5pct_proxy": -0.04806441048034938
+      },
+      "Handicap": {
+        "races": 49297,
+        "wins": 15893,
+        "win_rate": 0.3223928433778932,
+        "win_rate_95pct_day": [
+          0.3181553783553209,
+          0.32663030840046553
+        ],
+        "expected_wins": 15580.093011956878,
+        "observed_minus_expected_rate": 0.006347383979615851,
+        "residual_95pct_day": [
+          0.002259289547035071,
+          0.01043547841219663
+        ],
+        "net_bsp_roi_5pct_proxy": -0.02037681806195106
+      },
+      "Maiden": {
+        "races": 25801,
+        "wins": 10124,
+        "win_rate": 0.3923878919421728,
+        "win_rate_95pct_day": [
+          0.3863961221144862,
+          0.39837966176985934
+        ],
+        "expected_wins": 9986.291107301204,
+        "observed_minus_expected_rate": 0.005337347106654684,
+        "residual_95pct_day": [
+          -0.0004666215756386604,
+          0.011141315788948029
+        ],
+        "net_bsp_roi_5pct_proxy": -0.023342777411728258
+      },
+      "Other": {
+        "races": 11078,
+        "wins": 4144,
+        "win_rate": 0.37407474273334534,
+        "win_rate_95pct_day": [
+          0.365182039397609,
+          0.3829674460690817
+        ],
+        "expected_wins": 4136.287268143559,
+        "observed_minus_expected_rate": 0.0006962206044810031,
+        "residual_95pct_day": [
+          -0.00781889960528757,
+          0.009211340814249576
+        ],
+        "net_bsp_roi_5pct_proxy": -0.03548027622314501
+      },
+      "Unknown": {
+        "races": 1,
+        "wins": 0,
+        "win_rate": 0.0,
+        "win_rate_95pct_day": null,
+        "expected_wins": 0.31917628193922765,
+        "observed_minus_expected_rate": -0.31917628193922765,
+        "residual_95pct_day": null,
+        "net_bsp_roi_5pct_proxy": -1.0
+      }
+    },
+    "year": {
+      "2020": {
+        "races": 14630,
+        "wins": 4993,
+        "win_rate": 0.34128503075871497,
+        "win_rate_95pct_day": [
+          0.33302259424498964,
+          0.3495474672724403
+        ],
+        "expected_wins": 4966.890872240054,
+        "observed_minus_expected_rate": 0.0017846293752526378,
+        "residual_95pct_day": [
+          -0.006164897958991581,
+          0.009734156709496856
+        ],
+        "net_bsp_roi_5pct_proxy": -0.02860847573479156
+      },
+      "2021": {
+        "races": 14682,
+        "wins": 5127,
+        "win_rate": 0.34920310584389047,
+        "win_rate_95pct_day": [
+          0.34133537802447533,
+          0.3570708336633056
+        ],
+        "expected_wins": 5079.7156882939,
+        "observed_minus_expected_rate": 0.0032205633909617565,
+        "residual_95pct_day": [
+          -0.004323840524928714,
+          0.010764967306852228
+        ],
+        "net_bsp_roi_5pct_proxy": -0.030402635880670242
+      },
+      "2022": {
+        "races": 15305,
+        "wins": 5412,
+        "win_rate": 0.353609931394969,
+        "win_rate_95pct_day": [
+          0.34579848357019566,
+          0.3614213792197423
+        ],
+        "expected_wins": 5221.041802946315,
+        "observed_minus_expected_rate": 0.012476850509878129,
+        "residual_95pct_day": [
+          0.004658668815355524,
+          0.020295032204400733
+        ],
+        "net_bsp_roi_5pct_proxy": -0.004726984645540706
+      },
+      "2023": {
+        "races": 16443,
+        "wins": 5731,
+        "win_rate": 0.34853737152587727,
+        "win_rate_95pct_day": [
+          0.3411199987512334,
+          0.35595474430052115
+        ],
+        "expected_wins": 5713.698939101594,
+        "observed_minus_expected_rate": 0.0010521839626836023,
+        "residual_95pct_day": [
+          -0.005847877456316813,
+          0.007952245381684018
+        ],
+        "net_bsp_roi_5pct_proxy": -0.035280484096576074
+      },
+      "2024": {
+        "races": 16007,
+        "wins": 5665,
+        "win_rate": 0.35390766539638907,
+        "win_rate_95pct_day": [
+          0.34602139805803955,
+          0.3617939327347386
+        ],
+        "expected_wins": 5543.998579178821,
+        "observed_minus_expected_rate": 0.007559281615616814,
+        "residual_95pct_day": [
+          0.00021946214336666676,
+          0.014899101087866962
+        ],
+        "net_bsp_roi_5pct_proxy": -0.011689729493346693
+      },
+      "2025": {
+        "races": 16062,
+        "wins": 5740,
+        "win_rate": 0.35736520981197856,
+        "win_rate_95pct_day": [
+          0.349773325384924,
+          0.3649570942390331
+        ],
+        "expected_wins": 5663.145517301925,
+        "observed_minus_expected_rate": 0.00478486382132206,
+        "residual_95pct_day": [
+          -0.002407693528485774,
+          0.011977421171129893
+        ],
+        "net_bsp_roi_5pct_proxy": -0.02498692566305569
+      },
+      "2026": {
+        "races": 13225,
+        "wins": 4702,
+        "win_rate": 0.35553875236294896,
+        "win_rate_95pct_day": [
+          0.3472835015278687,
+          0.36379400319802924
+        ],
+        "expected_wins": 4584.604032720037,
+        "observed_minus_expected_rate": 0.00887682172249248,
+        "residual_95pct_day": [
+          0.0012230918440337404,
+          0.01653055160095122
+        ],
+        "net_bsp_roi_5pct_proxy": -0.0246324007561437
+      }
+    }
+  }
+}
