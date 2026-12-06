@@ -279,3 +279,7 @@ Owner question: rank Monty's best, next best and third best on form, not the mar
 - **QLD with full form (barrier, rider, weight, going, class, connections; 872 races):** fitted blend gives form real weight (market 0.87, form 0.48). Ladder: form-only ranking −10.7% (CI −31…+14%), blend −15%, market −25% (CI −43…−5%). Top pick to win at BSP: form-only +10.7% (CI −8…+34%), market +3%.
 
 Reading: once full form is available, ranking on form looks better than ranking on the market for the owner's ladder, but 872 races cannot prove it. Monty now has full form nationally (4 Dec top-up), so a form-ranked ladder can be tracked live alongside the current one.
+
+## 2026-12-06 — Ideas Lab chronological diagnostics
+
+[Work-owned cards](ideas/README.md) contain tests, blockages and independent challenges. Reproducible offline [script and aggregates](https://github.com/Spankman/Monty-Racing/tree/065bba31a036c12db92f970010521cd0f308a5a9/operations/audit) use a known June 2025 sample, not a new independent holdout. No admissible bookmaker execution or CLV proof. No fresh acquisitions.
