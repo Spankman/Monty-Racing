@@ -11,6 +11,7 @@ import hashlib,json,os,time
 from operations.data_acquisition import record_usage
 
 BASE='https://api.puntersedge.online'
+LAST_BOARD = None   # raw board of the latest read, for operations/quote_archive.py (private only)
 COSTS={'/v1/usage':0,'/v1/racing/events':1,'/v1/racing/next-to-go':4,
        '/v1/racing/acceptances':2,'/v1/racing/form':3,'/v1/racing/horses/form':3,
        '/v1/racing/horses/runs':3,'/v1/racing/results':2,'/v1/racing/results/coverage':0,
@@ -447,6 +448,8 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
     if scoped_event is not None:
         query.update(venue=scoped_event['meeting'], num_races=20)
     board=client.get('/v1/racing/next-to-go',query,command=command)
+    global LAST_BOARD
+    LAST_BOARD = dict(read_at=clock().isoformat(), board=board if isinstance(board, list) else [])   # private quote archive
     if not isinstance(board,list):raise ProviderError('Unexpected PuntersEdge board')
     declarations, acceptance_ids, aliases = resolve_sponsored_meetings(declarations, acceptance_ids, board)
     board, merged_duplicates = merge_provider_duplicates(board)

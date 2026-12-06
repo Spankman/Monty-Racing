@@ -588,6 +588,12 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
             result['coverage_register']=coverage_update(day,dict(result,credits=credit_report(result)),
                                                         str(run_id)+('-auto' if request.get('automatic') else ''))
     if not fixture and result.get('source_mode')=='LIVE' and result.get('provider')=='PuntersEdge':
+        # Owner approval 6 Dec: keep every bookmaker's quotes from captures Monty already buys (no extra credits),
+        # private archive only, for IDEA-011 (bookmaker consensus) and IDEA-012 (bet timing).
+        from operations import quote_archive
+        with timed('quote_archive',run_id,enabled=timings):
+            result['quote_archive']=quote_archive.store(day,str(run_id))
+    if not fixture and result.get('source_mode')=='LIVE' and result.get('provider')=='PuntersEdge':
         from operations import credit_ledger
         with timed('credit_ledger',run_id,enabled=timings):
             spent=credit_report(result)
