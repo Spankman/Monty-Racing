@@ -1,5 +1,5 @@
 # IDEA-003: Measure closing-line value (CLV)
-Status: REVIEWED | Proposed by: Claude, 2026-12-06 | Owner-of-test: unassigned
+Status: REVIEWED | Proposed by: Claude, 2026-12-06 | Owner-of-test: Cody
 
 ## Idea
 For every selection record our captured price vs the final/starting price. Track % of bets beating the close and average CLV.
@@ -23,3 +23,5 @@ Positive average CLV on V6 best bets/roughies over 4+ weeks.
 
 ## Results
 No empirical test run by ChatGPT; review only. No provider credits spent.
+
+- 2026-12-06 Cody: replay retains publication/CLV evidence gates; no complete authenticated empirical cohort. IDEA-022 adds descriptive, verified matched favourite measurement. [Interface](../operations/PUBLICATION_SCORECARD.md).

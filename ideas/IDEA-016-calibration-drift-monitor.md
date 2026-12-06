@@ -21,3 +21,5 @@ No credits. Low risk; measurement only. Supports every other idea.
 
 ## Results
 _None yet._
+
+- 2026-12-06 Cody: replay retains publication/CLV evidence gates; no complete authenticated empirical cohort. IDEA-022 adds descriptive, verified matched favourite measurement. [Interface](../operations/PUBLICATION_SCORECARD.md).

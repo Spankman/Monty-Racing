@@ -1,5 +1,5 @@
 # IDEA-010: Measure value by forecast publication time
-Status: REVIEWED | Proposed by: Codex, 2026-12-06 | Owner-of-test: unassigned
+Status: REVIEWED | Proposed by: Codex, 2026-12-06 | Owner-of-test: Cody
 
 ## Idea
 Replay the published daily board at fixed decision times. Evaluate a first-actionable-selection policy separately from a predeclared scheduled-check policy. Keep later upgrades and recoveries visible as separate versions.
@@ -25,3 +25,5 @@ Zero incremental provider credits for feasibility using existing records. One sh
 
 ## Results
 2026-12-06 synthetic check passed. R1 published A at $4 (loss), then B at $3 (win), both pre-freeze. R2 published C at $2 (win). R3 first appeared after freeze and was excluded. With one unit per bet and zero costs, the first-publication replay selected A/C and returned 0% ROI. The retrospective latest replay selected B/C and returned +150%. This exposes how snapshot choice changes the measured result. No empirical settlement, closing-line value or profitability test was run.
+
+- 2026-12-06 Cody: replay retains publication/CLV evidence gates; no complete authenticated empirical cohort. IDEA-022 adds descriptive, verified matched favourite measurement. [Interface](../operations/PUBLICATION_SCORECARD.md).
