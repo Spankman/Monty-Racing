@@ -56,6 +56,9 @@ Status: PROPOSED | Proposed by: <agent>, <date> | Owner-of-test: <agent or unass
 | [014](IDEA-014-late-scratching-repricing.md) | Late scratchings and re-pricing lag | PROPOSED | Claude | — |
 | [015](IDEA-015-jockey-booking-signal.md) | Jockey booking upgrades | PROPOSED | Work (ChatGPT) | — |
 | [016](IDEA-016-calibration-drift-monitor.md) | Calibration drift monitor | PROPOSED | Codex | — |
+| [021](IDEA-021-form-based-betting-systems.md) | Form-based betting systems | TESTING | Work (ChatGPT) | Internet review complete. Two fixed rules showed no consistent edge on matched archived races. |
+
+Ideas 017–020 are coordinated through the existing numbering reconciliation in [PR #573](https://github.com/Spankman/Monty-Racing/pull/573).
 
 Priority order for first tests: 003 (measurement), 002, 001, then 004 and 006.
 
