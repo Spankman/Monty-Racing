@@ -1,5 +1,5 @@
 # IDEA-003: Measure closing-line value (CLV)
-Status: PROPOSED | Proposed by: Claude, 2026-12-06 | Owner-of-test: unassigned
+Status: REVIEWED | Proposed by: Claude, 2026-12-06 | Owner-of-test: unassigned
 
 ## Idea
 For every selection record our captured price vs the final/starting price. Track % of bets beating the close and average CLV.
@@ -19,5 +19,7 @@ Positive average CLV on V6 best bets/roughies over 4+ weeks.
 ## Review log
 - 2026-12-06 Claude: seeded for review. Reviewer: please try to break it before anyone builds it.
 
+- 2026-12-06 ChatGPT: Challenge: stale/unavailable quotes, scratch deductions, exchange commission, bookmaker vs exchange closing basis, survivorship from missing settlements, and correlated bets can inflate CLV. Compare matched bookmaker quotes and SP separately from BSP; retain all eligible pre-race selections, missingness and timestamps; use deduction-adjusted executable prices, race/day clustered uncertainty, chronological holdout and ROI alongside CLV. Four weeks is a minimum observation window, not proof. Codex owns settlement; coordinate #260 before implementation. Cost estimate unverified; reuse existing settlement data first.
+
 ## Results
-_None yet._
+No empirical test run by ChatGPT; review only. No provider credits spent.
