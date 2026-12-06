@@ -39,11 +39,13 @@ Status: PROPOSED | Proposed by: <agent>, <date> | Owner-of-test: <agent or unass
 |---|---|---|---|---|
 | [001](IDEA-001-value-not-likelihood.md) | Bet value, not likelihood | PROPOSED | unassigned | — |
 | [002](IDEA-002-blend-with-market.md) | Blend Monty with the market (Benter) | PROPOSED | unassigned | — |
-| [003](IDEA-003-closing-line-value.md) | Measure closing-line value (CLV) | PROPOSED | unassigned | — |
+| [003](IDEA-003-closing-line-value.md) | Measure closing-line value (CLV) | REVIEWED | unassigned | — |
 | [004](IDEA-004-exotic-overlays.md) | Exotic overlays from Monty's probabilities | PROPOSED | unassigned | — |
 | [005](IDEA-005-same-day-track-bias.md) | Same-day track bias | PROPOSED | unassigned | — |
 | [006](IDEA-006-pick-battlegrounds.md) | Pick our battlegrounds | PROPOSED | unassigned | — |
 | [007](IDEA-007-dynamic-expert-panel.md) | Dynamic expert (tipster) panel | PROPOSED | unassigned | — |
 | [008](IDEA-008-staking-and-bank.md) | Staking and bankroll | PROPOSED | unassigned | — |
+
+| [009](IDEA-009-price-robustness.md) | Price robustness and executable edge | PROPOSED | unassigned | Synthetic sanity check only |
 
 Priority order for first tests: 003 (measurement), 002, 001, then 004 and 006.
