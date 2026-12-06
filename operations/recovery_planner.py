@@ -105,8 +105,35 @@ LOOP_MAX_SECONDS = 5 * 3600 + 40 * 60   # under GitHub's 6-hour job limit, then 
 RACING_END_UTC = (9, 45)            # ~19:45 Brisbane
 
 
-def loop(clock=None, sleep=None, once=None, redispatch=None):
-    """6 Dec audit: GitHub's cron fired the planner 3 times in 30 hours, so the approved 20-minute trial never
+IDLE_MINUTES = 90   # owner 6 Dec: run only while he is making single-race requests
+
+
+def recent_single_race_request(now, minutes=IDLE_MINUTES):
+    """Did the owner open a single-race request issue in the last `minutes`? (One GitHub read, no provider calls.)"""
+    import subprocess
+    since = (now - timedelta(minutes=minutes)).strftime('%Y-%m-%dT%H:%M:%SZ')
+    try:
+        out = subprocess.run(['gh', 'api', f'repos/{{owner}}/{{repo}}/issues?creator=Spankman&since={since}&state=all&per_page=50',
+                              '-q', '.[]|[.created_at,.title]|@tsv'], capture_output=True, text=True, timeout=30, check=True)
+    except Exception:
+        return True          # cannot tell: keep running rather than silently stop mid-session
+    from monty_operations import command
+    for line in out.stdout.splitlines():
+        created, _, title = line.partition('\t')
+        if created < since:
+            continue
+        try:
+            if command(title.strip()).get('meeting'):
+                return True
+        except ValueError:
+            continue
+    return False
+
+
+def loop(clock=None, sleep=None, once=None, redispatch=None, active=None):
+    """Owner 6 Dec 13:04: runs only while the owner is making single-race requests -- started by a single-race
+    request, stopped after IDLE_MINUTES without one (or at the end of racing).
+    6 Dec audit: GitHub's cron fired the planner 3 times in 30 hours, so the approved 20-minute trial never
     ran. One job now loops through racing hours (one GitHub read per tick, no provider calls unless the policy
     says a capture is worthwhile) and re-dispatches itself before the 6-hour job limit."""
     import time as _time
@@ -117,8 +144,12 @@ def loop(clock=None, sleep=None, once=None, redispatch=None):
     end = started.replace(hour=RACING_END_UTC[0], minute=RACING_END_UTC[1], second=0, microsecond=0)
     if started.hour >= 20:          # started before the Australian racing day (UTC evening)
         end += timedelta(days=1)
+    active = active or (lambda t: recent_single_race_request(t))
     ticks = 0
     while clock() < end:
+        if not active(clock()):
+            print(json.dumps(dict(stage='recovery_loop_stopped', reason=f'no single-race request in the last {IDLE_MINUTES} min')))
+            break
         once()
         ticks += 1
         if (clock() - started).total_seconds() + LOOP_EVERY_SECONDS > LOOP_MAX_SECONDS:
