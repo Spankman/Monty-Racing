@@ -224,3 +224,16 @@ Owner directive 6 Dec (#543–#548). PR #549 (`c2eb667`).
 - **Fix:** RMR never reuses an ordinary capture; shares a recovery capture < 120 s old (duplicate RMRs). `operations/recovery_policy.py` buys a capture only when outstanding races have entered the 3-hour live window since the last capture, or 15 min (manual) / 30 min (automatic, `card_retry_minutes`) have passed. Otherwise: RECOVERY DEFERRED with reason, live/card split and next useful time, no credits. The automatic planner uses the same policy plus its caps.
 - **Live (6 Dec):** #550 RMR at 10:18 → 2 → 13 of 41 assessed, +11 for 31 credits (capture 7, form 24). #551 RMR 2 min later → deferred, next useful 10:34, 0 credits.
 - **Targeting:** venue-filtered boards cost 2 credits per venue vs 4 for the whole board; with 2+ outstanding venues the whole board remains cheaper.
+
+## Ideas Lab and agent assignments · 6 December 2026 (Claude)
+- Ideas Lab (`ideas/`, #559) live; ChatGPT added IDEA-009, Codex IDEA-010. Claude owns IDEA-009: 5 Dec archive audit — quote age median 29 s; $10+ runners drift >5% in 42% of cases; best bets shortened in 46% after selection, roughies drifted in 36%; **13/14 best bets and 14/14 roughies negative EV at the captured price by Monty's own probabilities** (supports IDEA-001/002). Script `research/idea009_price_robustness_audit.py`.
+- Agent-assignment investigation: `operations/governance/AGENT_ASSIGNMENT_SYSTEM.md` (ChatGPT/Codex already write as the owner; Codex via @codex comments; Claude via claude-code-action with a subscription OAuth token; Work has no GitHub trigger). Nothing enabled; owner decisions listed there.
+
+## Ideas Lab research · 6 December 2026
+
+[Work-owned ideas and results](ideas/README.md) on #559; startup base `6594c1b180767084426e1b1882a7c84b27dc4f0c`, offline evidence `065bba31a036c12db92f970010521cd0f308a5a9`. Next usable step is verify retained pre-decision price, publication and outcome joins, before any fresh independent holdout. No deployment approval requested and no engine or workflow changes.
+
+
+### Assignment #561 · 6 December
+
+Draft #564 adds a gated offline publication and settlement replay. GitHub terminal metadata and linked hashes are checked before replay, and official active-runner identity and scratching evidence gate settlement. Eleven local tests passed. Authenticated complete live event coverage, certified closing-price evidence, market benchmark joins and costs/refunds remain open. No provider requests or production change. See [measurement interface](operations/PUBLICATION_SCORECARD.md).

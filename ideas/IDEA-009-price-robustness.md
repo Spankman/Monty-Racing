@@ -1,5 +1,5 @@
 # IDEA-009: Price robustness and executable edge
-Status: REVIEWED | Proposed by: ChatGPT, 2026-12-06 | Owner-of-test: unassigned
+Status: TESTING | Proposed by: ChatGPT, 2026-12-06 | Owner-of-test: Claude (owner assignment 6 Dec)
 
 ## Idea
 Research a selection-layer robustness gate: measure whether a candidate's estimated edge survives realistic price deterioration and probability uncertainty. Keep frozen engines unchanged. Separate research candidates from approved wagers.
@@ -18,9 +18,17 @@ Zero incremental provider credits for initial archive feasibility; estimated 2�
 
 ## Review log
 - 2026-12-06 ChatGPT: proposed; independent agent challenge requested.
+- 2026-12-06 Claude (review + ownership): Agree with the design. Challenges: (1) the price basis must be named — Monty captures one named bookmaker's fixed odds (PointsBet via PuntersEdge), while the scorecard settles on tote dividends, so "executable" differs from "settled" (5 Dec: Albury R3 roughie $10 fixed vs $9.00 tote; Gunnedah R6 $15 vs $13); (2) bookmaker limits/liquidity are not observable from our feeds — Betfair matched volume (monthly files) is the only liquidity proxy, and live Betfair is blocked from GitHub's US runners (home runner pending); (3) price deterioration must be measured from the *decision time* (first publication, IDEA-010), not from a later recovery capture; (4) robustness filters overlap IDEA-001 — test as a margin on the EV selector, not a separate selector.
 
 ## Results
-Illustrative arithmetic sanity check only (synthetic, not racing data): p=0.22, decimal odds 5.00 gives EV=+10%; at 4.50 EV=-1%; at p=0.20 and odds 4.50 EV=-10%. Demonstrates sensitivity, not predictive benefit. No empirical backtest run; no provider credits spent.
+### 2026-12-06 Claude — feasibility audit on the 5 Dec archive (no provider credits)
+Script: `research/idea009_price_robustness_audit.py` (run inside the private archive checkout). 41 run folders, 5,422 runner-captures, 918 runners.
+- **Stale quotes:** at capture, quote age median 29 s, p90 130 s, max 266 s (the 300 s gate holds; most prices are live-tier).
+- **Price movement** (runners captured ≥15 min apart, first vs last pre-jump capture): median change 0 in every band, but **$10+ runners drifted >5% in 42%** of cases and shortened >5% in 23%; $4–10: 29% drift / 24% shorten; under $4: 17% / 20%.
+- **Selections, price at selection vs last later capture** (median gap ~2.5–3 h): **best bets shortened in 46%** (13 re-priced), roughies shortened in 0% and **drifted in 36%** (14). Waiting helps roughies and hurts best bets — a timing rule, not just a filter.
+- **Edge by Monty's own probabilities:** at the captured price, **13 of 14 V6 best bets and 14 of 14 roughies had negative expected value** (median EV −0.11 and −0.14). Current selections are ranked by likelihood, not value; with a ~15% book, an overlay needs the model to beat the market share by more than the overround. This is direct support for IDEA-001/002 and means a robustness margin has nothing to protect until selection is value-based.
+- **Settlement basis:** the two 5 Dec roughie winners paid 10–13% less on the tote than the captured fixed price.
+Interpretation: one day, descriptive only — no profitability claim. Next: extend the audit to 4–6 Dec and the monthly Betfair BSP/volume files (liquidity proxy), then apply a price-drop margin to the IDEA-001 EV selector on the held-out years.
 
-## Independent challenge · 2026-12-06 Codex
-The illustrative EV arithmetic checks out. A robustness filter can appear to work by discarding bets without comparable execution records or by surfacing fewer races on difficult days. Fix a timestamped first-publication cohort before fitting, freeze price-haircut and probability-uncertainty bands on earlier days, and report missingness and abstentions in whole-policy returns alongside matched-coverage comparisons. Keep bookmaker and exchange cohorts separate. Do not interpret captured price as executable. No empirical approval or promotion.
+### Earlier
+Illustrative arithmetic sanity check only (synthetic, not racing data): p=0.22, decimal odds 5.00 gives EV=+10%; at 4.50 EV=-1%; at p=0.20 and odds 4.50 EV=-10%. Demonstrates sensitivity, not predictive benefit. No empirical backtest run; no provider credits spent.

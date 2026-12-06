@@ -51,3 +51,39 @@ class PublicationTests(TestCase):
         anchors[0]['published_at'] = '2026-12-06T00:06:00Z'
         rows, _ = publication_scorecard(anchors, lambda *k: files[k], [])
         self.assertEqual({r['run'] for r in rows}, {'2'})
+
+    def test_github_anchor_binds_public_bytes_and_rejects_edits(self):
+        from operations.publication_scorecard import github_publication_anchor
+
+        day, run, ref = '2026-12-06', '123-1-22', 'a' * 40
+        private = dict(repository='Spankman/Monty-Private-Archive', commit=ref,
+                       receipt_path=f'runs/{day}/{run}/receipt.json', receipt_sha256='b' * 64)
+        forecast = json.dumps(dict(date=day, run_id=run, private_delivery=private)).encode()
+        body = '\n'.join(['<!-- monty-request:22:terminal -->', f'Run: `{run}`',
+                          '**PRIVATE RESULTS AVAILABLE**',
+                          f"Private receipt SHA-256: `{private['receipt_sha256']}`",
+                          f'Forecast SHA-256: `{digest(forecast)}`'])
+        stamp = f'{day}T00:01:00Z'
+        comment = dict(id=1, user=dict(login='github-actions[bot]', id=41898282, type='Bot'),
+                       body=body, created_at=stamp, updated_at=stamp)
+        anchor = github_publication_anchor(comment, 22, day, lambda *_: forecast)
+        self.assertEqual(anchor['commit'], ref)
+        self.assertEqual(anchor['published_at'], f'{day}T00:01:00+00:00')
+        with self.assertRaisesRegex(ValueError, 'Edited'):
+            github_publication_anchor(dict(comment, updated_at=f'{day}T00:02:00Z'),
+                                      22, day, lambda *_: forecast)
+        with self.assertRaisesRegex(ValueError, 'forecast hash'):
+            github_publication_anchor(comment, 22, day, lambda *_: forecast + b' ')
+
+    def test_official_settlement_requires_matching_active_runner(self):
+        anchors, files = self.fixture()
+        result = dict(date='2026-12-06', country='AU', venue='Test', race_number=1,
+                      status='final', settlement_verification='OFFICIAL_MATCHED',
+                      scratchings_verified=True,
+                      placings=[dict(number=1, horse='A', position=1, sp=3)])
+        for evidence, outcome in ((result, 'WIN'),
+                                  (dict(result, scratchings_verified=False), 'UNSETTLED'),
+                                  (dict(result, placings=[dict(number=1, horse='Different', position=1)]),
+                                   'UNSETTLED')):
+            rows, _ = publication_scorecard(anchors, lambda *k: files[k], [evidence])
+            self.assertEqual({row['outcome'] for row in rows}, {outcome})

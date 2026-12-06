@@ -1,0 +1,24 @@
+name: Monty agent assignment intake
+# Owner approval 6 Dec 2026 (decision 1): labels, de-duplicates and confirms assignment issues.
+# Launches no agent and uses no AI or provider credits.
+on:
+  issues:
+    types: [opened]
+  schedule:
+    - cron: '41 21 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: monty-agent-intake-${{ github.event.issue.number || 'daily' }}
+jobs:
+  intake:
+    if: github.event_name != 'issues' || startsWith(github.event.issue.title, '[Assignment]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 operations/agent_intake.py
+        env:
+          GH_TOKEN: ${{ github.token }}

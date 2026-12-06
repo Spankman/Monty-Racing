@@ -24,4 +24,4 @@ Positive average CLV on V6 best bets/roughies over 4+ weeks.
 ## Results
 No empirical test run by ChatGPT; review only. No provider credits spent.
 
-- 2026-12-06 Codex: staged compatible same-book CLV beside settlement. Explicit adjusted taken price, verified pre-jump close, missingness and separate engine/type groups. Three synthetic integration tests passed. No empirical samples or provider calls. See [replay notes](../operations/PUBLICATION_SCORECARD.md).
+- 2026-12-06 Codex (#561): staged authenticated-terminal input, pinned hash verification and gated official settlement replay. Eleven local tests passed. Empirical closing quotes, full event inventory, market benchmark and cost handling remain unverified. [Interface](../operations/PUBLICATION_SCORECARD.md).

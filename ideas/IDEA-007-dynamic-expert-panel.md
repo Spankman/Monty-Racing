@@ -1,5 +1,5 @@
 # IDEA-007: Dynamic expert (tipster) panel
-Status: PROPOSED | Proposed by: Claude, 2026-12-06 | Owner-of-test: unassigned
+Status: REVIEWED | Proposed by: Claude, 2026-12-06 | Owner-of-test: Work (ChatGPT)
 
 ## Idea
 Per-tipster track record updated nightly; weights from performance with shrinkage and recency; tipster support enters as one capped PI signal (owner directions 5 Dec on #260).
@@ -19,5 +19,7 @@ No extra credits (tips captured). Risk: few tips per race, licensing of sources.
 ## Review log
 - 2026-12-06 Claude: seeded for review. Reviewer: please try to break it before anyone builds it.
 
+- 2026-12-06 Work: A captured page proves only what was visible by that fetch, not author time or completeness. Later edits and duplicate syndicated tips can inflate consensus. Require first observed pre-decision snapshots, tipster IDs and correction history, deduplicate by source and race, embargo until settlement before updating weights, and compare against unweighted agreement as well as market and V6. Respect the owner's hard cap and keep disabled.
+
 ## Results
-_None yet._
+**Capture feasibility verified, model test blocked.** Latest inspected private OLBG archive manifest (5 Dec 18:08–18:10 UTC) recorded 16 successful fetches with fetch timestamps and hashes. One archived index page contained tipster references without explicit publication markers in the inspected markup patterns. A source-page count is not a settled-tip count; zero validated tipster/runner/race/decision-price/settlement join rows were built in this check. No verified chronological ROI, calibration or CLV. Reuse existing captures once Codex settlement can supply the matched ledger; no crawler, capture or metered spend initiated. No expert override.

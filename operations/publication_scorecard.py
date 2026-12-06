@@ -20,6 +20,47 @@ def digest(raw):
     return sha256(raw).hexdigest()
 
 
+def github_publication_anchor(comment, request, day, read_public):
+    """Bind a fresh GitHub API terminal comment to an immutable archive locator.
+
+    read_public(run, day) returns bytes from the configured results repository.
+    Callers obtain comments directly through authenticated GitHub API reads.
+    """
+    author = comment.get('user') or {}
+    if (author.get('login'), author.get('id'), author.get('type')) != (
+            'github-actions[bot]', 41898282, 'Bot'):
+        raise ValueError('Unexpected publication author')
+    created = clock(comment['created_at'])
+    if clock(comment['updated_at']) != created:
+        raise ValueError('Edited publication comment')
+    body = comment['body']
+    if not body.startswith(f'<!-- monty-request:{int(request)}:terminal -->\n'):
+        raise ValueError('Wrong terminal request marker')
+    patterns = (
+        r'^Run: `([A-Za-z0-9_-]{1,100})`',
+        r'^Forecast SHA-256: `([a-f0-9]{64})`$',
+        r'^Private receipt SHA-256: `([a-f0-9]{64})`$',
+    )
+    matches = [re.findall(pattern, body, re.M) for pattern in patterns]
+    if not all(len(match) == 1 for match in matches):
+        raise ValueError('Incomplete or ambiguous publication hashes')
+    (run,), (forecast_hash,), (receipt_hash,) = matches
+    raw = read_public(run, day)
+    if digest(raw) != forecast_hash:
+        raise ValueError('Terminal forecast hash mismatch')
+    forecast = json.loads(raw)
+    private = forecast['private_delivery']
+    if ((forecast['run_id'], forecast['date']) != (run, day)
+            or private['repository'] != 'Spankman/Monty-Private-Archive'
+            or private['receipt_sha256'] != receipt_hash
+            or private['receipt_path'] != f'runs/{day}/{run}/receipt.json'):
+        raise ValueError('Unexpected private publication identity')
+    if 'PRIVATE RESULTS AVAILABLE' not in body:
+        raise ValueError('Terminal comment did not announce current private results')
+    return dict(run=run, date=day, commit=private['commit'], receipt_sha256=receipt_hash,
+                published_at=created.isoformat(), github_comment_id=comment['id'])
+
+
 def publication_scorecard(anchors, read, results, closing_quotes=()):
     """Read immutable bytes by pinned archive commit and path.
 
@@ -31,6 +72,9 @@ def publication_scorecard(anchors, read, results, closing_quotes=()):
     days = {anchor['date'] for anchor in anchors}
     if len(days) > 1:
         raise ValueError('Score one racing date at a time')
+    times = [clock(a['published_at']) for a in anchors]
+    if len(set(times)) != len(times):
+        raise ValueError('Ambiguous publication order')
     reports, seen, vintages, publication_times = [], set(), set(), {}
     closing_quotes = tuple(closing_quotes)
     for anchor in sorted(anchors, key=lambda a: (clock(a['published_at']), a['run'])):
@@ -80,7 +124,34 @@ def publication_scorecard(anchors, read, results, closing_quotes=()):
                 accepted[field].setdefault(model, []).append(pick)
         reports.append((run, accepted))
 
-    rows, groups = score(reports, results)
+    # Settlement records must be constructed from matched official results.
+    # Unattested rows stay unsettled in this evidence replay.
+    identities = defaultdict(set)
+    for _, receipt in reports:
+        for _, _, kind, pick in selections(receipt):
+            legs = pick.get('selections') if kind == 'best' else [pick]
+            for leg in legs or []:
+                identities[race_key(pick['meeting'], pick['race'])].add(
+                    (str(leg['number']), str(leg.get('horse', '')).strip().casefold()))
+    candidates = defaultdict(list)
+    for race in results:
+        if (race.get('date') not in days or race.get('country') != 'AU'
+                or race.get('status') != 'final'
+                or race.get('settlement_verification') != 'OFFICIAL_MATCHED'
+                or race.get('scratchings_verified') is not True):
+            continue
+        key = race_key(race.get('venue_canonical') or race['venue'], race['race_number'])
+        candidates[key].append(race)
+    trusted = []
+    for key, matches in candidates.items():
+        if len(matches) != 1 or not identities[key]:
+            continue
+        race = matches[0]
+        field = {(str(p['number']), str(p.get('horse') or p.get('name') or '').strip().casefold())
+                 for p in race.get('placings', []) if p.get('position') and p.get('scratched') is not True}
+        if all(name and (number, name) in field for number, name in identities[key]):
+            trusted.append(race)
+    rows, groups = score(reports, trusted)
     # Explicit same-book, decision-to-close comparison. Settlement SP or
     # exchange BSP never stands in for a named bookmaker's closing quote.
     picks = {(run, model, source, kind, race_key(p['meeting'], p['race'])): p
