@@ -10,7 +10,9 @@ MASTER_SHA256 = '869edf57280ab071c42b7abee44c8fc9267ab71f793b9722787ead1a6007612
 TITLE = 'MONTY RACING'
 SUBTITLE = 'SMART TIPPING SLIP'
 FOOTER = 'IN MONTY WE TRUST'
-BET_TYPES = {'WIN': 'BB', 'BB': 'BB', 'QUINELLA BOXED': 'Q', 'TRIFECTA BOXED': 'T', 'FIRST FOUR BOXED': 'FF'}
+# Owner-approved wording, 7 Dec 2026 08:47 (strategic reset): no implied edge.
+TAGLINE = 'Market-led selections · edge not yet proven'
+BET_TYPES = {'WIN': 'BEST BET · MARKET-LED', 'BB': 'BEST BET · MARKET-LED', 'QUINELLA BOXED': 'Q', 'TRIFECTA BOXED': 'T', 'FIRST FOUR BOXED': 'FF'}
 
 
 def slip(view, now, *, historical=False):
@@ -58,7 +60,7 @@ def slip(view, now, *, historical=False):
 
     sections = [(meeting, [row for _, row in group]) for meeting, group in groupby(races, key=lambda x: x[0])]
     if roughies:
-        sections.append(('RUFFIES', roughies))
+        sections.append(('RUFFIES · LONGSHOTS · NO PROVEN EDGE', roughies))
     if historical:
         status = 'Historical provisional selections — expired prices'
     elif sections:
@@ -72,6 +74,8 @@ def slip(view, now, *, historical=False):
         status = 'No current selections'
     if view.get('status_text') and sections:
         status = view['status_text']
+    if sections:
+        status = f'{TAGLINE} · {status}'
     racing_date = date.fromisoformat(view['date'])
     return f"{racing_date.day} {racing_date:%B %Y}", status, sections
 
