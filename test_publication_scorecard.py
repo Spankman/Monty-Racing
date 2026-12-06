@@ -146,3 +146,24 @@ class PublicationTests(TestCase):
                          'MISSING_UNIQUE_FAVOURITE_OR_RESULT')
         self.assertEqual(favourite_baseline(decision, dict(placings=result['placings'][:1]))['status'],
                          'FIELD_IDENTITY_MISMATCH')
+
+    def test_roughie_cohort_uses_full_field_and_preserves_losers(self):
+        from operations.publication_scorecard import decision_quote, favourite_baseline
+
+        stamp = '2026-12-06T00:01:00Z'
+        runners = [dict(number=n, name=str(n), scratched=False, books={'tab': dict(
+            last_update=stamp, stale=False, win_price=price)})
+            for n, price in enumerate([2, 9.99, 10, 20], 1)]
+        races = [dict(meeting='Test', race=1, race_id='r', runners=runners)]
+        tape = dict(schema='monty.quote-summary.v2', run_id='1', read_at=stamp, races=races,
+                    content_sha256=digest(json.dumps(races, sort_keys=True, separators=(',', ':')).encode()))
+        row = dict(run='1', meeting='Test', race=1, bet='WIN', numbers=[3])
+        pick = dict(number=3, horse='3', bookmaker='TAB', odds=10)
+        from operations.publication_scorecard import clock
+        decision = decision_quote(row, pick, tape, clock(stamp))
+        result = dict(placings=[dict(number=n, horse=str(n), position=p)
+                                for n, p in enumerate([2, 3, 1, 4], 1)])
+        cohort = favourite_baseline(decision, result)['roughie_cohort']
+        self.assertEqual([(x['number'], x['observed_win']) for x in cohort], [(3, 1), (4, 0)])
+        self.assertAlmostEqual(cohort[0]['expected_win'], .1 / (.5 + 1/9.99 + .1 + .05))
+        self.assertAlmostEqual(cohort[1]['expected_win'], cohort[0]['expected_win'] / 2)

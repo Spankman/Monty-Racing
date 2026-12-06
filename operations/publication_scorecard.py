@@ -283,6 +283,11 @@ def decision_quote(row, pick, summary, published):
             favourites = sorted(n for price, n in prices if price == shortest)
             decision['same_book_favourites'] = favourites
             decision['favourite_probability'] = 1 / shortest / overround
+            decision['roughie_market_field'] = [
+                {'number': number, 'odds': price, 'expected_win': 1 / price / overround}
+                for price, number in sorted(prices, key=lambda entry: entry[1])
+                if price >= 10 and number not in favourites
+            ]
             decision['active_field'] = sorted((int(r['number']), r['name'].strip().casefold()) for r in active)
         return decision
     except (KeyError, ValueError, TypeError, AttributeError):
@@ -304,7 +309,11 @@ def favourite_baseline(decision, result):
     probability = decision['favourite_probability']
     won = int(favourites[0] == winners[0])
     return dict(status='MATCHED_DESCRIPTIVE', favourite=favourites[0], expected_win=probability,
-                observed_win=won, residual=won - probability, brier=(won - probability) ** 2)
+                observed_win=won, residual=won - probability, brier=(won - probability) ** 2,
+                roughie_cohort=[
+                    dict(runner, observed_win=int(runner['number'] == winners[0]))
+                    for runner in decision.get('roughie_market_field', [])
+                ])
 
 
 def closing_line(row, pick, quotes, published, decision):

@@ -301,7 +301,9 @@ Owner decision `8e71851` (conditional). Provider permission: PuntersEdge written
 
 **Work #560 · IDEA-002 verification, 6 December 2026.** [Pinned verification](https://github.com/Spankman/Monty-Racing/blob/a9988bb313475ecf0462e4ac2667bf9b58e3ad07/ideas/IDEA-002-blend-with-market.md#verification-checkpoint--6-december-2026). Read-only quote digest verified for an ordinary capture with 41 unique races, 39 with at least one complete fresh book at capture. Independent testing remains blocked on #561/#564's first-publication, receipt, decision-time quote and official settlement join. Verified CLV also requires comparable closing quotes. No older cohort rerun. $0 and zero incremental paid provider calls.
 
+**Work #560 · IDEA-022, 6 December 2026.** [Descriptive benchmark](https://github.com/Spankman/Monty-Racing/blob/7876b782a2123338c304b87c559abdb21d2924d3/ideas/IDEA-022-favourite-vulnerability.md): 106,354 AU flat races with unique scheduled-off favourites, 35.14% won vs 34.58% expected; −2.29% retrospective BSP ROI after assumed 5% commission. No new predictive fit. Independent testing remains blocked on Cody's review and untouched decision-time evidence through #564. IDEA-002 remains blocked. No Claude assignment, provider calls, spend or production changes.
 
-### Cody #561 · IDEA-022 independent measurement, 6 December
 
-Reviewed the protocol and extended existing draft #564 with a same-vintage market favourite baseline gated on full active-field agreement and verified settlement. Fourteen local tests passed. Complete authenticated empirical cohort remains unavailable. Work retains predictive research. No extra collection, spend or deployment. See [measurement interface](operations/PUBLICATION_SCORECARD.md).
+### Cody #561 · Advanced IDEA-022 ruffy validation
+
+Draft #564 emits every $10+ non-favourite from an admitted same-book field, including losers, with full-field normalized expected wins and official observed wins. Fifteen local tests passed. Existing 25,710 winners across 106,354 races establish an exploratory event count only. Work owns the full archive denominator, matched losing runners and feature analysis. No empirical fit, holdout inspection, provider calls, spending or production changes. See [measurement protocol](operations/PUBLICATION_SCORECARD.md).
