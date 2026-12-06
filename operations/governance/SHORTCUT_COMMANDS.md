@@ -22,7 +22,7 @@ Owner directive, 7 December 2026, 08:50 AEST. All Monty agents must recognise th
 | RM7PS | Run the V7 provisional research selections. |
 | RMR | Recover outstanding or previously unassessed races. |
 | RM8 | V8 experimental baseline. **Currently parked.** |
-| ALL RM | Run RM6, RM7, RM6PS and RM7PS, sharing data acquisition wherever possible. |
+| ALL RM / RMA | Run Monty All: one daily command (see RMA_AND_COMMAND_RELIABILITY.md). Native once the owner approves PR (RMA). |
 
 ## Single-race assessments
 | Shortcut | Meaning |
