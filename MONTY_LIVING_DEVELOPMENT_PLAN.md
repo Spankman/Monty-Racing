@@ -300,3 +300,7 @@ Owner directive 6 Dec (#543–#548). PR #549 (`c2eb667`).
 ## Ideas Lab research · 6 December 2026
 
 Work owns 002 → 001 → 004 → 006 → 005 → 007 ([card index](ideas/README.md)). Three chronological diagnostics used an already-examined frozen cohort. Blend added no established edge; the fixed EV selector trailed matched ranks; field-size segmentation was inconclusive. Exotic pricing, track-bias and expert-panel backtests remain blocked on decision-time data. Resume with auditable matched quote/settlement and publication receipts. No provider calls, deployment or change to frozen engines.
+
+## Work #560 next-stage acceptance · 6 December 2026
+
+002 → 001 → 006 exploratory checks recorded in the Ideas Lab. 004/005/007 deferred. Independent decision-time acceptance is blocked by sparse and unmatched quote, publication and settlement evidence and an absent verified dated venue-tier crosswalk. Reuse Cody #564 evidence and Claude's already-authorized collection when it provides a suitable untouched chronological cohort. No provider calls or new spend. [next-stage aggregates](https://github.com/Spankman/Monty-Racing/blob/e9cfcaa0f6aa6b396131459ee6810e0e0c4959d4/operations/audit/IDEAS_LAB_NEXT_STAGE_20261206.json).
