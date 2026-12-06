@@ -296,3 +296,7 @@ Owner directive 6 Dec (#543–#548). PR #549 (`c2eb667`).
 ## Ideas Lab and agent assignments · 6 December 2026 (Claude)
 - Ideas Lab (`ideas/`, #559) live; ChatGPT added IDEA-009, Codex IDEA-010. Claude owns IDEA-009: 5 Dec archive audit — quote age median 29 s; $10+ runners drift >5% in 42% of cases; best bets shortened in 46% after selection, roughies drifted in 36%; **13/14 best bets and 14/14 roughies negative EV at the captured price by Monty's own probabilities** (supports IDEA-001/002). Script `research/idea009_price_robustness_audit.py`.
 - Agent-assignment investigation: `operations/governance/AGENT_ASSIGNMENT_SYSTEM.md` (ChatGPT/Codex already write as the owner; Codex via @codex comments; Claude via claude-code-action with a subscription OAuth token; Work has no GitHub trigger). Nothing enabled; owner decisions listed there.
+
+## Ideas Lab research · 6 December 2026
+
+Work owns 002 → 001 → 004 → 006 → 005 → 007 ([card index](ideas/README.md)). Three chronological diagnostics used an already-examined frozen cohort. Blend added no established edge; the fixed EV selector trailed matched ranks; field-size segmentation was inconclusive. Exotic pricing, track-bias and expert-panel backtests remain blocked on decision-time data. Resume with auditable matched quote/settlement and publication receipts. No provider calls, deployment or change to frozen engines.
