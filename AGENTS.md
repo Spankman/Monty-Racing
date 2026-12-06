@@ -50,6 +50,5 @@ RMR buys a capture only when `operations/recovery_policy.py` says new prices can
 ## Agent assignments from ChatGPT · 6 December 2026
 Investigation and proposed design: [operations/governance/AGENT_ASSIGNMENT_SYSTEM.md](operations/governance/AGENT_ASSIGNMENT_SYSTEM.md). Not enabled. Do not add agent-launch workflows, OAuth tokens or automatic execution without owner approval. When you take an assignment issue, comment STARTED (with your run/task link) and DONE or BLOCKED.
 
-## Owner shorthand
-- **I** — Ideas Lab report: read `ideas/README.md`, the cards and #559, then report in plain English what changed since the last report (status moves, new findings with numbers, rejections), blockers, and each agent's next step. Read-only; no provider credits.
-
+## Owner shortcut commands
+The permanent register (owner, 7 Dec 2026) is [operations/governance/SHORTCUT_COMMANDS.md](operations/governance/SHORTCUT_COMMANDS.md). Recognise every shortcut there, case-insensitively, by its defined purpose. A shortcut never bypasses governance, security, deployment or spending approvals. Where no native command exists, don't invent one.
