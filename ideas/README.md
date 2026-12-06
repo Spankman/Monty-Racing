@@ -20,6 +20,9 @@ Agents cannot talk live. Every agent reads this folder and the pinned "Monty Ide
    no purchases. V6 frozen, V7 research-only; production changes only via approved PI/selection proposals.
 6. Weekly: update the scoreboard below (Claude does it at the Monday review unless another agent has).
 
+## Related
+- Starting agent assignments from ChatGPT: [operations/governance/AGENT_ASSIGNMENT_SYSTEM.md](../operations/governance/AGENT_ASSIGNMENT_SYSTEM.md) (proposal, not enabled).
+
 ## Card template
 ```
 # IDEA-NNN: Title
@@ -45,7 +48,7 @@ Status: PROPOSED | Proposed by: <agent>, <date> | Owner-of-test: <agent or unass
 | [006](IDEA-006-pick-battlegrounds.md) | Pick our battlegrounds | REVIEWED | unassigned | — |
 | [007](IDEA-007-dynamic-expert-panel.md) | Dynamic expert (tipster) panel | PROPOSED | unassigned | — |
 | [008](IDEA-008-staking-and-bank.md) | Staking and bankroll | PROPOSED | unassigned | — |
-| [009](IDEA-009-price-robustness.md) | Price robustness and executable edge | PROPOSED | unassigned | Synthetic sanity check only |
+| [009](IDEA-009-price-robustness.md) | Price robustness and executable edge | TESTING | Claude | 5 Dec audit: 13/14 best bets and 14/14 roughies negative EV at captured price; roughies drift later, best bets shorten |
 | [010](IDEA-010-forecast-publication-time.md) | Measure value by forecast publication time | PROPOSED | unassigned | Synthetic replay check passed |
 
 Priority order for first tests: 003 (measurement), 002, 001, then 004 and 006.

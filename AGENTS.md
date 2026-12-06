@@ -44,5 +44,8 @@ Keep every existing standard qualifying race, with at most one primary runner pe
 ## RMR recovery command · 5 December 2026
 
 `RMR` is the supplementary recovery command (see MONTY_MASTER_HANDOVER.md, "RMR supplementary recovery"). Before re-requesting races, read the private coverage register `coverage/<day>.json`: do not re-request races marked `not_covered` or `closed`; stale-price races refresh near the jump. Use one whole-board capture (venue-filtered boards cost more), never weaken the 5-minute freshness gate, and never present a day-board selection's earlier price as current.
-Day board, credit ledger and recovery planner: see MONTY_MASTER_HANDOVER.md "Recovery refinement · 5 December 2026". Check `credits/<YYYY-MM>.json` before any metered work. The recovery planner stays dry-run until the owner approves a schedule; never set `MONTY_AUTO_RECOVERY_APPROVED` yourself.
+Day board, credit ledger and recovery planner: see MONTY_MASTER_HANDOVER.md "Recovery refinement · 5 December 2026". Check `credits/<YYYY-MM>.json` before any metered work. Automatic recovery is live as an owner-approved trial (5 Dec, recorded in `operations/credit_budget.json`); changing its schedule or caps needs owner approval.
 RMR buys a capture only when `operations/recovery_policy.py` says new prices can exist (races entering the 3-hour live window, or card-tier re-price time); otherwise it replies RECOVERY DEFERRED. Never make RMR reuse an ordinary capture.
+
+## Agent assignments from ChatGPT · 6 December 2026
+Investigation and proposed design: [operations/governance/AGENT_ASSIGNMENT_SYSTEM.md](operations/governance/AGENT_ASSIGNMENT_SYSTEM.md). Not enabled. Do not add agent-launch workflows, OAuth tokens or automatic execution without owner approval. When you take an assignment issue, comment STARTED (with your run/task link) and DONE or BLOCKED.
