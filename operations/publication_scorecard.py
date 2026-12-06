@@ -1,0 +1,163 @@
+"""Offline first-publication scorecard using externally trusted event anchors."""
+from datetime import datetime, timedelta
+from hashlib import sha256
+import json
+import math
+import re
+from collections import defaultdict
+
+from operations.scorecard import race_key, score, selections
+
+
+def clock(value):
+    stamp = datetime.fromisoformat(value.replace('Z', '+00:00'))
+    if stamp.utcoffset() is None:
+        raise ValueError('Timezone required')
+    return stamp
+
+
+def digest(raw):
+    return sha256(raw).hexdigest()
+
+
+def publication_scorecard(anchors, read, results, closing_quotes=()):
+    """Read immutable bytes by pinned archive commit and path.
+
+    Anchors are supplied by a trusted event collector, outside the archive being
+    evaluated. Its event time must be the first owner-visible publication, not
+    capture time, a mutable ref, a Git author date, or a later observation.
+    """
+    anchors = list(anchors)
+    days = {anchor['date'] for anchor in anchors}
+    if len(days) > 1:
+        raise ValueError('Score one racing date at a time')
+    reports, seen, vintages, publication_times = [], set(), set(), {}
+    closing_quotes = tuple(closing_quotes)
+    for anchor in sorted(anchors, key=lambda a: (clock(a['published_at']), a['run'])):
+        run, day, commit = (anchor[key] for key in ('run', 'date', 'commit'))
+        if (not re.fullmatch(r'[a-f0-9]{40}', commit)
+                or not re.fullmatch(r'[A-Za-z0-9_-]{1,100}', run)
+                or datetime.fromisoformat(day).date().isoformat() != day):
+            raise ValueError('Invalid archive locator')
+        if run in vintages:
+            raise ValueError('Duplicate publication anchor')
+        vintages.add(run)
+        base = f'runs/{day}/{run}/'
+        receipt_raw = read(commit, base + 'receipt.json')
+        forecast_raw = read(commit, base + 'forecast.json')
+        if digest(receipt_raw) != anchor['receipt_sha256']:
+            raise ValueError('Publication receipt hash mismatch')
+        receipt, forecast = json.loads(receipt_raw), json.loads(forecast_raw)
+        if (digest(forecast_raw) != receipt['forecast_sha256']
+                or any((record['date'], record['run_id']) != (day, run) for record in (receipt, forecast))):
+            raise ValueError('Publication forecast identity or hash mismatch')
+        published = publication_times[run] = clock(anchor['published_at'])
+        races = {race_key(r['meeting'], r['race']): r for r in forecast['races'] if r['country'] == 'AU'}
+        accepted = dict(daily_best_bet_tracking={}, daily_roughie_tracking={}, baseline_selection_tracking={})
+        for model, source, kind, pick in selections(receipt):
+            key = race_key(pick['meeting'], pick['race'])
+            race = races.get(key)
+            if race is None or pick.get('country') != 'AU':
+                continue
+            try:
+                captured, observed, freeze = (clock(race[k]) for k in (
+                    'captured_at', 'price_observed_at', 'scheduled_start'))
+            except (KeyError, ValueError, AttributeError):
+                continue
+            if not (observed <= captured <= published < freeze - timedelta(minutes=1)
+                    and (published - observed).total_seconds() < 300
+                    and published < clock(forecast['valid_until'])):
+                continue
+            identity = (day, model, source, kind, key)
+            if identity in seen:
+                continue
+            seen.add(identity)
+            if source == 'baseline':
+                bucket = accepted['baseline_selection_tracking'].setdefault(model, {})
+                bucket.setdefault('daily_best_bets' if kind == 'best' else 'daily_ruffies', []).append(pick)
+            else:
+                field = 'daily_best_bet_tracking' if kind == 'best' else 'daily_roughie_tracking'
+                accepted[field].setdefault(model, []).append(pick)
+        reports.append((run, accepted))
+
+    rows, groups = score(reports, results)
+    # Explicit same-book, decision-to-close comparison. Settlement SP or
+    # exchange BSP never stands in for a named bookmaker's closing quote.
+    picks = {(run, model, source, kind, race_key(p['meeting'], p['race'])): p
+             for run, receipt in reports for model, source, kind, p in selections(receipt)}
+    summaries = defaultdict(lambda: {'eligible': 0, 'matched': 0, 'beat_close': 0, 'sum_clv': 0.0})
+    for row in rows:
+        pick = picks[(row['run'], row['model'], row['source'], row['kind'], race_key(row['meeting'], row['race']))]
+        published = publication_times[row['run']]
+        row['published_at'] = published.isoformat()
+        row['closing_line'] = closing_line(row, pick, closing_quotes, published)
+        if row['bet'] == 'WIN':
+            tag = 'RELAXED' if 'RELAX' in str(row['qualification']).upper() else 'STANDARD'
+            name = ' | '.join((row['model'], row['source'], row['kind'], 'WIN', tag))
+            summary = summaries[name]
+            summary['eligible'] += 1
+            if 'clv' in row['closing_line']:
+                clv = row['closing_line']['clv']
+                summary['matched'] += 1
+                summary['beat_close'] += clv > 0
+                summary['sum_clv'] += clv
+    for name, summary in summaries.items():
+        total = summary.pop('sum_clv')
+        summary['mean_clv'] = total / summary['matched'] if summary['matched'] else None
+        groups[name]['closing_line'] = summary
+    return rows, groups
+
+
+def closing_line(row, pick, quotes, published):
+    if row['bet'] != 'WIN':
+        return {'status': 'EXOTIC_NOT_COMPARABLE'}
+    leg = next((s for s in pick.get('selections', []) if str(s['number']) == str(row['numbers'][0])), pick)
+    book = leg.get('bookmaker')
+    odds = leg.get('odds')
+    eligible = [q for q in quotes
+                if (q['run'], race_key(q['meeting'], q['race']), str(q['number']), q['bookmaker'])
+                == (row['run'], race_key(row['meeting'], row['race']), str(row['numbers'][0]), book)
+                and q['horse'].casefold() == str(leg.get('horse', '')).casefold()
+                and q.get('basis') == 'FINAL_PRE_JUMP_FIXED_WIN'
+                and q.get('status') == 'VERIFIED_DEDUCTION_ADJUSTED']
+    if not book or not odds or len(eligible) != 1:
+        return {'status': 'MISSING_COMPATIBLE_CLOSE'}
+    quote = eligible[0]
+    try:
+        observed, jumped = clock(quote['observed_at']), clock(quote['actual_jump'])
+        taken, close = float(quote['adjusted_taken']), float(quote['odds'])
+        valid = (published < observed < jumped <= observed + timedelta(seconds=60)
+                 and math.isfinite(taken) and math.isfinite(close)
+                 and 1 < taken <= float(odds) and close > 1)
+    except (KeyError, ValueError, TypeError, AttributeError):
+        valid = False
+    if not valid:
+        return {'status': 'INVALID_COMPARISON'}
+    return {'status': 'MATCHED_FIXED_WIN', 'bookmaker': book, 'adjusted_taken': taken,
+            'closing_odds': close, 'clv': taken / close - 1}
+
+
+def main():
+    import argparse
+    from pathlib import Path
+    import subprocess
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('archive', help='Local private archive Git checkout containing the pinned commits')
+    parser.add_argument('anchors', type=Path, help='Trusted first-publication anchors for one racing day')
+    parser.add_argument('results', type=Path, help='Existing same-day settlement records')
+    parser.add_argument('--closing-quotes', type=Path, help='Existing independently verified same-book closing quotes')
+    args = parser.parse_args()
+
+    def read(commit, path):
+        return subprocess.check_output(['git', '-C', args.archive, 'show', f'{commit}:{path}'])
+
+    quotes = json.loads(args.closing_quotes.read_text()) if args.closing_quotes else []
+    rows, groups = publication_scorecard(json.loads(args.anchors.read_text()), read,
+                                         json.loads(args.results.read_text()), quotes)
+    print(json.dumps(dict(hypothetical=True, policy='first_verified_publication',
+                          groups=groups, rows=rows), indent=2, allow_nan=False))
+
+
+if __name__ == '__main__':
+    main()

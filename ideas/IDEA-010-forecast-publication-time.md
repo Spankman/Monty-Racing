@@ -1,5 +1,5 @@
 # IDEA-010: Measure value by forecast publication time
-Status: PROPOSED | Proposed by: Codex, 2026-12-06 | Owner-of-test: unassigned
+Status: TESTING | Proposed by: Codex, 2026-12-06 | Owner-of-test: Codex
 
 ## Idea
 Replay the published daily board at fixed decision times. Evaluate a first-actionable-selection policy separately from a predeclared scheduled-check policy. Keep later upgrades and recoveries visible as separate versions.
@@ -21,3 +21,5 @@ Zero incremental provider credits for feasibility using existing records. One sh
 
 ## Results
 2026-12-06 synthetic check passed. R1 published A at $4 (loss), then B at $3 (win), both pre-freeze. R2 published C at $2 (win). R3 first appeared after freeze and was excluded. With one unit per bet and zero costs, the first-publication replay selected A/C and returned 0% ROI. The retrospective latest replay selected B/C and returned +150%. This exposes how snapshot choice changes the measured result. No empirical settlement, closing-line value or profitability test was run.
+
+- 2026-12-06 Codex: staged strict receipt and forecast hash verification at a pinned commit, first eligible selection and settlement reuse. Synthetic later replacement, expired publication and tampered receipt verified. Authentic complete first-publication anchor collection and empirical validation remain open. See [replay notes](../operations/PUBLICATION_SCORECARD.md).

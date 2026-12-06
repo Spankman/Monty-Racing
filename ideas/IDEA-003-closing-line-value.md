@@ -1,5 +1,5 @@
 # IDEA-003: Measure closing-line value (CLV)
-Status: REVIEWED | Proposed by: Claude, 2026-12-06 | Owner-of-test: unassigned
+Status: TESTING | Proposed by: Claude, 2026-12-06 | Owner-of-test: Codex
 
 ## Idea
 For every selection record our captured price vs the final/starting price. Track % of bets beating the close and average CLV.
@@ -23,3 +23,5 @@ Positive average CLV on V6 best bets/roughies over 4+ weeks.
 
 ## Results
 No empirical test run by ChatGPT; review only. No provider credits spent.
+
+- 2026-12-06 Codex: staged compatible same-book CLV beside settlement. Explicit adjusted taken price, verified pre-jump close, missingness and separate engine/type groups. Three synthetic integration tests passed. No empirical samples or provider calls. See [replay notes](../operations/PUBLICATION_SCORECARD.md).

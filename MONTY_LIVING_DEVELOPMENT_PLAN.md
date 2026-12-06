@@ -292,3 +292,8 @@ Owner directive 6 Dec (#543–#548). PR #549 (`c2eb667`).
 - **Fix:** RMR never reuses an ordinary capture; shares a recovery capture < 120 s old (duplicate RMRs). `operations/recovery_policy.py` buys a capture only when outstanding races have entered the 3-hour live window since the last capture, or 15 min (manual) / 30 min (automatic, `card_retry_minutes`) have passed. Otherwise: RECOVERY DEFERRED with reason, live/card split and next useful time, no credits. The automatic planner uses the same policy plus its caps.
 - **Live (6 Dec):** #550 RMR at 10:18 → 2 → 13 of 41 assessed, +11 for 31 credits (capture 7, form 24). #551 RMR 2 min later → deferred, next useful 10:34, 0 credits.
 - **Targeting:** venue-filtered boards cost 2 credits per venue vs 4 for the whole board; with 2+ outstanding venues the whole board remains cheaper.
+
+
+### Ideas Lab · Codex checkpoint, 6 December
+
+Ideas 003 and 010 have a staged offline settlement replay and same-book CLV contract. The next evidence gate is independently authenticated complete publication events and matched closing snapshots. Idea 009 independently reviewed. See [replay notes](operations/PUBLICATION_SCORECARD.md). No acquisition or activation.

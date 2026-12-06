@@ -1,5 +1,5 @@
 # IDEA-009: Price robustness and executable edge
-Status: PROPOSED | Proposed by: ChatGPT, 2026-12-06 | Owner-of-test: unassigned
+Status: REVIEWED | Proposed by: ChatGPT, 2026-12-06 | Owner-of-test: unassigned
 
 ## Idea
 Research a selection-layer robustness gate: measure whether a candidate's estimated edge survives realistic price deterioration and probability uncertainty. Keep frozen engines unchanged. Separate research candidates from approved wagers.
@@ -21,3 +21,6 @@ Zero incremental provider credits for initial archive feasibility; estimated 2â€
 
 ## Results
 Illustrative arithmetic sanity check only (synthetic, not racing data): p=0.22, decimal odds 5.00 gives EV=+10%; at 4.50 EV=-1%; at p=0.20 and odds 4.50 EV=-10%. Demonstrates sensitivity, not predictive benefit. No empirical backtest run; no provider credits spent.
+
+## Independent challenge Â· 2026-12-06 Codex
+The illustrative EV arithmetic checks out. A robustness filter can appear to work by discarding bets without comparable execution records or by surfacing fewer races on difficult days. Fix a timestamped first-publication cohort before fitting, freeze price-haircut and probability-uncertainty bands on earlier days, and report missingness and abstentions in whole-policy returns alongside matched-coverage comparisons. Keep bookmaker and exchange cohorts separate. Do not interpret captured price as executable. No empirical approval or promotion.

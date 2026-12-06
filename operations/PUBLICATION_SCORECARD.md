@@ -1,0 +1,16 @@
+# Ideas 003 and 010 · staged evidence replay
+
+Run `python -m unittest -q test_publication_scorecard`. For an approved private offline replay:
+
+```sh
+python -m operations.publication_scorecard PRIVATE_CHECKOUT ANCHORS.json RESULTS.json \
+  --closing-quotes CLOSES.json > PRIVATE_REPORT.json
+```
+
+Supply one day's existing final settlement records in the same format accepted by the nightly scorecard. Anchors are a JSON list of `run`, `date`, full archive `commit`, `receipt_sha256` and timezone-aware `published_at`. The event collector must independently authenticate the owner-visible terminal publication, bind it to the exact receipt and archive commit, and preserve a complete event sequence in separate controlled storage. Do not reconstruct it from mutable archive pointers, Git author dates, an issue's current edited body or the forecast's capture time. This reader verifies bytes against supplied anchors; it does not authenticate or create those external events. Missing or incomplete trusted event history prevents a verified evaluation. If two distinct versions have identical event times, resolve their order using trusted event evidence before supplying the manifest.
+
+The replay retains the earliest eligible publication per model, overlay/baseline, best/ruffie and race. Subsequent recovery runs remain in the source archive. The replay uses a conservative advertised-start minus one minute cutoff and the existing 300-second maximum against the oldest observed field quote. It excludes rows without known clocks. It currently uses the existing scorecard venue/race join within one racing day. Independent runner identity upstream, all-race blocked/missing denominators, authoritative actual jumps, scheduled-check policy and event collection remain open. Existing settlement returns use the scorecard's settlement prices and remain hypothetical. Captured odds are evaluated separately in CLV.
+
+Closing quote records carry `run`, `meeting`, `race`, `number`, `horse`, `bookmaker`, `observed_at`, `actual_jump`, `adjusted_taken`, `odds`, `basis=FINAL_PRE_JUMP_FIXED_WIN` and `status=VERIFIED_DEDUCTION_ADJUSTED`. The evidence producer must verify runner identity, last eligible executable price, quote and jump times, and deductions. No automatic inference from settlement dividends, SP or exchange BSP. The replay counts missing and matched win comparisons separately by model, source, selection kind and qualification. Exotics retain the existing settlement records. ROI and CLV estimates still need a complete chronological sample and clustered uncertainty before drawing conclusions.
+
+No provider acquisition, new subscriptions, changes to the scheduled scorecard or production activation. Startup base `6594c1b180767084426e1b1882a7c84b27dc4f0c`; AGENTS, policy, rules, handover, plan, library, operations and Ideas Lab docs read at this main checkpoint.
