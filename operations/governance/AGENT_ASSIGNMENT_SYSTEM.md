@@ -2,7 +2,7 @@
 
 Claude, 6 December 2026. Owner request: an economical way to start agent assignments from ChatGPT, using
 existing subscriptions, with duplicate-launch safeguards and real execution confirmation.
-**Nothing here is enabled.** Enabling needs owner approval (credentials and automatic execution).
+**Status:** decision 1 approved by the owner on 6 Dec 2026 and live: the issue form (`.github/ISSUE_TEMPLATE/agent-assignment.yml`) and intake workflow (`monty-agent-intake.yml`, `operations/agent_intake.py`). It launches no agent. Decisions 2 (Claude on label) and 3 remain open.
 
 ## What already works (observed in this repository)
 - **ChatGPT (Work) and Codex already write to GitHub as the owner**: on 6 Dec both committed Ideas Lab cards
