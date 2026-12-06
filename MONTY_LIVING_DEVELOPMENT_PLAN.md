@@ -313,3 +313,5 @@ Work owns 002 → 001 → 004 → 006 → 005 → 007 ([card index](ideas/README
 - **Slip:** branding verified (approved master hash-checked, gold bands, footer); long status line now wraps (#568).
 - **Intake:** labels, confirmation and duplicate closure verified live (#566, #569/#570). Assignments must be opened with the form/`[Assignment]` title to be tracked; #562 predates the intake.
 - **IDEA-009:** extended to 4–6 Dec (card). **Betfair home runner:** `operations/governance/BETFAIR_HOME_RUNNER.md`.
+
+**Coordinated Work #560 · 6 December.** Order 002 → 001 → 006 still blocked on decision-time evidence. Completed original 019 offline diagnostic and 015 data-grain audit. 019 not established; 015 needs historic declared rider and time linkage; 004/005/007 deferred. #573 carries 019 pending numbering integration. No new expenditure or activation. [019 evidence](https://github.com/Spankman/Monty-Racing/blob/42852874173d27c3c84da32a841db0e7fb32ff81/operations/audit/IDEA_019_OPPOSITION_20261206.json).
