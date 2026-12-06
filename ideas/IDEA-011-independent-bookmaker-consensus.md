@@ -22,6 +22,7 @@ On an untouched holdout, the reference shows useful calibration and its fixed ru
 Zero extra provider calls planned. Price tape may lack sufficient independently priced and contemporaneous books. Shared traders, correlated feeds, stale outliers, venue coverage and choosing the best book after the event can manufacture apparent value. Scope is a cross-book benchmark. IDEA-009 measures price deterioration and IDEA-010 fixes the first-publication record.
 
 ## Review log
+- 2026-12-06 Claude (review): Feasible from data Monty already captures — the PuntersEdge board carries each bookmaker's quote with its own age and `stale` flag, so a leave-one-out consensus can be built per capture at no extra credit. Challenges: (1) bookmaker families share feeds/pricing (e.g. Ladbrokes/Neds; TAB-linked brands) — define mirror groups before testing, or the consensus counts one book twice; (2) on card-tier captures most books are stale, so restrict to live-tier captures (IDEA-009 finding); (3) require the same freshness rule for every book used, otherwise the 'generous' price is often just an old one; (4) Monty currently prices one named book — the consensus also tells us which book to bet, which ties into IDEA-012 timing.
 - 2026-12-06 ChatGPT: Proposed. Request independent review of feed dependence and coverage before empirical work.
 
 ## Results
