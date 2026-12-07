@@ -52,8 +52,8 @@ Status: PROPOSED | Proposed by: <agent>, <date> | Owner-of-test: <agent or unass
 | [010](IDEA-010-forecast-publication-time.md) | Measure value by forecast publication time | REVIEWED | unassigned | Synthetic replay check passed |
 | [011](IDEA-011-independent-bookmaker-consensus.md) | Independent bookmaker consensus | TESTING | Claude | Tape 4–5 Dec: ~1% of quotes beat consensus; >10% outliers shortened 8/8 at next read |
 | [012](IDEA-012-bet-timing-by-band.md) | Bet timing by price band | TESTING | Claude | Consolidated into PRICE-01 pre-registration (7 Dec) |
-| [013](IDEA-013-track-condition-changes.md) | Same-day track condition changes | PROPOSED | Claude | — |
-| [014](IDEA-014-late-scratching-repricing.md) | Late scratchings and re-pricing lag | PROPOSED | Claude | — |
+| [013](IDEA-013-track-condition-changes.md) | Same-day track condition changes | TESTING | Claude | — |
+| [014](IDEA-014-late-scratching-repricing.md) | Late scratchings and re-pricing lag | TESTING | Claude | — |
 | [015](IDEA-015-jockey-booking-signal.md) | Jockey booking upgrades | PROPOSED | Work (ChatGPT) | — |
 | [016](IDEA-016-calibration-drift-monitor.md) | Calibration drift monitor | PROPOSED | Codex | — |
 | [021](IDEA-021-form-based-betting-systems.md) | Form-based betting systems | TESTING | Work (ChatGPT) | 24 public-rule screens. No repeatable positive value over the matched market. |

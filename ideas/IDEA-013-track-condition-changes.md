@@ -21,3 +21,5 @@ No extra credits (fields already on captures). Risk: few changes per week; wet-t
 
 ## Results
 _None yet._
+
+- 2026-12-07 21:55 Claude: pre-registered as PRICE-01 Amendment 1 (secondary hypothesis, exploratory) before any confirmatory data; uses the existing price tape, no new collector.
