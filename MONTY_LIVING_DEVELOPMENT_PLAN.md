@@ -399,3 +399,10 @@ Use the [permanent shortcut register](operations/governance/SHORTCUT_COMMANDS.md
 **FORM-01 Betfair pivot · 7 December 2026.** [Development and frozen handoff](https://github.com/Spankman/Monty-Racing/blob/4958b7b74d24019eee0a4e2c5c8cdaaf5e7c74fd/ideas/IDEA-023-independent-form-model.md). 67,933 admitted 2020–2023 races and 659,213 runners. No fitted variant beat recalibrated BSP over 51,165 expanding-fold development races. Models frozen and handed to Cody. Untouched confirmation remains blocked; 2024 was previously exposed and was not opened in this assignment. No provider calls, spend or production changes.
 
 **FORM-02 · 7 December.** [Scoping report](https://github.com/Spankman/Monty-Racing/blob/3026b7d800963e8d76071cb0b38559f2836a67d2/research/FORM_02_SCOPING_2026-12-07.md). Weekly counts and frozen prospective proposal recorded. Coverage audit complete; confirmation waits on compatible as-of evidence and Cody's protocol. No fit, activation, or increase in approved provider budget.
+
+
+### Cody #561 · predictive-edge directive checkpoint
+
+FORM-02 freeze validation rejects changed candidate, feature contract, comparator, evaluator or cohort-policy bytes, post-publication features, stale market quotes, duplicated races and market-dependent features in the blind component. Four synthetic tests passed. Candidate and cohort remain unlocked pending verified decision-time evidence. #595 retains the FORM-01 no-refit diagnostic and null development result. Betfair private branch resolved at `a01307e8f71e6aa29aa0965e21a13ffbf760289a`; its current commit contains connection aggregates. The documented owner Library SQLite was unavailable locally and neither archive metadata nor a differently constructed export proves the pinned roster. No provider calls or spending.
+
+**FORM-01 locked retrospective · 7 December.** DONE on 16,992 races. Frozen form blend and recalibrated BSP were effectively tied. [Aggregate result, provenance and next evidence gates](research/FORM_01_LOCKED_2024_DIAGNOSTIC.md).
