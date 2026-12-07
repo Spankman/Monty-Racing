@@ -129,3 +129,11 @@ key and are presumed unreadable. Raw evidence bundles under the retired key like
 - **Outstanding (owner):** old commits are still reachable by SHA through GitHub (e.g. 19c330d) until GitHub
   garbage-collects. Owner to ask GitHub Support to purge cached views/unreachable objects for the private
   repository Spankman/Monty-Private-Archive. GitHub backups and any non-GitHub copies are outside our control.
+
+## 12. PuntersEdge results research data · 7 Dec 2026 (owner "fix that encryption issue" 09:10, "Go" 09:16)
+- `pe-results-research` held 148 day files of raw PuntersEdge results unencrypted (missed by the §8 inventory, which covered price paths only).
+- Encrypted copies `pe-results/<day>.json.gz.cms` and manifest `pe-results/PROTECTED_COPIES.json`; recovery check run 47714910355 verified 148/148.
+- Plaintext removed from tip and history (`git filter-branch`, force-push with lease, 390c50fa → be288c1d). A fresh clone of all refs shows 0 plaintext results files. Post-rewrite recovery check run 47715407249: 148/148.
+- The collector (`operations/acquire_pe_results.py`) now writes `.cms` only, failing closed (#596).
+- Repository-checkpoint zip on that branch (code and Betfair-derived dev data, not PuntersEdge) untouched.
+- Old SHAs remain fetchable by direct ID until GitHub garbage-collects (owner may request a Support purge, as in §11).

@@ -60,7 +60,7 @@ Status: PROPOSED | Proposed by: <agent>, <date> | Owner-of-test: <agent or unass
 
 | [022](IDEA-022-favourite-vulnerability.md) | Favourite vulnerability intelligence | PROPOSED | Work (ChatGPT) | 661,766-runner diagnostic complete; independent validation pending |
 
-| [023](IDEA-023-independent-form-model.md) | Independent Form Model | DEFERRED | Work (feasibility) | NO-GO on verified three-year inputs. [Evidence](https://github.com/Spankman/Monty-Racing/blob/7a893f44b5126a6bed41260632e0ec995cc04b11/research/HISTORICAL_FORM_FEASIBILITY_2026-12-07.md) |
+| [023](IDEA-023-independent-form-model.md) | Independent Form Model | DEVELOPMENT COMPLETE / CONFIRMATION BLOCKED | Work / Cody | Betfair models frozen; no development gain over BSP. |
 | [024](IDEA-024-market-influence-meter.md) | Market Influence Meter | PROPOSED | unassigned | — |
 | [025](IDEA-025-opposition-strength.md) | Opposition Strength Intelligence | PROPOSED | unassigned | — |
 | [026](IDEA-026-selection-dna.md) | Selection DNA | PROPOSED | unassigned | — |

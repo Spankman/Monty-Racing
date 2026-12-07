@@ -41,8 +41,8 @@ def main(sink=None):
         return 1
     if sink is None:
         from operations.private_delivery import Sink
-        sink = Sink(branch='price-tape')
-    manifest = json.loads(sink.read('price-tape/PROTECTED_COPIES.json'))
+        sink = Sink(branch=os.environ.get('RECOVERY_BRANCH', 'price-tape'))
+    manifest = json.loads(sink.read(os.environ.get('RECOVERY_MANIFEST', 'price-tape/PROTECTED_COPIES.json')))
     decrypt, cleanup = decryptor(key_text, passphrase)
     ok, failed = 0, []
     try:

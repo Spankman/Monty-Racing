@@ -36,6 +36,8 @@ def main(argv=None):
     parser.add_argument('--budget', type=int, default=600)
     args = parser.parse_args(argv)
     from puntersedge_adapter import Client
+    from operations import quote_archive
+    quote_archive.encrypt(b'preflight')   # raises before any paid read if encryption is broken
     import operations.acquire_rq_form as rq
     rq.BRANCH = BRANCH
     token = os.environ['MONTY_PRIVATE_RESULTS_TOKEN']
@@ -75,7 +77,11 @@ def main(argv=None):
             print('stopped at', day, type(error).__name__, str(error)[:80])
             break
         raw = gzip.compress(json.dumps(races, separators=(',', ':')).encode(), mtime=0)
-        files[f'pe-results/{day}.json.gz'] = raw
+        try:   # owner 7 Dec 2026: licensed results are stored encrypted to the owner certificate, never plaintext
+            files[f'pe-results/{day}.json.gz.cms'] = quote_archive.encrypt(raw)
+        except Exception as error:  # noqa: BLE001 - fail closed
+            print('encryption unavailable; nothing stored', type(error).__name__)
+            break
         manifest.append(dict(day=str(day), races=len(races), sha256=hashlib.sha256(raw).hexdigest()))
         print(day, len(races), 'races; credits reserved', client.reserved)
         if len(files) >= 20:
