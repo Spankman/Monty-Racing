@@ -15,6 +15,8 @@ Rollback: set "enabled": false in operations/provisional_intelligence.json, or
 MONTY_PROVISIONAL_INTELLIGENCE=off in the environment. Either restores the
 baseline selection path exactly.
 """
+from operations.kash_overlay import contributions
+
 import json
 import math
 import os
@@ -163,6 +165,12 @@ def adjust(race, rows, config):
         number = str(row['number'])
         scores[number] = math.log(row['probability']) + total
         evidence[number] = applied
+    kash = config.get('kash', {})
+    if kash.get('enabled') is True:
+        for number, adjustment in contributions(race, rows, scores, kash).items():
+            scores[number] += adjustment
+            evidence[number].append(dict(signal='kash_residual', enabled=True, weight=kash['weight'],
+                                         contribution=adjustment, evidence='verified pre-race Kash residual'))
     peak = max(scores.values())
     norm = sum(math.exp(s - peak) for s in scores.values())
     return {n: dict(pi_probability=math.exp(s - peak) / norm, signals=evidence[n]) for n, s in scores.items()}
@@ -171,4 +179,5 @@ def adjust(race, rows, config):
 def stamp(config):
     return dict(schema=SCHEMA, version=config['version'], strength=config.get('strength', 1.0),
                 enabled_signals={k: v['weight'] for k, v in config['signals'].items() if v.get('enabled') is True},
+                **({'kash': dict(config['kash'])} if config.get('kash', {}).get('enabled') is True else {}),
                 label='PROVISIONAL INTELLIGENCE — NOT AN APPROVED WAGER')

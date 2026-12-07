@@ -2,71 +2,77 @@
   "schema": "monty.provisional_intelligence.v1",
   "version": "PI-2026-12-04.4",
   "enabled": true,
-  "strength": 1.0,
+  "strength": 1,
   "evidence": "operations/provisional_intelligence_evidence.json (research/provisional_intelligence_evidence.py)",
   "signals": {
     "class_1_2_roughie": {
       "enabled": false,
-      "weight": 0.0,
-      "min_odds": 10.0,
-      "status": "RETIRED \u2014 contradicted by RQ 12-month study"
+      "weight": 0,
+      "min_odds": 10,
+      "status": "RETIRED — contradicted by RQ 12-month study"
     },
     "distance_1200_1599_roughie": {
       "enabled": true,
       "weight": 0.0272,
-      "min_odds": 10.0,
+      "min_odds": 10,
       "range_m": [
         1200,
         1599
       ],
-      "status": "EXPLORATORY \u2014 supported by exchange (1.03) and RQ 12-month (1.05 vs all roughies) studies"
+      "status": "EXPLORATORY — supported by exchange (1.03) and RQ 12-month (1.05 vs all roughies) studies"
     },
     "moderate_favourite": {
       "enabled": false,
-      "weight": 0.0,
+      "weight": 0,
       "favourite_odds_range": [
         2.5,
         3.99
       ],
-      "status": "UNREPRODUCED \u2014 no committed evidence"
+      "status": "UNREPRODUCED — no committed evidence"
     },
     "small_field": {
       "enabled": false,
-      "weight": 0.0,
+      "weight": 0,
       "max_runners": 8,
-      "status": "UNREPRODUCED \u2014 no committed evidence"
+      "status": "UNREPRODUCED — no committed evidence"
     },
     "market_discrepancy": {
       "enabled": false,
-      "weight": 0.0,
-      "status": "UNREPRODUCED \u2014 scheduled-off evidence only",
-      "neutral_reason": "no timestamped pre-cutoff cross-book discrepancy \u2014 neutral"
+      "weight": 0,
+      "status": "UNREPRODUCED — scheduled-off evidence only",
+      "neutral_reason": "no timestamped pre-cutoff cross-book discrepancy — neutral"
     },
     "verified_prior_start": {
       "enabled": false,
-      "weight": 0.0,
-      "status": "UNAVAILABLE \u2014 no verified as-of prior starts",
-      "neutral_reason": "verified prior start unavailable \u2014 neutral"
+      "weight": 0,
+      "status": "UNAVAILABLE — no verified as-of prior starts",
+      "neutral_reason": "verified prior start unavailable — neutral"
     },
     "favourite_longshot": {
-     "enabled": true,
-     "weight": 0.1342,
-     "status": "EXPERIMENTAL — #454: log market share vs normalised SP, +0.0089 nats/race on 1,045 test races (CI +0.0037…+0.0138). Tilts towards shorter-priced runners; makes roughies stricter. Owner approval 4 Dec 2026 18:38"
+      "enabled": true,
+      "weight": 0.1342,
+      "status": "EXPERIMENTAL — #454: log market share vs normalised SP, +0.0089 nats/race on 1,045 test races (CI +0.0037…+0.0138). Tilts towards shorter-priced runners; makes roughies stricter. Owner approval 4 Dec 2026 18:38"
     },
     "exchange_discount": {
-     "enabled": false,
-     "weight": -0.3695,
-     "status": "PROPOSED — awaiting owner approval. #463: runners the Betfair exchange rates 25%+ below the bookmakers won 31 vs 58.3 bookmaker-expected (0.53x, n=2,550), ROI -69% at SP. Live input from the owner's Betfair key (read-only)."
+      "enabled": false,
+      "weight": -0.3695,
+      "status": "PROPOSED — awaiting owner approval. #463: runners the Betfair exchange rates 25%+ below the bookmakers won 31 vs 58.3 bookmaker-expected (0.53x, n=2,550), ROI -69% at SP. Live input from the owner's Betfair key (read-only)."
     },
     "drifter": {
-     "enabled": true,
-     "weight": -0.0834,
-     "status": "EXPERIMENTAL — RQ study: drifted >20% from opening won 171 vs 188.5 SP-expected (0.91x, n=2,669, CI incl. 1, both halves <1). Live: price now vs Monty's first price today (>=30 min earlier); no reference stays neutral. Owner approval 4 Dec 2026"
+      "enabled": true,
+      "weight": -0.0834,
+      "status": "EXPERIMENTAL — RQ study: drifted >20% from opening won 171 vs 188.5 SP-expected (0.91x, n=2,669, CI incl. 1, both halves <1). Live: price now vs Monty's first price today (>=30 min earlier); no reference stays neutral. Owner approval 4 Dec 2026"
     },
     "beaten_fav_step_up": {
       "enabled": true,
       "weight": 0.0971,
-      "status": "EXPERIMENTAL \u2014 RQ 12-month study 80 wins vs 69.8 SP-expected (1.15x, CI incl. 1); applied nationally by owner decision 4 Dec 2026: RQ inputs in QLD, PuntersEdge form elsewhere (favourite marker on last run); unknown stays neutral"
+      "status": "EXPERIMENTAL — RQ 12-month study 80 wins vs 69.8 SP-expected (1.15x, CI incl. 1); applied nationally by owner decision 4 Dec 2026: RQ inputs in QLD, PuntersEdge form elsewhere (favourite marker on last run); unknown stays neutral"
     }
+  },
+  "kash": {
+    "version": "PI-KASH-2026-12-08.1",
+    "enabled": false,
+    "weight": 0.05,
+    "max_age_seconds": 86400
   }
 }
