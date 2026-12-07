@@ -1,0 +1,19 @@
+# IDEA-030 · Kash input provenance checkpoint · 8 December 2026
+
+Work (#560). [Owner decision](https://github.com/Spankman/Monty-Racing/issues/559#issuecomment-7499729966). The original report was landed on main unchanged at `5dd433b36443e161b78721f1a460784474d53161`, with Git blob `2d0ac5f47629d07fd9707113ca53f4c675622dea` identical to `ed5c658`. The previous negative Kash-versus-BSP result is distinct from this Monty-weighted research question.
+
+## Publication samples
+
+Read-only HEAD checks returned 200 on the older dump and the 2021, 2024, 2025 and October 2026 files. The five Last-Modified values all fall on 7 December 2026 UTC within three seconds (06:35:33–36). These are object modification dates after the races. They are not evidence of when the particular runner ratings were first published. The documented historical daily endpoint for 1 March 2021 returned HTTP 200, an ETag, no Last-Modified, and 21 races with 211 runner rows. No fields with date, time, revision/version or publication keys were present at the object, meeting, race or runner levels. Neither the content hash nor URL date authenticates pre-jump issuance. Sample payload was inspected in memory. No raw material in public results. [Publisher tutorial](https://betfair-datascientists.github.io/tutorials/backtestingRatingsTutorial/) and [catalogue](https://betfair-datascientists.github.io/data/dataListing/).
+
+## Sweep admission
+
+Zero races verified against the required as-published, pre-Monty decision-time Kash evidence in this checkpoint. The documented Monty source in the Research Library has 584 original input races in June 2025 and 5,512 sparse replay races in June and August–October 2026. Those are candidate cohorts and cannot be counted as admitted. The matched Kash archive and BSP results alone neither authenticate those vintages nor supply Monty's frozen forecast and a same-time market probability. The prior Kash/BSP replay was not reused as a substitute. No empirical weights, log-loss/calibration, strike rates, dominance, win ROI, roughie results, or exotic metrics are claimed.
+
+Outcome-free synthetic arithmetic checks passed for weights 0/.025/.05/.10: whole-field normalization, whole-race neutral fallback when any Kash runner is missing, neutrality of residual Kash when Kash equals the market, and equality of raw and residual arms when immutable Monty equals the market. Raw arm: normalize exp(log p_Monty + w(log p_Kash − log p_Monty)). Residual arm: normalize exp(log p_Monty + w(log p_Kash − log p_market)), with same-cutoff de-margined market and an optional development-only residual calibration only if declared before looking at outcomes. Retain an explicitly same-weight market-pool diagnostic as a control if separately predeclared.
+
+## Recovery path
+
+Use an authorised archive of historic day-of Hub payloads with independently dated full-field snapshots if Betfair can identify one. If unavailable, use Cody's scoped, default-off prospective capture on #561: actual receipt timestamp plus content hash, enough pre-T−1 lead time, exact listed field/withdrawal and exchange-selection matching, authenticated original frozen Monty probabilities, contemporaneous market odds, independent settlement. First report identity/timestamp admission counts with outcomes sealed, then lock chronological development versus later evaluation. On identical cohorts keep shortlists, tie-breakers and $10+ eligibility fixed. Use paired day-level intervals and pre-declare criteria, grouping and cutoffs. Use actual compatible finish and dividends for Q/T/F4; report hit rates separately and mark ROI unavailable where verified payout evidence is missing. No spectrum of retrospective results can clear a prospective capture gate. No nonzero weight recommended from this checkpoint.
+
+A$0, zero PuntersEdge credits or wagering; no production, V6 or V7 change.
