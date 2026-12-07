@@ -402,3 +402,10 @@ Use the [permanent shortcut register](operations/governance/SHORTCUT_COMMANDS.md
 
 ## Race Class Intelligence (IDEA-029) · 7 Dec 2026 (owner directive; Claude market lane)
 Betfair archive 2020–Nov 2026 (116,297 AU races): win markets show no class-, venue- or field-size-specific inefficiency (favourites A/E 0.95–1.10; $10+ lose in all classes; move effects flip between periods). Place-overlay signal (IDEA-028, +6.4%/+7.1% at final BSPs) concentrates in maidens and handicaps. Benchmark bands unavailable in Betfair data (Work Plan B). April 2025 file uses d/m/Y dates. Records: ideas/IDEA-029, IDEA-028; scripts operations/audit/betfair_race_class_market.py, betfair_market_info_place.py.
+
+## Owner decision — Kash ratings retained as a weighted factor (IDEA-030) · 8 Dec 2026
+Owner directs that Betfair Hub Kash ratings be **kept and integrated** as an individually weighted, switchable factor in the Provisional Intelligence overlay. The initial candidate weight is 5%; 0 / 2.5 / 5 / 10% will be tested. This **supersedes the earlier 'park Kash' recommendation**. The standalone negative backtest (Work, #560 7499472323: Kash adds nothing beyond BSP; BSP overlays −7% to −9%) is preserved and is not to be redone or misrepresented.
+
+- **Roles:** Work leads research, Cody engineers and validates, Claude reviews independently.
+- **Spec:** `ideas/IDEA-030-kash-weighted-factor.md`.
+- **Standing rules that still apply:** V6 frozen; V7 research-only; no automatic wagering; owner approval before production activation; $0 and no PuntersEdge credits.

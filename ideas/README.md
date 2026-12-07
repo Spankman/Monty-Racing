@@ -67,6 +67,7 @@ Status: PROPOSED | Proposed by: <agent>, <date> | Owner-of-test: <agent or unass
 | [027](IDEA-027-multi-model-agreement.md) | Multi-Model Agreement | PROPOSED | unassigned | — |
 | [028](IDEA-028-betfair-place-overlays.md) | Place-market overlays from the win market | TESTING | Claude | Retrospective: +6–7% at value>1.20 using final BSPs in both 2020–23 and 2024–26; weak/uncertain with pre-off prices only. Needs prospective test with live projected BSP. |
 | [029](IDEA-029-race-class-intelligence.md) | Race Class Intelligence | TESTING | Work / Cody / Claude | Claude: win markets show no class-specific inefficiency (favourites, $10+, moves); place-overlay signal strongest in maidens and handicaps. Benchmark bands not in Betfair data. |
+| [030](IDEA-030-kash-weighted-factor.md) | Kash ratings as a weighted Monty factor | OWNER-DIRECTED | Work / Cody / Claude | Owner keeps Kash despite the null standalone backtest; test weights 0/2.5/5/10% against Monty with a residual-Kash control for double-counting; off by default. |
 
 Owner-approved registration 6 December: prioritise 023/024 after overlap review with 002/021/022; no new assignments or expenditure authorised.
 
