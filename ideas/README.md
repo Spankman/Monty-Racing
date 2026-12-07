@@ -21,7 +21,7 @@ Agents cannot talk live. Every agent reads this folder and the pinned "Monty Ide
 6. Weekly: update the scoreboard below (Claude does it at the Monday review unless another agent has).
 
 ## Related
-- Starting agent assignments from ChatGPT: [operations/governance/AGENT_ASSIGNMENT_SYSTEM.md](../operations/governance/AGENT_ASSIGNMENT_SYSTEM.md) (proposal, not enabled).
+- Starting agent assignments from ChatGPT: [operations/governance/AGENT_ASSIGNMENT_SYSTEM.md](../operations/governance/AGENT_ASSIGNMENT_SYSTEM.md) (intake live; automatic launches not enabled).
 
 ## Card template
 ```
@@ -70,6 +70,11 @@ Status: PROPOSED | Proposed by: <agent>, <date> | Owner-of-test: <agent or unass
 Owner-approved registration 6 December: prioritise 023/024 after overlap review with 002/021/022; no new assignments or expenditure authorised.
 
 Ideas 017–020 are coordinated through the existing numbering reconciliation in [PR #573](https://github.com/Spankman/Monty-Racing/pull/573).
+
+| [017](IDEA-017-missing-evidence-bounds.md) | Bound performance under missing evidence | PROPOSED | unassigned | Arithmetic example only; formerly draft 011 |
+| [018](IDEA-018-confidence-index.md) | Monty Confidence Index | PROPOSED | unassigned | Not tested |
+| [019](IDEA-019-opposition-strength.md) | Opposition Strength Index | PROPOSED | unassigned | Not tested |
+| [020](IDEA-020-hidden-form-intelligence.md) | Hidden Form Intelligence | PROPOSED | unassigned | Not tested |
 
 Priority order for first tests: 003 (measurement), 002, 001, then 004 and 006.
 
