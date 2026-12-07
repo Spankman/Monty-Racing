@@ -62,5 +62,17 @@ class Analysis(unittest.TestCase):
         self.assertIn('bet365', out['book_share'])
 
 
+    def test_secondary_late_scratching_lag(self):
+        s = self.start
+        base = {b: [2.0, 3.0, 12.0] for b in BOOKS}
+        first = read(s - timedelta(minutes=50), s, base)
+        lag = {b: [2.0, 3.0, 12.0] for b in BOOKS}; lag['bet365'] = [2.6, 3.0, 12.0]   # bet365 not re-priced
+        second = read(s - timedelta(minutes=35), s, lag)
+        second['board'][0]['scratchings'] = [3]
+        out = P.secondary([first, second])
+        self.assertIn('H5_after', out)
+        self.assertGreater(out['H5_after']['mean'], 0)
+
+
 if __name__ == '__main__':
     unittest.main()

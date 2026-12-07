@@ -151,6 +151,59 @@ def evaluate(reads):
     return rows, dict(excluded)
 
 
+def outlier_share(race):
+    """(outliers, fresh quotes) where a quote is >10% above its leave-one-out consensus fair price."""
+    hits = total = 0
+    for r in race['runners']:
+        if r['scratched']:
+            continue
+        for book, b in r['books'].items():
+            loo = consensus(race, exclude_family=family(book))
+            if fresh(b) and loo and str(r['number']) in loo:
+                total += 1
+                hits += b['win_price'] > OUTLIER / loo[str(r['number'])]
+    return hits, total
+
+
+def secondary(reads):
+    """Amendment 1: H5 (late scratchings) and H6 (track condition changes). Exploratory, descriptive."""
+    rows = defaultdict(list)
+    tls = timelines(reads)
+    changes = {}
+    for race_id, tl in tls.items():
+        for at, mts, race in tl:
+            changed = race.get('track_condition_changed_at')
+            if changed:
+                changes.setdefault(race['meeting'], ts(changed))
+        for (a, _, ra), (b, _, rb) in zip(tl, tl[1:]):
+            new_scratch = {str(x) for x in rb.get('scratchings') or []} - {str(x) for x in ra.get('scratchings') or []}
+            hits, total = outlier_share(rb)
+            if total:
+                rows['H5_after' if new_scratch else 'H5_baseline'].append(
+                    dict(day=b.astimezone(timezone.utc).date().isoformat(), v=hits / total))
+    for race_id, tl in tls.items():
+        d, c = pick(tl)
+        if not d or not c:
+            continue
+        change = changes.get(d[2]['meeting'])
+        if not change:
+            continue
+        cd = consensus(d[2])
+        if not cd:
+            continue
+        mtp = max(cd, key=cd.get)
+        rd = {str(r['number']): r for r in d[2]['runners']}
+        rc = {str(r['number']): r for r in c[2]['runners']}
+        moves = [abs(math.log(rc[mtp]['books'][k]['win_price'] / bk['win_price']))
+                 for k, bk in rd.get(mtp, {}).get('books', {}).items()
+                 if mtp in rc and fresh(bk) and fresh(rc[mtp]['books'].get(k, {}))]
+        if moves:
+            after = ts(d[2]['start_time']) > change
+            day = d[0].astimezone(timezone.utc).date().isoformat()
+            rows['H6_after' if after else 'H6_before'].append(dict(day=day, v=sum(moves) / len(moves)))
+    return {k: boot(v, 'v') for k, v in rows.items()}
+
+
 def boot(rows, key, n=2000, seed=7):
     """Mean and day-clustered 95% percentile interval, plus the bootstrap share at or below zero."""
     if not rows:
@@ -227,8 +280,10 @@ def main(argv=None):
     sink = Sink(branch='price-tape')
     start, end = date.fromisoformat(FIRST_DAY), date.fromisoformat(args.through)
     days = [(start + timedelta(n)).isoformat() for n in range((end - start).days + 1)]
-    rows, excluded = evaluate(load(sink, days))
+    reads = load(sink, days)
+    rows, excluded = evaluate(reads)
     out = report(rows, excluded, interim=args.interim)
+    out['secondary_amendment_1'] = secondary(reads)
     out.update(first_day=FIRST_DAY, through=args.through)
     text = json.dumps(out, indent=1)
     print(text)

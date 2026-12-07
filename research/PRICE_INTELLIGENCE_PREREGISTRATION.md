@@ -72,3 +72,20 @@ Secondary measures, reported separately for each hypothesis and never merged wit
 - **Coverage:** the tape covers about 6 hours a day (from 12:04 AEST) and the next 20 races per read, so night meetings and early races are under-sampled.
 - **Close proxy:** C is the last 15-minute read, not the official starting price, so it understates very late moves.
 - **Collector reliability:** GitHub cron has been unreliable. Missed days are reported, not back-filled.
+
+## Amendment 1 · 7 December 2026, 21:55 AEST (before any confirmatory data exists)
+The first confirmatory tape read is due 8 Dec 12:04 AEST, so this amendment precedes all post-registration data. It
+**adds secondary hypotheses only**. H1–H4, the definitions, the exclusions, the success and futility rules, and the
+stopping rules are unchanged. H5–H6 never affect the H1 decision.
+
+**Consolidates IDEA-014 (late scratchings) and IDEA-013 (same-day track condition changes).**
+
+| ID | Hypothesis | Metric |
+|---|---|---|
+| H5 (IDEA-014) | After a scratching appears between two consecutive reads, some books lag in re-pricing the remaining runners. | The share of fresh quotes more than 10% above the leave-one-out consensus at the first read after the scratching, compared with the same share in read pairs without a scratching. Also the CLV of those quotes against the race's C read where one exists. |
+| H6 (IDEA-013) | After a meeting's track condition changes, later races at that meeting re-price more between D and C, and lagging books offer more >10% outliers. | Mean absolute log drift of MTP (D→C) and the outlier share, for races starting after the change compared with races at the same meeting before the change. |
+
+**Rules**
+- H5 uses race read pairs directly. The H1 scratching exclusion still applies to H1–H4.
+- H6 uses races whose meeting reports a `track_condition_changed_at` within the sample.
+- Day-clustered intervals apply. These hypotheses are descriptive and exploratory, with no value claim.
