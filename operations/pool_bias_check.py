@@ -106,6 +106,12 @@ def analyse(payloads):
                             continue
                         hit = {nums[a], nums[b]} == set(order[:2])
                         res[f'QN ranks {a + 1}+{b + 1}'][period].append((day, 1.0, float(qn['amount']) if hit else 0.0))
+            # exacta: every ordered pair among SP ranks 1-4 (tests "favourite runs second")
+            ex = first_product(divs.get('EX', []))
+            if ex and n >= 4:
+                for perm in permutations(range(4), 2):
+                    hit = [nums[i] for i in perm] == order[:2]
+                    res['EX ' + '-'.join(str(i + 1) for i in perm)][period].append((day, 1.0, float(ex['amount']) if hit else 0.0))
             # trifecta straight: every ordering of SP ranks 1-4
             tf = first_product(divs.get('TF', []))
             if tf and n >= 4:
