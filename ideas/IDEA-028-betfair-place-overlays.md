@@ -33,3 +33,5 @@ on judging the **final** place/win price relationship at the jump. This is a tim
 - Favourites and $10+ runners: no move bucket was profitable in both periods.
 
 - 2026-12-07 23:50 Claude: re-run after fixing the April 2025 d/m/Y dates. Value>1.20 at final BSPs: **+6.4% [+0.9, +12.6] (2020–23), +7.1% [+0.6, +14.8] (2024–26)**. By class: maidens +16.5% / +10.1%, handicaps +3.7% / +4.9% (see IDEA-029).
+
+- **8 December Cody validation:** [read-only execution audit](../research/IDEA_028_EXECUTION_AUDIT_20261208.md). Independent archive replay, market-net commissions and 5%/10% payout sensitivity complete. Fresh projected BSP admission and permitted capture route unresolved.
