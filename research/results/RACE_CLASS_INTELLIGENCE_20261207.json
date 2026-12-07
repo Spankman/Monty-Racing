@@ -1,0 +1,5553 @@
+{
+  "title_coverage": {
+    "markets_with_consistent_title": {
+      "AU": 115223,
+      "NZ": 15829
+    },
+    "marker_occurrences": {
+      "AU": {},
+      "NZ": {}
+    },
+    "explicit_benchmark_values": {
+      "AU": {},
+      "NZ": {}
+    }
+  },
+  "raw_au_markets": 116498,
+  "admitted_races": 115819,
+  "admitted_runners": 1123096,
+  "ambiguous_class_runner_rows": 0,
+  "raw_codes": [
+    {
+      "country": "AU",
+      "kind": null,
+      "markets": 1,
+      "runners": 5
+    },
+    {
+      "country": "AU",
+      "kind": "2YO",
+      "markets": 1,
+      "runners": 9
+    },
+    {
+      "country": "AU",
+      "kind": "2yo",
+      "markets": 3450,
+      "runners": 29801
+    },
+    {
+      "country": "AU",
+      "kind": "3YO",
+      "markets": 2,
+      "runners": 24
+    },
+    {
+      "country": "AU",
+      "kind": "3yo",
+      "markets": 7358,
+      "runners": 65959
+    },
+    {
+      "country": "AU",
+      "kind": "4yo",
+      "markets": 37,
+      "runners": 396
+    },
+    {
+      "country": "AU",
+      "kind": "5yo",
+      "markets": 5,
+      "runners": 66
+    },
+    {
+      "country": "AU",
+      "kind": "C2",
+      "markets": 1,
+      "runners": 8
+    },
+    {
+      "country": "AU",
+      "kind": "C3",
+      "markets": 1,
+      "runners": 9
+    },
+    {
+      "country": "AU",
+      "kind": "CL1",
+      "markets": 8763,
+      "runners": 84344
+    },
+    {
+      "country": "AU",
+      "kind": "CL2",
+      "markets": 3634,
+      "runners": 34570
+    },
+    {
+      "country": "AU",
+      "kind": "CL3",
+      "markets": 3354,
+      "runners": 32634
+    },
+    {
+      "country": "AU",
+      "kind": "CL4",
+      "markets": 635,
+      "runners": 5154
+    },
+    {
+      "country": "AU",
+      "kind": "CL5",
+      "markets": 860,
+      "runners": 8231
+    },
+    {
+      "country": "AU",
+      "kind": "CL6",
+      "markets": 648,
+      "runners": 5617
+    },
+    {
+      "country": "AU",
+      "kind": "Cl1",
+      "markets": 29,
+      "runners": 274
+    },
+    {
+      "country": "AU",
+      "kind": "Cl2",
+      "markets": 10,
+      "runners": 98
+    },
+    {
+      "country": "AU",
+      "kind": "Cl3",
+      "markets": 8,
+      "runners": 75
+    },
+    {
+      "country": "AU",
+      "kind": "Cl4",
+      "markets": 3,
+      "runners": 21
+    },
+    {
+      "country": "AU",
+      "kind": "Cl5",
+      "markets": 3,
+      "runners": 24
+    },
+    {
+      "country": "AU",
+      "kind": "Cl6",
+      "markets": 4,
+      "runners": 36
+    },
+    {
+      "country": "AU",
+      "kind": "Cup",
+      "markets": 731,
+      "runners": 7331
+    },
+    {
+      "country": "AU",
+      "kind": "FFA",
+      "markets": 1,
+      "runners": 12
+    },
+    {
+      "country": "AU",
+      "kind": "Final",
+      "markets": 2,
+      "runners": 21
+    },
+    {
+      "country": "AU",
+      "kind": "Grp",
+      "markets": 5,
+      "runners": 56
+    },
+    {
+      "country": "AU",
+      "kind": "Grp1",
+      "markets": 496,
+      "runners": 6405
+    },
+    {
+      "country": "AU",
+      "kind": "Grp2",
+      "markets": 656,
+      "runners": 7073
+    },
+    {
+      "country": "AU",
+      "kind": "Grp3",
+      "markets": 1149,
+      "runners": 12667
+    },
+    {
+      "country": "AU",
+      "kind": "Hcap",
+      "markets": 53522,
+      "runners": 517987
+    },
+    {
+      "country": "AU",
+      "kind": "Hcp",
+      "markets": 1,
+      "runners": 12
+    },
+    {
+      "country": "AU",
+      "kind": "Hdl",
+      "markets": 2,
+      "runners": 14
+    },
+    {
+      "country": "AU",
+      "kind": "Heat",
+      "markets": 4,
+      "runners": 39
+    },
+    {
+      "country": "AU",
+      "kind": "Hrd",
+      "markets": 315,
+      "runners": 2471
+    },
+    {
+      "country": "AU",
+      "kind": "Hrdl",
+      "markets": 2,
+      "runners": 11
+    },
+    {
+      "country": "AU",
+      "kind": "LIsted",
+      "markets": 1,
+      "runners": 10
+    },
+    {
+      "country": "AU",
+      "kind": "Listed",
+      "markets": 1668,
+      "runners": 18268
+    },
+    {
+      "country": "AU",
+      "kind": "Mdn",
+      "markets": 28395,
+      "runners": 281320
+    },
+    {
+      "country": "AU",
+      "kind": "Qlty",
+      "markets": 499,
+      "runners": 5664
+    },
+    {
+      "country": "AU",
+      "kind": "Stks",
+      "markets": 2,
+      "runners": 18
+    },
+    {
+      "country": "AU",
+      "kind": "Stpl",
+      "markets": 160,
+      "runners": 1215
+    },
+    {
+      "country": "AU",
+      "kind": "WFA",
+      "markets": 80,
+      "runners": 811
+    },
+    {
+      "country": "NZ",
+      "kind": null,
+      "markets": 1,
+      "runners": 7
+    },
+    {
+      "country": "NZ",
+      "kind": "2yo",
+      "markets": 358,
+      "runners": 2891
+    },
+    {
+      "country": "NZ",
+      "kind": "3yo",
+      "markets": 919,
+      "runners": 8414
+    },
+    {
+      "country": "NZ",
+      "kind": "4yo",
+      "markets": 2,
+      "runners": 27
+    },
+    {
+      "country": "NZ",
+      "kind": "Cup",
+      "markets": 115,
+      "runners": 1177
+    },
+    {
+      "country": "NZ",
+      "kind": "Grp",
+      "markets": 3,
+      "runners": 34
+    },
+    {
+      "country": "NZ",
+      "kind": "Grp1",
+      "markets": 132,
+      "runners": 1582
+    },
+    {
+      "country": "NZ",
+      "kind": "Grp2",
+      "markets": 173,
+      "runners": 1953
+    },
+    {
+      "country": "NZ",
+      "kind": "Grp3",
+      "markets": 294,
+      "runners": 3489
+    },
+    {
+      "country": "NZ",
+      "kind": "Hcap",
+      "markets": 8427,
+      "runners": 89570
+    },
+    {
+      "country": "NZ",
+      "kind": "Hdl",
+      "markets": 3,
+      "runners": 23
+    },
+    {
+      "country": "NZ",
+      "kind": "Hrd",
+      "markets": 241,
+      "runners": 2095
+    },
+    {
+      "country": "NZ",
+      "kind": "Hrdl",
+      "markets": 4,
+      "runners": 31
+    },
+    {
+      "country": "NZ",
+      "kind": "Listed",
+      "markets": 314,
+      "runners": 3603
+    },
+    {
+      "country": "NZ",
+      "kind": "Mdn",
+      "markets": 4856,
+      "runners": 53208
+    },
+    {
+      "country": "NZ",
+      "kind": "Stpl",
+      "markets": 180,
+      "runners": 1485
+    },
+    {
+      "country": "NZ",
+      "kind": "WFA",
+      "markets": 7,
+      "runners": 64
+    }
+  ],
+  "pooled_alpha": 1.0036152989425942,
+  "class_alphas": {
+    "2yo (class unknown)": 1.0126486632029652,
+    "3yo (class unknown)": 0.9872573915749192,
+    "Class 1": 1.0206582393454964,
+    "Class 2": 1.0358630652241927,
+    "Class 3": 1.0229080682949392,
+    "Class 4": 1.106308993027043,
+    "Class 5": 1.0262830564305798,
+    "Class 6": 1.0033679318075455,
+    "Group 1": 0.9542837320963156,
+    "Group 2": 0.9901533210369929,
+    "Group 3": 0.9979820883981084,
+    "Handicap (grade unknown)": 0.9970544570021339,
+    "Listed": 1.0197528637349929,
+    "Maiden": 1.0022325894176336
+  },
+  "penalty": 100,
+  "min_training_races": 200,
+  "analysis": {
+    "2020–23": {
+      "2yo (class unknown)": {
+        "races": 2300,
+        "runners": 19704,
+        "unique_favourite_races": 2292,
+        "favourite_beaten_by_roughie": 436,
+        "favourite": {
+          "races": 2292,
+          "n": 2292,
+          "wins": 901,
+          "expected": 895.3449996300968,
+          "ae": 1.0063160015102999,
+          "win_rate": 0.3931064572425829,
+          "place_known": 2260,
+          "places": 1607,
+          "roi": -0.027650523560209427,
+          "roi_ci": [
+            -0.0841512837391071,
+            0.028256960231257976
+          ]
+        },
+        "short_favourite": {
+          "races": 476,
+          "n": 476,
+          "wins": 300,
+          "expected": 287.4325143472624,
+          "ae": 1.0437232568530996,
+          "win_rate": 0.6302521008403361,
+          "place_known": 456,
+          "places": 389,
+          "roi": 0.02067016806722688,
+          "roi_ci": [
+            -0.05122271325459316,
+            0.09275172542029242
+          ]
+        },
+        "roughie": {
+          "races": 2266,
+          "n": 11834,
+          "wins": 439,
+          "expected": 445.82021567524544,
+          "ae": 0.9847018698671718,
+          "win_rate": 0.03709650160554335,
+          "place_known": 11770,
+          "places": 2069,
+          "roi": -0.060681468649653535,
+          "roi_ci": [
+            -0.17410539069559208,
+            0.06508722276757853
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 1879,
+            "n": 3792,
+            "wins": 260,
+            "expected": 274.7218052091236,
+            "ae": 0.9464119522732567,
+            "win_rate": 0.06856540084388185,
+            "place_known": 3769,
+            "places": 1102,
+            "roi": -0.10349617616033754,
+            "roi_ci": [
+              -0.1997711056407113,
+              -0.0018738871415859384
+            ]
+          },
+          "20": {
+            "races": 1887,
+            "n": 3916,
+            "wins": 136,
+            "expected": 131.10532486956447,
+            "ae": 1.0373339155774581,
+            "win_rate": 0.03472931562819203,
+            "place_known": 3898,
+            "places": 672,
+            "roi": -0.023346399387129714,
+            "roi_ci": [
+              -0.1755265260434746,
+              0.13308800135570045
+            ]
+          },
+          "50": {
+            "races": 1746,
+            "n": 4126,
+            "wins": 43,
+            "expected": 39.99308559655742,
+            "ae": 1.0751858567197279,
+            "win_rate": 0.010421715947649055,
+            "place_known": 4103,
+            "places": 295,
+            "roi": -0.07602047988366457,
+            "roi_ci": [
+              -0.37037449858297217,
+              0.24020929617353448
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 8074,
+            "winners": 181,
+            "expected": 172.6256183338
+          },
+          "(0.05, 0.1]": {
+            "runners": 3774,
+            "winners": 260,
+            "expected": 274.4150703237
+          },
+          "(0.1, 0.2]": {
+            "runners": 4130,
+            "winners": 590,
+            "expected": 590.1719325287
+          },
+          "(0.2, 0.4]": {
+            "runners": 2799,
+            "winners": 771,
+            "expected": 774.5750552037
+          },
+          "(0.4, 0.6]": {
+            "runners": 723,
+            "winners": 353,
+            "expected": 349.0152892872
+          },
+          "(0.6, 1.0]": {
+            "runners": 204,
+            "winners": 145,
+            "expected": 139.197034323
+          }
+        },
+        "logloss": {
+          "raw": 1.6286222986915722,
+          "pool": 1.6285960446376706,
+          "interaction": 1.628566722553646
+        },
+        "brier": {
+          "raw_brier": 0.7329002020386516,
+          "pool_brier": 0.7328810542440763,
+          "interaction_brier": 0.7328450227123732
+        },
+        "delta": -0.00002932208402466855,
+        "delta_ci": [
+          -0.0003247032984998076,
+          0.0002376155449303798
+        ]
+      },
+      "3yo (class unknown)": {
+        "races": 4769,
+        "runners": 42654,
+        "unique_favourite_races": 4752,
+        "favourite_beaten_by_roughie": 985,
+        "favourite": {
+          "races": 4752,
+          "n": 4752,
+          "wins": 1735,
+          "expected": 1800.5677081003103,
+          "ae": 0.9635849805562228,
+          "win_rate": 0.3651094276094276,
+          "place_known": 4720,
+          "places": 3248,
+          "roi": -0.06377704124579125,
+          "roi_ci": [
+            -0.10100585614728531,
+            -0.02598595441989133
+          ]
+        },
+        "short_favourite": {
+          "races": 847,
+          "n": 847,
+          "wins": 512,
+          "expected": 500.2296745525356,
+          "ae": 1.0235298424828418,
+          "win_rate": 0.6044864226682408,
+          "place_known": 837,
+          "places": 720,
+          "roi": -0.003983471074380176,
+          "roi_ci": [
+            -0.05733557768996517,
+            0.04998503556122346
+          ]
+        },
+        "roughie": {
+          "races": 4730,
+          "n": 26396,
+          "wins": 991,
+          "expected": 997.897000598292,
+          "ae": 0.9930884644465742,
+          "win_rate": 0.0375435672071526,
+          "place_known": 26275,
+          "places": 4608,
+          "roi": -0.09042614411274436,
+          "roi_ci": [
+            -0.1689687473701782,
+            -0.00648588824663542
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 4084,
+            "n": 8658,
+            "wins": 606,
+            "expected": 621.7016955544946,
+            "ae": 0.9747440039704408,
+            "win_rate": 0.06999306999306999,
+            "place_known": 8613,
+            "places": 2545,
+            "roi": -0.066990990990991,
+            "roi_ci": [
+              -0.13304555863995007,
+              -0.0019283886369553219
+            ]
+          },
+          "20": {
+            "races": 4027,
+            "n": 8664,
+            "wins": 313,
+            "expected": 292.1902257023015,
+            "ae": 1.0712199535343134,
+            "win_rate": 0.03612650046168052,
+            "place_known": 8633,
+            "places": 1521,
+            "roi": 0.023274180517082178,
+            "roi_ci": [
+              -0.0887409804293304,
+              0.13767439344409899
+            ]
+          },
+          "50": {
+            "races": 3691,
+            "n": 9074,
+            "wins": 72,
+            "expected": 84.00507934149582,
+            "ae": 0.8570910302614798,
+            "win_rate": 0.00793475865109103,
+            "place_known": 9029,
+            "places": 542,
+            "roi": -0.24143960767026673,
+            "roi_ci": [
+              -0.44338618881081676,
+              -0.03861697446156264
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 17820,
+            "winners": 388,
+            "expected": 380.1206574625
+          },
+          "(0.05, 0.1]": {
+            "runners": 8667,
+            "winners": 612,
+            "expected": 626.4947877261
+          },
+          "(0.1, 0.2]": {
+            "runners": 8489,
+            "winners": 1281,
+            "expected": 1215.7083013802
+          },
+          "(0.2, 0.4]": {
+            "runners": 5915,
+            "winners": 1603,
+            "expected": 1638.6857600446
+          },
+          "(0.4, 0.6]": {
+            "runners": 1456,
+            "winners": 667,
+            "expected": 700.9590568608
+          },
+          "(0.6, 1.0]": {
+            "runners": 307,
+            "winners": 218,
+            "expected": 207.0314365259
+          }
+        },
+        "logloss": {
+          "raw": 1.6890552333554958,
+          "pool": 1.6890908734639216,
+          "interaction": 1.688997588998715
+        },
+        "brier": {
+          "raw_brier": 0.7548397586846075,
+          "pool_brier": 0.754867814914277,
+          "interaction_brier": 0.754762661454703
+        },
+        "delta": -0.00009328446520667399,
+        "delta_ci": [
+          -0.0004686725876975357,
+          0.0002710020851920549
+        ]
+      },
+      "4yo (class unknown)": {
+        "races": 19,
+        "runners": 227,
+        "unique_favourite_races": 19,
+        "favourite_beaten_by_roughie": 8,
+        "favourite": {
+          "races": 19,
+          "n": 19,
+          "wins": 5,
+          "expected": 6.321930300550207,
+          "ae": 0.7908976787619507,
+          "win_rate": 0.2631578947368421,
+          "place_known": 19,
+          "places": 13,
+          "roi": -0.3373421052631579,
+          "roi_ci": [
+            -0.8163684210526315,
+            0.21624999999999964
+          ]
+        },
+        "short_favourite": {
+          "races": 2,
+          "n": 2,
+          "wins": 1,
+          "expected": 1.473314110967943,
+          "ae": 0.678741887120742,
+          "win_rate": 0.5,
+          "place_known": 2,
+          "places": 2,
+          "roi": -0.348,
+          "roi_ci": [
+            -1,
+            0.30400000000000005
+          ]
+        },
+        "roughie": {
+          "races": 19,
+          "n": 162,
+          "wins": 8,
+          "expected": 5.273670367046069,
+          "ae": 1.5169700499276797,
+          "win_rate": 0.04938271604938271,
+          "place_known": 162,
+          "places": 26,
+          "roi": 0.2629722222222222,
+          "roi_ci": [
+            -0.5396753246753246,
+            1.459763180287382
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 18,
+            "n": 41,
+            "wins": 5,
+            "expected": 2.8501843702693854,
+            "ae": 1.7542724787054476,
+            "win_rate": 0.12195121951219512,
+            "place_known": 41,
+            "places": 12,
+            "roi": 0.5550853658536585,
+            "roi_ci": [
+              -0.4592999007373794,
+              1.8136431553911196
+            ]
+          },
+          "20": {
+            "races": 18,
+            "n": 59,
+            "wins": 2,
+            "expected": 1.8442712896727005,
+            "ae": 1.084439155562052,
+            "win_rate": 0.03389830508474576,
+            "place_known": 59,
+            "places": 9,
+            "roi": 0.040677966101694954,
+            "roi_ci": [
+              -1,
+              1.3683333333333332
+            ]
+          },
+          "50": {
+            "races": 16,
+            "n": 62,
+            "wins": 1,
+            "expected": 0.5792147071039835,
+            "ae": 1.7264754981790804,
+            "win_rate": 0.016129032258064516,
+            "place_known": 62,
+            "places": 5,
+            "roi": 0.24906451612903216,
+            "roi_ci": [
+              -1,
+              3.38455312668463
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 121,
+            "winners": 3,
+            "expected": 2.4234859968
+          },
+          "(0.05, 0.1]": {
+            "runners": 41,
+            "winners": 5,
+            "expected": 2.8501843703
+          },
+          "(0.1, 0.2]": {
+            "runners": 40,
+            "winners": 5,
+            "expected": 5.9535870813
+          },
+          "(0.2, 0.4]": {
+            "runners": 22,
+            "winners": 4,
+            "expected": 5.8383324452
+          },
+          "(0.4, 0.6]": {
+            "runners": 1,
+            "winners": 1,
+            "expected": 0.4610959955
+          },
+          "(0.6, 1.0]": {
+            "runners": 2,
+            "winners": 1,
+            "expected": 1.473314111
+          }
+        },
+        "logloss": {
+          "raw": 2.114500315768155,
+          "pool": 2.1152658791194843,
+          "interaction": 2.1152658791194843
+        },
+        "brier": {
+          "raw_brier": 0.8449495823969472,
+          "pool_brier": 0.8451300642769425,
+          "interaction_brier": 0.8451300642769425
+        },
+        "delta": 0,
+        "delta_ci": [
+          0,
+          0
+        ]
+      },
+      "5yo (class unknown)": {
+        "races": 4,
+        "runners": 55,
+        "unique_favourite_races": 4,
+        "favourite_beaten_by_roughie": 1,
+        "favourite": {
+          "races": 4,
+          "n": 4,
+          "wins": 2,
+          "expected": 1.2281513086496874,
+          "ae": 1.628463843106543,
+          "win_rate": 0.5,
+          "place_known": 4,
+          "places": 2,
+          "roi": 0.5782500000000002,
+          "roi_ci": [
+            -1,
+            2.1565000000000003
+          ]
+        },
+        "short_favourite": null,
+        "roughie": {
+          "races": 4,
+          "n": 43,
+          "wins": 1,
+          "expected": 1.6099112948904954,
+          "ae": 0.6211522356379386,
+          "win_rate": 0.023255813953488372,
+          "place_known": 43,
+          "places": 8,
+          "roi": -0.42295348837209307,
+          "roi_ci": [
+            -1,
+            0.6917954545454544
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 4,
+            "n": 12,
+            "wins": 0,
+            "expected": 0.870069176480136,
+            "ae": 0,
+            "win_rate": 0,
+            "place_known": 12,
+            "places": 4,
+            "roi": -1,
+            "roi_ci": [
+              -1,
+              -1
+            ]
+          },
+          "20": {
+            "races": 4,
+            "n": 17,
+            "wins": 1,
+            "expected": 0.5790991033539891,
+            "ae": 1.7268201491044695,
+            "win_rate": 0.058823529411764705,
+            "place_known": 17,
+            "places": 4,
+            "roi": 0.4360588235294118,
+            "roi_ci": [
+              -1,
+              4.633769230769231
+            ]
+          },
+          "50": {
+            "races": 4,
+            "n": 14,
+            "wins": 0,
+            "expected": 0.16074301505637045,
+            "ae": 0,
+            "win_rate": 0,
+            "place_known": 14,
+            "places": 0,
+            "roi": -1,
+            "roi_ci": [
+              -1,
+              -1
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 31,
+            "winners": 1,
+            "expected": 0.7398421184
+          },
+          "(0.05, 0.1]": {
+            "runners": 13,
+            "winners": 1,
+            "expected": 0.9700315584
+          },
+          "(0.1, 0.2]": {
+            "runners": 6,
+            "winners": 0,
+            "expected": 0.8101806573
+          },
+          "(0.2, 0.4]": {
+            "runners": 4,
+            "winners": 2,
+            "expected": 1.0710727842
+          },
+          "(0.4, 0.6]": {
+            "runners": 1,
+            "winners": 0,
+            "expected": 0.4088728817
+          }
+        },
+        "logloss": {
+          "raw": 1.9873641577112433,
+          "pool": 1.9868520330551869,
+          "interaction": 1.9868520330551869
+        },
+        "brier": {
+          "raw_brier": 0.7972645882453911,
+          "pool_brier": 0.7971220231155335,
+          "interaction_brier": 0.7971220231155335
+        },
+        "delta": 0,
+        "delta_ci": [
+          0,
+          0
+        ]
+      },
+      "Class 1": {
+        "races": 5336,
+        "runners": 51733,
+        "unique_favourite_races": 5317,
+        "favourite_beaten_by_roughie": 1229,
+        "favourite": {
+          "races": 5317,
+          "n": 5317,
+          "wins": 1951,
+          "expected": 1932.6458340769564,
+          "ae": 1.009496911228854,
+          "win_rate": 0.3669362422418657,
+          "place_known": 5292,
+          "places": 3630,
+          "roi": -0.02339138611999249,
+          "roi_ci": [
+            -0.060080145865875526,
+            0.013105951960528254
+          ]
+        },
+        "short_favourite": {
+          "races": 749,
+          "n": 749,
+          "wins": 448,
+          "expected": 438.33565383061443,
+          "ae": 1.0220478213098316,
+          "win_rate": 0.5981308411214953,
+          "place_known": 743,
+          "places": 628,
+          "roi": 0.0013291054739652678,
+          "roi_ci": [
+            -0.06194088359488247,
+            0.06323684897515672
+          ]
+        },
+        "roughie": {
+          "races": 5325,
+          "n": 33510,
+          "wins": 1233,
+          "expected": 1230.666342754343,
+          "ae": 1.001896255032403,
+          "win_rate": 0.036794986571172784,
+          "place_known": 33372,
+          "places": 5694,
+          "roi": -0.1306208892867801,
+          "roi_ci": [
+            -0.19529954135672734,
+            -0.06297788906307708
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 4696,
+            "n": 10513,
+            "wins": 762,
+            "expected": 756.6936740512983,
+            "ae": 1.0070125152762173,
+            "win_rate": 0.07248168933701132,
+            "place_known": 10462,
+            "places": 3201,
+            "roi": -0.047327641967088364,
+            "roi_ci": [
+              -0.10663881131886188,
+              0.010962410085836463
+            ]
+          },
+          "20": {
+            "races": 4678,
+            "n": 10920,
+            "wins": 380,
+            "expected": 366.993299281491,
+            "ae": 1.0354412485022857,
+            "win_rate": 0.0347985347985348,
+            "place_known": 10876,
+            "places": 1834,
+            "roi": -0.04046043956043958,
+            "roi_ci": [
+              -0.13543354099752858,
+              0.05533927468878024
+            ]
+          },
+          "50": {
+            "races": 4628,
+            "n": 12077,
+            "wins": 91,
+            "expected": 106.97936942155378,
+            "ae": 0.8506312992125907,
+            "win_rate": 0.007534983853606028,
+            "place_known": 12034,
+            "places": 659,
+            "roi": -0.3059342137948166,
+            "roi_ci": [
+              -0.4705375712264374,
+              -0.12521315491797194
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 23052,
+            "winners": 471,
+            "expected": 476.4953032565
+          },
+          "(0.05, 0.1]": {
+            "runners": 10510,
+            "winners": 776,
+            "expected": 758.9101078051
+          },
+          "(0.1, 0.2]": {
+            "runners": 9737,
+            "winners": 1365,
+            "expected": 1387.8246563178
+          },
+          "(0.2, 0.4]": {
+            "runners": 6719,
+            "winners": 1841,
+            "expected": 1844.7486969555
+          },
+          "(0.4, 0.6]": {
+            "runners": 1454,
+            "winners": 712,
+            "expected": 693.9732977032
+          },
+          "(0.6, 1.0]": {
+            "runners": 261,
+            "winners": 171,
+            "expected": 174.0479379619
+          }
+        },
+        "logloss": {
+          "raw": 1.7326495776525659,
+          "pool": 1.7326028971096066,
+          "interaction": 1.7325008592068163
+        },
+        "brier": {
+          "raw_brier": 0.7622125240647822,
+          "pool_brier": 0.7622041159090748,
+          "interaction_brier": 0.7622005426586429
+        },
+        "delta": -0.00010203790279025183,
+        "delta_ci": [
+          -0.0004555068913830952,
+          0.0002483070650622418
+        ]
+      },
+      "Class 2": {
+        "races": 2367,
+        "runners": 22422,
+        "unique_favourite_races": 2358,
+        "favourite_beaten_by_roughie": 520,
+        "favourite": {
+          "races": 2358,
+          "n": 2358,
+          "wins": 839,
+          "expected": 834.9399695952499,
+          "ae": 1.0048626614518386,
+          "win_rate": 0.3558100084817642,
+          "place_known": 2341,
+          "places": 1593,
+          "roi": -0.023108354537743854,
+          "roi_ci": [
+            -0.08102281068085482,
+            0.03210939394276552
+          ]
+        },
+        "short_favourite": {
+          "races": 304,
+          "n": 304,
+          "wins": 164,
+          "expected": 176.8051299711597,
+          "ae": 0.9275748957439841,
+          "win_rate": 0.5394736842105263,
+          "place_known": 301,
+          "places": 251,
+          "roi": -0.09583881578947369,
+          "roi_ci": [
+            -0.19054716886335174,
+            0.005786550929735016
+          ]
+        },
+        "roughie": {
+          "races": 2359,
+          "n": 14202,
+          "wins": 521,
+          "expected": 558.7833326751771,
+          "ae": 0.9323828567071081,
+          "win_rate": 0.03668497394733136,
+          "place_known": 14141,
+          "places": 2449,
+          "roi": -0.1649132868610055,
+          "roi_ci": [
+            -0.25596697305895216,
+            -0.06208814732414843
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 2127,
+            "n": 4877,
+            "wins": 338,
+            "expected": 351.8569273026168,
+            "ae": 0.9606177220700304,
+            "win_rate": 0.06930490055361903,
+            "place_known": 4856,
+            "places": 1396,
+            "roi": -0.07981156448636458,
+            "roi_ci": [
+              -0.16158034868532128,
+              0.0109826423346459
+            ]
+          },
+          "20": {
+            "races": 2045,
+            "n": 4868,
+            "wins": 144,
+            "expected": 164.19106923226727,
+            "ae": 0.8770269946673855,
+            "win_rate": 0.029580936729663106,
+            "place_known": 4846,
+            "places": 774,
+            "roi": -0.18862078882497946,
+            "roi_ci": [
+              -0.3148019780181667,
+              -0.0510090527519014
+            ]
+          },
+          "50": {
+            "races": 1929,
+            "n": 4457,
+            "wins": 39,
+            "expected": 42.735336140293114,
+            "ae": 0.9125937344208405,
+            "win_rate": 0.008750280457706977,
+            "place_known": 4439,
+            "places": 279,
+            "roi": -0.2549349338119812,
+            "roi_ci": [
+              -0.5019783085916278,
+              0.029516575743040785
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 9378,
+            "winners": 186,
+            "expected": 209.4606122709
+          },
+          "(0.05, 0.1]": {
+            "runners": 4856,
+            "winners": 335,
+            "expected": 352.2729572034
+          },
+          "(0.1, 0.2]": {
+            "runners": 4518,
+            "winners": 669,
+            "expected": 641.3672015984
+          },
+          "(0.2, 0.4]": {
+            "runners": 2973,
+            "winners": 835,
+            "expected": 811.5208037949
+          },
+          "(0.4, 0.6]": {
+            "runners": 609,
+            "winners": 284,
+            "expected": 292.8714017406
+          },
+          "(0.6, 1.0]": {
+            "runners": 88,
+            "winners": 58,
+            "expected": 59.5070233918
+          }
+        },
+        "logloss": {
+          "raw": 1.7447740549997486,
+          "pool": 1.744692459245767,
+          "interaction": 1.7443268630339408
+        },
+        "brier": {
+          "raw_brier": 0.7697450456346387,
+          "pool_brier": 0.7697479655317956,
+          "interaction_brier": 0.7698868631252425
+        },
+        "delta": -0.0003655962118266286,
+        "delta_ci": [
+          -0.0013415400829528978,
+          0.0006546566312856737
+        ]
+      },
+      "Class 3": {
+        "races": 2055,
+        "runners": 19850,
+        "unique_favourite_races": 2039,
+        "favourite_beaten_by_roughie": 494,
+        "favourite": {
+          "races": 2039,
+          "n": 2039,
+          "wins": 715,
+          "expected": 711.1270432493429,
+          "ae": 1.0054462234103212,
+          "win_rate": 0.3506620892594409,
+          "place_known": 2030,
+          "places": 1343,
+          "roi": -0.023866110838646395,
+          "roi_ci": [
+            -0.08931148624517256,
+            0.04247961134595215
+          ]
+        },
+        "short_favourite": {
+          "races": 253,
+          "n": 253,
+          "wins": 146,
+          "expected": 147.35942365291208,
+          "ae": 0.9907747762632809,
+          "win_rate": 0.5770750988142292,
+          "place_known": 250,
+          "places": 206,
+          "roi": -0.0354901185770751,
+          "roi_ci": [
+            -0.1350541186135913,
+            0.06059224407511451
+          ]
+        },
+        "roughie": {
+          "races": 2046,
+          "n": 12719,
+          "wins": 496,
+          "expected": 506.7645888643035,
+          "ae": 0.9787582062739867,
+          "win_rate": 0.03899677647613806,
+          "place_known": 12674,
+          "places": 2171,
+          "roi": -0.13360059753125245,
+          "roi_ci": [
+            -0.24404422515853652,
+            -0.01732332789246571
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 1827,
+            "n": 4537,
+            "wins": 325,
+            "expected": 325.16459583904486,
+            "ae": 0.9994938076249656,
+            "win_rate": 0.07163323782234957,
+            "place_known": 4518,
+            "places": 1310,
+            "roi": -0.04953240026449195,
+            "roi_ci": [
+              -0.13824875405171927,
+              0.04525207588646538
+            ]
+          },
+          "20": {
+            "races": 1786,
+            "n": 4259,
+            "wins": 143,
+            "expected": 144.6166438933875,
+            "ae": 0.9888211768032779,
+            "win_rate": 0.03357595679737028,
+            "place_known": 4245,
+            "places": 644,
+            "roi": -0.06344775768959851,
+            "roi_ci": [
+              -0.21204894938549543,
+              0.08456568284510962
+            ]
+          },
+          "50": {
+            "races": 1672,
+            "n": 3923,
+            "wins": 28,
+            "expected": 36.983349131871215,
+            "ae": 0.7570974683812609,
+            "win_rate": 0.007137394850879429,
+            "place_known": 3911,
+            "places": 217,
+            "roi": -0.3317127198572521,
+            "roi_ci": [
+              -0.6297796570417551,
+              0.0027445692661698944
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 8224,
+            "winners": 170,
+            "expected": 183.607206588
+          },
+          "(0.05, 0.1]": {
+            "runners": 4526,
+            "winners": 329,
+            "expected": 326.0556215967
+          },
+          "(0.1, 0.2]": {
+            "runners": 4044,
+            "winners": 602,
+            "expected": 574.9798462563
+          },
+          "(0.2, 0.4]": {
+            "runners": 2475,
+            "winners": 675,
+            "expected": 677.1670060036
+          },
+          "(0.4, 0.6]": {
+            "runners": 509,
+            "winners": 230,
+            "expected": 243.9671403629
+          },
+          "(0.6, 1.0]": {
+            "runners": 72,
+            "winners": 49,
+            "expected": 49.2231791925
+          }
+        },
+        "logloss": {
+          "raw": 1.7776008901677733,
+          "pool": 1.7775507648887299,
+          "interaction": 1.7774191299372244
+        },
+        "brier": {
+          "raw_brier": 0.7757146410212352,
+          "pool_brier": 0.7757146829206536,
+          "interaction_brier": 0.7757572420210069
+        },
+        "delta": -0.0001316349515052588,
+        "delta_ci": [
+          -0.0007822156876575837,
+          0.0005265461361988544
+        ]
+      },
+      "Class 4": {
+        "races": 392,
+        "runners": 3142,
+        "unique_favourite_races": 392,
+        "favourite_beaten_by_roughie": 60,
+        "favourite": {
+          "races": 392,
+          "n": 392,
+          "wins": 168,
+          "expected": 151.44175815619187,
+          "ae": 1.1093373587668636,
+          "win_rate": 0.42857142857142855,
+          "place_known": 385,
+          "places": 281,
+          "roi": 0.0681734693877551,
+          "roi_ci": [
+            -0.06564493964128487,
+            0.20498248009569262
+          ]
+        },
+        "short_favourite": {
+          "races": 86,
+          "n": 86,
+          "wins": 55,
+          "expected": 49.5594238397024,
+          "ae": 1.1097788420199333,
+          "win_rate": 0.6395348837209303,
+          "place_known": 83,
+          "places": 75,
+          "roi": 0.08592441860465116,
+          "roi_ci": [
+            -0.07989891042780753,
+            0.25075024159663845
+          ]
+        },
+        "roughie": {
+          "races": 387,
+          "n": 1774,
+          "wins": 60,
+          "expected": 70.62784935762045,
+          "ae": 0.8495232482047289,
+          "win_rate": 0.033821871476888386,
+          "place_known": 1751,
+          "places": 292,
+          "roi": -0.3625608793686584,
+          "roi_ci": [
+            -0.5363874058405169,
+            -0.18327051969822228
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 328,
+            "n": 638,
+            "wins": 43,
+            "expected": 46.171899394039805,
+            "ae": 0.9313023844444819,
+            "win_rate": 0.06739811912225706,
+            "place_known": 636,
+            "places": 179,
+            "roi": -0.11856818181818182,
+            "roi_ci": [
+              -0.3492059068261667,
+              0.13340450788563696
+            ]
+          },
+          "20": {
+            "races": 299,
+            "n": 572,
+            "wins": 15,
+            "expected": 19.26567361919426,
+            "ae": 0.7785868429254196,
+            "win_rate": 0.026223776223776224,
+            "place_known": 564,
+            "places": 86,
+            "roi": -0.27029458041958043,
+            "roi_ci": [
+              -0.6187151406485218,
+              0.10104174255765977
+            ]
+          },
+          "50": {
+            "races": 280,
+            "n": 564,
+            "wins": 2,
+            "expected": 5.190276344386396,
+            "ae": 0.38533593729804455,
+            "win_rate": 0.0035460992907801418,
+            "place_known": 551,
+            "places": 27,
+            "roi": -0.749473404255319,
+            "roi_ci": [
+              -1,
+              -0.3186136677002741
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 1141,
+            "winners": 17,
+            "expected": 24.6984980567
+          },
+          "(0.05, 0.1]": {
+            "runners": 632,
+            "winners": 43,
+            "expected": 45.8102184331
+          },
+          "(0.1, 0.2]": {
+            "runners": 703,
+            "winners": 93,
+            "expected": 100.8054307433
+          },
+          "(0.2, 0.4]": {
+            "runners": 514,
+            "winners": 150,
+            "expected": 142.0145220164
+          },
+          "(0.4, 0.6]": {
+            "runners": 129,
+            "winners": 75,
+            "expected": 63.595651779
+          },
+          "(0.6, 1.0]": {
+            "runners": 23,
+            "winners": 14,
+            "expected": 15.0756789715
+          }
+        },
+        "logloss": {
+          "raw": 1.5312865101747952,
+          "pool": 1.5309834766383699,
+          "interaction": 1.525441897041524
+        },
+        "brier": {
+          "raw_brier": 0.7127047642905674,
+          "pool_brier": 0.712604729110377,
+          "interaction_brier": 0.710824909855929
+        },
+        "delta": -0.0055415795968461684,
+        "delta_ci": [
+          -0.012309581984701305,
+          0.0010497036084982138
+        ]
+      },
+      "Class 5": {
+        "races": 511,
+        "runners": 4863,
+        "unique_favourite_races": 508,
+        "favourite_beaten_by_roughie": 116,
+        "favourite": {
+          "races": 508,
+          "n": 508,
+          "wins": 172,
+          "expected": 172.78010246267223,
+          "ae": 0.9954849982633807,
+          "win_rate": 0.33858267716535434,
+          "place_known": 500,
+          "places": 336,
+          "roi": -0.03391240157480315,
+          "roi_ci": [
+            -0.15527005770850377,
+            0.09091352151746888
+          ]
+        },
+        "short_favourite": {
+          "races": 40,
+          "n": 40,
+          "wins": 26,
+          "expected": 23.121375923096984,
+          "ae": 1.124500552496421,
+          "win_rate": 0.65,
+          "place_known": 38,
+          "places": 32,
+          "roi": 0.09222499999999997,
+          "roi_ci": [
+            -0.17393187499999996,
+            0.3369875
+          ]
+        },
+        "roughie": {
+          "races": 504,
+          "n": 3021,
+          "wins": 118,
+          "expected": 123.37392811316786,
+          "ae": 0.9564419468897959,
+          "win_rate": 0.039059913935782856,
+          "place_known": 2969,
+          "places": 508,
+          "roi": -0.09229476994372726,
+          "roi_ci": [
+            -0.3047147368401038,
+            0.1453245697306553
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 457,
+            "n": 1089,
+            "wins": 77,
+            "expected": 78.76663412683206,
+            "ae": 0.9775712883200344,
+            "win_rate": 0.0707070707070707,
+            "place_known": 1072,
+            "places": 302,
+            "roi": -0.08703397612488521,
+            "roi_ci": [
+              -0.26840866424922455,
+              0.10901226207651753
+            ]
+          },
+          "20": {
+            "races": 437,
+            "n": 1060,
+            "wins": 32,
+            "expected": 35.87180661097208,
+            "ae": 0.8920654693263257,
+            "win_rate": 0.03018867924528302,
+            "place_known": 1042,
+            "places": 156,
+            "roi": -0.16320047169811322,
+            "roi_ci": [
+              -0.4353796657608695,
+              0.15165327916496074
+            ]
+          },
+          "50": {
+            "races": 375,
+            "n": 872,
+            "wins": 9,
+            "expected": 8.735487375363746,
+            "ae": 1.0302802366107522,
+            "win_rate": 0.010321100917431193,
+            "place_known": 855,
+            "places": 50,
+            "roi": -0.039061353211009106,
+            "roi_ci": [
+              -0.6778961328976035,
+              0.781845037172688
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 1939,
+            "winners": 41,
+            "expected": 44.9172731233
+          },
+          "(0.05, 0.1]": {
+            "runners": 1097,
+            "winners": 78,
+            "expected": 79.8965491409
+          },
+          "(0.1, 0.2]": {
+            "runners": 1082,
+            "winners": 156,
+            "expected": 153.716743313
+          },
+          "(0.2, 0.4]": {
+            "runners": 611,
+            "winners": 164,
+            "expected": 167.3224890235
+          },
+          "(0.4, 0.6]": {
+            "runners": 121,
+            "winners": 61,
+            "expected": 56.5920200158
+          },
+          "(0.6, 1.0]": {
+            "runners": 13,
+            "winners": 11,
+            "expected": 8.5549253836
+          }
+        },
+        "logloss": {
+          "raw": 1.791393984353173,
+          "pool": 1.7913269899423778,
+          "interaction": 1.7910791176537155
+        },
+        "brier": {
+          "raw_brier": 0.778884991861091,
+          "pool_brier": 0.7788753166326571,
+          "interaction_brier": 0.7788709520957581
+        },
+        "delta": -0.00024787228866208946,
+        "delta_ci": [
+          -0.0016960393263558192,
+          0.0011746316131976153
+        ]
+      },
+      "Class 6": {
+        "races": 431,
+        "runners": 3757,
+        "unique_favourite_races": 431,
+        "favourite_beaten_by_roughie": 90,
+        "favourite": {
+          "races": 431,
+          "n": 431,
+          "wins": 164,
+          "expected": 163.23790750342627,
+          "ae": 1.0046686000098215,
+          "win_rate": 0.3805104408352668,
+          "place_known": 418,
+          "places": 285,
+          "roi": -0.03983526682134573,
+          "roi_ci": [
+            -0.16102299576291143,
+            0.07601725534759356
+          ]
+        },
+        "short_favourite": {
+          "races": 80,
+          "n": 80,
+          "wins": 50,
+          "expected": 47.560344935220314,
+          "ae": 1.0512959918205518,
+          "win_rate": 0.625,
+          "place_known": 74,
+          "places": 66,
+          "roi": 0.03290624999999999,
+          "roi_ci": [
+            -0.14758624208860754,
+            0.2007030063291139
+          ]
+        },
+        "roughie": {
+          "races": 428,
+          "n": 2291,
+          "wins": 90,
+          "expected": 87.48300768525012,
+          "ae": 1.0287712137630844,
+          "win_rate": 0.0392841553906591,
+          "place_known": 2249,
+          "places": 379,
+          "roi": -0.067701440419031,
+          "roi_ci": [
+            -0.28746919426254425,
+            0.17441808540373535
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 364,
+            "n": 753,
+            "wins": 55,
+            "expected": 53.04854685445839,
+            "ae": 1.0367861753290912,
+            "win_rate": 0.07304116865869854,
+            "place_known": 735,
+            "places": 206,
+            "roi": -0.022072377158034527,
+            "roi_ci": [
+              -0.25644809498905574,
+              0.23774347073731106
+            ]
+          },
+          "20": {
+            "races": 355,
+            "n": 826,
+            "wins": 29,
+            "expected": 27.709091178996037,
+            "ae": 1.0465879163147183,
+            "win_rate": 0.035108958837772396,
+            "place_known": 817,
+            "places": 139,
+            "roi": 0.06560290556900726,
+            "roi_ci": [
+              -0.2905877729044834,
+              0.44480263888016575
+            ]
+          },
+          "50": {
+            "races": 322,
+            "n": 712,
+            "wins": 6,
+            "expected": 6.72536965179569,
+            "ae": 0.8921442702257988,
+            "win_rate": 0.008426966292134831,
+            "place_known": 697,
+            "places": 34,
+            "roi": -0.2916032303370787,
+            "roi_ci": [
+              -0.8433486423679062,
+              0.4305828309945085
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 1551,
+            "winners": 36,
+            "expected": 35.0702056938
+          },
+          "(0.05, 0.1]": {
+            "runners": 750,
+            "winners": 58,
+            "expected": 53.3901889582
+          },
+          "(0.1, 0.2]": {
+            "runners": 739,
+            "winners": 100,
+            "expected": 107.1800735213
+          },
+          "(0.2, 0.4]": {
+            "runners": 566,
+            "winners": 159,
+            "expected": 156.4052951311
+          },
+          "(0.4, 0.6]": {
+            "runners": 122,
+            "winners": 59,
+            "expected": 59.4201710914
+          },
+          "(0.6, 1.0]": {
+            "runners": 29,
+            "winners": 19,
+            "expected": 19.5340656042
+          }
+        },
+        "logloss": {
+          "raw": 1.6663357105721124,
+          "pool": 1.666332357691992,
+          "interaction": 1.6663323241697823
+        },
+        "brier": {
+          "raw_brier": 0.7452072775854603,
+          "pool_brier": 0.7451799351547688,
+          "interaction_brier": 0.7451817249307616
+        },
+        "delta": -3.3522209390532426e-8,
+        "delta_ci": [
+          -0.000018936618857492273,
+          0.000016599790960802336
+        ]
+      },
+      "Group 1": {
+        "races": 276,
+        "runners": 3663,
+        "unique_favourite_races": 275,
+        "favourite_beaten_by_roughie": 106,
+        "favourite": {
+          "races": 275,
+          "n": 275,
+          "wins": 90,
+          "expected": 89.78868181367463,
+          "ae": 1.0023535058323263,
+          "win_rate": 0.32727272727272727,
+          "place_known": 275,
+          "places": 159,
+          "roi": -0.011320000000000018,
+          "roi_ci": [
+            -0.19117598549488052,
+            0.15883943313458884
+          ]
+        },
+        "short_favourite": {
+          "races": 31,
+          "n": 31,
+          "wins": 17,
+          "expected": 18.764227081158406,
+          "ae": 0.9059792298650069,
+          "win_rate": 0.5483870967741935,
+          "place_known": 31,
+          "places": 26,
+          "roi": -0.0755967741935484,
+          "roi_ci": [
+            -0.33346127604166664,
+            0.20325624999999992
+          ]
+        },
+        "roughie": {
+          "races": 276,
+          "n": 2790,
+          "wins": 107,
+          "expected": 96.53884314539444,
+          "ae": 1.1083621526192344,
+          "win_rate": 0.038351254480286735,
+          "place_known": 2790,
+          "places": 409,
+          "roi": 0.00020340501792118608,
+          "roi_ci": [
+            -0.2738215896922799,
+            0.3449924704942891
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 256,
+            "n": 763,
+            "wins": 62,
+            "expected": 52.67703194137556,
+            "ae": 1.1769835489022995,
+            "win_rate": 0.08125819134993446,
+            "place_known": 763,
+            "places": 214,
+            "roi": 0.09181716906946265,
+            "roi_ci": [
+              -0.12050160714285714,
+              0.3124601758157325
+            ]
+          },
+          "20": {
+            "races": 268,
+            "n": 1026,
+            "wins": 38,
+            "expected": 34.01801752813947,
+            "ae": 1.1170551008319831,
+            "win_rate": 0.037037037037037035,
+            "place_known": 1026,
+            "places": 143,
+            "roi": 0.028739766081871374,
+            "roi_ci": [
+              -0.2851354947117262,
+              0.3665293091897986
+            ]
+          },
+          "50": {
+            "races": 259,
+            "n": 1001,
+            "wins": 7,
+            "expected": 9.843793675879418,
+            "ae": 0.7111079559857434,
+            "win_rate": 0.006993006993006993,
+            "place_known": 1001,
+            "places": 52,
+            "roi": -0.13631368631368637,
+            "roi_ci": [
+              -0.8245331658207068,
+              0.8004072709275991
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 2066,
+            "winners": 48,
+            "expected": 45.7557724304
+          },
+          "(0.05, 0.1]": {
+            "runners": 748,
+            "winners": 64,
+            "expected": 53.1096424391
+          },
+          "(0.1, 0.2]": {
+            "runners": 533,
+            "winners": 69,
+            "expected": 74.4620968788
+          },
+          "(0.2, 0.4]": {
+            "runners": 252,
+            "winners": 66,
+            "expected": 69.4863045756
+          },
+          "(0.4, 0.6]": {
+            "runners": 53,
+            "winners": 25,
+            "expected": 25.2306858027
+          },
+          "(0.6, 1.0]": {
+            "runners": 11,
+            "winners": 4,
+            "expected": 7.9554978734
+          }
+        },
+        "logloss": {
+          "raw": 2.080494207255051,
+          "pool": 2.080697690337993,
+          "interaction": 2.0788257165621986
+        },
+        "brier": {
+          "raw_brier": 0.8288534344158954,
+          "pool_brier": 0.8289541874289104,
+          "interaction_brier": 0.8278167063044092
+        },
+        "delta": -0.0018719737757941176,
+        "delta_ci": [
+          -0.006841722046704289,
+          0.003166833737006004
+        ]
+      },
+      "Group 2": {
+        "races": 368,
+        "runners": 3924,
+        "unique_favourite_races": 368,
+        "favourite_beaten_by_roughie": 110,
+        "favourite": {
+          "races": 368,
+          "n": 368,
+          "wins": 118,
+          "expected": 123.97025568268737,
+          "ae": 0.9518412247372567,
+          "win_rate": 0.32065217391304346,
+          "place_known": 366,
+          "places": 230,
+          "roi": -0.08668206521739127,
+          "roi_ci": [
+            -0.22933698070474967,
+            0.05143520112044815
+          ]
+        },
+        "short_favourite": {
+          "races": 39,
+          "n": 39,
+          "wins": 20,
+          "expected": 23.02519474148228,
+          "ae": 0.8686137174756625,
+          "win_rate": 0.5128205128205128,
+          "place_known": 39,
+          "places": 28,
+          "roi": -0.16003846153846155,
+          "roi_ci": [
+            -0.4276523648648649,
+            0.1172455128205125
+          ]
+        },
+        "roughie": {
+          "races": 368,
+          "n": 2644,
+          "wins": 110,
+          "expected": 101.59073739023069,
+          "ae": 1.0827758792365847,
+          "win_rate": 0.0416036308623298,
+          "place_known": 2630,
+          "places": 446,
+          "roi": -0.1463999621785174,
+          "roi_ci": [
+            -0.2954927536866615,
+            0.0181249538499341
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 337,
+            "n": 864,
+            "wins": 68,
+            "expected": 61.325401029547244,
+            "ae": 1.108839059482658,
+            "win_rate": 0.0787037037037037,
+            "place_known": 861,
+            "places": 235,
+            "roi": 0.052715277777777785,
+            "roi_ci": [
+              -0.18177440540410425,
+              0.2836484305159742
+            ]
+          },
+          "20": {
+            "races": 342,
+            "n": 948,
+            "wins": 37,
+            "expected": 31.76915043338889,
+            "ae": 1.1646518555029903,
+            "win_rate": 0.039029535864978905,
+            "place_known": 942,
+            "places": 170,
+            "roi": 0.029596518987341718,
+            "roi_ci": [
+              -0.26410962398537,
+              0.35520089203650207
+            ]
+          },
+          "50": {
+            "races": 310,
+            "n": 832,
+            "wins": 5,
+            "expected": 8.496185927294551,
+            "ae": 0.5884993622770394,
+            "win_rate": 0.006009615384615385,
+            "place_known": 827,
+            "places": 41,
+            "roi": -0.5872998798076924,
+            "roi_ci": [
+              -0.9132353173645703,
+              -0.18149671264214678
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 1803,
+            "winners": 44,
+            "expected": 41.3845894646
+          },
+          "(0.05, 0.1]": {
+            "runners": 863,
+            "winners": 68,
+            "expected": 62.3371280778
+          },
+          "(0.1, 0.2]": {
+            "runners": 759,
+            "winners": 101,
+            "expected": 106.3417106158
+          },
+          "(0.2, 0.4]": {
+            "runners": 407,
+            "winners": 114,
+            "expected": 111.5599218151
+          },
+          "(0.4, 0.6]": {
+            "runners": 78,
+            "winners": 31,
+            "expected": 36.9346616945
+          },
+          "(0.6, 1.0]": {
+            "runners": 14,
+            "winners": 10,
+            "expected": 9.4419883322
+          }
+        },
+        "logloss": {
+          "raw": 1.8892713085449468,
+          "pool": 1.8893128084671529,
+          "interaction": 1.8892026819047876
+        },
+        "brier": {
+          "raw_brier": 0.7994173984933388,
+          "pool_brier": 0.7994660014141978,
+          "interaction_brier": 0.7992982834577667
+        },
+        "delta": -0.00011012656236559109,
+        "delta_ci": [
+          -0.001144257589326017,
+          0.0008484754785500235
+        ]
+      },
+      "Group 3": {
+        "races": 655,
+        "runners": 7141,
+        "unique_favourite_races": 654,
+        "favourite_beaten_by_roughie": 185,
+        "favourite": {
+          "races": 654,
+          "n": 654,
+          "wins": 213,
+          "expected": 214.0053496926844,
+          "ae": 0.9953022216775043,
+          "win_rate": 0.3256880733944954,
+          "place_known": 649,
+          "places": 413,
+          "roi": -0.06010932721712538,
+          "roi_ci": [
+            -0.16741297418489648,
+            0.047695461048220665
+          ]
+        },
+        "short_favourite": {
+          "races": 67,
+          "n": 67,
+          "wins": 38,
+          "expected": 39.877120944263744,
+          "ae": 0.952927370386458,
+          "win_rate": 0.5671641791044776,
+          "place_known": 66,
+          "places": 59,
+          "roi": -0.0626194029850746,
+          "roi_ci": [
+            -0.27725299368541895,
+            0.13228868062033566
+          ]
+        },
+        "roughie": {
+          "races": 655,
+          "n": 4819,
+          "wins": 185,
+          "expected": 182.616677125442,
+          "ae": 1.0130509595951134,
+          "win_rate": 0.03838970740817597,
+          "place_known": 4789,
+          "places": 770,
+          "roi": -0.06618167669641004,
+          "roi_ci": [
+            -0.2227908190891722,
+            0.10411328949473339
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 605,
+            "n": 1529,
+            "wins": 120,
+            "expected": 108.7041211827186,
+            "ae": 1.1039139886729261,
+            "win_rate": 0.07848266841072596,
+            "place_known": 1522,
+            "places": 438,
+            "roi": 0.0671134728580772,
+            "roi_ci": [
+              -0.10482697197977983,
+              0.2569811930607471
+            ]
+          },
+          "20": {
+            "races": 605,
+            "n": 1758,
+            "wins": 49,
+            "expected": 58.64668324425455,
+            "ae": 0.8355118702267003,
+            "win_rate": 0.027872582480091012,
+            "place_known": 1749,
+            "places": 242,
+            "roi": -0.2253939135381115,
+            "roi_ci": [
+              -0.44024955144208566,
+              0.004466361379243102
+            ]
+          },
+          "50": {
+            "races": 532,
+            "n": 1532,
+            "wins": 16,
+            "expected": 15.265872698468883,
+            "ae": 1.048089442119136,
+            "win_rate": 0.010443864229765013,
+            "place_known": 1518,
+            "places": 90,
+            "roi": -0.047411553524804216,
+            "roi_ci": [
+              -0.49726238903929054,
+              0.4878257838724909
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 3326,
+            "winners": 70,
+            "expected": 75.63898627
+          },
+          "(0.05, 0.1]": {
+            "runners": 1523,
+            "winners": 120,
+            "expected": 109.8838236303
+          },
+          "(0.1, 0.2]": {
+            "runners": 1452,
+            "winners": 206,
+            "expected": 205.370227855
+          },
+          "(0.2, 0.4]": {
+            "runners": 690,
+            "winners": 184,
+            "expected": 187.2476571111
+          },
+          "(0.4, 0.6]": {
+            "runners": 124,
+            "winners": 60,
+            "expected": 59.1062317021
+          },
+          "(0.6, 1.0]": {
+            "runners": 26,
+            "winners": 15,
+            "expected": 17.7530734315
+          }
+        },
+        "logloss": {
+          "raw": 1.9065454851120454,
+          "pool": 1.9065577683438417,
+          "interaction": 1.9065423971476942
+        },
+        "brier": {
+          "raw_brier": 0.7985660490629498,
+          "pool_brier": 0.7985815685205203,
+          "interaction_brier": 0.7985584591311956
+        },
+        "delta": -0.000015371196147352713,
+        "delta_ci": [
+          -0.00037201013916975107,
+          0.0003166608741448304
+        ]
+      },
+      "Handicap (grade unknown)": {
+        "races": 30416,
+        "runners": 293838,
+        "unique_favourite_races": 30310,
+        "favourite_beaten_by_roughie": 7943,
+        "favourite": {
+          "races": 30310,
+          "n": 30310,
+          "wins": 9675,
+          "expected": 9633.562735135898,
+          "ae": 1.004301343750321,
+          "win_rate": 0.3192015836357638,
+          "place_known": 30094,
+          "places": 18953,
+          "roi": -0.028549290663147476,
+          "roi_ci": [
+            -0.045815134791352526,
+            -0.012111376386390803
+          ]
+        },
+        "short_favourite": {
+          "races": 2042,
+          "n": 2042,
+          "wins": 1193,
+          "expected": 1172.1086472611457,
+          "ae": 1.0178237339922975,
+          "win_rate": 0.5842311459353575,
+          "place_known": 2004,
+          "places": 1692,
+          "roi": -0.00885528893241921,
+          "roi_ci": [
+            -0.04773364056960583,
+            0.029018773505024062
+          ]
+        },
+        "roughie": {
+          "races": 30200,
+          "n": 182378,
+          "wins": 7978,
+          "expected": 7874.267593064843,
+          "ae": 1.0131735943323184,
+          "win_rate": 0.04374431126561318,
+          "place_known": 181336,
+          "places": 32499,
+          "roi": -0.04390483775455374,
+          "roi_ci": [
+            -0.07341650342280709,
+            -0.013620563874746744
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 27857,
+            "n": 71560,
+            "wins": 5275,
+            "expected": 5172.209506522049,
+            "ae": 1.0198736136555053,
+            "win_rate": 0.07371436556735607,
+            "place_known": 71124,
+            "places": 19585,
+            "roi": -0.025781106763555058,
+            "roi_ci": [
+              -0.04870928105512315,
+              -0.001971979187909985
+            ]
+          },
+          "20": {
+            "races": 26488,
+            "n": 65209,
+            "wins": 2234,
+            "expected": 2226.832894088141,
+            "ae": 1.0032185198677845,
+            "win_rate": 0.034259074667607234,
+            "place_known": 64849,
+            "places": 10228,
+            "roi": -0.05336541735036575,
+            "roi_ci": [
+              -0.09167657703214105,
+              -0.013065575052592766
+            ]
+          },
+          "50": {
+            "races": 22034,
+            "n": 45609,
+            "wins": 469,
+            "expected": 475.2251924546531,
+            "ae": 0.9869005419883182,
+            "win_rate": 0.010283058168343967,
+            "place_known": 45363,
+            "places": 2686,
+            "roi": -0.09221115350040561,
+            "roi_ci": [
+              -0.19141958746696025,
+              0.011498308557949545
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 111217,
+            "winners": 2710,
+            "expected": 2720.5967471344
+          },
+          "(0.05, 0.1]": {
+            "runners": 71553,
+            "winners": 5291,
+            "expected": 5189.6286900369
+          },
+          "(0.1, 0.2]": {
+            "runners": 68058,
+            "winners": 9667,
+            "expected": 9671.4302850039
+          },
+          "(0.2, 0.4]": {
+            "runners": 37230,
+            "winners": 9916,
+            "expected": 10003.6992284941
+          },
+          "(0.4, 0.6]": {
+            "runners": 5253,
+            "winners": 2467,
+            "expected": 2478.9864907767
+          },
+          "(0.6, 1.0]": {
+            "runners": 527,
+            "winners": 365,
+            "expected": 351.6585585539
+          }
+        },
+        "logloss": {
+          "raw": 1.8693751596885926,
+          "pool": 1.8693847233894498,
+          "interaction": 1.869372697855587
+        },
+        "brier": {
+          "raw_brier": 0.7998044683285279,
+          "pool_brier": 0.7998083357190859,
+          "interaction_brier": 0.7998028834446095
+        },
+        "delta": -0.000012025533862880782,
+        "delta_ci": [
+          -0.00006861896454840035,
+          0.00004120156277322207
+        ]
+      },
+      "Listed": {
+        "races": 1018,
+        "runners": 11058,
+        "unique_favourite_races": 1016,
+        "favourite_beaten_by_roughie": 284,
+        "favourite": {
+          "races": 1016,
+          "n": 1016,
+          "wins": 343,
+          "expected": 344.4509309685269,
+          "ae": 0.9957876990941869,
+          "win_rate": 0.3375984251968504,
+          "place_known": 1010,
+          "places": 634,
+          "roi": -0.04437795275590552,
+          "roi_ci": [
+            -0.1399242481743812,
+            0.05348624665930443
+          ]
+        },
+        "short_favourite": {
+          "races": 130,
+          "n": 130,
+          "wins": 79,
+          "expected": 77.40687638442864,
+          "ae": 1.0205811639738487,
+          "win_rate": 0.6076923076923076,
+          "place_known": 129,
+          "places": 110,
+          "roi": 0.006619230769230756,
+          "roi_ci": [
+            -0.13765829190340903,
+            0.15038743391682327
+          ]
+        },
+        "roughie": {
+          "races": 1015,
+          "n": 7571,
+          "wins": 284,
+          "expected": 284.2116002144809,
+          "ae": 0.9992554835400062,
+          "win_rate": 0.037511557257957996,
+          "place_known": 7539,
+          "places": 1207,
+          "roi": -0.13935609562805443,
+          "roi_ci": [
+            -0.26537004071453707,
+            -0.01728001690177782
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 929,
+            "n": 2408,
+            "wins": 172,
+            "expected": 171.15229991598355,
+            "ae": 1.0049528991689425,
+            "win_rate": 0.07142857142857142,
+            "place_known": 2395,
+            "places": 643,
+            "roi": -0.06298650332225912,
+            "roi_ci": [
+              -0.1934485190731533,
+              0.05554563190181244
+            ]
+          },
+          "20": {
+            "races": 940,
+            "n": 2641,
+            "wins": 92,
+            "expected": 88.35377597396146,
+            "ae": 1.0412684572429944,
+            "win_rate": 0.03483528966300644,
+            "place_known": 2632,
+            "places": 419,
+            "roi": -0.0499948882998864,
+            "roi_ci": [
+              -0.226338049993627,
+              0.13668015660338134
+            ]
+          },
+          "50": {
+            "races": 858,
+            "n": 2522,
+            "wins": 20,
+            "expected": 24.705524324535865,
+            "ae": 0.8095355410100463,
+            "win_rate": 0.007930214115781126,
+            "place_known": 2512,
+            "places": 145,
+            "roi": -0.333667327517843,
+            "roi_ci": [
+              -0.6381080685996746,
+              0.02290392804174831
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 5210,
+            "winners": 116,
+            "expected": 115.3357850387
+          },
+          "(0.05, 0.1]": {
+            "runners": 2404,
+            "winners": 168,
+            "expected": 173.0521204121
+          },
+          "(0.1, 0.2]": {
+            "runners": 2084,
+            "winners": 299,
+            "expected": 295.0880989181
+          },
+          "(0.2, 0.4]": {
+            "runners": 1095,
+            "winners": 301,
+            "expected": 297.6281579268
+          },
+          "(0.4, 0.6]": {
+            "runners": 217,
+            "winners": 104,
+            "expected": 104.1886421833
+          },
+          "(0.6, 1.0]": {
+            "runners": 48,
+            "winners": 30,
+            "expected": 32.7071955209
+          }
+        },
+        "logloss": {
+          "raw": 1.8611544109880729,
+          "pool": 1.8611041204830585,
+          "interaction": 1.8609894427397076
+        },
+        "brier": {
+          "raw_brier": 0.7864184992865282,
+          "pool_brier": 0.7864306582724114,
+          "interaction_brier": 0.7865177988368444
+        },
+        "delta": -0.0001146777433508372,
+        "delta_ci": [
+          -0.0009253566661283069,
+          0.0006884735533001852
+        ]
+      },
+      "Maiden": {
+        "races": 16237,
+        "runners": 163038,
+        "unique_favourite_races": 16195,
+        "favourite_beaten_by_roughie": 3645,
+        "favourite": {
+          "races": 16195,
+          "n": 16195,
+          "wins": 6309,
+          "expected": 6251.605018824737,
+          "ae": 1.0091808393208521,
+          "win_rate": 0.38956468045693116,
+          "place_known": 16120,
+          "places": 11555,
+          "roi": -0.01914347020685397,
+          "roi_ci": [
+            -0.03920387705569968,
+            0.0017684174973989402
+          ]
+        },
+        "short_favourite": {
+          "races": 2946,
+          "n": 2946,
+          "wins": 1720,
+          "expected": 1742.185503086067,
+          "ae": 0.9872657056055351,
+          "win_rate": 0.5838424983027835,
+          "place_known": 2924,
+          "places": 2560,
+          "roi": -0.03446775288526817,
+          "roi_ci": [
+            -0.06345305656010107,
+            -0.004809905058115731
+          ]
+        },
+        "roughie": {
+          "races": 16211,
+          "n": 109733,
+          "wins": 3656,
+          "expected": 3577.6630516406867,
+          "ae": 1.0218961224767629,
+          "win_rate": 0.033317233648947904,
+          "place_known": 109318,
+          "places": 17505,
+          "roi": -0.06040299180738703,
+          "roi_ci": [
+            -0.11139588899319358,
+            -0.006454313138400826
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 13924,
+            "n": 28840,
+            "wins": 2142,
+            "expected": 2076.2563138705964,
+            "ae": 1.031664532789231,
+            "win_rate": 0.07427184466019418,
+            "place_known": 28729,
+            "places": 8822,
+            "roi": -0.01727324895977808,
+            "roi_ci": [
+              -0.05664001945673657,
+              0.02099906717883855
+            ]
+          },
+          "20": {
+            "races": 14368,
+            "n": 33055,
+            "wins": 1097,
+            "expected": 1097.064192378733,
+            "ae": 0.9999414871261145,
+            "win_rate": 0.033187112388443504,
+            "place_known": 32917,
+            "places": 5902,
+            "roi": -0.06129413099379822,
+            "roi_ci": [
+              -0.11330496121797255,
+              -0.008145309869495946
+            ]
+          },
+          "50": {
+            "races": 15013,
+            "n": 47838,
+            "wins": 417,
+            "expected": 404.3425453913571,
+            "ae": 1.0313037911862377,
+            "win_rate": 0.00871691960366236,
+            "place_known": 47672,
+            "places": 2781,
+            "roi": -0.10308438897947238,
+            "roi_ci": [
+              -0.2159463709856895,
+              0.014585811999143038
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 80985,
+            "winners": 1513,
+            "expected": 1505.3399741142
+          },
+          "(0.05, 0.1]": {
+            "runners": 28770,
+            "winners": 2136,
+            "expected": 2073.2263791675
+          },
+          "(0.1, 0.2]": {
+            "runners": 26892,
+            "winners": 3779,
+            "expected": 3833.5747617942
+          },
+          "(0.2, 0.4]": {
+            "runners": 20128,
+            "winners": 5554,
+            "expected": 5599.7005330724
+          },
+          "(0.4, 0.6]": {
+            "runners": 5168,
+            "winners": 2515,
+            "expected": 2491.2152577416
+          },
+          "(0.6, 1.0]": {
+            "runners": 1095,
+            "winners": 740,
+            "expected": 733.94309411
+          }
+        },
+        "logloss": {
+          "raw": 1.6951493457542077,
+          "pool": 1.69514820728345,
+          "interaction": 1.695147469875757
+        },
+        "brier": {
+          "raw_brier": 0.747743722533473,
+          "pool_brier": 0.7477389099058688,
+          "interaction_brier": 0.7477403973976853
+        },
+        "delta": -7.374076931543767e-7,
+        "delta_ci": [
+          -0.000020133108752848712,
+          0.00001752660189469893
+        ]
+      },
+      "Other or unknown": {
+        "races": 779,
+        "runners": 8144,
+        "unique_favourite_races": 776,
+        "favourite_beaten_by_roughie": 225,
+        "favourite": {
+          "races": 776,
+          "n": 776,
+          "wins": 243,
+          "expected": 252.1207225630198,
+          "ae": 0.9638239868968328,
+          "win_rate": 0.3131443298969072,
+          "place_known": 772,
+          "places": 487,
+          "roi": -0.06178994845360825,
+          "roi_ci": [
+            -0.16413853670194573,
+            0.03873334403596438
+          ]
+        },
+        "short_favourite": {
+          "races": 60,
+          "n": 60,
+          "wins": 32,
+          "expected": 35.39222154319248,
+          "ae": 0.904153472280551,
+          "win_rate": 0.5333333333333333,
+          "place_known": 60,
+          "places": 51,
+          "roi": -0.1199166666666667,
+          "roi_ci": [
+            -0.3398511456442831,
+            0.0935342798594847
+          ]
+        },
+        "roughie": {
+          "races": 777,
+          "n": 5382,
+          "wins": 225,
+          "expected": 208.09577706071974,
+          "ae": 1.081232897553456,
+          "win_rate": 0.04180602006688963,
+          "place_known": 5364,
+          "places": 873,
+          "roi": -0.11651486436269047,
+          "roi_ci": [
+            -0.25257699454321203,
+            0.03217823928157626
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 708,
+            "n": 1791,
+            "wins": 156,
+            "expected": 128.66852560065644,
+            "ae": 1.2124177165453127,
+            "win_rate": 0.08710217755443886,
+            "place_known": 1784,
+            "places": 499,
+            "roi": 0.1534690117252931,
+            "roi_ci": [
+              -0.0017141962006047332,
+              0.30974785517969117
+            ]
+          },
+          "20": {
+            "races": 698,
+            "n": 1845,
+            "wins": 60,
+            "expected": 61.92526081293049,
+            "ae": 0.9689099280704446,
+            "win_rate": 0.032520325203252036,
+            "place_known": 1837,
+            "places": 285,
+            "roi": -0.03964065040650405,
+            "roi_ci": [
+              -0.28853962325109184,
+              0.2127261542706943
+            ]
+          },
+          "50": {
+            "races": 655,
+            "n": 1746,
+            "wins": 9,
+            "expected": 17.501990647132835,
+            "ae": 0.514227220289046,
+            "win_rate": 0.005154639175257732,
+            "place_known": 1743,
+            "places": 89,
+            "roi": -0.5051176975945018,
+            "roi_ci": [
+              -0.8092440442239855,
+              -0.12425789831833897
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 3610,
+            "winners": 67,
+            "expected": 80.3386413602
+          },
+          "(0.05, 0.1]": {
+            "runners": 1788,
+            "winners": 161,
+            "expected": 129.2436855432
+          },
+          "(0.1, 0.2]": {
+            "runners": 1621,
+            "winners": 210,
+            "expected": 228.9124958048
+          },
+          "(0.2, 0.4]": {
+            "runners": 977,
+            "winners": 277,
+            "expected": 266.5299274514
+          },
+          "(0.4, 0.6]": {
+            "runners": 129,
+            "winners": 51,
+            "expected": 60.8171153731
+          },
+          "(0.6, 1.0]": {
+            "runners": 19,
+            "winners": 13,
+            "expected": 13.1581344673
+          }
+        },
+        "logloss": {
+          "raw": 1.874639175690242,
+          "pool": 1.8746350150980893,
+          "interaction": 1.8746350150980893
+        },
+        "brier": {
+          "raw_brier": 0.8000633151176015,
+          "pool_brier": 0.8000868732592692,
+          "interaction_brier": 0.8000868732592692
+        },
+        "delta": 0,
+        "delta_ci": [
+          0,
+          0
+        ]
+      },
+      "All": {
+        "races": 67933,
+        "runners": 659213,
+        "unique_favourite_races": 67706,
+        "favourite_beaten_by_roughie": 16437,
+        "favourite": {
+          "races": 67706,
+          "n": 67706,
+          "wins": 23643,
+          "expected": 23579.139099064676,
+          "ae": 1.002708364400711,
+          "win_rate": 0.3492009570791363,
+          "place_known": 67255,
+          "places": 44769,
+          "roi": -0.02877817327858684,
+          "roi_ci": [
+            -0.039691614420713735,
+            -0.01793064801341493
+          ]
+        },
+        "short_favourite": {
+          "races": 8152,
+          "n": 8152,
+          "wins": 4801,
+          "expected": 4780.63664620521,
+          "ae": 1.0042595485291597,
+          "win_rate": 0.5889352306182531,
+          "place_known": 8037,
+          "places": 6895,
+          "roi": -0.019182777232580973,
+          "roi_ci": [
+            -0.03852329691985103,
+            -0.0006509324752371636
+          ]
+        },
+        "roughie": {
+          "races": 67570,
+          "n": 421269,
+          "wins": 16502,
+          "expected": 16353.284127027135,
+          "ae": 1.0090939454006722,
+          "win_rate": 0.039172120426615775,
+          "place_known": 419172,
+          "places": 71913,
+          "roi": -0.07026206058361759,
+          "roi_ci": [
+            -0.09186477377820935,
+            -0.04772260101326837
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 60400,
+            "n": 142665,
+            "wins": 10466,
+            "expected": 10282.839231941585,
+            "ae": 1.0178122757661583,
+            "win_rate": 0.07336067010128623,
+            "place_known": 141892,
+            "places": 40693,
+            "roi": -0.02987365506606385,
+            "roi_ci": [
+              -0.04674662959659462,
+              -0.012648695483348524
+            ]
+          },
+          "20": {
+            "races": 59245,
+            "n": 141643,
+            "wins": 4802,
+            "expected": 4782.9764792407495,
+            "ae": 1.0039773393914473,
+            "win_rate": 0.03390213423889638,
+            "place_known": 140949,
+            "places": 23228,
+            "roi": -0.05530445909787283,
+            "roi_ci": [
+              -0.08135471805895117,
+              -0.029437664676636464
+            ]
+          },
+          "50": {
+            "races": 54324,
+            "n": 136961,
+            "wins": 1234,
+            "expected": 1287.468415844799,
+            "ae": 0.9584701145389151,
+            "win_rate": 0.009009864121903315,
+            "place_known": 136331,
+            "places": 7992,
+            "roi": -0.15229095143873073,
+            "roi_ci": [
+              -0.21252615848599082,
+              -0.09089427118404986
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 279548,
+            "winners": 6062,
+            "expected": 6114.5491987131
+          },
+          "(0.05, 0.1]": {
+            "runners": 142515,
+            "winners": 10505,
+            "expected": 10311.5471864228
+          },
+          "(0.1, 0.2]": {
+            "runners": 134887,
+            "winners": 19192,
+            "expected": 19193.6976302683
+          },
+          "(0.2, 0.4]": {
+            "runners": 83377,
+            "winners": 22616,
+            "expected": 22755.2007638491
+          },
+          "(0.4, 0.6]": {
+            "runners": 16147,
+            "winners": 7695,
+            "expected": 7717.7430829921
+          },
+          "(0.6, 1.0]": {
+            "runners": 2739,
+            "winners": 1863,
+            "expected": 1840.2621377546
+          }
+        },
+        "logloss": {
+          "raw": 1.7865764146794554,
+          "pool": 1.7865722904152626,
+          "interaction": 1.7864905424511601
+        },
+        "brier": {
+          "raw_brier": 0.7761230351518326,
+          "pool_brier": 0.7761248735042676,
+          "interaction_brier": 0.7761052937529943
+        },
+        "delta": -0.00008174796410227536,
+        "delta_ci": [
+          -0.0001566191825359902,
+          1.6615155491274257e-7
+        ]
+      }
+    },
+    "2024–26 Oct": {
+      "2yo (class unknown)": {
+        "races": 1145,
+        "runners": 10048,
+        "unique_favourite_races": 1143,
+        "favourite_beaten_by_roughie": 233,
+        "favourite": {
+          "races": 1143,
+          "n": 1143,
+          "wins": 459,
+          "expected": 465.8214278525953,
+          "ae": 0.9853561312453109,
+          "win_rate": 0.4015748031496063,
+          "place_known": 1126,
+          "places": 825,
+          "roi": -0.03405205599300088,
+          "roi_ci": [
+            -0.10490200058450003,
+            0.04352690576488779
+          ]
+        },
+        "short_favourite": {
+          "races": 263,
+          "n": 263,
+          "wins": 166,
+          "expected": 163.6414753963478,
+          "ae": 1.0144127556778606,
+          "win_rate": 0.6311787072243346,
+          "place_known": 251,
+          "places": 217,
+          "roi": 0.000053231939163485485,
+          "roi_ci": [
+            -0.09391080237886316,
+            0.09132376225490182
+          ]
+        },
+        "roughie": {
+          "races": 1137,
+          "n": 6326,
+          "wins": 234,
+          "expected": 225.65757045316278,
+          "ae": 1.0369694202152582,
+          "win_rate": 0.03699019917799557,
+          "place_known": 6291,
+          "places": 1102,
+          "roi": 0.016756165033196317,
+          "roi_ci": [
+            -0.18950396360921848,
+            0.28688385134298894
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 947,
+            "n": 1926,
+            "wins": 148,
+            "expected": 140.08786974611263,
+            "ae": 1.05647976707924,
+            "win_rate": 0.07684319833852545,
+            "place_known": 1915,
+            "places": 591,
+            "roi": 0.03408177570093458,
+            "roi_ci": [
+              -0.11700287675712576,
+              0.19138951272424096
+            ]
+          },
+          "20": {
+            "races": 928,
+            "n": 1882,
+            "wins": 67,
+            "expected": 62.67978790425049,
+            "ae": 1.0689251230771402,
+            "win_rate": 0.035600425079702444,
+            "place_known": 1873,
+            "places": 346,
+            "roi": 0.03771280552603614,
+            "roi_ci": [
+              -0.20968682489277263,
+              0.3041485834328294
+            ]
+          },
+          "50": {
+            "races": 965,
+            "n": 2518,
+            "wins": 19,
+            "expected": 22.889912802799692,
+            "ae": 0.8300599553911838,
+            "win_rate": 0.007545671167593328,
+            "place_known": 2503,
+            "places": 165,
+            "roi": -0.029457307386814884,
+            "roi_ci": [
+              -0.516651876128527,
+              0.6216091304858803
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 4406,
+            "winners": 88,
+            "expected": 85.7948007803
+          },
+          "(0.05, 0.1]": {
+            "runners": 1906,
+            "winners": 145,
+            "expected": 138.34603683
+          },
+          "(0.1, 0.2]": {
+            "runners": 1829,
+            "winners": 251,
+            "expected": 261.6088879573
+          },
+          "(0.2, 0.4]": {
+            "runners": 1403,
+            "winners": 399,
+            "expected": 388.3464401976
+          },
+          "(0.4, 0.6]": {
+            "runners": 373,
+            "winners": 171,
+            "expected": 179.0488459164
+          },
+          "(0.6, 1.0]": {
+            "runners": 131,
+            "winners": 91,
+            "expected": 91.8549883184
+          }
+        },
+        "logloss": {
+          "raw": 1.612206273236863,
+          "pool": 1.6122447259677855,
+          "interaction": 1.6123802667633294
+        },
+        "brier": {
+          "raw_brier": 0.7284168132090186,
+          "pool_brier": 0.7284340173569075,
+          "interaction_brier": 0.7284895463269072
+        },
+        "delta": 0.00013554079554377348,
+        "delta_ci": [
+          -0.0002741472380082938,
+          0.00057517991651405
+        ]
+      },
+      "3yo (class unknown)": {
+        "races": 2582,
+        "runners": 23240,
+        "unique_favourite_races": 2578,
+        "favourite_beaten_by_roughie": 547,
+        "favourite": {
+          "races": 2578,
+          "n": 2578,
+          "wins": 996,
+          "expected": 991.6570584003457,
+          "ae": 1.004379479340025,
+          "win_rate": 0.38634600465477115,
+          "place_known": 2561,
+          "places": 1825,
+          "roi": -0.028641194724592704,
+          "roi_ci": [
+            -0.07801229119942146,
+            0.023752494886070452
+          ]
+        },
+        "short_favourite": {
+          "races": 474,
+          "n": 474,
+          "wins": 287,
+          "expected": 284.71870574583187,
+          "ae": 1.0080124495093927,
+          "win_rate": 0.6054852320675106,
+          "place_known": 470,
+          "places": 407,
+          "roi": -0.02104852320675107,
+          "roi_ci": [
+            -0.09558500870030784,
+            0.051786948395331815
+          ]
+        },
+        "roughie": {
+          "races": 2570,
+          "n": 14565,
+          "wins": 547,
+          "expected": 534.6788560741818,
+          "ae": 1.0230440081664811,
+          "win_rate": 0.037555784414692754,
+          "place_known": 14511,
+          "places": 2552,
+          "roi": -0.06116927566083077,
+          "roi_ci": [
+            -0.1595078245388621,
+            0.04092983679295104
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 2203,
+            "n": 4652,
+            "wins": 324,
+            "expected": 334.3964429366489,
+            "ae": 0.9689098279714103,
+            "win_rate": 0.06964746345657781,
+            "place_known": 4626,
+            "places": 1362,
+            "roi": -0.07963929492691314,
+            "roi_ci": [
+              -0.17329646096130688,
+              0.009339124443306986
+            ]
+          },
+          "20": {
+            "races": 2177,
+            "n": 4584,
+            "wins": 165,
+            "expected": 153.33003064105543,
+            "ae": 1.0761101351780453,
+            "win_rate": 0.03599476439790576,
+            "place_known": 4571,
+            "places": 822,
+            "roi": 0.01836823734729495,
+            "roi_ci": [
+              -0.1336693788196418,
+              0.16949370717145468
+            ]
+          },
+          "50": {
+            "races": 2120,
+            "n": 5329,
+            "wins": 58,
+            "expected": 46.95238249647746,
+            "ae": 1.2352940770226382,
+            "win_rate": 0.010883843122537061,
+            "place_known": 5314,
+            "places": 368,
+            "roi": -0.13148498780258958,
+            "roi_ci": [
+              -0.373370937974734,
+              0.12025538590105775
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 9944,
+            "winners": 224,
+            "expected": 201.7007486152
+          },
+          "(0.05, 0.1]": {
+            "runners": 4641,
+            "winners": 323,
+            "expected": 334.7543701427
+          },
+          "(0.1, 0.2]": {
+            "runners": 4381,
+            "winners": 631,
+            "expected": 623.8441963506
+          },
+          "(0.2, 0.4]": {
+            "runners": 3314,
+            "winners": 906,
+            "expected": 920.3701734302
+          },
+          "(0.4, 0.6]": {
+            "runners": 756,
+            "winners": 354,
+            "expected": 363.5822625855
+          },
+          "(0.6, 1.0]": {
+            "runners": 204,
+            "winners": 144,
+            "expected": 137.7482488757
+          }
+        },
+        "logloss": {
+          "raw": 1.6721182100853884,
+          "pool": 1.6721554571970996,
+          "interaction": 1.672056749652263
+        },
+        "brier": {
+          "raw_brier": 0.7444519530984071,
+          "pool_brier": 0.7444438896888844,
+          "interaction_brier": 0.7445024762086637
+        },
+        "delta": -0.00009870754483648957,
+        "delta_ci": [
+          -0.0005904498016659336,
+          0.00041083292909233765
+        ]
+      },
+      "4yo (class unknown)": {
+        "races": 18,
+        "runners": 169,
+        "unique_favourite_races": 18,
+        "favourite_beaten_by_roughie": 6,
+        "favourite": {
+          "races": 18,
+          "n": 18,
+          "wins": 9,
+          "expected": 6.769271835966352,
+          "ae": 1.329537388671761,
+          "win_rate": 0.5,
+          "place_known": 17,
+          "places": 11,
+          "roi": 0.3729444444444444,
+          "roi_ci": [
+            -0.3081145833333333,
+            1.0748868055555547
+          ]
+        },
+        "short_favourite": {
+          "races": 4,
+          "n": 4,
+          "wins": 3,
+          "expected": 2.098056337259986,
+          "ae": 1.4298948730413656,
+          "win_rate": 0.75,
+          "place_known": 4,
+          "places": 3,
+          "roi": 0.350875,
+          "roi_ci": [
+            -0.55525,
+            0.8573749999999999
+          ]
+        },
+        "roughie": {
+          "races": 18,
+          "n": 109,
+          "wins": 6,
+          "expected": 3.996964839476875,
+          "ae": 1.5011390494956878,
+          "win_rate": 0.05504587155963303,
+          "place_known": 108,
+          "places": 18,
+          "roi": 0.469178899082569,
+          "roi_ci": [
+            -0.5992377687411599,
+            2.3304222430490467
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 16,
+            "n": 35,
+            "wins": 3,
+            "expected": 2.5380380420132833,
+            "ae": 1.1820153797301904,
+            "win_rate": 0.08571428571428572,
+            "place_known": 35,
+            "places": 12,
+            "roi": 0.0868428571428571,
+            "roi_ci": [
+              -1,
+              0.9252575757575757
+            ]
+          },
+          "20": {
+            "races": 12,
+            "n": 28,
+            "wins": 2,
+            "expected": 1.0440029718139678,
+            "ae": 1.9157033590862063,
+            "win_rate": 0.07142857142857142,
+            "place_known": 27,
+            "places": 4,
+            "roi": 0.47380357142857144,
+            "roi_ci": [
+              -1,
+              2.2230937500000003
+            ]
+          },
+          "50": {
+            "races": 14,
+            "n": 46,
+            "wins": 1,
+            "expected": 0.41492382564962327,
+            "ae": 2.4100809309620996,
+            "win_rate": 0.021739130434782608,
+            "place_known": 46,
+            "places": 2,
+            "roi": 0.7268369565217391,
+            "roi_ci": [
+              -1,
+              6.225516622621541
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 76,
+            "winners": 3,
+            "expected": 1.5576933523
+          },
+          "(0.05, 0.1]": {
+            "runners": 32,
+            "winners": 3,
+            "expected": 2.3388679034
+          },
+          "(0.1, 0.2]": {
+            "runners": 33,
+            "winners": 0,
+            "expected": 4.6106289266
+          },
+          "(0.2, 0.4]": {
+            "runners": 21,
+            "winners": 8,
+            "expected": 5.9896837207
+          },
+          "(0.4, 0.6]": {
+            "runners": 7,
+            "winners": 4,
+            "expected": 3.503126097
+          }
+        },
+        "logloss": {
+          "raw": 1.716449463866776,
+          "pool": 1.716532569821761,
+          "interaction": 1.716532569821761
+        },
+        "brier": {
+          "raw_brier": 0.7200554459799567,
+          "pool_brier": 0.7198684118719803,
+          "interaction_brier": 0.7198684118719803
+        },
+        "delta": 0,
+        "delta_ci": [
+          0,
+          0
+        ]
+      },
+      "5yo (class unknown)": {
+        "races": 1,
+        "runners": 11,
+        "unique_favourite_races": 1,
+        "favourite_beaten_by_roughie": 0,
+        "favourite": {
+          "races": 1,
+          "n": 1,
+          "wins": 0,
+          "expected": 0.2933070916760923,
+          "ae": 0,
+          "win_rate": 0,
+          "place_known": 1,
+          "places": 1,
+          "roi": -1,
+          "roi_ci": null
+        },
+        "short_favourite": null,
+        "roughie": {
+          "races": 1,
+          "n": 7,
+          "wins": 0,
+          "expected": 0.11423615453901607,
+          "ae": 0,
+          "win_rate": 0,
+          "place_known": 7,
+          "places": 0,
+          "roi": -1,
+          "roi_ci": null
+        },
+        "roughie_bands": {
+          "10": null,
+          "20": {
+            "races": 1,
+            "n": 3,
+            "wins": 0,
+            "expected": 0.0798808155213416,
+            "ae": 0,
+            "win_rate": 0,
+            "place_known": 3,
+            "places": 0,
+            "roi": -1,
+            "roi_ci": null
+          },
+          "50": {
+            "races": 1,
+            "n": 4,
+            "wins": 0,
+            "expected": 0.034355339017674486,
+            "ae": 0,
+            "win_rate": 0,
+            "place_known": 4,
+            "places": 0,
+            "roi": -1,
+            "roi_ci": null
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 7,
+            "winners": 0,
+            "expected": 0.1142361545
+          },
+          "(0.1, 0.2]": {
+            "runners": 2,
+            "winners": 0,
+            "expected": 0.310757682
+          },
+          "(0.2, 0.4]": {
+            "runners": 2,
+            "winners": 1,
+            "expected": 0.5750061634
+          }
+        },
+        "logloss": {
+          "raw": 1.2686101341858609,
+          "pool": 1.2669158992484577,
+          "interaction": 1.2669158992484577
+        },
+        "brier": {
+          "raw_brier": 0.6538970410583884,
+          "pool_brier": 0.6534525830488052,
+          "interaction_brier": 0.6534525830488052
+        },
+        "delta": 0,
+        "delta_ci": null
+      },
+      "Class 1": {
+        "races": 3441,
+        "runners": 32747,
+        "unique_favourite_races": 3432,
+        "favourite_beaten_by_roughie": 790,
+        "favourite": {
+          "races": 3432,
+          "n": 3432,
+          "wins": 1243,
+          "expected": 1257.3407424243396,
+          "ae": 0.9885943865966766,
+          "win_rate": 0.36217948717948717,
+          "place_known": 3413,
+          "places": 2344,
+          "roi": -0.038539918414918425,
+          "roi_ci": [
+            -0.08467483167250034,
+            0.00976010953383005
+          ]
+        },
+        "short_favourite": {
+          "races": 511,
+          "n": 511,
+          "wins": 301,
+          "expected": 303.28107921547394,
+          "ae": 0.9924786629572322,
+          "win_rate": 0.589041095890411,
+          "place_known": 508,
+          "places": 431,
+          "roi": -0.02949021526418787,
+          "roi_ci": [
+            -0.10003117352848563,
+            0.042879989805825164
+          ]
+        },
+        "roughie": {
+          "races": 3431,
+          "n": 20957,
+          "wins": 790,
+          "expected": 770.4988314614382,
+          "ae": 1.0253097963842115,
+          "win_rate": 0.03769623514816052,
+          "place_known": 20835,
+          "places": 3566,
+          "roi": 0.010875077539724201,
+          "roi_ci": [
+            -0.11731672041436675,
+            0.15719725035900875
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 3031,
+            "n": 6790,
+            "wins": 492,
+            "expected": 488.6359316446361,
+            "ae": 1.0068846110928462,
+            "win_rate": 0.07245949926362298,
+            "place_known": 6747,
+            "places": 1990,
+            "roi": -0.025758910162002945,
+            "roi_ci": [
+              -0.10691430177049153,
+              0.06017777888439251
+            ]
+          },
+          "20": {
+            "races": 2934,
+            "n": 6382,
+            "wins": 226,
+            "expected": 214.36250820616166,
+            "ae": 1.0542888394580925,
+            "win_rate": 0.035412096521466624,
+            "place_known": 6342,
+            "places": 1086,
+            "roi": -0.0071269978063302816,
+            "roi_ci": [
+              -0.13013351093227044,
+              0.11702757699485486
+            ]
+          },
+          "50": {
+            "races": 3021,
+            "n": 7785,
+            "wins": 72,
+            "expected": 67.50039161064046,
+            "ae": 1.0666604782875102,
+            "win_rate": 0.009248554913294798,
+            "place_known": 7746,
+            "places": 490,
+            "roi": 0.037276750160565156,
+            "roi_ci": [
+              -0.28913310808262876,
+              0.42168107195824645
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 14188,
+            "winners": 302,
+            "expected": 282.7371248082
+          },
+          "(0.05, 0.1]": {
+            "runners": 6803,
+            "winners": 493,
+            "expected": 490.7270456351
+          },
+          "(0.1, 0.2]": {
+            "runners": 6266,
+            "winners": 854,
+            "expected": 894.0095968245
+          },
+          "(0.2, 0.4]": {
+            "runners": 4334,
+            "winners": 1227,
+            "expected": 1184.7785076066
+          },
+          "(0.4, 0.6]": {
+            "runners": 948,
+            "winners": 429,
+            "expected": 449.2515039257
+          },
+          "(0.6, 1.0]": {
+            "runners": 208,
+            "winners": 136,
+            "expected": 139.4962211999
+          }
+        },
+        "logloss": {
+          "raw": 1.738302311317605,
+          "pool": 1.7383469158370586,
+          "interaction": 1.7386726274358766
+        },
+        "brier": {
+          "raw_brier": 0.7643381492284856,
+          "pool_brier": 0.7643516333001503,
+          "interaction_brier": 0.7644502048862617
+        },
+        "delta": 0.0003257115988180551,
+        "delta_ci": [
+          -0.0001494685209418281,
+          0.0008187176940330104
+        ]
+      },
+      "Class 2": {
+        "races": 1271,
+        "runners": 12195,
+        "unique_favourite_races": 1265,
+        "favourite_beaten_by_roughie": 283,
+        "favourite": {
+          "races": 1265,
+          "n": 1265,
+          "wins": 455,
+          "expected": 437.4559770910555,
+          "ae": 1.0401046592747611,
+          "win_rate": 0.35968379446640314,
+          "place_known": 1263,
+          "places": 864,
+          "roi": -0.00897549407114625,
+          "roi_ci": [
+            -0.0864450464896578,
+            0.0691948542269403
+          ]
+        },
+        "short_favourite": {
+          "races": 128,
+          "n": 128,
+          "wins": 84,
+          "expected": 74.18706121058784,
+          "ae": 1.132272914296431,
+          "win_rate": 0.65625,
+          "place_known": 128,
+          "places": 113,
+          "roi": 0.11707421875,
+          "roi_ci": [
+            -0.038113093603125196,
+            0.2680205258064516
+          ]
+        },
+        "roughie": {
+          "races": 1269,
+          "n": 7701,
+          "wins": 284,
+          "expected": 298.0289705737039,
+          "ae": 0.9529274937711653,
+          "win_rate": 0.03687832748993637,
+          "place_known": 7692,
+          "places": 1303,
+          "roi": -0.14879989611738734,
+          "roi_ci": [
+            -0.28750205722453476,
+            0.004456720539589696
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 1126,
+            "n": 2628,
+            "wins": 182,
+            "expected": 190.42590424904176,
+            "ae": 0.9557523211861857,
+            "win_rate": 0.06925418569254185,
+            "place_known": 2626,
+            "places": 728,
+            "roi": -0.10068226788432269,
+            "roi_ci": [
+              -0.21996720669033934,
+              0.00894855847062713
+            ]
+          },
+          "20": {
+            "races": 1099,
+            "n": 2470,
+            "wins": 84,
+            "expected": 83.45371005906202,
+            "ae": 1.0065460234248587,
+            "win_rate": 0.0340080971659919,
+            "place_known": 2467,
+            "places": 426,
+            "roi": -0.06896518218623482,
+            "roi_ci": [
+              -0.2594350786006772,
+              0.14096504129686255
+            ]
+          },
+          "50": {
+            "races": 1072,
+            "n": 2603,
+            "wins": 18,
+            "expected": 24.14935626560013,
+            "ae": 0.7453614830156089,
+            "win_rate": 0.006915097963887821,
+            "place_known": 2599,
+            "places": 149,
+            "roi": -0.2957239723396081,
+            "roi_ci": [
+              -0.6444043666325273,
+              0.13905835513820172
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 5084,
+            "winners": 100,
+            "expected": 108.0903790914
+          },
+          "(0.05, 0.1]": {
+            "runners": 2633,
+            "winners": 183,
+            "expected": 191.3937565112
+          },
+          "(0.1, 0.2]": {
+            "runners": 2513,
+            "winners": 357,
+            "expected": 357.9844886644
+          },
+          "(0.2, 0.4]": {
+            "runners": 1630,
+            "winners": 457,
+            "expected": 447.2206781079
+          },
+          "(0.4, 0.6]": {
+            "runners": 295,
+            "winners": 148,
+            "expected": 139.6740036096
+          },
+          "(0.6, 1.0]": {
+            "runners": 40,
+            "winners": 26,
+            "expected": 26.6366940155
+          }
+        },
+        "logloss": {
+          "raw": 1.7409359216216007,
+          "pool": 1.7407898613817996,
+          "interaction": 1.7398413198248284
+        },
+        "brier": {
+          "raw_brier": 0.764916311134206,
+          "pool_brier": 0.7648663856279784,
+          "interaction_brier": 0.7645285570085663
+        },
+        "delta": -0.0009485415569710389,
+        "delta_ci": [
+          -0.002288047500351245,
+          0.00042889544276471936
+        ]
+      },
+      "Class 3": {
+        "races": 1301,
+        "runners": 12813,
+        "unique_favourite_races": 1298,
+        "favourite_beaten_by_roughie": 315,
+        "favourite": {
+          "races": 1298,
+          "n": 1298,
+          "wins": 425,
+          "expected": 448.1836311739737,
+          "ae": 0.9482720261040181,
+          "win_rate": 0.3274268104776579,
+          "place_known": 1289,
+          "places": 861,
+          "roi": -0.07326078582434514,
+          "roi_ci": [
+            -0.15306701648879356,
+            0.004684242762811683
+          ]
+        },
+        "short_favourite": {
+          "races": 151,
+          "n": 151,
+          "wins": 83,
+          "expected": 86.80711207378371,
+          "ae": 0.9561428553164196,
+          "win_rate": 0.5496688741721855,
+          "place_known": 150,
+          "places": 126,
+          "roi": -0.07951655629139073,
+          "roi_ci": [
+            -0.20473826013513505,
+            0.0534183723804771
+          ]
+        },
+        "roughie": {
+          "races": 1296,
+          "n": 8277,
+          "wins": 316,
+          "expected": 322.70872508292337,
+          "ae": 0.9792112063868137,
+          "win_rate": 0.0381780838468044,
+          "place_known": 8223,
+          "places": 1377,
+          "roi": -0.11248278361725264,
+          "roi_ci": [
+            -0.24660997670904944,
+            0.048517481013071996
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 1177,
+            "n": 2876,
+            "wins": 207,
+            "expected": 208.52330355737803,
+            "ae": 0.9926948042190457,
+            "win_rate": 0.07197496522948539,
+            "place_known": 2861,
+            "places": 811,
+            "roi": -0.06949582753824757,
+            "roi_ci": [
+              -0.18899606618176962,
+              0.04937306964150581
+            ]
+          },
+          "20": {
+            "races": 1122,
+            "n": 2618,
+            "wins": 85,
+            "expected": 88.56554466163084,
+            "ae": 0.9597411761509154,
+            "win_rate": 0.032467532467532464,
+            "place_known": 2601,
+            "places": 404,
+            "roi": -0.10652368220015278,
+            "roi_ci": [
+              -0.2894311892818178,
+              0.07829058787765386
+            ]
+          },
+          "50": {
+            "races": 1092,
+            "n": 2783,
+            "wins": 24,
+            "expected": 25.619876863914556,
+            "ae": 0.9367726522450175,
+            "win_rate": 0.008623787279913761,
+            "place_known": 2761,
+            "places": 162,
+            "roi": -0.18575817463169242,
+            "roi_ci": [
+              -0.5571145051070463,
+              0.28265812315276206
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 5401,
+            "winners": 108,
+            "expected": 114.1087673528
+          },
+          "(0.05, 0.1]": {
+            "runners": 2882,
+            "winners": 203,
+            "expected": 209.0848717338
+          },
+          "(0.1, 0.2]": {
+            "runners": 2593,
+            "winners": 404,
+            "expected": 367.7823536278
+          },
+          "(0.2, 0.4]": {
+            "runners": 1576,
+            "winners": 412,
+            "expected": 430.0861543627
+          },
+          "(0.4, 0.6]": {
+            "runners": 311,
+            "winners": 140,
+            "expected": 146.9750177741
+          },
+          "(0.6, 1.0]": {
+            "runners": 50,
+            "winners": 34,
+            "expected": 32.9628351489
+          }
+        },
+        "logloss": {
+          "raw": 1.8049495252643268,
+          "pool": 1.8049656628641888,
+          "interaction": 1.805189105797282
+        },
+        "brier": {
+          "raw_brier": 0.7861811261205597,
+          "pool_brier": 0.7862149240306326,
+          "interaction_brier": 0.7864375311107604
+        },
+        "delta": 0.00022344293309337648,
+        "delta_ci": [
+          -0.0005439207950671419,
+          0.001068263786806864
+        ]
+      },
+      "Class 4": {
+        "races": 246,
+        "runners": 2033,
+        "unique_favourite_races": 245,
+        "favourite_beaten_by_roughie": 41,
+        "favourite": {
+          "races": 245,
+          "n": 245,
+          "wins": 110,
+          "expected": 94.35990726338457,
+          "ae": 1.1657493440827533,
+          "win_rate": 0.4489795918367347,
+          "place_known": 241,
+          "places": 169,
+          "roi": 0.10924897959183674,
+          "roi_ci": [
+            -0.06330578941879868,
+            0.2905638540443547
+          ]
+        },
+        "short_favourite": {
+          "races": 42,
+          "n": 42,
+          "wins": 31,
+          "expected": 25.091659141527177,
+          "ae": 1.2354703140652188,
+          "win_rate": 0.7380952380952381,
+          "place_known": 40,
+          "places": 37,
+          "roi": 0.21286904761904762,
+          "roi_ci": [
+            -0.017649002217294884,
+            0.43134070847851314
+          ]
+        },
+        "roughie": {
+          "races": 243,
+          "n": 1180,
+          "wins": 41,
+          "expected": 47.311724634669034,
+          "ae": 0.8665928016066459,
+          "win_rate": 0.03474576271186441,
+          "place_known": 1173,
+          "places": 208,
+          "roi": -0.2789025423728813,
+          "roi_ci": [
+            -0.5097776044089379,
+            -0.01376669111996451
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 214,
+            "n": 439,
+            "wins": 28,
+            "expected": 31.78485568023565,
+            "ae": 0.880922672158328,
+            "win_rate": 0.06378132118451026,
+            "place_known": 436,
+            "places": 120,
+            "roi": -0.13537585421412301,
+            "roi_ci": [
+              -0.433015811166961,
+              0.18462332033303436
+            ]
+          },
+          "20": {
+            "races": 190,
+            "n": 368,
+            "wins": 11,
+            "expected": 12.268003557591008,
+            "ae": 0.8966414093671816,
+            "win_rate": 0.029891304347826088,
+            "place_known": 366,
+            "places": 67,
+            "roi": -0.1534646739130434,
+            "roi_ci": [
+              -0.6265268353069444,
+              0.3732460202676111
+            ]
+          },
+          "50": {
+            "races": 183,
+            "n": 373,
+            "wins": 2,
+            "expected": 3.258865396842376,
+            "ae": 0.6137105269637301,
+            "win_rate": 0.005361930294906166,
+            "place_known": 371,
+            "places": 21,
+            "roi": -0.5916890080428954,
+            "roi_ci": [
+              -1,
+              0.09072694605943102
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 744,
+            "winners": 14,
+            "expected": 15.6697334644
+          },
+          "(0.05, 0.1]": {
+            "runners": 448,
+            "winners": 27,
+            "expected": 32.8042549594
+          },
+          "(0.1, 0.2]": {
+            "runners": 436,
+            "winners": 60,
+            "expected": 62.4833751005
+          },
+          "(0.2, 0.4]": {
+            "runners": 311,
+            "winners": 85,
+            "expected": 86.7775145809
+          },
+          "(0.4, 0.6]": {
+            "runners": 79,
+            "winners": 48,
+            "expected": 37.7968015055
+          },
+          "(0.6, 1.0]": {
+            "runners": 15,
+            "winners": 12,
+            "expected": 10.4683203893
+          }
+        },
+        "logloss": {
+          "raw": 1.5477398275925751,
+          "pool": 1.5474197350081997,
+          "interaction": 1.5414805069595778
+        },
+        "brier": {
+          "raw_brier": 0.7025685710799897,
+          "pool_brier": 0.7024060228154047,
+          "interaction_brier": 0.6988986286900404
+        },
+        "delta": -0.005939228048621654,
+        "delta_ci": [
+          -0.0145271873167374,
+          0.0028046145462951597
+        ]
+      },
+      "Class 5": {
+        "races": 350,
+        "runners": 3375,
+        "unique_favourite_races": 347,
+        "favourite_beaten_by_roughie": 86,
+        "favourite": {
+          "races": 347,
+          "n": 347,
+          "wins": 112,
+          "expected": 119.97382533791887,
+          "ae": 0.9335369584535648,
+          "win_rate": 0.3227665706051873,
+          "place_known": 345,
+          "places": 226,
+          "roi": -0.10178530259365996,
+          "roi_ci": [
+            -0.24075132395815468,
+            0.038905797936433
+          ]
+        },
+        "short_favourite": {
+          "races": 34,
+          "n": 34,
+          "wins": 14,
+          "expected": 19.91582044748534,
+          "ae": 0.702958737598365,
+          "win_rate": 0.4117647058823529,
+          "place_known": 34,
+          "places": 24,
+          "roi": -0.34570588235294114,
+          "roi_ci": [
+            -0.6068224264705884,
+            -0.06998308823529442
+          ]
+        },
+        "roughie": {
+          "races": 349,
+          "n": 2121,
+          "wins": 87,
+          "expected": 80.68020667824574,
+          "ae": 1.0783313972776214,
+          "win_rate": 0.04101838755304102,
+          "place_known": 2110,
+          "places": 343,
+          "roi": -0.016926214049976403,
+          "roi_ci": [
+            -0.2729808724770139,
+            0.2914417647451716
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 303,
+            "n": 705,
+            "wins": 54,
+            "expected": 50.78989780677462,
+            "ae": 1.0632035568458498,
+            "win_rate": 0.07659574468085106,
+            "place_known": 701,
+            "places": 207,
+            "roi": 0.03981063829787235,
+            "roi_ci": [
+              -0.2018175448650773,
+              0.3191397197252372
+            ]
+          },
+          "20": {
+            "races": 295,
+            "n": 691,
+            "wins": 24,
+            "expected": 23.1871835766415,
+            "ae": 1.0350545559218896,
+            "win_rate": 0.03473227206946455,
+            "place_known": 688,
+            "places": 106,
+            "roi": -0.08568089725036182,
+            "roi_ci": [
+              -0.42293384291187736,
+              0.28810992624827564
+            ]
+          },
+          "50": {
+            "races": 288,
+            "n": 725,
+            "wins": 9,
+            "expected": 6.70312529482962,
+            "ae": 1.3426572836020307,
+            "win_rate": 0.012413793103448275,
+            "place_known": 721,
+            "places": 30,
+            "roi": -0.029395172413793136,
+            "roi_ci": [
+              -0.6647340706467245,
+              0.8253412542554859
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 1421,
+            "winners": 33,
+            "expected": 30.1285306038
+          },
+          "(0.05, 0.1]": {
+            "runners": 718,
+            "winners": 59,
+            "expected": 52.3038879492
+          },
+          "(0.1, 0.2]": {
+            "runners": 691,
+            "winners": 92,
+            "expected": 98.3230735253
+          },
+          "(0.2, 0.4]": {
+            "runners": 461,
+            "winners": 136,
+            "expected": 126.9415353934
+          },
+          "(0.4, 0.6]": {
+            "runners": 73,
+            "winners": 21,
+            "expected": 34.8782189275
+          },
+          "(0.6, 1.0]": {
+            "runners": 11,
+            "winners": 9,
+            "expected": 7.4247536009
+          }
+        },
+        "logloss": {
+          "raw": 1.8405071833135356,
+          "pool": 1.8407071452779633,
+          "interaction": 1.8421440047745943
+        },
+        "brier": {
+          "raw_brier": 0.7997323889911854,
+          "pool_brier": 0.7998222807744758,
+          "interaction_brier": 0.8004384805644534
+        },
+        "delta": 0.0014368594966311385,
+        "delta_ci": [
+          -0.0005701099481236795,
+          0.0034273433188515283
+        ]
+      },
+      "Class 6": {
+        "races": 220,
+        "runners": 1888,
+        "unique_favourite_races": 218,
+        "favourite_beaten_by_roughie": 42,
+        "favourite": {
+          "races": 218,
+          "n": 218,
+          "wins": 99,
+          "expected": 83.5574271483551,
+          "ae": 1.184813886433181,
+          "win_rate": 0.4541284403669725,
+          "place_known": 215,
+          "places": 154,
+          "roi": 0.15250917431192657,
+          "roi_ci": [
+            -0.028007022739651437,
+            0.339420007541478
+          ]
+        },
+        "short_favourite": {
+          "races": 36,
+          "n": 36,
+          "wins": 24,
+          "expected": 22.310677098628325,
+          "ae": 1.075718136832142,
+          "win_rate": 0.6666666666666666,
+          "place_known": 35,
+          "places": 30,
+          "roi": 0.0625,
+          "roi_ci": [
+            -0.19019444444444442,
+            0.29771006944444434
+          ]
+        },
+        "roughie": {
+          "races": 217,
+          "n": 1128,
+          "wins": 42,
+          "expected": 44.2805785947482,
+          "ae": 0.9484970913406564,
+          "win_rate": 0.03723404255319149,
+          "place_known": 1125,
+          "places": 208,
+          "roi": -0.20899468085106382,
+          "roi_ci": [
+            -0.454157909151446,
+            0.05831057940911526
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 179,
+            "n": 391,
+            "wins": 27,
+            "expected": 27.98001485162697,
+            "ae": 0.9649744699270599,
+            "win_rate": 0.06905370843989769,
+            "place_known": 391,
+            "places": 120,
+            "roi": -0.08463938618925833,
+            "roi_ci": [
+              -0.3911708518976898,
+              0.25219914516891373
+            ]
+          },
+          "20": {
+            "races": 185,
+            "n": 392,
+            "wins": 13,
+            "expected": 12.880506848953736,
+            "ae": 1.0092770534923452,
+            "win_rate": 0.03316326530612245,
+            "place_known": 390,
+            "places": 67,
+            "roi": 0.0673801020408163,
+            "roi_ci": [
+              -0.432462899163078,
+              0.6525201587712326
+            ]
+          },
+          "50": {
+            "races": 176,
+            "n": 345,
+            "wins": 2,
+            "expected": 3.420056894167491,
+            "ae": 0.5847855933071661,
+            "win_rate": 0.005797101449275362,
+            "place_known": 344,
+            "places": 21,
+            "roi": -0.6827536231884058,
+            "roi_ci": [
+              -1,
+              -0.16936109823911036
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 745,
+            "winners": 15,
+            "expected": 16.6900855258
+          },
+          "(0.05, 0.1]": {
+            "runners": 390,
+            "winners": 27,
+            "expected": 28.2802905704
+          },
+          "(0.1, 0.2]": {
+            "runners": 399,
+            "winners": 59,
+            "expected": 56.7123174115
+          },
+          "(0.2, 0.4]": {
+            "runners": 271,
+            "winners": 74,
+            "expected": 74.7533107393
+          },
+          "(0.4, 0.6]": {
+            "runners": 59,
+            "winners": 29,
+            "expected": 27.7725543835
+          },
+          "(0.6, 1.0]": {
+            "runners": 24,
+            "winners": 16,
+            "expected": 15.7914413696
+          }
+        },
+        "logloss": {
+          "raw": 1.6171899198679487,
+          "pool": 1.6170302179988214,
+          "interaction": 1.617040885093456
+        },
+        "brier": {
+          "raw_brier": 0.7267856417270105,
+          "pool_brier": 0.7267204765134326,
+          "interaction_brier": 0.7267248496548038
+        },
+        "delta": 0.00001066709463454168,
+        "delta_ci": [
+          -0.000014044548319039022,
+          0.00003616922449806512
+        ]
+      },
+      "Group 1": {
+        "races": 219,
+        "runners": 2724,
+        "unique_favourite_races": 219,
+        "favourite_beaten_by_roughie": 63,
+        "favourite": {
+          "races": 219,
+          "n": 219,
+          "wins": 73,
+          "expected": 76.64476928615392,
+          "ae": 0.9524459487568403,
+          "win_rate": 0.3333333333333333,
+          "place_known": 218,
+          "places": 134,
+          "roi": -0.13943835616438358,
+          "roi_ci": [
+            -0.31540694423874427,
+            0.047544362819465454
+          ]
+        },
+        "short_favourite": {
+          "races": 37,
+          "n": 37,
+          "wins": 26,
+          "expected": 22.56068349908336,
+          "ae": 1.152447353869238,
+          "win_rate": 0.7027027027027027,
+          "place_known": 37,
+          "places": 35,
+          "roi": 0.14406756756756756,
+          "roi_ci": [
+            -0.13624596590909097,
+            0.41623993808049525
+          ]
+        },
+        "roughie": {
+          "races": 219,
+          "n": 2029,
+          "wins": 63,
+          "expected": 69.28830894037236,
+          "ae": 0.9092443005675905,
+          "win_rate": 0.031049778215869888,
+          "place_known": 2018,
+          "places": 296,
+          "roi": -0.043008624938393324,
+          "roi_ci": [
+            -0.3791087717521705,
+            0.4007691522306676
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 203,
+            "n": 572,
+            "wins": 33,
+            "expected": 39.74851842488992,
+            "ae": 0.8302196234649062,
+            "win_rate": 0.057692307692307696,
+            "place_known": 569,
+            "places": 136,
+            "roi": -0.2709335664335665,
+            "roi_ci": [
+              -0.5027039257188068,
+              -0.009413845432685529
+            ]
+          },
+          "20": {
+            "races": 209,
+            "n": 687,
+            "wins": 22,
+            "expected": 22.13443984871087,
+            "ae": 0.9939262140975887,
+            "win_rate": 0.03202328966521106,
+            "place_known": 684,
+            "places": 111,
+            "roi": -0.11606186317321686,
+            "roi_ci": [
+              -0.44428089492666406,
+              0.25497561336951696
+            ]
+          },
+          "50": {
+            "races": 211,
+            "n": 770,
+            "wins": 8,
+            "expected": 7.405350666771577,
+            "ae": 1.0802999560705024,
+            "win_rate": 0.01038961038961039,
+            "place_known": 765,
+            "places": 49,
+            "roi": 0.16510324675324675,
+            "roi_ci": [
+              -0.5985335800832581,
+              1.281469278853352
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 1474,
+            "winners": 30,
+            "expected": 30.3441930494
+          },
+          "(0.05, 0.1]": {
+            "runners": 560,
+            "winners": 33,
+            "expected": 39.3864578341
+          },
+          "(0.1, 0.2]": {
+            "runners": 429,
+            "winners": 66,
+            "expected": 59.8563174214
+          },
+          "(0.2, 0.4]": {
+            "runners": 194,
+            "winners": 50,
+            "expected": 53.397745508
+          },
+          "(0.4, 0.6]": {
+            "runners": 49,
+            "winners": 27,
+            "expected": 23.9427336383
+          },
+          "(0.6, 1.0]": {
+            "runners": 18,
+            "winners": 13,
+            "expected": 12.0725525488
+          }
+        },
+        "logloss": {
+          "raw": 1.8898694943890089,
+          "pool": 1.8897457411633598,
+          "interaction": 1.892353853224603
+        },
+        "brier": {
+          "raw_brier": 0.7689711216119314,
+          "pool_brier": 0.7689142857083557,
+          "interaction_brier": 0.7699856248247647
+        },
+        "delta": 0.0026081120612433143,
+        "delta_ci": [
+          -0.0037749921631567243,
+          0.008509219142629289
+        ]
+      },
+      "Group 2": {
+        "races": 288,
+        "runners": 3149,
+        "unique_favourite_races": 288,
+        "favourite_beaten_by_roughie": 65,
+        "favourite": {
+          "races": 288,
+          "n": 288,
+          "wins": 102,
+          "expected": 100.44059297401009,
+          "ae": 1.0155256652695532,
+          "win_rate": 0.3541666666666667,
+          "place_known": 288,
+          "places": 191,
+          "roi": 0.019166666666666658,
+          "roi_ci": [
+            -0.13807725487012987,
+            0.18428385603855413
+          ]
+        },
+        "short_favourite": {
+          "races": 39,
+          "n": 39,
+          "wins": 21,
+          "expected": 22.909467679748502,
+          "ae": 0.9166515911045618,
+          "win_rate": 0.5384615384615384,
+          "place_known": 39,
+          "places": 29,
+          "roi": -0.13196153846153846,
+          "roi_ci": [
+            -0.35081928977272736,
+            0.10327947733918126
+          ]
+        },
+        "roughie": {
+          "races": 288,
+          "n": 2181,
+          "wins": 65,
+          "expected": 78.10435537821486,
+          "ae": 0.8322199150769769,
+          "win_rate": 0.029802842732691424,
+          "place_known": 2181,
+          "places": 342,
+          "roi": -0.236699679046309,
+          "roi_ci": [
+            -0.4551589480089833,
+            -0.006991366354360803
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 259,
+            "n": 652,
+            "wins": 37,
+            "expected": 45.426416983886185,
+            "ae": 0.8145040365636754,
+            "win_rate": 0.05674846625766871,
+            "place_known": 652,
+            "places": 175,
+            "roi": -0.23774079754601227,
+            "roi_ci": [
+              -0.48963151529284016,
+              0.014979281310032512
+            ]
+          },
+          "20": {
+            "races": 271,
+            "n": 739,
+            "wins": 19,
+            "expected": 25.01735534157504,
+            "ae": 0.7594727636308098,
+            "win_rate": 0.02571041948579161,
+            "place_known": 739,
+            "places": 119,
+            "roi": -0.3072956698240866,
+            "roi_ci": [
+              -0.5957808380891016,
+              0.012011187462863858
+            ]
+          },
+          "50": {
+            "races": 260,
+            "n": 790,
+            "wins": 9,
+            "expected": 7.660583052753646,
+            "ae": 1.174845300680461,
+            "win_rate": 0.01139240506329114,
+            "place_known": 790,
+            "places": 48,
+            "roi": -0.1901101265822785,
+            "roi_ci": [
+              -0.6659211127641718,
+              0.3507757415254227
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 1547,
+            "winners": 29,
+            "expected": 33.5521848046
+          },
+          "(0.05, 0.1]": {
+            "runners": 634,
+            "winners": 36,
+            "expected": 44.5321587003
+          },
+          "(0.1, 0.2]": {
+            "runners": 567,
+            "winners": 85,
+            "expected": 80.3707336892
+          },
+          "(0.2, 0.4]": {
+            "runners": 308,
+            "winners": 96,
+            "expected": 83.1199598707
+          },
+          "(0.4, 0.6]": {
+            "runners": 76,
+            "winners": 30,
+            "expected": 35.190874722
+          },
+          "(0.6, 1.0]": {
+            "runners": 17,
+            "winners": 12,
+            "expected": 11.2340882133
+          }
+        },
+        "logloss": {
+          "raw": 1.7932676342160596,
+          "pool": 1.7930618157214329,
+          "interaction": 1.7938769155263639
+        },
+        "brier": {
+          "raw_brier": 0.7723643555060566,
+          "pool_brier": 0.7723493220068577,
+          "interaction_brier": 0.7724208564893661
+        },
+        "delta": 0.0008150998049308367,
+        "delta_ci": [
+          -0.00041175675058290106,
+          0.0020754172709277516
+        ]
+      },
+      "Group 3": {
+        "races": 494,
+        "runners": 5526,
+        "unique_favourite_races": 491,
+        "favourite_beaten_by_roughie": 126,
+        "favourite": {
+          "races": 491,
+          "n": 491,
+          "wins": 175,
+          "expected": 160.49003815177667,
+          "ae": 1.0904103582709672,
+          "win_rate": 0.3564154786150713,
+          "place_known": 491,
+          "places": 314,
+          "roi": 0.07996334012219958,
+          "roi_ci": [
+            -0.048078222652113145,
+            0.21251508871676558
+          ]
+        },
+        "short_favourite": {
+          "races": 47,
+          "n": 47,
+          "wins": 26,
+          "expected": 26.994179037636123,
+          "ae": 0.9631706140701665,
+          "win_rate": 0.5531914893617021,
+          "place_known": 47,
+          "places": 39,
+          "roi": -0.08217021276595746,
+          "roi_ci": [
+            -0.2840391644021739,
+            0.13181662790697662
+          ]
+        },
+        "roughie": {
+          "races": 494,
+          "n": 3801,
+          "wins": 126,
+          "expected": 138.78754576629376,
+          "ae": 0.9078624404251165,
+          "win_rate": 0.03314917127071823,
+          "place_known": 3801,
+          "places": 595,
+          "roi": -0.31490028939752696,
+          "roi_ci": [
+            -0.4407857086439489,
+            -0.1790696521067692
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 450,
+            "n": 1196,
+            "wins": 87,
+            "expected": 85.08821610881576,
+            "ae": 1.0224682568117227,
+            "win_rate": 0.07274247491638795,
+            "place_known": 1196,
+            "places": 315,
+            "roi": -0.03136162207357859,
+            "roi_ci": [
+              -0.19903887210367519,
+              0.1463689776260341
+            ]
+          },
+          "20": {
+            "races": 448,
+            "n": 1225,
+            "wins": 29,
+            "expected": 40.70528609196071,
+            "ae": 0.7124381814805006,
+            "win_rate": 0.0236734693877551,
+            "place_known": 1225,
+            "places": 193,
+            "roi": -0.33666857142857143,
+            "roi_ci": [
+              -0.558251107020451,
+              -0.10512222712693597
+            ]
+          },
+          "50": {
+            "races": 434,
+            "n": 1380,
+            "wins": 10,
+            "expected": 12.99404356551731,
+            "ae": 0.769583382538235,
+            "win_rate": 0.007246376811594203,
+            "place_known": 1380,
+            "places": 87,
+            "roi": -0.5652333333333333,
+            "roi_ci": [
+              -0.8464045013954486,
+              -0.21938238244006295
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 2625,
+            "winners": 39,
+            "expected": 54.6627280503
+          },
+          "(0.05, 0.1]": {
+            "runners": 1189,
+            "winners": 90,
+            "expected": 85.3539998306
+          },
+          "(0.1, 0.2]": {
+            "runners": 1046,
+            "winners": 149,
+            "expected": 148.185680114
+          },
+          "(0.2, 0.4]": {
+            "runners": 561,
+            "winners": 160,
+            "expected": 153.1031703101
+          },
+          "(0.4, 0.6]": {
+            "runners": 89,
+            "winners": 43,
+            "expected": 41.9626413312
+          },
+          "(0.6, 1.0]": {
+            "runners": 16,
+            "winners": 13,
+            "expected": 10.7317803638
+          }
+        },
+        "logloss": {
+          "raw": 1.834951918346664,
+          "pool": 1.8347064204677506,
+          "interaction": 1.8350927866269284
+        },
+        "brier": {
+          "raw_brier": 0.783498397874309,
+          "pool_brier": 0.7834621561385112,
+          "interaction_brier": 0.783519782832269
+        },
+        "delta": 0.00038636615917783586,
+        "delta_ci": [
+          0.00006287019790835356,
+          0.0007046911146274387
+        ]
+      },
+      "Handicap (grade unknown)": {
+        "races": 23007,
+        "runners": 223164,
+        "unique_favourite_races": 22927,
+        "favourite_beaten_by_roughie": 5827,
+        "favourite": {
+          "races": 22927,
+          "n": 22927,
+          "wins": 7538,
+          "expected": 7384.061893457786,
+          "ae": 1.0208473478098283,
+          "win_rate": 0.328782658001483,
+          "place_known": 22797,
+          "places": 14645,
+          "roi": -0.011488397958738602,
+          "roi_ci": [
+            -0.032446423479647234,
+            0.00892480662112676
+          ]
+        },
+        "short_favourite": {
+          "races": 1729,
+          "n": 1729,
+          "wins": 1008,
+          "expected": 997.3123037280935,
+          "ae": 1.0107164989662258,
+          "win_rate": 0.582995951417004,
+          "place_known": 1702,
+          "places": 1422,
+          "roi": -0.014712839791787167,
+          "roi_ci": [
+            -0.054126155023245866,
+            0.026118019295273843
+          ]
+        },
+        "roughie": {
+          "races": 22882,
+          "n": 139415,
+          "wins": 5848,
+          "expected": 5888.3447168190405,
+          "ae": 0.9931483772164692,
+          "win_rate": 0.04194670587813363,
+          "place_known": 138832,
+          "places": 24640,
+          "roi": -0.06785910770003227,
+          "roi_ci": [
+            -0.10035690783400877,
+            -0.03399756922208091
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 21072,
+            "n": 54130,
+            "wins": 3937,
+            "expected": 3916.163988015698,
+            "ae": 1.0053205157005847,
+            "win_rate": 0.07273231110290042,
+            "place_known": 53885,
+            "places": 14959,
+            "roi": -0.03677597450581933,
+            "roi_ci": [
+              -0.06370203610801409,
+              -0.010400657352376443
+            ]
+          },
+          "20": {
+            "races": 19721,
+            "n": 46563,
+            "wins": 1533,
+            "expected": 1584.558349950013,
+            "ae": 0.9674620060841309,
+            "win_rate": 0.03292313639585078,
+            "place_known": 46369,
+            "places": 7340,
+            "roi": -0.0876331636707257,
+            "roi_ci": [
+              -0.1337252764065351,
+              -0.043927204045690275
+            ]
+          },
+          "50": {
+            "races": 17736,
+            "n": 38722,
+            "wins": 378,
+            "expected": 387.62237885332877,
+            "ae": 0.9751758944316016,
+            "win_rate": 0.00976189246423222,
+            "place_known": 38578,
+            "places": 2341,
+            "roi": -0.11625451939465939,
+            "roi_ci": [
+              -0.22439012151087478,
+              -0.006134628426014054
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 85595,
+            "winners": 1929,
+            "expected": 1986.2940769695
+          },
+          "(0.05, 0.1]": {
+            "runners": 54075,
+            "winners": 3947,
+            "expected": 3924.2485376923
+          },
+          "(0.1, 0.2]": {
+            "runners": 50519,
+            "winners": 7109,
+            "expected": 7187.3244174087
+          },
+          "(0.2, 0.4]": {
+            "runners": 28417,
+            "winners": 7728,
+            "expected": 7655.8735491583
+          },
+          "(0.4, 0.6]": {
+            "runners": 4053,
+            "winners": 1949,
+            "expected": 1915.8071929436
+          },
+          "(0.6, 1.0]": {
+            "runners": 505,
+            "winners": 345,
+            "expected": 337.4522258276
+          }
+        },
+        "logloss": {
+          "raw": 1.8439651597928988,
+          "pool": 1.8439308215601935,
+          "interaction": 1.8439985756567967
+        },
+        "brier": {
+          "raw_brier": 0.7928820893002477,
+          "pool_brier": 0.7928699285501178,
+          "interaction_brier": 0.7928935910962126
+        },
+        "delta": 0.00006775409660312699,
+        "delta_ci": [
+          0.000008112893718422923,
+          0.00012879868996053004
+        ]
+      },
+      "Listed": {
+        "races": 648,
+        "runners": 7188,
+        "unique_favourite_races": 646,
+        "favourite_beaten_by_roughie": 189,
+        "favourite": {
+          "races": 646,
+          "n": 646,
+          "wins": 203,
+          "expected": 212.85616149124792,
+          "ae": 0.9536956721280855,
+          "win_rate": 0.3142414860681115,
+          "place_known": 642,
+          "places": 410,
+          "roi": -0.11008204334365325,
+          "roi_ci": [
+            -0.21527903289007994,
+            0.0020041347210163502
+          ]
+        },
+        "short_favourite": {
+          "races": 55,
+          "n": 55,
+          "wins": 31,
+          "expected": 32.14533011809792,
+          "ae": 0.9643702486833976,
+          "win_rate": 0.5636363636363636,
+          "place_known": 55,
+          "places": 51,
+          "roi": -0.054118181818181815,
+          "roi_ci": [
+            -0.2619054814814815,
+            0.15171480616864727
+          ]
+        },
+        "roughie": {
+          "races": 648,
+          "n": 4970,
+          "wins": 190,
+          "expected": 180.95298498555394,
+          "ae": 1.0499964950297356,
+          "win_rate": 0.03822937625754527,
+          "place_known": 4930,
+          "places": 790,
+          "roi": 0.2023416498993964,
+          "roi_ci": [
+            -0.06610720545136273,
+            0.5297319026112289
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 591,
+            "n": 1548,
+            "wins": 112,
+            "expected": 109.32372449964781,
+            "ae": 1.0244802810423899,
+            "win_rate": 0.07235142118863049,
+            "place_known": 1536,
+            "places": 417,
+            "roi": -0.012087532299741594,
+            "roi_ci": [
+              -0.19057222954394434,
+              0.16164708362711377
+            ]
+          },
+          "20": {
+            "races": 598,
+            "n": 1659,
+            "wins": 55,
+            "expected": 54.884546717856225,
+            "ae": 1.0021035662868327,
+            "win_rate": 0.033152501506931886,
+            "place_known": 1652,
+            "places": 273,
+            "roi": -0.020188065099457482,
+            "roi_ci": [
+              -0.2585283506903288,
+              0.22221406679680386
+            ]
+          },
+          "50": {
+            "races": 572,
+            "n": 1763,
+            "wins": 23,
+            "expected": 16.744713768049927,
+            "ae": 1.3735678207820783,
+            "win_rate": 0.013045944412932501,
+            "place_known": 1742,
+            "places": 100,
+            "roi": 0.5714276800907544,
+            "roi_ci": [
+              -0.15420609312383735,
+              1.5117850881312234
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 3444,
+            "winners": 79,
+            "expected": 72.6738347398
+          },
+          "(0.05, 0.1]": {
+            "runners": 1541,
+            "winners": 112,
+            "expected": 109.7256516459
+          },
+          "(0.1, 0.2]": {
+            "runners": 1290,
+            "winners": 171,
+            "expected": 183.0970380272
+          },
+          "(0.2, 0.4]": {
+            "runners": 770,
+            "winners": 212,
+            "expected": 211.4968524251
+          },
+          "(0.4, 0.6]": {
+            "runners": 128,
+            "winners": 63,
+            "expected": 61.0579201354
+          },
+          "(0.6, 1.0]": {
+            "runners": 15,
+            "winners": 11,
+            "expected": 9.9487030266
+          }
+        },
+        "logloss": {
+          "raw": 1.9191842535430124,
+          "pool": 1.9192943704292822,
+          "interaction": 1.9198935496617398
+        },
+        "brier": {
+          "raw_brier": 0.794766497937905,
+          "pool_brier": 0.7947620103751364,
+          "interaction_brier": 0.7947716334844556
+        },
+        "delta": 0.0005991792324572651,
+        "delta_ci": [
+          -0.00048374105912868913,
+          0.0016310772330664937
+        ]
+      },
+      "Maiden": {
+        "races": 12109,
+        "runners": 117805,
+        "unique_favourite_races": 12076,
+        "favourite_beaten_by_roughie": 2515,
+        "favourite": {
+          "races": 12076,
+          "n": 12076,
+          "wins": 4838,
+          "expected": 4829.098075165823,
+          "ae": 1.0018433928438846,
+          "win_rate": 0.40062934746604834,
+          "place_known": 12026,
+          "places": 8916,
+          "roi": -0.026615684001324948,
+          "roi_ci": [
+            -0.049574964793160814,
+            -0.0035167745112364406
+          ]
+        },
+        "short_favourite": {
+          "races": 2521,
+          "n": 2521,
+          "wins": 1509,
+          "expected": 1517.4417429649507,
+          "ae": 0.9944368586114837,
+          "win_rate": 0.5985719952399842,
+          "place_known": 2504,
+          "places": 2230,
+          "roi": -0.0289383181277271,
+          "roi_ci": [
+            -0.06049555705443366,
+            0.0039498686196235925
+          ]
+        },
+        "roughie": {
+          "races": 12092,
+          "n": 78567,
+          "wins": 2522,
+          "expected": 2517.356023072729,
+          "ae": 1.001844783528713,
+          "win_rate": 0.03209999109040691,
+          "place_known": 78316,
+          "places": 12664,
+          "roi": -0.09023834434304479,
+          "roi_ci": [
+            -0.1514556514337552,
+            -0.026391854068816813
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 10186,
+            "n": 20807,
+            "wins": 1529,
+            "expected": 1502.5601150908215,
+            "ae": 1.0175965571318126,
+            "win_rate": 0.07348488489450665,
+            "place_known": 20740,
+            "places": 6479,
+            "roi": -0.03793422886528572,
+            "roi_ci": [
+              -0.08322558230705422,
+              0.006526657456443113
+            ]
+          },
+          "20": {
+            "races": 10358,
+            "n": 21909,
+            "wins": 708,
+            "expected": 730.3135290002027,
+            "ae": 0.9694466443326747,
+            "win_rate": 0.03231548678625223,
+            "place_known": 21829,
+            "places": 4042,
+            "roi": -0.09895727783102834,
+            "roi_ci": [
+              -0.16468593828118133,
+              -0.0353304748279955
+            ]
+          },
+          "50": {
+            "races": 11303,
+            "n": 35851,
+            "wins": 285,
+            "expected": 284.48237898170464,
+            "ae": 1.0018195187348622,
+            "win_rate": 0.007949569049677833,
+            "place_known": 35747,
+            "places": 2143,
+            "roi": -0.13076128978271176,
+            "roi_ci": [
+              -0.2625068956519107,
+              0.0033895628944111906
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 57861,
+            "winners": 990,
+            "expected": 1019.2398999026
+          },
+          "(0.05, 0.1]": {
+            "runners": 20769,
+            "winners": 1527,
+            "expected": 1503.0079302727
+          },
+          "(0.1, 0.2]": {
+            "runners": 19072,
+            "winners": 2729,
+            "expected": 2726.5639155093
+          },
+          "(0.2, 0.4]": {
+            "runners": 14915,
+            "winners": 4159,
+            "expected": 4151.610737495
+          },
+          "(0.4, 0.6]": {
+            "runners": 4098,
+            "winners": 1946,
+            "expected": 1968.3946901958
+          },
+          "(0.6, 1.0]": {
+            "runners": 1090,
+            "winners": 758,
+            "expected": 740.1828266247
+          }
+        },
+        "logloss": {
+          "raw": 1.6372010988385735,
+          "pool": 1.6371773504774099,
+          "interaction": 1.6371852702768441
+        },
+        "brier": {
+          "raw_brier": 0.733721221505045,
+          "pool_brier": 0.7337192555821507,
+          "interaction_brier": 0.733719644971151
+        },
+        "delta": 0.000007919799434028753,
+        "delta_ci": [
+          -0.000013378442893286117,
+          0.00002893805731831626
+        ]
+      },
+      "Other or unknown": {
+        "races": 546,
+        "runners": 5808,
+        "unique_favourite_races": 545,
+        "favourite_beaten_by_roughie": 147,
+        "favourite": {
+          "races": 545,
+          "n": 545,
+          "wins": 172,
+          "expected": 175.66625952605403,
+          "ae": 0.9791294040418145,
+          "win_rate": 0.3155963302752294,
+          "place_known": 544,
+          "places": 352,
+          "roi": -0.06779266055045872,
+          "roi_ci": [
+            -0.18609604373918698,
+            0.052373701130749094
+          ]
+        },
+        "short_favourite": {
+          "races": 41,
+          "n": 41,
+          "wins": 23,
+          "expected": 24.026904906433945,
+          "ae": 0.9572602084857397,
+          "win_rate": 0.5609756097560976,
+          "place_known": 41,
+          "places": 34,
+          "roi": -0.0634268292682927,
+          "roi_ci": [
+            -0.30667419642857136,
+            0.18816589285714275
+          ]
+        },
+        "roughie": {
+          "races": 545,
+          "n": 3858,
+          "wins": 147,
+          "expected": 147.66627069063952,
+          "ae": 0.9954879967678242,
+          "win_rate": 0.038102643856920686,
+          "place_known": 3852,
+          "places": 607,
+          "roi": -0.09372978227060652,
+          "roi_ci": [
+            -0.28666666782054845,
+            0.1325947160379449
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 494,
+            "n": 1302,
+            "wins": 97,
+            "expected": 93.61062612814919,
+            "ae": 1.0362071488252935,
+            "win_rate": 0.07450076804915515,
+            "place_known": 1300,
+            "places": 357,
+            "roi": -0.03962941628264209,
+            "roi_ci": [
+              -0.206126413607946,
+              0.1375378770052907
+            ]
+          },
+          "20": {
+            "races": 486,
+            "n": 1236,
+            "wins": 39,
+            "expected": 41.81622398770585,
+            "ae": 0.9326523602768669,
+            "win_rate": 0.03155339805825243,
+            "place_known": 1234,
+            "places": 187,
+            "roi": -0.14033454692556632,
+            "roi_ci": [
+              -0.39902275534634707,
+              0.1251925748515999
+            ]
+          },
+          "50": {
+            "races": 470,
+            "n": 1320,
+            "wins": 11,
+            "expected": 12.23942057478449,
+            "ae": 0.8987353553861913,
+            "win_rate": 0.008333333333333333,
+            "place_known": 1318,
+            "places": 63,
+            "roi": -0.12953901515151514,
+            "roi_ci": [
+              -0.6505030370397589,
+              0.5301487378289631
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 2568,
+            "winners": 51,
+            "expected": 54.6123816309
+          },
+          "(0.05, 0.1]": {
+            "runners": 1301,
+            "winners": 97,
+            "expected": 94.0928214063
+          },
+          "(0.1, 0.2]": {
+            "runners": 1174,
+            "winners": 161,
+            "expected": 166.0718503264
+          },
+          "(0.2, 0.4]": {
+            "runners": 667,
+            "winners": 196,
+            "expected": 182.0657853737
+          },
+          "(0.4, 0.6]": {
+            "runners": 82,
+            "winners": 31,
+            "expected": 38.5517238934
+          },
+          "(0.6, 1.0]": {
+            "runners": 16,
+            "winners": 10,
+            "expected": 10.6054373692
+          }
+        },
+        "logloss": {
+          "raw": 1.8734570207020578,
+          "pool": 1.873407699879252,
+          "interaction": 1.873407699879252
+        },
+        "brier": {
+          "raw_brier": 0.797208466644395,
+          "pool_brier": 0.7972089283025423,
+          "interaction_brier": 0.7972089283025423
+        },
+        "delta": 0,
+        "delta_ci": [
+          0,
+          0
+        ]
+      },
+      "All": {
+        "races": 47886,
+        "runners": 463883,
+        "unique_favourite_races": 47737,
+        "favourite_beaten_by_roughie": 11275,
+        "favourite": {
+          "races": 47737,
+          "n": 47737,
+          "wins": 17009,
+          "expected": 16844.67036567246,
+          "ae": 1.0097555862335201,
+          "win_rate": 0.35630642897542786,
+          "place_known": 47477,
+          "places": 32242,
+          "roi": -0.02094157571694912,
+          "roi_ci": [
+            -0.03369366201863117,
+            -0.008029151584465212
+          ]
+        },
+        "short_favourite": {
+          "races": 6112,
+          "n": 6112,
+          "wins": 3637,
+          "expected": 3625.4422586009705,
+          "ae": 1.0031879535170116,
+          "win_rate": 0.5950589005235603,
+          "place_known": 6045,
+          "places": 5228,
+          "roi": -0.021083278795811525,
+          "roi_ci": [
+            -0.04058211316412847,
+            -0.0002628803846641504
+          ]
+        },
+        "roughie": {
+          "races": 47699,
+          "n": 297192,
+          "wins": 11308,
+          "expected": 11348.456870199934,
+          "ae": 0.996435033356282,
+          "win_rate": 0.03804947643274382,
+          "place_known": 296005,
+          "places": 50611,
+          "roi": -0.07031585136881208,
+          "roi_ci": [
+            -0.09789452174615029,
+            -0.042972557110627176
+          ]
+        },
+        "roughie_bands": {
+          "10": {
+            "races": 42451,
+            "n": 100649,
+            "wins": 7297,
+            "expected": 7267.083863766376,
+            "ae": 1.004116663133996,
+            "win_rate": 0.07249947838527954,
+            "place_known": 100216,
+            "places": 28779,
+            "roi": -0.04176299814205805,
+            "roi_ci": [
+              -0.062019207816295135,
+              -0.0214768822241949
+            ]
+          },
+          "20": {
+            "races": 41034,
+            "n": 93436,
+            "wins": 3082,
+            "expected": 3151.2808901807066,
+            "ae": 0.978015006406892,
+            "win_rate": 0.032985144912025345,
+            "place_known": 93060,
+            "places": 15593,
+            "roi": -0.08126676548653625,
+            "roi_ci": [
+              -0.1119384888183719,
+              -0.051657826017174516
+            ]
+          },
+          "50": {
+            "races": 39918,
+            "n": 103107,
+            "wins": 929,
+            "expected": 930.0921162528496,
+            "ae": 0.9988257977529694,
+            "win_rate": 0.009010057513068949,
+            "place_known": 102729,
+            "places": 6239,
+            "roi": -0.11032901257916534,
+            "roi_ci": [
+              -0.18389625892611883,
+              -0.03588387976624042
+            ]
+          }
+        },
+        "pooled_calibration": {
+          "(-0.001, 0.05]": {
+            "runners": 197130,
+            "winners": 4034,
+            "expected": 4107.9713988959
+          },
+          "(0.05, 0.1]": {
+            "runners": 100522,
+            "winners": 7305,
+            "expected": 7280.3809396175
+          },
+          "(0.1, 0.2]": {
+            "runners": 93240,
+            "winners": 13178,
+            "expected": 13279.1396285665
+          },
+          "(0.2, 0.4]": {
+            "runners": 59155,
+            "winners": 16306,
+            "expected": 16156.5068044436
+          },
+          "(0.4, 0.6]": {
+            "runners": 11476,
+            "winners": 5433,
+            "expected": 5467.3901115845
+          },
+          "(0.6, 1.0]": {
+            "runners": 2360,
+            "winners": 1630,
+            "expected": 1594.6111168921
+          }
+        },
+        "logloss": {
+          "raw": 1.7640028975122606,
+          "pool": 1.7639787596120202,
+          "interaction": 1.764024497051476
+        },
+        "brier": {
+          "raw_brier": 0.769791229476067,
+          "pool_brier": 0.7697840916397313,
+          "interaction_brier": 0.7697967702610334
+        },
+        "delta": 0.00004573743945578912,
+        "delta_ci": [
+          -0.00004173650124050823,
+          0.00012998652780277966
+        ]
+      }
+    }
+  },
+  "validation_by_year": {
+    "2024": {
+      "races": 16992,
+      "pooled": 1.7760897338,
+      "interaction": 1.7760820919,
+      "delta": -0.0000076419
+    },
+    "2025": {
+      "races": 16936,
+      "pooled": 1.7588311134,
+      "interaction": 1.7588416953,
+      "delta": 0.0000105818
+    },
+    "2026": {
+      "races": 13958,
+      "pooled": 1.7554811856,
+      "interaction": 1.7556345615,
+      "delta": 0.0001533758
+    }
+  }
+}
