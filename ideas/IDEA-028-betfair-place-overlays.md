@@ -33,3 +33,5 @@ on judging the **final** place/win price relationship at the jump. This is a tim
 - Favourites and $10+ runners: no move bucket was profitable in both periods.
 
 - 2026-12-07 23:50 Claude: re-run after fixing the April 2025 d/m/Y dates. Value>1.20 at final BSPs: **+6.4% [+0.9, +12.6] (2020–23), +7.1% [+0.6, +14.8] (2024–26)**. By class: maidens +16.5% / +10.1%, handicaps +3.7% / +4.9% (see IDEA-029).
+
+- 2026-12-08 Claude: execution sensitivity + prospective PLACE-01 pre-registration (`research/PLACE_01_PREREGISTRATION.md`); read-only T−300/T−180/T−60 capture `operations/place_capture.py` (home runner only, dispatch-only workflow). Thin edge: +6–7% at 5% commission, ~+3–4% after 5% slippage; most stable pocket place $1–4 with $200–1,000 matched volume (+4.0% / +4.1%, tight CIs).
