@@ -317,3 +317,5 @@ Owner decision `8e71851` (conditional). Provider permission: PuntersEdge written
 ### Cody #561 · predictive-edge directive checkpoint
 
 FORM-02 freeze validation rejects changed candidate, feature contract, comparator, evaluator or cohort-policy bytes, post-publication features, stale market quotes, duplicated races and market-dependent features in the blind component. Four synthetic tests passed. Candidate and cohort remain unlocked pending verified decision-time evidence. #595 retains the FORM-01 no-refit diagnostic and null development result. Betfair private branch resolved at `a01307e8f71e6aa29aa0965e21a13ffbf760289a`; its current commit contains connection aggregates. The documented owner Library SQLite was unavailable locally and neither archive metadata nor a differently constructed export proves the pinned roster. No provider calls or spending.
+
+**FORM-01 locked retrospective · 7 December.** DONE on 16,992 races. Frozen form blend and recalibrated BSP were effectively tied. [Aggregate result, provenance and next evidence gates](research/FORM_01_LOCKED_2024_DIAGNOSTIC.md).
