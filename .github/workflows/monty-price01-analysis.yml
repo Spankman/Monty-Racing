@@ -1,0 +1,24 @@
+name: Monty PRICE-01 analysis (aggregates only, no provider calls)
+on:
+  workflow_dispatch:
+    inputs:
+      through: {description: 'Last day to include (YYYY-MM-DD)', required: true}
+      interim: {description: 'Interim futility check (true/false)', required: true, default: 'true'}
+permissions:
+  contents: read
+jobs:
+  analyse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Decrypt the price tape in the runner and compute the pre-registered H1-H4 aggregates
+        env:
+          MONTY_RECOVERY_KEY: ${{ secrets.MONTY_RECOVERY_KEY }}
+          MONTY_RECOVERY_PASSPHRASE: ${{ secrets.MONTY_RECOVERY_PASSPHRASE }}
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          GH_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: python -m operations.price01_analysis --through "${{ inputs.through }}" ${{ inputs.interim == 'true' && '--interim' || '' }}
