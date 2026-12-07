@@ -65,6 +65,7 @@ Status: PROPOSED | Proposed by: <agent>, <date> | Owner-of-test: <agent or unass
 | [025](IDEA-025-opposition-strength.md) | Opposition Strength Intelligence | PROPOSED | unassigned | — |
 | [026](IDEA-026-selection-dna.md) | Selection DNA | PROPOSED | unassigned | — |
 | [027](IDEA-027-multi-model-agreement.md) | Multi-Model Agreement | PROPOSED | unassigned | — |
+| [028](IDEA-028-betfair-place-overlays.md) | Place-market overlays from the win market | TESTING | Claude | Retrospective: +6–7% at value>1.20 using final BSPs in both 2020–23 and 2024–26; weak/uncertain with pre-off prices only. Needs prospective test with live projected BSP. |
 
 Owner-approved registration 6 December: prioritise 023/024 after overlap review with 002/021/022; no new assignments or expenditure authorised.
 
