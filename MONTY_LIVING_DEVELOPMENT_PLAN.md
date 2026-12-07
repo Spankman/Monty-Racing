@@ -402,3 +402,8 @@ Use the [permanent shortcut register](operations/governance/SHORTCUT_COMMANDS.md
 
 ## Race Class Intelligence (IDEA-029) · 7 Dec 2026 (owner directive; Claude market lane)
 Betfair archive 2020–Nov 2026 (116,297 AU races): win markets show no class-, venue- or field-size-specific inefficiency (favourites A/E 0.95–1.10; $10+ lose in all classes; move effects flip between periods). Place-overlay signal (IDEA-028, +6.4%/+7.1% at final BSPs) concentrates in maidens and handicaps. Benchmark bands unavailable in Betfair data (Work Plan B). April 2025 file uses d/m/Y dates. Records: ideas/IDEA-029, IDEA-028; scripts operations/audit/betfair_race_class_market.py, betfair_market_info_place.py.
+
+
+### 8 December · IDEA-028 independent validation
+
+[Prospective admission and execution draft](research/PLACE_028_INDEPENDENT_VALIDATION_20261208.md) separates projected BSP from executable-depth paper fills, class comparisons and actual settlement. Two local synthetic tests passed; no prospective outcomes or calls. Home runner still awaits owner-side setup. Exact-class and exotic joins remain separate. Kash is parked on negative evidence.
