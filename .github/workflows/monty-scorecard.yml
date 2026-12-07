@@ -7,7 +7,7 @@ on:
         required: false
         default: ''
   schedule:
-    - cron: '23 12 * * *'
+    - cron: '0 9 * * *'
 permissions:
   contents: read
 jobs:
@@ -25,7 +25,7 @@ jobs:
           sparse-checkout: |
             runs
             scorecards
-      - name: Settle the last 7 days that have no scorecard
+      - name: Reconcile one eligible day and refresh private rollups
         env:
           PUNTERSEDGE_API_KEY: ${{ secrets.PUNTERSEDGE_API_KEY }}
           MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}

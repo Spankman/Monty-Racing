@@ -253,3 +253,8 @@ status to determine whether either model scored.
 scoring, incomplete legacy archives, static market offsets and research watches.
 The RUFFIES TO WATCH section is staged only, with unchanged eligibility and
 300-second freshness. No production deployment or extra provider acquisition.
+
+
+### Permanent performance scorecard · owner directive 8 December
+
+Priority 1. Use the existing nightly settlement and private archive. [Recovery and engineering checkpoint](../research/PERMANENT_SCORECARD_20261208.md) separates original published results, archived hypothetical estimates and unresolved records. The staged 19:00 Brisbane run and private cumulative view await review and acceptance. Preserve V6/V7, qualifiers and bet families as separate groups. Inception coverage and complete late/official settlement remain open.

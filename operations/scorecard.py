@@ -15,6 +15,7 @@ implied and no result is invented: unsettled races stay UNSETTLED.
 Box cost is the number of $1 combinations.
 """
 import json
+import hashlib
 import math
 import sys
 from collections import defaultdict
@@ -32,12 +33,15 @@ def race_key(meeting, race):
 
 
 def index_results(results):
-    out = {}
+    out, conflicts = {}, set()
     for race in results:
         if race.get('status') != 'final' or race.get('country') != 'AU':
             continue
-        out[race_key(race.get('venue_canonical') or race.get('venue'), race['race_number'])] = race
-    return out
+        key = race_key(race.get('venue_canonical') or race.get('venue'), race['race_number'])
+        if key in out and race != out[key]:
+            conflicts.add(key)
+        out[key] = race
+    return {key: race for key, race in out.items() if key not in conflicts}
 
 
 def placings(race):
@@ -60,10 +64,14 @@ def settle_bet(race, kind, numbers):
         return 'UNSETTLED', 0.0, 0.0
     place = placings(race)
     winner = [n for n, p in place.items() if p == 1]
+    if len(winner) != 1 or any(n not in place for n in numbers):
+        return 'UNSETTLED', 0.0, 0.0
     if kind == 'WIN':
         n = numbers[0]
         won = n in winner
         price = win_price(race, n) if won else 0.0
+        if won and not (price and math.isfinite(price) and price > 1):
+            return 'UNSETTLED', 0.0, 0.0
         return ('WIN' if won else 'LOSE'), 1.0, (price or 0.0)
     code, legs, ordered = next((v for k, v in EXOTIC.items() if k in kind), (None, None, None))
     if not code:
@@ -71,9 +79,12 @@ def settle_bet(race, kind, numbers):
     k = len(numbers)
     stake = math.perm(k, legs) if ordered else math.comb(k, legs)
     top = {n for n, p in place.items() if p <= legs}
-    hit = len(top) >= legs and top <= set(numbers)
-    dividend = next((float(d['amount']) for d in (race.get('dividends') or {}).get('exotics') or []
-                     if d.get('code') == code), None)
+    if len(top) != legs or {place[n] for n in top} != set(range(1, legs + 1)):
+        return 'UNSETTLED', 0.0, 0.0
+    hit = top <= set(numbers)
+    dividends = {float(d['amount']) for d in (race.get('dividends') or {}).get('exotics') or []
+                 if d.get('code') == code and d.get('amount') is not None}
+    dividend = next(iter(dividends)) if len(dividends) == 1 else None
     if hit and dividend is None:
         return 'HIT_NO_DIVIDEND', float(stake), 0.0
     return ('HIT' if hit else 'MISS'), float(stake), (dividend if hit else 0.0)
@@ -126,7 +137,7 @@ def score(receipts, results, forecasts=None):
             else:
                 bet, numbers = 'WIN', [int(pick['number'])]
             # The same pick on several slips in a day counts once.
-            ident = (model, source, kind, key, bet, tuple(numbers))
+            ident = (model, source, kind, key, bet, tuple(sorted(numbers)))
             if ident in seen:
                 continue
             seen.add(ident)
@@ -143,21 +154,25 @@ def score(receipts, results, forecasts=None):
                 rows.append(dict(run=run, model=model, source='market_favourite', kind=kind, meeting=pick['meeting'],
                                  race=str(pick['race']), bet='WIN', numbers=[favs[key]], qualification=qualification,
                                  odds=None, outcome=outcome, stake=stake, hypothetical_return=round(ret, 2)))
+    return rows, group_rows(rows)
+
+
+def group_rows(rows):
     groups = defaultdict(lambda: dict(bets=0, settled=0, unsettled=0, hits=0, stake=0.0, returned=0.0))
     for r in rows:
         tag = 'RELAXED' if 'RELAX' in str(r['qualification']).upper() else 'STANDARD'
         for key in ((r['model'], r['source'], r['kind'], r['bet'], tag), (r['model'], r['source'], r['kind'], 'ALL', 'ALL')):
             g = groups[' | '.join(key)]
             g['bets'] += 1
-            g['unsettled'] += r['outcome'] in ('UNSETTLED', 'UNSUPPORTED')
-            if r['outcome'] in ('WIN', 'LOSE', 'HIT', 'MISS', 'HIT_NO_DIVIDEND'):
+            g['unsettled'] += r['outcome'] in ('UNSETTLED', 'UNSUPPORTED', 'HIT_NO_DIVIDEND')
+            if r['outcome'] in ('WIN', 'LOSE', 'HIT', 'MISS'):
                 g['settled'] += 1; g['stake'] += r['stake']; g['returned'] += r['hypothetical_return']
                 g['hits'] += r['outcome'] in ('WIN', 'HIT', 'HIT_NO_DIVIDEND')
     for g in groups.values():
         g['strike_rate'] = round(g['hits'] / g['settled'], 3) if g['settled'] else None
         g['hypothetical_roi'] = round((g['returned'] - g['stake']) / g['stake'], 3) if g['stake'] else None
         g['stake'] = round(g['stake'], 2); g['returned'] = round(g['returned'], 2)
-    return rows, dict(sorted(groups.items()))
+    return dict(sorted(groups.items()))
 
 
 def markdown(day, rows, groups, races_settled):
@@ -203,26 +218,64 @@ def main(argv=None):
     root = Path(args.archive)
     today = datetime.now(timezone(timedelta(hours=10))).date()
     sink, done = Sink(), []
-    days = [today - timedelta(days=back) for back in range(1, args.days + 1)]
+    days = [today - timedelta(days=back) for back in range(args.days)]
+    from operations.scorecard_rollup import mobile, rollup
+    cards = {p.stem: json.loads(p.read_text()) for p in (root / 'scorecards').glob('????-??-??.json')}
     # An explicitly requested date (e.g. tonight, before every race has run) is settled too.
     days += [d for d in (date.fromisoformat(x) for x in args.rescore) if d not in days]
+    if args.rescore:
+        days = [date.fromisoformat(x) for x in args.rescore]
     for day in days:
         runs = sorted((root / 'runs' / str(day)).glob('*/receipt.json'))
-        if not runs or ((root / 'scorecards' / f'{day}.json').exists() and str(day) not in args.rescore):
+        saved = cards.get(str(day))
+        pending = any(row['outcome'] in ('UNSETTLED', 'HIT_NO_DIVIDEND') for row in (saved or {}).get('rows', []))
+        if not runs or (saved and not pending and str(day) not in args.rescore):
             continue
-        receipts = [(p.parent.name, json.loads(p.read_text())) for p in runs]
-        forecasts = {p.parent.name: json.loads((p.parent / 'forecast.json').read_text())
-                     for p in runs if (p.parent / 'forecast.json').exists()}
+        receipts, forecasts, unverified = [], {}, 0
+        for receipt_path in runs:
+            run = receipt_path.parent.name
+            entry = json.loads(receipt_path.read_text())
+            forecast_path = receipt_path.parent / 'forecast.json'
+            if not forecast_path.is_file():
+                unverified += 1
+                continue
+            raw = forecast_path.read_bytes()
+            if (hashlib.sha256(raw).hexdigest() != entry.get('forecast_sha256')
+                    or entry.get('date') != str(day) or entry.get('run_id') != run):
+                unverified += 1
+                continue
+            receipts.append((run, entry))
+            forecasts[run] = json.loads(raw)
+        if not receipts:
+            continue
         results, truncated = fetch_results(day)
         rows, groups = score(receipts, results, forecasts)
         payload = dict(schema='monty.scorecard.v1', date=str(day), results_races=len(results),
                        results_truncated=truncated, hypothetical=True, groups=groups, rows=rows,
+                       verified_receipt_links=len(receipts), unverified_receipt_links=unverified,
                        created_at=datetime.now(timezone.utc).isoformat())
-        sink.commit({f'scorecards/{day}.json': json.dumps(payload, indent=1).encode(),
+        if saved:
+            # An interim or truncated provider response cannot erase a known result.
+            old = {(r['run'], r['model'], r['source'], r['kind'], r['meeting'], r['race'],
+                    r['bet'], tuple(sorted(r['numbers']))): r for r in saved['rows']}
+            for row in rows:
+                key = (row['run'], row['model'], row['source'], row['kind'], row['meeting'],
+                       row['race'], row['bet'], tuple(sorted(row['numbers'])))
+                previous = old.get(key)
+                if (previous and previous['outcome'] in ('WIN', 'LOSE', 'HIT', 'MISS')
+                        and row['outcome'] in ('UNSETTLED', 'HIT_NO_DIVIDEND')):
+                    row.update(previous)
+        payload['groups'] = groups = group_rows(rows)
+        cards[str(day)] = payload
+        cumulative = rollup(cards)
+        sink.commit({'scorecards/cumulative.json': json.dumps(cumulative, indent=1).encode(),
+                     'scorecards/latest.md': mobile(cumulative, str(today)).encode(),
+                     f'scorecards/{day}.json': json.dumps(payload, indent=1).encode(),
                      f'scorecards/{day}.md': markdown(day, rows, groups, len(index_results(results))).encode()},
                     message=f'Monty scorecard {day} [skip ci]')
         done.append(str(day))
         print(json.dumps(dict(date=str(day), picks=len(rows), races=len(results))))
+        break  # At most one results date per invocation.
     print(json.dumps(dict(scored=done)))
     return 0
 
