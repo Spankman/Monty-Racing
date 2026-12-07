@@ -1,6 +1,7 @@
-"""Bounded Kash factor for offline use of the existing PI selection overlay."""
+"""Research-only Kash weighting inside the existing PI overlay."""
 from datetime import datetime, timedelta
-from math import fsum, isfinite, log, sqrt
+from math import fsum, isfinite, log
+import re
 
 WEIGHTS = (0, .025, .05, .10)
 
@@ -12,69 +13,48 @@ def _clock(value):
     return stamp
 
 
-def _name(value):
-    return ' '.join(value.casefold().split())
-
-
-def _center(values):
-    mean = fsum(values) / len(values)
-    return [v - mean for v in values]
-
-
-def _dot(a, b):
-    return fsum(x * y for x, y in zip(a, b, strict=True))
-
-
-def contributions(race, rows, scores, config):
-    """Consume a trusted verified snapshot. Partial or unverified fields are neutral."""
+def contributions(race, rows, config):
+    """Return logit terms only for an attested, complete Betfair WIN field."""
     weight = config['weight']
-    if isinstance(weight, bool) or weight not in WEIGHTS:
-        raise ValueError('Kash research weight must be 0, 0.025, 0.05 or 0.10')
+    mode = config.get('mode', 'pool')
+    if isinstance(weight, bool) or weight not in WEIGHTS or mode not in ('pool', 'market_residual'):
+        raise ValueError('Invalid Kash research configuration')
     evidence = race.get('pi_kash_evidence')
-    if not weight or not isinstance(evidence, dict) or evidence.get('verified') is not True or len(rows) < 4:
+    if not weight or not isinstance(evidence, dict) or evidence.get('verified') is not True:
         return {}
     try:
-        if not all(evidence[k] == race[k] for k in ('country', 'meeting', 'race', 'scheduled_start')):
+        if (race['country'] != 'AU' or evidence['source'] != 'BETFAIR_KASH_PUBLIC'
+                or not re.fullmatch(r'1\.[0-9]+', race['betfair_win_market_id'])
+                or evidence['market_id'] != race['betfair_win_market_id']
+                or not re.fullmatch(r'[0-9a-f]{64}', evidence['source_sha256'])):
             return {}
-        if race['country'] != 'AU' or evidence['source'] != 'BETFAIR_KASH_PUBLIC':
-            return {}
-        if len(evidence['source_sha256']) != 64:
-            return {}
-        int(evidence['source_sha256'], 16)
-        published, verified, captured, jump = map(_clock, (evidence['published_at'],
+        published, observed, captured, jump = map(_clock, (evidence['published_at'],
             evidence['observed_at'], race['captured_at'], race['scheduled_start']))
-        if not (published <= verified <= captured < jump - timedelta(minutes=1)
-                and captured - published <= timedelta(seconds=config['max_age_seconds'])):
+        if not (published <= observed < captured < jump - timedelta(minutes=1)
+                and timedelta(0) <= captured - published <= timedelta(seconds=config['max_age_seconds'])):
             return {}
-        supplied = {str(r['number']): r for r in evidence['runners']}
         numbers = [str(r['number']) for r in rows]
-        if len(supplied) != len(evidence['runners']) or len(set(numbers)) != len(numbers) or set(supplied) != set(numbers):
+        crosswalk = race['betfair_selection_ids']
+        ids = [crosswalk[n] for n in numbers]
+        supplied = {r['selection_id']: r['rated_price'] for r in evidence['runners']}
+        if (len(ids) != len(set(ids)) or set(numbers) != set(crosswalk)
+                or any(not isinstance(i, str) or not i.isascii() or not i.isdigit() for i in ids)
+                or len(supplied) != len(evidence['runners']) or set(ids) != set(supplied)):
             return {}
-        prices = [supplied[n]['rated_price'] for n in numbers]
+        prices = [supplied[i] for i in ids]
         if any(type(v) not in (int, float) or not isfinite(v) or v <= 1 for v in prices):
             return {}
-        if any(not _name(r['horse']) or _name(supplied[n]['horse']) != _name(r['horse'])
-               or r['odds'] <= 1 for n, r in zip(numbers, rows, strict=True)):
-            return {}
+        rated = [1 / price for price in prices]
+        if mode == 'market_residual':
+            if any(r['odds'] <= 1 for r in rows):
+                return {}
+            reference = [1 / r['odds'] for r in rows]
+            total_reference = fsum(reference)
+        else:
+            reference = [r['probability'] for r in rows]
+            total_reference = 1
+        total_rated = fsum(rated)
+        return {number: weight * (log(k / total_rated) - log(p / total_reference))
+                for number, k, p in zip(numbers, rated, reference, strict=True)}
     except (KeyError, TypeError, ValueError, AttributeError, OverflowError):
         return {}
-
-    # Remove linear overlap with the quoted market, frozen engine and existing PI.
-    residual = _center([-log(price) for price in prices])
-    basis = []
-    for values in ([-log(r['odds']) for r in rows],
-                   [log(r['probability']) for r in rows], [scores[n] for n in numbers]):
-        column = _center(values)
-        for direction in basis:
-            projection = _dot(column, direction)
-            column = [x - projection * y for x, y in zip(column, direction, strict=True)]
-        norm = sqrt(_dot(column, column))
-        if norm > 1e-9:
-            basis.append([x / norm for x in column])
-    for direction in basis:
-        projection = _dot(residual, direction)
-        residual = [x - projection * y for x, y in zip(residual, direction, strict=True)]
-    peak = max(abs(x) for x in residual)
-    if peak < 1e-9:
-        return {}
-    return {n: weight * x / max(1, peak) for n, x in zip(numbers, residual, strict=True)}

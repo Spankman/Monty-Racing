@@ -1,0 +1,24 @@
+name: Monty Kash public source archival
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 22 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: monty-kash-public-capture
+  cancel-in-progress: false
+jobs:
+  archive:
+    if: ${{ vars.MONTY_KASH_CAPTURE_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Capture to encrypted private archive
+        env:
+          MONTY_KASH_HUB_URL: ${{ vars.MONTY_KASH_HUB_URL }}
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: python -m operations.kash_capture
