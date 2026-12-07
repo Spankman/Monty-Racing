@@ -31,3 +31,5 @@ on judging the **final** place/win price relationship at the jump. This is a tim
 - **Late market moves** (pre-play average → BSP) carry no repeatable information beyond BSP.
 - Drifters were under-priced in 2020–23 (A/E 1.05) but over-priced in 2024–26 (A/E 0.95). Firmers did the reverse.
 - Favourites and $10+ runners: no move bucket was profitable in both periods.
+
+- 2026-12-07 23:50 Claude: re-run after fixing the April 2025 d/m/Y dates. Value>1.20 at final BSPs: **+6.4% [+0.9, +12.6] (2020–23), +7.1% [+0.6, +14.8] (2024–26)**. By class: maidens +16.5% / +10.1%, handicaps +3.7% / +4.9% (see IDEA-029).
