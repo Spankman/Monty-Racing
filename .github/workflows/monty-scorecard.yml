@@ -8,6 +8,10 @@ on:
         default: ''
   schedule:
     - cron: '0 9 * * *'
+    - cron: '0 13 * * *'
+concurrency:
+  group: monty-private-scorecard
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
@@ -25,9 +29,16 @@ jobs:
           sparse-checkout: |
             runs
             scorecards
+            scorecard-inputs
       - name: Reconcile one eligible day and refresh private rollups
         env:
           PUNTERSEDGE_API_KEY: ${{ secrets.PUNTERSEDGE_API_KEY }}
           MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
           RESCORE: ${{ inputs.rescore }}
-        run: python -m operations.scorecard private-archive ${RESCORE:+--rescore "$RESCORE"}
+          CACHED_ONLY: ${{ github.event.schedule == '0 13 * * *' }}
+        run: |
+          if [ "$CACHED_ONLY" = true ]; then
+            python -m operations.scorecard private-archive --cached-results private-archive/scorecard-inputs
+          else
+            python -m operations.scorecard private-archive ${RESCORE:+--rescore "$RESCORE"}
+          fi

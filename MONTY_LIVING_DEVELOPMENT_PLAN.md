@@ -411,6 +411,6 @@ Owner directs that Betfair Hub Kash ratings be **kept and integrated** as an ind
 - **Standing rules that still apply:** V6 frozen; V7 research-only; no automatic wagering; owner approval before production activation; $0 and no PuntersEdge credits.
 
 
-### Permanent performance scorecard · owner directive 8 December
+### Permanent scorecard · 8 December
 
-Priority 1. Use the existing nightly settlement and private archive. [Recovery and engineering checkpoint](research/PERMANENT_SCORECARD_20261208.md) separates original published results, archived hypothetical estimates and unresolved records. The staged 19:00 Brisbane run and private cumulative view await review and acceptance. Preserve V6/V7, qualifiers and bet families as separate groups. Inception coverage and complete late/official settlement remain open.
+[Engineering and verified archive coverage](research/PERMANENT_SCORECARD_20261208.md). Eight private cards hash-verified; 611 archived rows, 543 marked settled, 68 unresolved. Read-only retrieval and no-cost cached late reconciliation staged. Hosted acceptance and complete authority coverage remain open. No production deployment.

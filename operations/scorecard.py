@@ -207,29 +207,42 @@ def fetch_results(day):
 
 
 def main(argv=None):
-    """Settle each of the last 7 days that has receipts but no scorecard."""
+    """Read archived cards or reconcile one eligible private results day."""
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument('archive', help='checkout of the private results branch')
     parser.add_argument('--days', type=int, default=7)
     parser.add_argument('--rescore', action='append', default=[], help='date to settle again (replaces its scorecard)')
+    parser.add_argument('--archived-report', choices=('json', 'markdown'),
+                        help='read-only rollup; uses no results endpoint or private writer')
+    parser.add_argument('--cached-results', type=Path,
+                        help='read dated result snapshots only; never call the provider')
     args = parser.parse_args(argv)
-    from operations.private_delivery import Sink
     root = Path(args.archive)
     today = datetime.now(timezone(timedelta(hours=10))).date()
-    sink, done = Sink(), []
+    done = []
     days = [today - timedelta(days=back) for back in range(args.days)]
     from operations.scorecard_rollup import mobile, rollup
     cards = {p.stem: json.loads(p.read_text()) for p in (root / 'scorecards').glob('????-??-??.json')}
-    # An explicitly requested date (e.g. tonight, before every race has run) is settled too.
-    days += [d for d in (date.fromisoformat(x) for x in args.rescore) if d not in days]
+    if args.archived_report:
+        report = rollup(cards)
+        print(mobile(report, str(today)) if args.archived_report == 'markdown'
+              else json.dumps(report, indent=1))
+        return 0
+    if args.cached_results and not args.rescore:
+        # Cache refresh can revisit any retained pending card without paid calls.
+        days = sorted(set(days) | {date.fromisoformat(day) for day in cards})
     if args.rescore:
         days = [date.fromisoformat(x) for x in args.rescore]
     for day in days:
         runs = sorted((root / 'runs' / str(day)).glob('*/receipt.json'))
         saved = cards.get(str(day))
         pending = any(row['outcome'] in ('UNSETTLED', 'HIT_NO_DIVIDEND') for row in (saved or {}).get('rows', []))
-        if not runs or (saved and not pending and str(day) not in args.rescore):
+        if not runs:
+            continue
+        receipt_hashes = {p.parent.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in runs}
+        if (saved and not pending and str(day) not in args.rescore
+                and (not saved.get('receipt_hashes') or saved['receipt_hashes'] == receipt_hashes)):
             continue
         receipts, forecasts, unverified = [], {}, 0
         for receipt_path in runs:
@@ -248,27 +261,47 @@ def main(argv=None):
             forecasts[run] = json.loads(raw)
         if not receipts:
             continue
-        results, truncated = fetch_results(day)
+        snapshot_hash = None
+        if args.cached_results:
+            path = args.cached_results / f'{day}.json'
+            if not path.is_file():
+                continue
+            raw = path.read_bytes()
+            snapshot_hash = hashlib.sha256(raw).hexdigest()
+            if (saved and snapshot_hash == saved.get('results_snapshot_sha256')
+                    and receipt_hashes == saved.get('receipt_hashes')):
+                continue
+            snapshot = json.loads(raw)
+            if (snapshot.get('date') != str(day) or snapshot.get('country') != 'AU'
+                    or not snapshot.get('source_reference') or not isinstance(snapshot.get('results'), list)):
+                raise ValueError('Invalid cached settlement snapshot provenance')
+            results, truncated = snapshot['results'], snapshot.get('truncated', True)
+        else:
+            results, truncated = fetch_results(day)
         rows, groups = score(receipts, results, forecasts)
         payload = dict(schema='monty.scorecard.v1', date=str(day), results_races=len(results),
                        results_truncated=truncated, hypothetical=True, groups=groups, rows=rows,
                        verified_receipt_links=len(receipts), unverified_receipt_links=unverified,
+                       results_snapshot_sha256=snapshot_hash, receipt_hashes=receipt_hashes,
                        created_at=datetime.now(timezone.utc).isoformat())
         if saved:
             # An interim or truncated provider response cannot erase a known result.
-            old = {(r['run'], r['model'], r['source'], r['kind'], r['meeting'], r['race'],
+            old = {(r['run'], r.get('model'), r['source'], r['kind'], r['meeting'], r['race'],
                     r['bet'], tuple(sorted(r['numbers']))): r for r in saved['rows']}
             for row in rows:
                 key = (row['run'], row['model'], row['source'], row['kind'], row['meeting'],
                        row['race'], row['bet'], tuple(sorted(row['numbers'])))
-                previous = old.get(key)
+                previous = old.pop(key, None)
                 if (previous and previous['outcome'] in ('WIN', 'LOSE', 'HIT', 'MISS')
                         and row['outcome'] in ('UNSETTLED', 'HIT_NO_DIVIDEND')):
                     row.update(previous)
+            rows.extend(dict(previous, model=previous.get('model') or 'ENGINE_UNVERIFIED')
+                        for previous in old.values())
         payload['groups'] = groups = group_rows(rows)
         cards[str(day)] = payload
         cumulative = rollup(cards)
-        sink.commit({'scorecards/cumulative.json': json.dumps(cumulative, indent=1).encode(),
+        from operations.private_delivery import Sink
+        Sink().commit({'scorecards/cumulative.json': json.dumps(cumulative, indent=1).encode(),
                      'scorecards/latest.md': mobile(cumulative, str(today)).encode(),
                      f'scorecards/{day}.json': json.dumps(payload, indent=1).encode(),
                      f'scorecards/{day}.md': markdown(day, rows, groups, len(index_results(results))).encode()},

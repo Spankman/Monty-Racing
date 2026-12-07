@@ -21,7 +21,7 @@ def rollup(cards):
             outcome = row['outcome']
             settled = outcome in ('WIN', 'LOSE', 'HIT', 'MISS', 'PLACE', 'UNPLACED')
             for period in periods:
-                key = ' | '.join((period, row['model'], row['source'], row['kind'],
+                key = ' | '.join((period, row.get('model') or 'ENGINE_UNVERIFIED', row['source'], row['kind'],
                                   row['bet'], str(qualification)))
                 group = totals[key]
                 group['selections'] += 1
