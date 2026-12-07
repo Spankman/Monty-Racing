@@ -1,0 +1,56 @@
+name: Archive Betfair public Kash research sources
+on:
+  push:
+    branches: [work/kash-archive-20261208]
+    paths: [.github/workflows/kash-archive-20261208.yml]
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retain verified source files in the owner private archive
+        env:
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: |
+          python - <<'PY'
+          import gzip, hashlib, json, time
+          from urllib.request import urlopen
+          from operations.private_delivery import Sink
+
+          sink = Sink(branch='betfair-kash-research')
+          prefix = 'betfair/kash/20261208/'
+          if sink.api('').get('private') is not True:
+              raise RuntimeError('private_repository_required')
+          urls = {'oldRatingsDump.7z': 'https://betfair-datascientists.github.io/tutorials/resources/oldRatingsDump.7z'}
+          base = 'https://betfair-datascientists.github.io/data/assets/Kash_Model_Results_'
+          for period in [*map(str, range(2021, 2026)), *(f'2026_{m:02}' for m in range(1, 11))]:
+              urls[f'{period}.csv'] = base + period + '.csv'
+          files, manifest = {}, {}
+          for name, url in urls.items():
+              with urlopen(url, timeout=45) as response:
+                  raw = response.read(40_000_001)
+              if not 0 < len(raw) <= 40_000_000:
+                  raise RuntimeError('unexpected source size')
+              if name.endswith('.csv'):
+                  if not raw.decode('utf-8-sig').splitlines()[0].startswith('Date,'):
+                      raise RuntimeError('unexpected source schema')
+                  stored = name + '.gz'
+                  files[prefix + stored] = gzip.compress(raw, compresslevel=5, mtime=0)
+              else:
+                  if not raw.startswith(bytes.fromhex('377abcaf271c')):
+                      raise RuntimeError('unexpected archive format')
+                  stored = name
+                  files[prefix + stored] = raw
+              manifest[stored] = {'source': url, 'source_sha256': hashlib.sha256(raw).hexdigest(),
+                                   'stored_sha256': hashlib.sha256(files[prefix + stored]).hexdigest()}
+              time.sleep(1)
+          files[prefix + 'manifest.json'] = json.dumps(manifest, indent=2).encode()
+          commit = sink.commit(files, message='Retain authorised Betfair Hub Kash research sources [skip ci]')
+          for path, payload in files.items():
+              if hashlib.sha256(sink.read(path)).digest() != hashlib.sha256(payload).digest():
+                  raise RuntimeError('archive readback mismatch')
+          print(f'Private commit {commit}. Verified {len(manifest)} raw sources and manifest.')
+          PY
