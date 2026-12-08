@@ -10,6 +10,8 @@ import json
 import time
 from datetime import datetime, timedelta, timezone
 
+CHUNK = 5
+TRANSIENT = (TimeoutError, OSError, ValueError)   # URLError/HTTP errors are OSErrors; bad JSON is ValueError
 OFFSETS = (300, 180, 60)            # seconds before scheduled start
 TOLERANCE = 25                       # a snapshot counts for an offset if taken within +/-25 s of it
 POLL = 15
@@ -38,11 +40,19 @@ def due(markets, now, taken):
 def snapshot(ex, pairs, now):
     ids = sorted({m['marketId'] for m, _ in pairs})
     books = {}
-    for i in range(0, len(ids), 10):
-        for b in ex.call('SportsAPING/v1.0/listMarketBook', dict(
-                marketIds=ids[i:i + 10],
-                priceProjection=dict(priceData=['EX_BEST_OFFERS', 'SP_AVAILABLE', 'SP_TRADED']))):
-            books[b['marketId']] = b
+    # 8 Dec first live run: one 10-market request timed out mid-read and stopped the whole capture.
+    # Smaller requests (weight 15 x 5 = 75 of Betfair's 200), one retry, and a failed chunk is skipped.
+    # SP_TRADED is kept so projected near/far BSP is always returned.
+    for i in range(0, len(ids), CHUNK):
+        for attempt in (1, 2):
+            try:
+                for b in ex.call('SportsAPING/v1.0/listMarketBook', dict(
+                        marketIds=ids[i:i + CHUNK],
+                        priceProjection=dict(priceData=['EX_BEST_OFFERS', 'SP_AVAILABLE', 'SP_TRADED']))):
+                    books[b['marketId']] = b
+                break
+            except TRANSIENT as exc:
+                print(json.dumps(dict(stage='place_capture_retry', attempt=attempt, error=type(exc).__name__)))
     rows = []
     for m, off in pairs:
         b = books.get(m['marketId'])
@@ -71,7 +81,10 @@ def run(ex, store, *, clock=lambda: datetime.now(timezone.utc), sleep=time.sleep
     while until is None or clock() < until:
         now = clock()
         if fetched is None or (now - fetched).total_seconds() >= refresh:
-            markets, fetched = catalogue(ex, now), now
+            try:
+                markets, fetched = catalogue(ex, now), now
+            except TRANSIENT as exc:      # keep the previous catalogue; try again next poll
+                print(json.dumps(dict(stage='place_capture_catalogue_retry', error=type(exc).__name__)))
         pairs = due(markets, now, taken)
         if pairs:
             rows = snapshot(ex, pairs, now)
