@@ -6,6 +6,11 @@ on:
         description: 'Date to settle again, e.g. 2026-12-03 (optional)'
         required: false
         default: ''
+      cached:
+        description: 'Re-settle from private official snapshots only (no provider calls)'
+        type: boolean
+        required: false
+        default: false
   schedule:
     - cron: '0 9 * * *'
     - cron: '0 13 * * *'
@@ -35,7 +40,7 @@ jobs:
           PUNTERSEDGE_API_KEY: ${{ secrets.PUNTERSEDGE_API_KEY }}
           MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
           RESCORE: ${{ inputs.rescore }}
-          CACHED_ONLY: ${{ github.event.schedule == '0 13 * * *' }}
+          CACHED_ONLY: ${{ github.event.schedule == '0 13 * * *' || inputs.cached == true }}
         run: |
           if [ "$CACHED_ONLY" = true ]; then
             python -m operations.scorecard private-archive --cached-results private-archive/scorecard-inputs
