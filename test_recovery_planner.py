@@ -44,7 +44,7 @@ class Planner(unittest.TestCase):
         far = [entry('stale_prices', 300, race=str(i)) for i in range(1, 30)]
         recent = [dict(run='a', at=(NOW - timedelta(minutes=12)).isoformat())]
         self.assertFalse(plan(register(*far, attempts=recent), {}, NOW, self.budget)['run'])
-        older = [dict(run='a', at=(NOW - timedelta(minutes=35)).isoformat())]
+        older = [dict(run='a', at=(NOW - timedelta(minutes=self.budget['auto_recovery']['card_retry_minutes'] + 5)).isoformat())]
         self.assertTrue(plan(register(*far, attempts=older), {}, NOW, self.budget)['run'])
 
     def test_spacing_and_caps(self):
