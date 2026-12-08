@@ -121,6 +121,50 @@ class OfficialSettlement(unittest.TestCase):
         self.assertEqual(sorted((r['model'], r['outcome'], r['hypothetical_return']) for r in rows),
                          [('V6', 'WIN', 5.5), ('V7', 'WIN', 5.5)])
 
+    def test_late_cached_run_corrects_settled_days_in_one_invocation(self):
+        import hashlib
+        import json
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        from operations import private_delivery, scorecard
+        scratched = [dict(cls='EvenRow', fin='1', no='4', horse='ALPHA', margin='', sp='$5.50'),
+                     dict(cls='OddRow', fin='2', no='2', horse='BRAVO', margin='1L', sp='$3'),
+                     dict(cls='EvenRow Scratched', fin='', no='9', horse='DELTA', margin='', sp='')]
+        with tempfile.TemporaryDirectory() as tmp:
+            root, inputs = Path(tmp), Path(tmp) / 'inputs'
+            (root / 'scorecards').mkdir()
+            inputs.mkdir()
+            for day in ('2026-12-01', '2026-12-02'):
+                run = root / 'runs' / day / 'r1'
+                run.mkdir(parents=True)
+                forecast = b'{"races":[]}'
+                (run / 'forecast.json').write_bytes(forecast)
+                pick = dict(meeting='Gosford', race='1', number='9', qualification='RELAXED')
+                (run / 'receipt.json').write_text(json.dumps(dict(
+                    date=day, run_id='r1', forecast_sha256=hashlib.sha256(forecast).hexdigest(),
+                    daily_roughie_tracking=dict(V6=[pick]))))
+                legacy = dict(run='r1', model='V6', source='overlay', kind='roughie', meeting='Gosford', race='1',
+                              bet='WIN', numbers=[9], qualification='RELAXED', odds=12, outcome='LOSE', stake=1.0,
+                              hypothetical_return=0.0)
+                (root / 'scorecards' / f'{day}.json').write_text(json.dumps(dict(date=day, rows=[legacy])))
+                (inputs / f'{day}.json').write_text(json.dumps(
+                    snapshot(day, [('Gosford', 'u', page((1, scratched, False)))])))
+            written = []
+            sink = mock.Mock()
+            sink.return_value.commit.side_effect = lambda files, message: written.append(files)
+            with mock.patch.object(private_delivery, 'Sink', sink), \
+                    mock.patch.object(scorecard, 'fetch_results', side_effect=AssertionError('provider called')):
+                scorecard.main([tmp, '--cached-results', str(inputs)])
+                self.assertEqual(len(written), 2)  # both settled days corrected in one free run
+                for files in written:
+                    for name, body in files.items():
+                        (root / name).write_bytes(body)
+                    day = next(n for n in files if n.endswith('.json') and n[-15:-5].startswith('2026'))
+                    self.assertEqual(json.loads(files[day])['rows'][0]['outcome'], 'VOID')
+                scorecard.main([tmp, '--cached-results', str(inputs)])
+                self.assertEqual(len(written), 2)  # unchanged snapshots: no further write
+
 
 if __name__ == '__main__':
     unittest.main()

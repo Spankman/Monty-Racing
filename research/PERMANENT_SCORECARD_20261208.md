@@ -58,3 +58,5 @@ Tests: `python -m unittest -q test_scorecard test_scorecard_rollup test_official
 4. Hosted end-to-end acceptance of the 19:00 and late schedules, which has not been run from here.
 
 Deployment remains unapproved.
+
+**Late re-settlement (owner decision, 8 Dec).** The owner chose to let the 13:00 UTC cached-only run re-settle every day from `scorecard-inputs`. Before this change the run skipped days with nothing pending and settled at most one date per night, so the corrections for 1, 2, 3 and 6 December would never have been applied. A new or changed snapshot now makes a settled day eligible, and cached runs (no provider cost) settle every eligible day in one invocation. An unchanged snapshot still writes nothing, and provider runs stay at one date per invocation. Regression test: `test_late_cached_run_corrects_settled_days_in_one_invocation`. 7 December is excluded from the staged inputs because the provider card (owner-approved rescore, archive `816bd75`) already agrees with the official result and carries fixed prices and the trifecta dividend.

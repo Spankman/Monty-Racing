@@ -299,7 +299,10 @@ def main(argv=None):
         if not runs:
             continue
         receipt_hashes = {p.parent.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in runs}
-        if (saved and not pending and str(day) not in args.rescore
+        # A new or changed cached settlement snapshot can correct a settled card
+        # (scratchings, abandonments, dead heats); an unchanged one is skipped below.
+        new_snapshot = bool(args.cached_results and (args.cached_results / f'{day}.json').is_file())
+        if (saved and not pending and not new_snapshot and str(day) not in args.rescore
                 and (not saved.get('receipt_hashes') or saved['receipt_hashes'] == receipt_hashes)):
             continue
         receipts, forecasts, unverified = [], {}, 0
@@ -376,7 +379,8 @@ def main(argv=None):
                     message=f'Monty scorecard {day} [skip ci]')
         done.append(str(day))
         print(json.dumps(dict(date=str(day), picks=len(rows), races=len(results))))
-        break  # At most one results date per invocation.
+        if not args.cached_results:
+            break  # At most one provider results date per invocation; cached snapshots cost nothing.
     print(json.dumps(dict(scored=done)))
     return 0
 
