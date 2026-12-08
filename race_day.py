@@ -40,6 +40,13 @@ def run(src,dst):
     for candidate in ['log_market_probability','market_probability']:
         if candidate in names:
             X[:,names.index(candidate)]=np.log(base) if candidate.startswith('log_') else base
+    # 9 Dec input audit: which inputs are really present live (counts only; no values; no effect on scores).
+    try:
+        import json as _json
+        Path(dst).with_name('feature_presence.json').write_text(_json.dumps(dict(
+            runners=int(len(df)), present={n: int(np.isfinite(X[:, j]).sum()) for j, n in enumerate(names)})))
+    except Exception:
+        pass
     pred=score_features(X,names,base,ids,root=ROOT)
     df['market_prob']=base;df['monty_prob']=pred
     df['fair_odds']=1/pred;df['edge']=df.odds*pred-1
