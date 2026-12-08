@@ -1,0 +1,23 @@
+name: Monty PLACE-01 capture freshness (aggregates only, no provider calls)
+on:
+  workflow_dispatch:
+    inputs:
+      days: {description: 'Space-separated days (YYYY-MM-DD)', required: true}
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Decrypt the home-runner capture in the runner and report freshness aggregates
+        env:
+          MONTY_RECOVERY_KEY: ${{ secrets.MONTY_RECOVERY_KEY }}
+          MONTY_RECOVERY_PASSPHRASE: ${{ secrets.MONTY_RECOVERY_PASSPHRASE }}
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          GH_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: python -m operations.place01_freshness ${{ inputs.days }}

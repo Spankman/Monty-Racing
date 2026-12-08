@@ -1,3 +1,4 @@
+import json
 import unittest
 from datetime import datetime, timedelta, timezone
 from operations import place_capture as C
@@ -65,6 +66,21 @@ class Resilience(unittest.TestCase):
         C.snapshot(Ex(), [(m, 60) for m in markets], now)
         self.assertEqual([len(p['marketIds']) for p in seen], [5, 5, 2])
         self.assertIn('SP_AVAILABLE', seen[0]['priceProjection']['priceData'])
+
+
+class Freshness(unittest.TestCase):
+    def test_aggregates_only(self):
+        from operations.place01_freshness import summarise
+        rows = [dict(offset=60, taken_at='2026-12-08T05:00:00+00:00', last_match='2026-12-08T04:59:30+00:00', market_id='1.1',
+                     market_type='WIN', delayed=True, inplay=False, venue='Cairns',
+                     runners=[dict(status='ACTIVE', near=3.1, back=[[3.0, 10]]), dict(status='ACTIVE', near=None, back=[])]),
+                dict(offset=60, taken_at='2026-12-08T05:10:00+00:00', last_match='2026-12-08T05:05:00+00:00', market_id='1.2',
+                     market_type='PLACE', delayed=True, inplay=False, venue='Ballina', runners=[])]
+        s = summarise(rows)['T-60']
+        self.assertEqual((s['snapshots'], s['markets'], s['delayed_share']), (2, 2, 1.0))
+        self.assertEqual(s['last_match_age_s']['share_over_180s'], 0.5)
+        self.assertEqual(s['near_bsp_share'], 0.5)
+        self.assertNotIn('Cairns', json.dumps(s))
 
 
 class HomeRunnerStore(unittest.TestCase):
