@@ -329,3 +329,6 @@ Null/negative-control result for settlement integrity. Provider-settled legacy s
 
 ## Cross-meeting audit · 8 Dec 2026 (Claude, for Work)
 RMA #627 put all three best bets at one meeting because ranking by raw win probability selects the shortest favourites in small fields. It is not a meeting bias. V6 ≈ market: correlation 0.996 today; over 1,125 assessments the top pick is the favourite 95.5% of the time and the mean |model − market| is 0.4 points. No weight changes. Next: a field-size-adjusted dominance view (research), PLACE-01, IDEA-030. Record: `research/CROSS_MEETING_AUDIT_20261208.md`.
+
+## 9 Dec 2026: dominance and live-input audit (Claude)
+Favourites are efficiently priced at BSP, except small fields (4–6 runners), which are overbet by about −5% in both periods. A field-size-relative best-bet ranking improves ROI by about 1.5–2 points over raw probability but is not significant. It is a research view only. Live V6 input coverage tops out at 65%, and about a third of inputs are still imputed, which explains V6 ≈ market. Next: a per-feature trace. Record: `research/DOMINANCE_AND_INPUTS_20261209.md`.
