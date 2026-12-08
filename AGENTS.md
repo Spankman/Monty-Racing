@@ -60,3 +60,12 @@ Two separate scorecards per engine: daily bundled best bets/roughies and owner-r
 ### Owner command directive · 8 December
 
 [Permanent command register](operations/governance/SHORTCUT_COMMANDS.md) is authoritative and case-insensitive. `SC` is authenticated private readback only; `RMA` retains existing consolidated workflow and engine roles. Read the register each session and record future changes there. See #260 comment 7501007559.
+
+### Race retrieval: authoritative daily race index · 8 December (owner, Newcastle R5 defect)
+Before telling the owner that a race has no Monty assessment, read the private race index. Never buy a capture to answer a retrieval question.
+1. Private archive `Spankman/Monty-Private-Archive`, branch `monty-operational-private-results`. Open `index/<YYYY-MM-DD>.md` (Brisbane date), or `index/<date>.json` for every field.
+2. Find `## <Meeting> R<race>`. Sponsored names match the plain venue, so "Ladbrokes Cannon Park" is Cairns. The V6 line is Monty's newest scored assessment: bet type, selections, roughie, capture time, price status, run id and slip link. V7 is research.
+3. **Prices EXPIRED** (older than 5 minutes) means the selections stand as Monty's assessment, but the price must be rechecked. **not assessed** means no run scored the race. Only then is a single-race request appropriate.
+4. CLI equivalent (no provider calls): `python -m operations.race_index lookup <private-checkout> <date> "<meeting>" <race>`. Rebuild or backfill a day with `python -m operations.race_index rebuild <checkout> <date> --write`.
+
+Every worker run (RMA, RM6/RM7, single race, recovery, automatic single-race) updates the index (`operations/race_index.update`). History is append-only and newest first.

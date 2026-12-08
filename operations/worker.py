@@ -427,6 +427,9 @@ def main():
                     continue
             result = operate(req, number, run_id, workflow_url, out)
             completed[scope(req)] = result
+            # Owner 8 Dec (Newcastle R5): every run updates the authoritative daily race index.
+            from operations import race_index
+            race_index.update(req['date'], run_id)
             if number is None and req.get('automatic') and issue_delivery.enabled():
                 deliver_automatic_update(req['date'], run_id)
             elif number is None and req.get('meeting') and issue_delivery.enabled():
