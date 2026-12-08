@@ -125,6 +125,17 @@ class NightlyScorecard(unittest.TestCase):
         self.assertEqual(sent, [1])
 
 
+class DailyFallback(unittest.TestCase):
+    def test_starts_daily_once_when_cron_missed(self):
+        from operations.recovery_planner import daily_fallback
+        at = datetime(2026, 12, 8, 22, 35, tzinfo=timezone.utc)        # 08:35 Brisbane
+        self.assertTrue(daily_fallback({}, at, []))
+        self.assertFalse(daily_fallback({}, at, ['RM6']))              # already dispatched today
+        self.assertFalse(daily_fallback({'races': {'a': {}}}, at, []))  # a capture already exists
+        self.assertFalse(daily_fallback({}, datetime(2026, 12, 8, 22, 20, tzinfo=timezone.utc), []))  # before 08:30
+        self.assertFalse(daily_fallback({}, at, None))                 # dispatch history unknown
+
+
 class Loop(unittest.TestCase):
     def test_loops_every_10_min_until_racing_ends_then_stops(self):
         from operations import recovery_planner as rp
