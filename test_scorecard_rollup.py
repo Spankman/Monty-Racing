@@ -96,3 +96,28 @@ class PermanentScorecardTests(unittest.TestCase):
                    qualification='STANDARD', outcome='WIN', stake=1, hypothetical_return=3)
         groups = rollup({'2026-12-07': dict(date='2026-12-07', rows=[row])})['groups']
         self.assertIn('lifetime | ENGINE_UNVERIFIED | overlay | best | WIN | STANDARD', groups)
+
+    def test_legacy_receipt_match_is_unique_and_exact(self):
+        import json
+        from pathlib import Path
+        import tempfile
+
+        from operations.scorecard import attribute_legacy
+
+        day = '2026-12-07'
+        selection = dict(meeting='Test', race=1, number=7, odds=12)
+        row = dict(run='one', source='overlay', kind='roughie', meeting='Test',
+                   race='1', bet='WIN', numbers=[7], odds=12)
+        receipt = dict(schema='monty.private-delivery-receipt.v1', date=day, run_id='one',
+                       daily_roughie_tracking={'V6': [selection]})
+        with tempfile.TemporaryDirectory() as root:
+            root = Path(root)
+            path = root / 'runs' / day / 'one' / 'receipt.json'
+            path.parent.mkdir(parents=True)
+            for label, tracking in [('V6', {'V6': [selection]}),
+                                    (None, {'V6': [selection], 'V7': [selection]}),
+                                    (None, {'V6': [dict(selection, odds=19)]})]:
+                path.write_text(json.dumps(dict(receipt, daily_roughie_tracking=tracking)))
+                card = dict(date=day, rows=[dict(row)])
+                attribute_legacy(card, root)
+                self.assertEqual(card['rows'][0].get('model'), label)

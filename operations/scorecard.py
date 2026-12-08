@@ -107,6 +107,41 @@ def selections(receipt):
 MODELS = ('V6', 'V7')
 
 
+def attribute_legacy(card, archive):
+    """Add engine attribution only for an exact unique archived selection match."""
+    day = date.fromisoformat(card['date']).isoformat()
+    by_run = {}
+    for row in card['rows']:
+        if row.get('model') or row.get('source') not in ('overlay', 'baseline'):
+            continue
+        run = row['run']
+        if not isinstance(run, str) or not run or not all(c.isascii() and (c.isalnum() or c in '_-') for c in run):
+            continue
+        if run not in by_run:
+            path = archive / 'runs' / day / run / 'receipt.json'
+            receipt = json.loads(path.read_text()) if path.is_file() else {}
+            valid = (receipt.get('date') == day and receipt.get('run_id') == run
+                     and receipt.get('schema') == 'monty.private-delivery-receipt.v1')
+            by_run[run] = list(selections(receipt)) if valid else []
+        models = set()
+        for model, source, kind, pick in by_run[run]:
+            if (source, kind, race_key(pick['meeting'], pick['race'])) != (
+                    row['source'], row['kind'], race_key(row['meeting'], row['race'])):
+                continue
+            if row['bet'] == 'WIN':
+                numbers = [pick.get('number') if kind == 'roughie' else pick.get('primary_number')]
+            elif row['bet'] == pick.get('assessment_type'):
+                numbers = [leg['number'] for leg in pick.get('selections', [])]
+            else:
+                continue
+            if (sorted(map(str, numbers)) == sorted(map(str, row['numbers']))
+                    and (row.get('odds') is None or row.get('odds') == pick.get('odds'))):
+                models.add(model)
+        if len(models) == 1:
+            row['model'] = models.pop()
+            row['engine_attribution'] = 'UNIQUE_ARCHIVE_RECEIPT_MATCH'
+
+
 def favourites(forecast):
     """Market favourite (lowest odds) per race from a run's forecast, for the benchmark."""
     out = {}
@@ -225,6 +260,8 @@ def main(argv=None):
     from operations.scorecard_rollup import mobile, rollup
     cards = {p.stem: json.loads(p.read_text()) for p in (root / 'scorecards').glob('????-??-??.json')}
     if args.archived_report:
+        for card in cards.values():
+            attribute_legacy(card, root)
         report = rollup(cards)
         print(mobile(report, str(today)) if args.archived_report == 'markdown'
               else json.dumps(report, indent=1))
@@ -299,6 +336,8 @@ def main(argv=None):
                         for previous in old.values())
         payload['groups'] = groups = group_rows(rows)
         cards[str(day)] = payload
+        for card in cards.values():
+            attribute_legacy(card, root)
         cumulative = rollup(cards)
         from operations.private_delivery import Sink
         Sink().commit({'scorecards/cumulative.json': json.dumps(cumulative, indent=1).encode(),

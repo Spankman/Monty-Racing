@@ -414,3 +414,8 @@ Owner directs that Betfair Hub Kash ratings be **kept and integrated** as an ind
 ### Permanent scorecard · 8 December
 
 [Engineering and verified archive coverage](research/PERMANENT_SCORECARD_20261208.md). Eight private cards hash-verified; 611 archived rows, 543 marked settled, 68 unresolved. Read-only retrieval and no-cost cached late reconciliation staged. Hosted acceptance and complete authority coverage remain open. No production deployment.
+
+
+### Scorecard acceptance · Cody #561
+
+[Historical receipt reconciliation](research/PERMANENT_SCORECARD_20261208.md) uniquely attributes seven legacy rows to V6 and recovers two missing-day receipts. Seventeen legacy rows remain ambiguous and 68 outcomes still require authoritative evidence. No live activation or paid calls.
