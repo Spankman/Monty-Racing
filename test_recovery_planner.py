@@ -81,7 +81,7 @@ class Loop(unittest.TestCase):
         rp.loop(clock=lambda: t[0], sleep=lambda s: t.__setitem__(0, t[0] + timedelta(seconds=s)),
                 once=lambda: events.append('tick'), redispatch=lambda: events.append('redispatch'), active=lambda t: True)
         self.assertEqual(events[-1], 'redispatch')
-        self.assertLessEqual(events.count('tick'), 35)
+        self.assertLessEqual(events.count('tick'), 70)          # 5-minute ticks (8 Dec P0)
 
     def test_stops_when_owner_idle(self):
         from operations import recovery_planner as rp
@@ -89,7 +89,7 @@ class Loop(unittest.TestCase):
         last_request = datetime(2026, 12, 6, 2, 0, tzinfo=timezone.utc)
         ticks = rp.loop(clock=lambda: t[0], sleep=lambda s: t.__setitem__(0, t[0] + timedelta(seconds=s)), once=lambda: None,
                         active=lambda now: (now - last_request) < timedelta(minutes=rp.IDLE_MINUTES))
-        self.assertEqual(ticks, 9)                                   # 0..80 min, stops at 90 without a new request
+        self.assertEqual(ticks, 18)                                  # 5-min ticks 0..85, stops at 90 with an explicit idle rule
 
     def test_single_race_titles_detected(self):
         from operations import recovery_planner as rp
@@ -99,6 +99,14 @@ class Loop(unittest.TestCase):
             self.assertTrue(rp.recent_single_race_request(now))
         with mock.patch('subprocess.run', return_value=mock.Mock(stdout='2026-12-06T02:30:00Z\tRMR\n')):
             self.assertFalse(rp.recent_single_race_request(now))
+
+    def test_default_runs_all_racing_day_without_single_requests(self):
+        # 8 Dec P0: the default loop no longer stops when the owner makes no single-race requests.
+        from operations import recovery_planner as rp
+        t = [datetime(2026, 12, 8, 1, 30, tzinfo=timezone.utc)]
+        with mock.patch.object(rp, 'recent_single_race_request', return_value=False):
+            ticks = rp.loop(clock=lambda: t[0], sleep=lambda s: t.__setitem__(0, t[0] + timedelta(seconds=s)), once=lambda: None)
+        self.assertGreater(ticks, 60)
 
     def test_outside_racing_hours_does_nothing(self):
         from operations import recovery_planner as rp

@@ -121,6 +121,19 @@ class SponsoredMeetings(unittest.TestCase):
         out, _, aliases = self.resolve(self.decl(names), {}, self.board)
         self.assertTrue(aliases[0]['verified'])
 
+    def test_course_name_alias_cannon_park_is_cairns(self):
+        # 8 Dec: acceptances said "Ladbrokes Cannon Park"; the board priced the same races as "Cairns".
+        board = [dict(venue='Cairns', venue_id='qld-cair-01', race_number=1, race_id='c1',
+                      runners=[dict(number=i, name=f'Horse {i}') for i in range(1, 9)])]
+        decl = {('ladbrokes cannon park', '1'): ('Ladbrokes Cannon Park', dict(
+            race_number=1, runners=[dict(number=i, runner_name=f'Horse {i}') for i in range(1, 9)]))}
+        out, _, aliases = self.resolve(decl, {}, board)
+        self.assertIn(('qld-cair-01', '1'), out)
+        self.assertTrue(aliases[0]['verified'])
+        decl[('ladbrokes cannon park', '1')][1]['runners'][0]['runner_name'] = 'Imposter'
+        out, _, aliases = self.resolve(decl, {}, board)
+        self.assertFalse(aliases[0]['verified'])          # course alias never merges without runner agreement
+
     def test_name_must_end_with_venue(self):
         decl = {('newcastle beaumont', '1'): ('Newcastle Beaumont', dict(race_number=1, runners=[]))}
         out, _, aliases = self.resolve(decl, {}, self.board)

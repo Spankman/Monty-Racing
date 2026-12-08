@@ -285,6 +285,10 @@ def resolve_sponsored_meetings(declarations, acceptance_ids, board, *, threshold
             continue
         label = str(name or '').strip().casefold()
         plain = [v for v in venues if v and v != label and label.endswith(' ' + v)]
+        if not plain:
+            from operations.meeting_names import course_venue
+            course = course_venue(label)
+            plain = [v for v in venues if course and v == course]
         if len(plain) != 1:
             continue
         record = dict(sponsored=name, canonical=plain[0], race=race, verified=False)
