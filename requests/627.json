@@ -1,0 +1,60 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-08",
+  "run_id": "47964401618-1-627",
+  "status": "COMPLETED_ASSESSMENTS",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-08/47964401618-1-627/receipt.json",
+  "forecast_path": "runs/2026-12-08/47964401618-1-627/forecast.json",
+  "forecast_sha256": "bcc321d8e041fff8c7e8493748e6180694ccb08410132f24eab255489c7d0190",
+  "generated_at": "2026-12-08T01:41:00.144183+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/47964401618",
+  "captured_at": "2026-12-08T01:40:20.771559+00:00",
+  "valid_until": "2026-12-08T01:45:20.771559+00:00",
+  "models": {
+    "V6": {
+      "commit": "1b5d427b48f9028d4e4f306b91cfe9f64a6c7060",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 17,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 17,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "forecast_integrity_verified": true,
+  "blocker_codes": [],
+  "receipt_sha256": "f9aaf58ce4cc6e43ea117c47dd002b20c642b098aca6d74ddb6c5f99d803bb98",
+  "delivery_manifest_path": "runs/2026-12-08/47964401618-1-627/delivery-manifest.json",
+  "delivery_manifest_sha256": "f06801ca2a7fcbc6d0187ecfa053af0e6934323334a85af2c697b155ee9d212e",
+  "request": {
+    "command": "RMA",
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-08",
+    "meeting": null,
+    "race": null,
+    "country": "AU",
+    "provisional_requested": true,
+    "recovery": true,
+    "consolidated": true,
+    "automatic": false,
+    "requested_at": "2026-12-08T01:39:32Z"
+  },
+  "request_id": 627,
+  "request_status": "COMPLETED"
+}
