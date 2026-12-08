@@ -114,6 +114,17 @@ class SingleRaceRecovery(unittest.TestCase):
         self.assertEqual(race_plan(self.reg, self.now, [], [], self.budget, dict(today=195, soft_limit_today=200)), [])
 
 
+class NightlyScorecard(unittest.TestCase):
+    def test_dispatches_once_after_racing_if_cron_missed(self):
+        from operations.recovery_planner import nightly_scorecard
+        now = datetime(2026, 12, 9, 9, 46, tzinfo=timezone.utc)
+        sent = []
+        self.assertTrue(nightly_scorecard(now, runs=0, dispatch=lambda: sent.append(1)))
+        self.assertFalse(nightly_scorecard(now, runs=1, dispatch=lambda: sent.append(1)))
+        self.assertFalse(nightly_scorecard(now.replace(hour=8), runs=0, dispatch=lambda: sent.append(1)))
+        self.assertEqual(sent, [1])
+
+
 class Loop(unittest.TestCase):
     def test_loops_every_10_min_until_racing_ends_then_stops(self):
         from operations import recovery_planner as rp
