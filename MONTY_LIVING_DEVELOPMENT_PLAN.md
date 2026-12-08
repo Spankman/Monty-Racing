@@ -456,3 +456,6 @@ The owner explicitly approved four things:
 
 ### Simplified running scorecard · 8 December
 Status: implemented on `claude/simple-scorecard`, tested, awaiting owner merge approval. Two separate scorecards (daily bundle, individual races) per engine with the owner's five rows; SC shows them first. Details and limits: [handover](MONTY_MASTER_HANDOVER.md) and [scorecard record](research/PERMANENT_SCORECARD_20261208.md). Next: official dividends for 14 individual exotic hits (needs owner approval for any paid source).
+
+## Cross-meeting audit · 8 Dec 2026 (Claude, for Work)
+RMA #627 put all three best bets at one meeting because ranking by raw win probability selects the shortest favourites in small fields. It is not a meeting bias. V6 ≈ market: correlation 0.996 today; over 1,125 assessments the top pick is the favourite 95.5% of the time and the mean |model − market| is 0.4 points. No weight changes. Next: a field-size-adjusted dominance view (research), PLACE-01, IDEA-030. Record: `research/CROSS_MEETING_AUDIT_20261208.md`.
