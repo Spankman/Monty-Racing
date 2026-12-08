@@ -28,3 +28,33 @@ All ten inspected command issues on missing-card dates had terminal evidence. On
 The 68 unresolved archived rows identify 14 dated races across 4–5 December (after venue normalization), with repeated source/model/benchmark representations. An authoritative, provenance-bound cache for those races was not available; the provider calls remain off. The remaining 543 outcomes are legacy statuses, not independently certified here. No settled row or selection was invented. The cumulative preview now has 611 rows split into 543 previously settled and 68 unresolved, with 17 engine-unverified rows. Scope for inception, single/place/blackbook, actual bets and streak/drawdown remains incomplete. No owner approval for deployment requested.
 
 Twelve local tests pass. The added regression checks unique match, shared-model ambiguity and odds mismatch. No paid calls, spending, live execution or activation. Next use the existing approved private results path to feed official results only with settlement provenance and verify the 19:00 and late workflow end to end. Leave Kash deferred.
+
+
+## Official settlement reconciliation · Claude · 8 December (owner brief "Scorecard final reconciliation")
+
+Base: PR #617 head `66cc2ec32d555260e7bc2ee014ace0e0276fc14e`; private archive `monty-operational-private-results` @ `31b1649318ede5fd7b9b0dc623eac01452ed0a90` (read-only; 119 receipts, 27 Nov – 8 Dec).
+
+**Source.** Racing Australia official results pages (`FreeFields/Results.aspx`), 45 meeting pages for every meeting with a receipt selection on 1–7 December. They give finishing order, saddlecloth numbers, scratchings, abandonments, dead heats and starting prices, but no dividends. Every jump time and runner name matched the archived forecasts. Plan B/C attempts: TAB historical-results API (blocked: bot wall); the PuntersEdge results archive `pe-results-research` (CMS-encrypted, ends 3 Dec); the private PE form cache (one usable result row, which agreed). Raw pages, SHA-256 hashes and derived snapshots are private (licensed) and were handed to the owner. None are committed here.
+
+**68 unresolved rows / 14 races, all resolved.** Esperance and Port Lincoln (4 Dec) were officially abandoned after race 2. Their 6 races (25 rows) are VOID (refund), not losses. The other 8 races settle 43 rows: 4 WIN (Randwick-Kensington R6 roughie, official SP fallback because no fixed price exists), 24 LOSE, 15 MISS. No exotic among them hit, so no dividend was needed.
+
+**543 legacy settlements independently checked.** 532 match the official result exactly. 11 were wrong and are corrected: 10 rows had settled a **scratched** selection as LOSE/MISS (now VOID), and 1 favourite-benchmark WIN ignored a **dead heat for first** (Townsville R4, 3 Dec: 2.60 → 1.30). No legacy result contradicted official placings.
+
+**17 ambiguous engine identifiers.** Rescoring each day from its original receipts through the existing `--cached-results` path gives every row its engine from the receipt list that published it. Legacy engine-less rows are dropped only when a receipt-attributed row for the same pick exists. Result: 741 rows, **0 ENGINE_UNVERIFIED**. A pick both engines published counts once per engine, never summed across engines.
+
+**Coverage.** Receipt-tracked selections begin 27 Nov (no receipts for 26/28/29 Nov; 27 and 30 Nov receipts carry no selections). 7 Dec is now scored (60 rows). Still pending: 4 rows (7 Dec Tuncurry R3 trifecta box, an official HIT with no dividend source reachable without a ~2-credit provider call) and 8 Dec (not yet raced). Receipts hold only daily best bets and roughies. No single-race, place, blackbook or owner-confirmed wager records exist anywhere in the archive, so those categories have no data and are not reported as zero.
+
+**Code** (this branch):
+- `operations/scorecard.py`: VOID for official abandonment and scratched selections; boxed combinations with a scratched leg are refunded; WIN dead heat pays dividend ÷ dead-heaters; abandoned results are indexed; legacy rows are superseded by receipt rows; `scheduled_start` is added to rows.
+- `operations/scorecard_rollup.py`: void count, longest losing streak and max drawdown in jump order, average winning return.
+- `operations/official_results.py`: offline converter from RA pages to the existing cached-snapshot envelope (no fetching, scheduling or publishing). A supplied dividend must name its source.
+
+Tests: `python -m unittest -q test_scorecard test_scorecard_rollup test_official_settlement`: 19 pass (7 new). Cost: $0, 0 PuntersEdge credits. The only network reads were 45 Racing Australia pages plus calendars, through a personal environment that allows only `www.racingaustralia.horse` and `api.beta.tab.com.au`.
+
+**Not done / owner decisions.**
+1. Writing the rebuilt cards and snapshots into the private archive (push to Monty-Private-Archive was refused in this session). The owner holds the bundle.
+2. Whether the 13:00 UTC cached-only run may retain Racing Australia pages automatically, as the approved official results-cache producer. It is not wired.
+3. A ~2-credit dispatch `rescore=2026-12-07` for the Tuncurry dividend.
+4. Hosted end-to-end acceptance of the 19:00 and late schedules, which has not been run from here.
+
+Deployment remains unapproved.

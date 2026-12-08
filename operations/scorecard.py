@@ -13,6 +13,9 @@ implied and no result is invented: unsettled races stay UNSETTLED.
   TRIFECTA BOXED   TF dividend if the first three are among the selections
   FIRST FOUR BOXED FF dividend if the first four are among the selections
 Box cost is the number of $1 combinations.
+Officially abandoned races and scratched selections are VOID (refunded, no stake);
+boxed combinations containing a scratched runner are refunded. A WIN dead heat for
+first returns the dividend divided by the number of dead-heaters.
 """
 import json
 import hashlib
@@ -35,7 +38,7 @@ def race_key(meeting, race):
 def index_results(results):
     out, conflicts = {}, set()
     for race in results:
-        if race.get('status') != 'final' or race.get('country') != 'AU':
+        if race.get('status') not in ('final', 'abandoned') or race.get('country') != 'AU':
             continue
         key = race_key(race.get('venue_canonical') or race.get('venue'), race['race_number'])
         if key in out and race != out[key]:
@@ -62,20 +65,32 @@ def settle_bet(race, kind, numbers):
     """Return (outcome, stake, hypothetical return) for one $1-per-combination bet."""
     if race is None:
         return 'UNSETTLED', 0.0, 0.0
+    if race.get('status') == 'abandoned':
+        return 'VOID', 0.0, 0.0  # Official abandonment: every bet is refunded.
     place = placings(race)
+    scratched = {int(n) for n in race.get('scratched') or []}
     winner = [n for n, p in place.items() if p == 1]
-    if len(winner) != 1 or any(n not in place for n in numbers):
-        return 'UNSETTLED', 0.0, 0.0
     if kind == 'WIN':
         n = numbers[0]
+        if n in scratched:
+            return 'VOID', 0.0, 0.0  # Late scratching: refunded (deductions are not modelled).
+        if not winner or n not in place:
+            return 'UNSETTLED', 0.0, 0.0
         won = n in winner
         price = win_price(race, n) if won else 0.0
         if won and not (price and math.isfinite(price) and price > 1):
             return 'UNSETTLED', 0.0, 0.0
-        return ('WIN' if won else 'LOSE'), 1.0, (price or 0.0)
+        # Dead heat for first: the dividend is divided by the number of dead-heaters.
+        return ('WIN' if won else 'LOSE'), 1.0, ((price or 0.0) / len(winner))
     code, legs, ordered = next((v for k, v in EXOTIC.items() if k in kind), (None, None, None))
     if not code:
         return 'UNSUPPORTED', 0.0, 0.0
+    # Boxed combinations containing a scratched runner are refunded.
+    numbers = [n for n in numbers if n not in scratched]
+    if len(numbers) < legs:
+        return 'VOID', 0.0, 0.0
+    if len(winner) != 1 or any(n not in place for n in numbers):
+        return 'UNSETTLED', 0.0, 0.0
     k = len(numbers)
     stake = math.perm(k, legs) if ordered else math.comb(k, legs)
     top = {n for n, p in place.items() if p <= legs}
@@ -156,10 +171,13 @@ def favourites(forecast):
 def score(receipts, results, forecasts=None):
     """receipts: [(run, receipt)]; forecasts: optional {run: forecast} for the favourite benchmark."""
     races = index_results(results)
-    favs = {}
+    favs, starts = {}, {}
     for run in sorted(forecasts or {}):
         for key, number in favourites(forecasts[run]).items():
             favs.setdefault(key, number)
+        for race in (forecasts[run] or {}).get('races') or []:
+            if race.get('scheduled_start'):
+                starts.setdefault(race_key(race['meeting'], race['race']), race['scheduled_start'])
     rows, seen = [], set()
     for run, receipt in receipts:
         for model, source, kind, pick in selections(receipt):
@@ -180,7 +198,8 @@ def score(receipts, results, forecasts=None):
             outcome, stake, ret = settle_bet(races.get(key), bet, numbers)
             rows.append(dict(run=run, model=model, source=source, kind=kind, meeting=pick['meeting'],
                              race=str(pick['race']), bet=bet, numbers=numbers, qualification=qualification,
-                             odds=pick.get('odds'), outcome=outcome, stake=stake, hypothetical_return=round(ret, 2)))
+                             odds=pick.get('odds'), outcome=outcome, stake=stake, hypothetical_return=round(ret, 2),
+                             scheduled_start=starts.get(key)))
             # Market benchmark: $1 win on the favourite in the same race, once per model/type/race.
             bench = (model, 'benchmark', kind, key)
             if key in favs and bench not in seen:
@@ -188,18 +207,20 @@ def score(receipts, results, forecasts=None):
                 outcome, stake, ret = settle_bet(races.get(key), 'WIN', [favs[key]])
                 rows.append(dict(run=run, model=model, source='market_favourite', kind=kind, meeting=pick['meeting'],
                                  race=str(pick['race']), bet='WIN', numbers=[favs[key]], qualification=qualification,
-                                 odds=None, outcome=outcome, stake=stake, hypothetical_return=round(ret, 2)))
+                                 odds=None, outcome=outcome, stake=stake, hypothetical_return=round(ret, 2),
+                                 scheduled_start=starts.get(key)))
     return rows, group_rows(rows)
 
 
 def group_rows(rows):
-    groups = defaultdict(lambda: dict(bets=0, settled=0, unsettled=0, hits=0, stake=0.0, returned=0.0))
+    groups = defaultdict(lambda: dict(bets=0, settled=0, unsettled=0, void=0, hits=0, stake=0.0, returned=0.0))
     for r in rows:
         tag = 'RELAXED' if 'RELAX' in str(r['qualification']).upper() else 'STANDARD'
         for key in ((r['model'], r['source'], r['kind'], r['bet'], tag), (r['model'], r['source'], r['kind'], 'ALL', 'ALL')):
             g = groups[' | '.join(key)]
             g['bets'] += 1
             g['unsettled'] += r['outcome'] in ('UNSETTLED', 'UNSUPPORTED', 'HIT_NO_DIVIDEND')
+            g['void'] += r['outcome'] == 'VOID'
             if r['outcome'] in ('WIN', 'LOSE', 'HIT', 'MISS'):
                 g['settled'] += 1; g['stake'] += r['stake']; g['returned'] += r['hypothetical_return']
                 g['hits'] += r['outcome'] in ('WIN', 'HIT', 'HIT_NO_DIVIDEND')
@@ -332,8 +353,16 @@ def main(argv=None):
                 if (previous and previous['outcome'] in ('WIN', 'LOSE', 'HIT', 'MISS')
                         and row['outcome'] in ('UNSETTLED', 'HIT_NO_DIVIDEND')):
                     row.update(previous)
+            # A legacy row without an engine is superseded by any receipt-attributed row for the
+            # same pick; keeping both would count one published selection twice.
+            attributed = {(r['source'], r['kind'], race_key(r['meeting'], r['race']), r['bet'],
+                           tuple(sorted(r['numbers']))) for r in rows}
             rows.extend(dict(previous, model=previous.get('model') or 'ENGINE_UNVERIFIED')
-                        for previous in old.values())
+                        for previous in old.values()
+                        if previous.get('model') or (previous['source'], previous['kind'],
+                                                     race_key(previous['meeting'], previous['race']),
+                                                     previous['bet'], tuple(sorted(previous['numbers'])))
+                        not in attributed)
         payload['groups'] = groups = group_rows(rows)
         cards[str(day)] = payload
         for card in cards.values():
