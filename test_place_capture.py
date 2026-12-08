@@ -39,5 +39,24 @@ class Capture(unittest.TestCase):
             ex.call('SportsAPING/v1.0/placeOrders', {})
 
 
+class HomeRunnerStore(unittest.TestCase):
+    def test_local_batches_are_sealed_and_committed_once(self):
+        import tempfile
+        from operations.place_capture import local_store, seal
+        with tempfile.TemporaryDirectory() as d:
+            store = local_store(d, day_fn=lambda: '2026-12-08')
+            store([dict(taken_at='2026-12-08T04:00:05+00:00', market_id='1.1')])
+            store([])
+            committed = []
+
+            class Sink:
+                def commit(self, files, message):
+                    committed.append(files)
+            n = seal(d, Sink(), encrypt=lambda raw: b'CMS' + raw[:4])
+        self.assertEqual(n, 1)
+        self.assertEqual(list(committed[0]), ['place-capture/2026-12-08/040005.json.gz.cms'])
+        self.assertTrue(committed[0]['place-capture/2026-12-08/040005.json.gz.cms'].startswith(b'CMS'))
+
+
 if __name__ == '__main__':
     unittest.main()

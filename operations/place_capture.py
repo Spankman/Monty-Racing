@@ -96,13 +96,50 @@ def encrypted_store(sink, day_fn=lambda: datetime.now(timezone.utc).date().isofo
     return store
 
 
+def local_store(directory, day_fn=lambda: datetime.now(timezone.utc).date().isoformat()):
+    """Home runner (Windows, no openssl/gh): gzip batches into a work folder. The workflow uploads them as a
+    short-lived private artifact; a hosted job encrypts them to the owner certificate, commits them to the
+    private archive and the plaintext is deleted (see seal())."""
+    from pathlib import Path
+
+    def store(rows):
+        if not rows:
+            return
+        stamp = rows[0]['taken_at'][11:19].replace(':', '')
+        out = Path(directory) / day_fn()
+        out.mkdir(parents=True, exist_ok=True)
+        (out / f'{stamp}.json.gz').write_bytes(gzip.compress(json.dumps(rows, separators=(',', ':')).encode(), mtime=0))
+    return store
+
+
+def seal(directory, sink, encrypt=None):
+    """Encrypt every captured batch to the owner certificate and commit in one private-archive commit."""
+    from pathlib import Path
+    if encrypt is None:
+        from operations.quote_archive import encrypt
+    files = {f'place-capture/{p.parent.name}/{p.name}.cms': encrypt(p.read_bytes())
+             for p in sorted(Path(directory).glob('*/*.json.gz'))}
+    if files:
+        sink.commit(files, message=f'IDEA-028 place capture: {len(files)} encrypted batches (read-only) [skip ci]')
+    return len(files)
+
+
 def main():
     import os
+    import sys
+    if sys.argv[1:2] == ['seal']:
+        from operations.private_delivery import Sink
+        print(json.dumps(dict(stage='place_capture_seal', batches=seal(sys.argv[2], Sink(branch='place-capture')))))
+        return
     from operations.betfair_exchange import Exchange
-    from operations.private_delivery import Sink
     ex = Exchange(os.environ['BETFAIR_APP_KEY'], os.environ['BETFAIR_USERNAME'], os.environ['BETFAIR_PASSWORD'])
     end = datetime.now(timezone.utc) + timedelta(hours=float(os.environ.get('CAPTURE_HOURS', '5.5')))
-    print(json.dumps(dict(stage='place_capture', snapshots=run(ex, encrypted_store(Sink(branch='place-capture')), until=end))))
+    if os.environ.get('CAPTURE_DIR'):
+        store = local_store(os.environ['CAPTURE_DIR'])
+    else:
+        from operations.private_delivery import Sink
+        store = encrypted_store(Sink(branch='place-capture'))
+    print(json.dumps(dict(stage='place_capture', snapshots=run(ex, store, until=end))))
 
 
 if __name__ == '__main__':
