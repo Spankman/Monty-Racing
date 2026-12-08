@@ -419,3 +419,7 @@ Owner directs that Betfair Hub Kash ratings be **kept and integrated** as an ind
 ### Scorecard acceptance · Cody #561
 
 [Historical receipt reconciliation](research/PERMANENT_SCORECARD_20261208.md) uniquely attributes seven legacy rows to V6 and recovers two missing-day receipts. Seventeen legacy rows remain ambiguous and 68 outcomes still require authoritative evidence. No live activation or paid calls.
+
+
+### Scorecard official reconciliation · Claude · 8 December
+Status: **verified interim scorecard produced (private), engineering on `claude/monty-racing-scorecard-iobm8s` awaiting owner review.** Evidence: [research/PERMANENT_SCORECARD_20261208.md](research/PERMANENT_SCORECARD_20261208.md). 68/68 legacy-pending rows resolved; 11 legacy errors corrected; ambiguity removed via receipts. Open: private-archive write, automatic RA cache producer approval, Tuncurry 7 Dec dividend, hosted schedule acceptance.

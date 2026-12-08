@@ -322,3 +322,7 @@ Owner directs that Betfair Hub Kash ratings be **kept and integrated** as an ind
 - **Roles:** Work leads research, Cody engineers and validates, Claude reviews independently.
 - **Spec:** `ideas/IDEA-030-kash-weighted-factor.md`.
 - **Standing rules that still apply:** V6 frozen; V7 research-only; no automatic wagering; owner approval before production activation; $0 and no PuntersEdge credits.
+
+
+## Scorecard official settlement check · 8 Dec 2026 (Claude, #561)
+Null/negative-control result for settlement integrity. Provider-settled legacy scorecards agreed with Racing Australia official placings on 532/543 rows. All 11 disagreements were provider/scorer handling errors (scratched selections settled as losses; a dead heat paid in full), not wrong placings. Lesson: settle scratchings and abandonments as VOID and apply dead-heat division before reporting ROI. Record: [research/PERMANENT_SCORECARD_20261208.md](research/PERMANENT_SCORECARD_20261208.md).
