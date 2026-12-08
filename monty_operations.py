@@ -71,6 +71,13 @@ def command(text, date=None, country=None):
         day = date or utcnow().astimezone(TZ).date().isoformat()
         return dict(command='RMA', version='V6', view='provisional', date=day, meeting=None, race=None,
                     country=country, provisional_requested=True, recovery=True, consolidated=True, automatic=False)
+    venue_auto = re.fullmatch(r'RMR AUTO VENUE\s+(' + track_name + r')', text.strip(), re.I)
+    if venue_auto:
+        # 8 Dec P0: automatic near-jump recovery of one venue (whole-day mode: coverage + day board).
+        day = date or utcnow().astimezone(TZ).date().isoformat()
+        return dict(command='RMR', version='V6', view='provisional', date=day, meeting=None, race=None,
+                    country=country, provisional_requested=True, recovery=True, automatic=True,
+                    venue=venue_auto.group(1).strip())
     if text.strip().upper() in ('RMR', 'RECOVERY', 'RUN MONTY RECOVERY', 'RMR AUTO'):
         # Recovery: a fresh shared whole-day capture (V6 and V7), merged into the daily coverage register;
         # delivered as the combined provisional slip of everything currently priced.
@@ -424,7 +431,7 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
                 result['provider_usage']=[]
                 if provider=='PuntersEdge':
                     from puntersedge_adapter import fetch_board
-                    payload,captured=fetch_board(day,key,meter=result['provider_usage'],command=request['command'],country=request.get('country'),scope=request if request.get('meeting') else None,observer=recorder.raw if recorder.enabled else None)
+                    payload,captured=fetch_board(day,key,meter=result['provider_usage'],command=request['command'],country=request.get('country'),scope=request if request.get('meeting') else None,observer=recorder.raw if recorder.enabled else None,**({'venue':request['venue']} if request.get('venue') else {}))
                 else:
                     from krok_adapter import fetch
                     payload=fetch(day,key,meter=result['provider_usage'],command=request['command'],country=request.get('country'),**({'observer':recorder.raw} if recorder.enabled else {}))
