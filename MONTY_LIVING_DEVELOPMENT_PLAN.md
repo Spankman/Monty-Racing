@@ -423,3 +423,27 @@ Owner directs that Betfair Hub Kash ratings be **kept and integrated** as an ind
 
 ### Scorecard official reconciliation · Claude · 8 December
 Status: **verified interim scorecard produced (private), engineering on `claude/monty-racing-scorecard-iobm8s` awaiting owner review.** Evidence: [research/PERMANENT_SCORECARD_20261208.md](research/PERMANENT_SCORECARD_20261208.md). 68/68 legacy-pending rows resolved; 11 legacy errors corrected; ambiguity removed via receipts. Open: private-archive write, automatic RA cache producer approval, Tuncurry 7 Dec dividend, hosted schedule acceptance.
+
+## Owner approval — permanent scorecard deployment · 8 Dec 2026
+The owner explicitly approved four things:
+1. Committing the reconciled scorecard bundle to the private archive.
+2. Automatic retention of permitted Racing Australia results for nightly settlement.
+3. About 2 PuntersEdge credits for the 7 Dec rescore, and no other new spend.
+4. Merge and activation of the scorecard once acceptance passes.
+
+**Done (Claude):**
+- #617 was merged at `176e772`.
+- The 7 Dec rescore was run at archive `816bd75`. Tuncurry R3 trifecta was settled with its dividend, and no rows are pending.
+- Zero-cost cached dispatch was added in #619 (`7fc4fbe`).
+- Cached re-settle [run 47956775481](https://github.com/Spankman/Monty-Racing/actions/runs/47956775481) wrote corrected 1–6 Dec cards to archive `132733e`…`428c333`.
+- Independent read-back:
+  - Every card matches a local dry run, with the provider blocked.
+  - 741 rows: 0 unsettled, 0 ENGINE_UNVERIFIED, 35 VOID (abandonments and scratchings).
+- Schedules are live on main: 19:00 Brisbane (09:00 UTC, provider) and 23:00 (13:00 UTC, cached only).
+
+**Open gaps** (unverified, not zero):
+- Place selections and blackbook selections are not captured as categories.
+- Single-race requests are scored from their receipts, but are not labelled separately from the daily board.
+- The Racing Australia snapshot producer is not wired to run automatically.
+- The nightly report is written to `scorecards/latest.md` in the private archive; there is no push notification.
+- The first scheduled 19:00 run is still to be verified.
