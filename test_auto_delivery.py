@@ -51,5 +51,26 @@ class AutoDelivery(unittest.TestCase):
         self.assertIsNone(worker.deliver_automatic_update('2026-12-08', 'x', sink=FakeSink({}), api=lambda e: 1 / 0))
 
 
+class RunnerCommandText(unittest.TestCase):
+    def test_automatic_and_venue_recovery_survive_to_the_runner(self):
+        from unittest import mock
+        from monty_operations import command
+        seen = []
+
+        def fake_run(args, **kw):
+            seen.append(args[args.index('--command') + 1])
+            raise RuntimeError('stop')
+        for text in ('RMR AUTO VENUE Stony Creek', 'RMR AUTO', 'RMR', 'RM6 Ballina 2'):
+            req = command(text, '2026-12-08')
+            with mock.patch.object(worker.subprocess, 'run', side_effect=fake_run), \
+                 mock.patch.object(worker, 'lifecycle', lambda *a, **k: None):
+                try:
+                    worker.operate(req, None, 'r', 'u', __import__('pathlib').Path('/tmp/x'))
+                except Exception:
+                    pass
+        self.assertEqual(seen, ['RMR AUTO VENUE Stony Creek', 'RMR AUTO', 'RMR', 'RM6 BALLINA 2'])
+        self.assertEqual(command(seen[0], '2026-12-08')['venue'], 'Stony Creek')
+
+
 if __name__ == '__main__':
     unittest.main()
