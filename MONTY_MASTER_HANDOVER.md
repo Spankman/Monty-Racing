@@ -423,3 +423,12 @@ Owner directive "Simplified running scorecard" (Codex ran out of credits; Claude
 - **Dry run** (live archive copy, provider blocked): individual V6 33 best-bet selections (24 MISS, 2 LOSE, 7 dividend due). V7: 33 best-bet selections plus 2 roughies. 0 unsettled. Daily-bundle rows are unchanged. Figures are private.
 - **Limits**: 7 V6 and 7 V7 individual exotic hits need official dividends (Racing Australia has none; TAB is blocked). Filling them needs a paid rescore or an alternative free source, and needs owner approval. Records start 27 Nov; earlier history is unknown, not zero.
 - **Activation**: merge needs owner approval. After that, the next 13:00 UTC cached run writes the new cards. $0, 0 provider credits.
+
+## Race retrieval: authoritative daily race index · 8 December (owner, Newcastle R5 defect)
+Before telling the owner that a race has no Monty assessment, read the private race index. Never buy a capture to answer a retrieval question.
+1. Private archive `Spankman/Monty-Private-Archive`, branch `monty-operational-private-results`. Open `index/<YYYY-MM-DD>.md` (Brisbane date), or `index/<date>.json` for every field.
+2. Find `## <Meeting> R<race>`. Sponsored names match the plain venue, so "Ladbrokes Cannon Park" is Cairns. The V6 line is Monty's newest scored assessment: bet type, selections, roughie, capture time, price status, run id and slip link. V7 is research.
+3. **Prices EXPIRED** (older than 5 minutes) means the selections stand as Monty's assessment, but the price must be rechecked. **not assessed** means no run scored the race. Only then is a single-race request appropriate.
+4. CLI equivalent (no provider calls): `python -m operations.race_index lookup <private-checkout> <date> "<meeting>" <race>`. Rebuild or backfill a day with `python -m operations.race_index rebuild <checkout> <date> --write`.
+
+Every worker run (RMA, RM6/RM7, single race, recovery, automatic single-race) updates the index (`operations/race_index.update`). History is append-only and newest first.
