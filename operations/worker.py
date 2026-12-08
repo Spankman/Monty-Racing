@@ -141,7 +141,11 @@ def operate(req, issue, run_id, workflow_url, out):
         except (RuntimeError, ValueError, OSError, subprocess.SubprocessError):
             record_publication_failure(req, issue, run_id, workflow_url)
             raise RuntimeError('publication_failed') from None
-    args = [sys.executable, 'monty_operations.py', '--command', req['command'],
+    # The runner re-parses the command text: keep automatic/venue recovery intact (8 Dec: 'RMR AUTO' and
+    # 'RMR AUTO VENUE x' were passed as plain 'RMR', losing the venue filter and the '-auto' run marker).
+    text = (f"RMR AUTO VENUE {req['venue']}" if req.get('venue') else
+            'RMR AUTO' if req.get('automatic') and req['command'] == 'RMR' else req['command'])
+    args = [sys.executable, 'monty_operations.py', '--command', text,
             '--date', req['date'], '--output', str(out), '--v7-root', 'v7_engine', '--run-id', run_id, '--timings']
     if req.get('country'):
         args += ['--country', req['country']]
