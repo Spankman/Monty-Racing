@@ -79,3 +79,19 @@ The edge is thin. It survives commission, but not much price slippage.
 - **Runner availability:** the home runner must be up during racing hours.
   - Plan B: run the capture interactively from `run.cmd` (no admin rights needed).
   - Plan C: approximate from the monthly archive's pre-play place averages. This proxy is weaker: −2.4% / +4.0%.
+
+## Amendment 1 — 9 Dec 2026 (before any outcome was examined)
+**Evidence.** Freshness audit of the first full capture day (8 Dec): [run](https://github.com/Spankman/Monty-Racing/actions/workflows/monty-place01-freshness.yml), aggregates only, `operations/place01_freshness.py`.
+- 182 snapshots across 31 races and 9 venues; WIN and PLACE equally.
+- `isMarketDataDelayed` = **100%**, which confirms the delayed app key.
+- Best back price is present for **100%** of active runners.
+- Projected near BSP is present for **0%**. Betfair returns no projected SP under this key.
+- Last-match age at capture: median 104 s at T−300, 98 s at T−180 and 73 s at T−60. The 90th percentile is about 171–179 s. About 8–9% of snapshots exceed 180 s.
+
+**Change (forward only; no outcome has been looked at).** §3 used projected near prices. Those are unavailable, so the **decision price is the exchange mid** at each offset:
+- mid = √(best back × best lay) when lay/back ≤ 1.5; otherwise the best back
+- applied to WIN (for Harville de-margining) and PLACE (for value)
+
+Execution is still at **actual place BSP** from the monthly archive. P4 now measures mid-to-BSP slippage directly. Everything else in this document is unchanged: threshold, hypotheses, sample size, futility rule and no wagering.
+
+**Implication.** With a delayed key, "T−60" prices can be up to about 3 minutes old. Results will be reported as **delayed-key results**. A live key costs money and needs owner approval; it has not been requested.
