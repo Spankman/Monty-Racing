@@ -100,7 +100,7 @@ def dispatched(now):
     return sum(1 for line in out.stdout.splitlines() if line.strip().endswith('RMR AUTO'))
 
 
-LOOP_EVERY_SECONDS = 600            # a GitHub read every 10 min; provider credits only on a 'run' decision
+LOOP_EVERY_SECONDS = 300            # a GitHub read every 5 min; provider credits only on a 'run' decision
 LOOP_MAX_SECONDS = 5 * 3600 + 40 * 60   # under GitHub's 6-hour job limit, then hand over to a fresh run
 RACING_END_UTC = (9, 45)            # ~19:45 Brisbane
 
@@ -144,7 +144,9 @@ def loop(clock=None, sleep=None, once=None, redispatch=None, active=None):
     end = started.replace(hour=RACING_END_UTC[0], minute=RACING_END_UTC[1], second=0, microsecond=0)
     if started.hour >= 20:          # started before the Australian racing day (UTC evening)
         end += timedelta(days=1)
-    active = active or (lambda t: recent_single_race_request(t))
+    # Owner P0 directive 8 Dec 2026: recover outstanding races automatically all racing day, not only while
+    # single-race requests are being made (the 6 Dec idle stop left the loop off on 7-8 Dec).
+    active = active or (lambda t: True)
     ticks = 0
     while clock() < end:
         if not active(clock()):

@@ -50,6 +50,26 @@ class Policy(unittest.TestCase):
         self.assertFalse(d['worthwhile'])
         self.assertIn('minimum 10 min', d['reason'])
 
+    def test_last_chance_near_jump_triggers_capture(self):
+        # 8 Dec P0: a race 15 min from the jump is recovered even if it entered the live tier long ago
+        # and the card re-price interval has not passed.
+        reg = dict(races={'s|1': dict(meeting='Stony Creek', race='1', status='stale_prices',
+                                      scheduled_start='2026-12-08T03:00:00Z')},
+                   attempts=[dict(run='r', at='2026-12-08T02:30:00+00:00')])
+        d = assess(reg, datetime(2026, 12, 8, 2, 45, tzinfo=timezone.utc), card_retry_minutes=30)
+        self.assertTrue(d['worthwhile'])
+        self.assertEqual(d['last_chance'], ['Stony Creek R1'])
+        # ... but never inside the 10-minute capture gap
+        d = assess(reg, datetime(2026, 12, 8, 2, 45, tzinfo=timezone.utc), last=datetime(2026, 12, 8, 2, 40, tzinfo=timezone.utc))
+        self.assertFalse(d['worthwhile'])
+
+    def test_next_useful_includes_last_chance_window(self):
+        reg = dict(races={'s|1': dict(meeting='S', race='1', status='stale_prices', scheduled_start='2026-12-08T05:00:00Z')},
+                   attempts=[dict(run='r', at='2026-12-08T04:00:00+00:00')])
+        d = assess(reg, datetime(2026, 12, 8, 4, 12, tzinfo=timezone.utc), card_retry_minutes=60)
+        self.assertFalse(d['worthwhile'])
+        self.assertEqual(d['next_useful_at'], '2026-12-08T04:40:00+00:00')
+
     def test_nothing_outstanding(self):
         d = assess(dict(races={'a|1': dict(meeting='A', race='1', status='assessed', scheduled_start='2026-12-06T05:00:00Z')}), RMR)
         self.assertFalse(d['worthwhile'])

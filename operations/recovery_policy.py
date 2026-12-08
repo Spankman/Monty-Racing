@@ -31,15 +31,22 @@ def last_capture(register):
 MIN_GAP_MINUTES = 10
 
 
+LAST_CHANCE = (timedelta(minutes=3), timedelta(minutes=20))
+
+
 def assess(register, now, *, card_retry_minutes=15, last=None, min_gap_minutes=MIN_GAP_MINUTES):
     """min_gap: 6 Dec #553/#557 — RM6 and RMR sent together bought two captures 90 s apart (+0 for 7 credits)."""
     last = last or last_capture(register)
-    outstanding, live, card, newly_live = [], [], [], []
+    outstanding, live, card, newly_live, last_chance = [], [], [], [], []
     for entry in (register or {}).get('races', {}).values():
         start = entry.get('scheduled_start')
         if entry.get('status') not in RECOVERABLE or not start or _ts(start) <= now:
             continue
         outstanding.append(entry)
+        if LAST_CHANCE[0] <= _ts(start) - now <= LAST_CHANCE[1]:
+            # 8 Dec: live-tier races were still stale 1-3 h out; prices refresh close to the jump, and a
+            # 10-minute capture gap inside a 17-minute window gives every race at least one near-jump look.
+            last_chance.append(entry)
         if _ts(start) - now <= LIVE_TIER:
             live.append(entry)
             if last is None or _ts(start) - LIVE_TIER > last:
@@ -51,7 +58,10 @@ def assess(register, now, *, card_retry_minutes=15, last=None, min_gap_minutes=M
     gap_open = last is None or now - last >= timedelta(minutes=min_gap_minutes)
     entering = sorted(_ts(e['scheduled_start']) - LIVE_TIER for e in card)
     upcoming = [t for t in entering if t > now]
-    candidates = [t for t in [retry_at if outstanding else None, upcoming[0] if upcoming else None] if t and t > now]
+    chance_opens = sorted(_ts(e['scheduled_start']) - LAST_CHANCE[1] for e in outstanding)
+    chance_next = next((t for t in chance_opens if t > now), None)
+    candidates = [t for t in [retry_at if outstanding else None, upcoming[0] if upcoming else None, chance_next]
+                  if t and t > now]
     next_useful = min(candidates) if candidates else None
     if not gap_open and outstanding:
         earliest = last + timedelta(minutes=min_gap_minutes)
@@ -61,6 +71,8 @@ def assess(register, now, *, card_retry_minutes=15, last=None, min_gap_minutes=M
     elif not gap_open:
         reason = (f'a capture ran {int((now - last).total_seconds() // 60)} min ago (minimum {min_gap_minutes} min between '
                   'captures; its prices are still the latest available)')
+    elif last_chance:
+        reason = f'{len(last_chance)} outstanding races jump within 3-20 minutes (last near-jump chance)'
     elif newly_live:
         reason = f'{len(newly_live)} outstanding races entered the 3-hour live-pricing window since the last capture'
     elif card_due:
@@ -69,7 +81,8 @@ def assess(register, now, *, card_retry_minutes=15, last=None, min_gap_minutes=M
         reason = (f'last capture {int((now - last).total_seconds() // 60)} min ago; the {len(outstanding)} outstanding races '
                   'were already captured in their current pricing tier, so a new capture now would return the same '
                   'out-of-date prices')
-    return dict(worthwhile=gap_open and (bool(newly_live) or card_due), reason=reason, outstanding=len(outstanding),
+    return dict(worthwhile=gap_open and (bool(last_chance) or bool(newly_live) or card_due), reason=reason,
+                outstanding=len(outstanding), last_chance=sorted(f"{e['meeting']} R{e['race']}" for e in last_chance),
                 live_tier=len(live), card_tier=len(card), newly_live=sorted(f"{e['meeting']} R{e['race']}" for e in newly_live),
                 last_capture=last.isoformat() if last else None, next_useful_at=next_useful.isoformat() if next_useful else None)
 
