@@ -462,3 +462,6 @@ RMA #627 put all three best bets at one meeting because ranking by raw win proba
 
 ## 9 Dec 2026: dominance and live-input audit (Claude)
 Favourites are efficiently priced at BSP, except small fields (4–6 runners), which are overbet by about −5% in both periods. A field-size-relative best-bet ranking improves ROI by about 1.5–2 points over raw probability but is not significant. It is a research view only. Live V6 input coverage tops out at 65%, and about a third of inputs are still imputed, which explains V6 ≈ market. Next: a per-feature trace. Record: `research/DOMINANCE_AND_INPUTS_20261209.md`.
+
+## 9 Dec 2026: PuntersEdge tier audit (Claude)
+The missing V6 inputs are mainly a **Hobby credit cap and ingestion gaps**, not data access. Standard adds credits and post-Aug-2026 price history only. Plus adds horse-form backfill (Racing Australia-sourced; depth, fields and retention unpublished) and exotic dividends. Recommendation: stay on Hobby; do a per-feature trace plus weight/age fixes; get PuntersEdge's written answers on backfill depth and retention; then consider one month of Plus from 1 Jan 2027 (about A$40 extra). Record: `research/PUNTERSEDGE_TIER_AUDIT_20261209.md`.
