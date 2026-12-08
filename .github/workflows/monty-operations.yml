@@ -133,7 +133,10 @@ jobs:
           MONTY_BETFAIR_HISTORY_PATH: private-betfair/betfair/history_events.csv.gz
           MONTY_CONNECTIONS: 'on'
           MONTY_PRICE_MOVEMENT: 'on'
-          MONTY_BETFAIR: 'on'
+          # 9 Dec: off on GitHub-hosted runners. Betfair refuses logins from these (US) hosts, so every run
+          # made a failed login attempt and returned BETFAIR_UNAVAILABLE (HTTPError). Exchange data comes from the
+          # owner's home runner (place-capture branch) instead; research only. See BETFAIR_HOME_RUNNER.md.
+          MONTY_BETFAIR: 'off'
           BETFAIR_APP_KEY: ${{ secrets.BETFAIR_APP_KEY }}
           BETFAIR_USERNAME: ${{ secrets.BETFAIR_USERNAME }}
           BETFAIR_PASSWORD: ${{ secrets.BETFAIR_PASSWORD }}
