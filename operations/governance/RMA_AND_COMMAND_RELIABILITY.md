@@ -1,6 +1,6 @@
 # RMA (Run Monty All) and command submission reliability
 
-Claude, #260, owner directive of 7 December 2026, 09:51. **Not active until the owner approves the merge.**
+Claude, #260, owner directive of 7 December 2026, 09:51. **Activated by owner approval and merge of [PR #600](https://github.com/Spankman/Monty-Racing/pull/600).** Consult the [permanent command register](SHORTCUT_COMMANDS.md) for aliases and routing.
 
 ## 1. Incident: ChatGPT submissions on 7 Dec
 - **What GitHub shows:** issues #598 (`RM6`, 23:49Z) and #599 (`RM7`, 23:50Z) were created under the owner's account.

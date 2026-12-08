@@ -67,6 +67,8 @@ The workflow uses subprocess argument lists, not shell interpolation of commands
 | RM7 | Return the current V7 shadow selections, refreshing the daily capture if stale or unavailable. Official decision stays NO BET |
 | RM6PS / RMV6PS | Return fresh V6 provisional ordered assessments; reuse a valid matching capture |
 | RM7PS / RMV7PS | Return fresh V7 provisional research assessments; reuse a valid matching capture |
+| RMA / ALL RM | Consolidated daily run with best bets, roughies, approved exotics and private slip delivery. |
+| SC | Read-only conversational retrieval of the private cumulative scorecard; no capture, rerun or settlement. |
 | RMR | Supplementary recovery: fresh whole-day capture, V6 and V7, coverage register update and the day board (all today's runs merged and reranked; earlier prices labelled) |
 | RM6 Ballina 3 | Fresh capture; both models assess only Ballina R3; show V6 |
 | RM7 Te Rapa 4 | Fresh capture; both models assess only requested race; show V7 |
@@ -257,6 +259,9 @@ The RUFFIES TO WATCH section is staged only, with unchanged eligibility and
 
 ### Permanent performance scorecard · owner directive 8 December
 
-Priority 1. Use the existing nightly settlement and private archive. [Recovery and engineering checkpoint](../research/PERMANENT_SCORECARD_20261208.md) separates original published results, archived hypothetical estimates and unresolved records. The staged 19:00 Brisbane run and private cumulative view await review and acceptance. Preserve V6/V7, qualifiers and bet families as separate groups. Inception coverage and complete late/official settlement remain open.
+Priority 1. Use the existing nightly settlement and private archive. [Recovery and engineering checkpoint](../research/PERMANENT_SCORECARD_20261208.md) separates original published results, archived hypothetical estimates and unresolved records. The private cumulative view is active after #617. The first scheduled 19:00 Brisbane run remains unverified at the 8 December handoff. Preserve V6/V7, qualifiers and bet families as separate groups. Inception coverage and complete late/official settlement remain open.
 
 Use `python -m operations.scorecard PRIVATE_CHECKOUT --archived-report markdown` for read-only owner retrieval, with no provider calls. Later reconciliation can consume separately verified cached snapshots without paid requests.
+
+
+The [permanent command register](governance/SHORTCUT_COMMANDS.md) defines these commands and aliases. For SC use `scorecards/cumulative.json` for all five period groups and `scorecards/latest.md` for the mobile view at the same private revision.

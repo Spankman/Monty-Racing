@@ -406,3 +406,6 @@ The owner explicitly approved four things:
 - The Racing Australia snapshot producer is not wired to run automatically.
 - The nightly report is written to `scorecards/latest.md` in the private archive; there is no push notification.
 - The first scheduled 19:00 run is still to be verified.
+
+## Permanent commands · 8 December 2026
+Consult the [permanent command register](operations/governance/SHORTCUT_COMMANDS.md) at the start of each session. It is the single source for case-insensitive commands and aliases. SC reads the latest verified private cumulative scorecard. RMA follows the existing consolidated daily execution and delivery path.
