@@ -85,6 +85,62 @@ def plan(register, ledger, now, budget, dispatched_today=None):
                 next_window_opens=(next_urgent - hi).isoformat() if next_urgent else None, reasons=reasons)
 
 
+VENUE_GAP = timedelta(minutes=10)
+
+
+def venue_plan(register, now, recent, decision_reasons, budget, ledger, venue_runs_today=0):
+    """8 Dec P0: one venue-filtered capture per venue with an outstanding race jumping in 3-20 minutes.
+
+    `recent` maps venue (casefold) -> last venue dispatch time today. The national 10-minute gap does not
+    apply (a different board); the same venue is not recaptured within VENUE_GAP. Caps, soft limit and
+    reserve still apply, counting venue runs at the per-run estimate."""
+    from operations.recovery_policy import LAST_CHANCE
+    cfg = budget['auto_recovery']
+    venues = {}
+    for entry in (register or {}).get('races', {}).values():
+        start = entry.get('scheduled_start')
+        if entry.get('status') not in RECOVERABLE or not start:
+            continue
+        if LAST_CHANCE[0] <= _ts(start) - now <= LAST_CHANCE[1]:
+            venues.setdefault(entry['meeting'], []).append(f"{entry['meeting']} R{entry['race']}")
+    blockers = [r for r in decision_reasons if r in ('daily automatic run cap reached', 'daily automatic credit cap reached',
+                                                    'daily soft credit limit reached', 'balance at operational reserve')]
+    chosen = []
+    spent = (ledger or {}).get('today', 0)
+    for venue, races in sorted(venues.items()):
+        last = recent.get(venue.casefold())
+        if last and now - last < VENUE_GAP:
+            continue
+        if blockers or spent + cfg['estimated_credits_per_run'] > (ledger or {}).get('soft_limit_today', float('inf')):
+            break
+        spent += cfg['estimated_credits_per_run']
+        chosen.append(dict(venue=venue, races=sorted(races)))
+    return chosen
+
+
+def venue_dispatches(now):
+    """Today's automatic venue recoveries: {venue casefold: latest dispatch time}."""
+    import subprocess
+    from operations.credit_ledger import BRISBANE
+    start = now.astimezone(BRISBANE).replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc)
+    try:
+        out = subprocess.run(['gh', 'api', '--paginate',
+                              'repos/{owner}/{repo}/actions/workflows/monty-operations.yml/runs'
+                              f'?event=workflow_dispatch&created=>={start:%Y-%m-%dT%H:%M:%SZ}&per_page=100',
+                              '-q', '.workflow_runs[]|[.created_at,.display_title]|@tsv'],
+                             capture_output=True, text=True, timeout=30, check=True)
+    except Exception:
+        return None
+    seen = {}
+    for line in out.stdout.splitlines():
+        created, _, title = line.partition('\t')
+        marker = 'RMR AUTO VENUE '
+        if marker in title.upper():
+            venue = title[title.upper().index(marker) + len(marker):].strip().casefold()
+            at = _ts(created)
+            seen[venue] = max(seen.get(venue, at), at)
+    return seen
+
 def dispatched(now):
     """Automatic RMR runs started today (Brisbane), read from GitHub; None if unavailable."""
     import subprocess
@@ -192,6 +248,13 @@ def main_once():
         print('dispatched RMR')
     elif decision['run']:
         print('DRY RUN — would dispatch RMR now')
+    recent = venue_dispatches(now)
+    if recent is not None:     # unknown dispatch history: never risk a duplicate venue purchase
+        for item in venue_plan(register, now, recent, decision['reasons'], BUDGET, ledger):
+            print(json.dumps(dict(stage='venue_recovery', **item)))
+            if BUDGET['auto_recovery']['mode'] == 'live' and approved:
+                subprocess.run(['gh', 'workflow', 'run', 'monty-operations.yml', '-f',
+                                f"command=RMR AUTO VENUE {item['venue']}"], check=True)
     summary = os.getenv('GITHUB_STEP_SUMMARY')
     if summary:
         with open(summary, 'a') as fh:

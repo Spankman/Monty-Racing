@@ -398,7 +398,7 @@ def board_quote_clocks(source, card, now, cutoff, clock_counts):
 
 
 
-def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, command='MONTY_LIVE', observer=None, client=None):
+def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, command='MONTY_LIVE', observer=None, client=None, venue=None):
     """One bounded live AU board plus independent discovery inventory.
 
     Missing/bad races are accounted for individually; no automatic provider or
@@ -450,6 +450,13 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
     # buy the venue-scoped board, not the national one. No early closure decision is taken on an ambiguous pair.
     scoped_venues = {str(e.get('meeting')) for e in scoped_events}
     scoped_venue = scoped_event['meeting'] if scoped_event else (scoped_venues.pop() if len(scoped_venues) == 1 else None)
+    if venue and not scope:
+        # 8 Dec P0: venue recovery. The national rolling board returned stale TAB clocks for races inside
+        # the live window while a venue-filtered board returned fresh ones. Whole-venue, whole-day mode.
+        venue_names = matching(venue, {str(e.get('meeting') or '') for e in candidates})
+        if len(venue_names) != 1:
+            raise ProviderError('Recovery venue not uniquely identified on the provider card')
+        scoped_venue = venue_names[0]
     if scoped_event is not None:
         now = clock()
         state = live_state(live_events.get(scoped_event['race_id']), None, now, scoped_event['scheduled_start'])

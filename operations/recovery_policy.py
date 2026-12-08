@@ -71,8 +71,6 @@ def assess(register, now, *, card_retry_minutes=15, last=None, min_gap_minutes=M
     elif not gap_open:
         reason = (f'a capture ran {int((now - last).total_seconds() // 60)} min ago (minimum {min_gap_minutes} min between '
                   'captures; its prices are still the latest available)')
-    elif last_chance:
-        reason = f'{len(last_chance)} outstanding races jump within 3-20 minutes (last near-jump chance)'
     elif newly_live:
         reason = f'{len(newly_live)} outstanding races entered the 3-hour live-pricing window since the last capture'
     elif card_due:
@@ -81,7 +79,9 @@ def assess(register, now, *, card_retry_minutes=15, last=None, min_gap_minutes=M
         reason = (f'last capture {int((now - last).total_seconds() // 60)} min ago; the {len(outstanding)} outstanding races '
                   'were already captured in their current pricing tier, so a new capture now would return the same '
                   'out-of-date prices')
-    return dict(worthwhile=gap_open and (bool(last_chance) or bool(newly_live) or card_due), reason=reason,
+    # 8 Dec 13:10: national captures near the jump came back stale (0 of 11 recovered in four captures);
+    # last-chance races are now recovered per venue by the planner (venue_plan), not by a national capture.
+    return dict(worthwhile=gap_open and (bool(newly_live) or card_due), reason=reason,
                 outstanding=len(outstanding), last_chance=sorted(f"{e['meeting']} R{e['race']}" for e in last_chance),
                 live_tier=len(live), card_tier=len(card), newly_live=sorted(f"{e['meeting']} R{e['race']}" for e in newly_live),
                 last_capture=last.isoformat() if last else None, next_useful_at=next_useful.isoformat() if next_useful else None)

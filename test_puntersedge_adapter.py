@@ -54,6 +54,44 @@ class ProviderTests(unittest.TestCase):
                                  client=Client('test-key', opener=open))
         return payload, [c[0] for c in calls], calls
 
+    def test_venue_recovery_buys_a_venue_filtered_board_and_scores_all_its_races(self):
+        # 8 Dec P0: the national board was stale inside the live window; a venue board was fresh.
+        from puntersedge_adapter import fetch_board
+        calls = []
+        r1 = dict(self.race); r2 = dict(self.race, race_id='fixture-2', race_number=2)
+        other = dict(self.race, race_id='other-1', venue='Elsewhere')
+
+        def open(req, timeout):
+            path = req.full_url.split('?')[0].rsplit('/', 1)[-1]
+            calls.append((path, req.full_url))
+            if path == 'usage':
+                return Response({'credits_remaining': 1000})
+            if path == 'events':
+                return Response([r1, r2, other])
+            if path == 'next-to-go':
+                return Response([r1, r2])
+            return Response([])
+        payload, _ = fetch_board('2026-11-25', 'test-key', venue='fixture', clock=lambda: self.now,
+                                 client=Client('test-key', opener=open))
+        board_url = [u for p, u in calls if p == 'next-to-go'][0]
+        self.assertIn('venue=Fixture', board_url)
+        self.assertIn('num_races=20', board_url)
+        self.assertEqual(payload['meta']['eligible_races'], 2)
+        absent = [o for o in payload['meta']['omissions'] if 'absent' in o.get('reason', '')]
+        self.assertEqual(absent, [])                       # other venues are not reported missing
+
+    def test_unknown_recovery_venue_buys_nothing(self):
+        from puntersedge_adapter import fetch_board
+        paths = []
+
+        def open(req, timeout):
+            path = req.full_url.split('?')[0].rsplit('/', 1)[-1]
+            paths.append(path)
+            return Response({'credits_remaining': 1000} if path == 'usage' else [self.race] if path == 'events' else [])
+        with self.assertRaises(ProviderError):
+            fetch_board('2026-11-25', 'test-key', venue='Nowhere', clock=lambda: self.now, client=Client('test-key', opener=open))
+        self.assertNotIn('next-to-go', paths)
+
     def test_no_pre_jump_freeze_before_advertised_start(self):
         payload, paths, calls = self.scoped_fetch(timedelta(seconds=30))
         self.assertIn('next-to-go', paths)                      # 30 s out: still assessed

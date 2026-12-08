@@ -64,6 +64,35 @@ class Planner(unittest.TestCase):
         self.assertIn('daily automatic run cap reached', reasons)
 
 
+class VenueRecovery(unittest.TestCase):
+    def setUp(self):
+        self.budget = json.loads(json.dumps(BUDGET))
+        self.now = datetime(2026, 12, 8, 3, 20, tzinfo=timezone.utc)
+        self.reg = dict(races={
+            'b|2': dict(meeting='Ballina', race='2', status='stale_prices', scheduled_start='2026-12-08T03:35:00Z'),
+            'n|2': dict(meeting='Newcastle', race='2', status='stale_prices', scheduled_start='2026-12-08T03:25:00Z'),
+            's|3': dict(meeting='Stony Creek', race='3', status='stale_prices', scheduled_start='2026-12-08T04:00:00Z'),
+            'c|3': dict(meeting='Cairns', race='3', status='assessed', scheduled_start='2026-12-08T03:30:00Z'),
+            'x|1': dict(meeting='Gone', race='1', status='stale_prices', scheduled_start='2026-12-08T03:21:00Z')})
+
+    def test_one_capture_per_venue_with_a_race_3_to_20_min_out(self):
+        from operations.recovery_planner import venue_plan
+        got = venue_plan(self.reg, self.now, {}, [], self.budget, {})
+        self.assertEqual([g['venue'] for g in got], ['Ballina', 'Newcastle'])   # not assessed, not >20 or <3 min
+
+    def test_same_venue_not_recaptured_within_10_min(self):
+        from operations.recovery_planner import venue_plan
+        recent = {'ballina': self.now - timedelta(minutes=6), 'newcastle': self.now - timedelta(minutes=11)}
+        self.assertEqual([g['venue'] for g in venue_plan(self.reg, self.now, recent, [], self.budget, {})], ['Newcastle'])
+
+    def test_caps_and_soft_limit_stop_venue_captures(self):
+        from operations.recovery_planner import venue_plan
+        self.assertEqual(venue_plan(self.reg, self.now, {}, ['daily soft credit limit reached'], self.budget, {}), [])
+        est = self.budget['auto_recovery']['estimated_credits_per_run']
+        got = venue_plan(self.reg, self.now, {}, [], self.budget, dict(today=200 - est, soft_limit_today=200))
+        self.assertEqual(len(got), 1)
+
+
 class Loop(unittest.TestCase):
     def test_loops_every_10_min_until_racing_ends_then_stops(self):
         from operations import recovery_planner as rp
