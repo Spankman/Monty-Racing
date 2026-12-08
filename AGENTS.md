@@ -52,3 +52,8 @@ Investigation and proposed design: [operations/governance/AGENT_ASSIGNMENT_SYSTE
 
 ## Owner shortcut commands
 The permanent register (owner, 7 Dec 2026) is [operations/governance/SHORTCUT_COMMANDS.md](operations/governance/SHORTCUT_COMMANDS.md). Recognise every shortcut there, case-insensitively, by its defined purpose. A shortcut never bypasses governance, security, deployment or spending approvals. Where no native command exists, don't invent one.
+
+
+### Owner command directive · 8 December
+
+[Permanent command register](operations/governance/SHORTCUT_COMMANDS.md) is authoritative and case-insensitive. `SC` is authenticated private readback only; `RMA` retains existing consolidated workflow and engine roles. Read the register each session and record future changes there. See #260 comment 7501007559.

@@ -1,4 +1,4 @@
-"""Request and retrieval contract. C only uses read operations."""
+"""Request and retrieval contract. C and SC only use read operations."""
 import argparse
 from datetime import timedelta
 import hashlib
@@ -229,6 +229,11 @@ def wait_for_request(request_id, req, *, timeout=DELIVERY_TIMEOUT_SECONDS, inter
 
 
 def handle(text, *, date=None, country=None, request_id=None, now=None):
+    if text.strip().casefold() == 'sc':
+        from operations.scorecard_readback import retrieve
+        if any(value is not None for value in (date, country, request_id)):
+            raise ValueError('SC retrieves the latest cumulative scorecard without race filters')
+        return retrieve()
     day = date or (now or utcnow()).astimezone(TZ).date().isoformat()
     req = command(text, day, country)
     status_only=req['view']=='status'
@@ -367,6 +372,9 @@ def main():
     if args.combined_private and args.command.strip().upper() != 'C':
         parser.error('--combined-private requires read-only C')
     result = handle(args.command, date=args.date, country=args.country, request_id=args.request_id)
+    if args.command.strip().casefold() == 'sc':
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        return
     req = command(args.command, args.date, args.country)
     if (req['view'] != 'status' and not args.no_wait and result['request_id'] is not None
             and result['request_status'] in transport.PENDING):

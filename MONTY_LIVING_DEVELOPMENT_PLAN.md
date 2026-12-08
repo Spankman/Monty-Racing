@@ -447,3 +447,9 @@ The owner explicitly approved four things:
 - The Racing Australia snapshot producer is not wired to run automatically.
 - The nightly report is written to `scorecards/latest.md` in the private archive; there is no push notification.
 - The first scheduled 19:00 run is still to be verified.
+
+
+
+### Owner command directive · 8 December
+
+[Permanent command register](operations/governance/SHORTCUT_COMMANDS.md) is authoritative and case-insensitive. `SC` is authenticated private readback only; `RMA` retains existing consolidated workflow and engine roles. Read the register each session and record future changes there. See #260 comment 7501007559.
