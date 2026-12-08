@@ -93,6 +93,27 @@ class VenueRecovery(unittest.TestCase):
         self.assertEqual(len(got), 1)
 
 
+class SingleRaceRecovery(unittest.TestCase):
+    def setUp(self):
+        self.budget = json.loads(json.dumps(BUDGET))
+        self.now = datetime(2026, 12, 8, 3, 20, tzinfo=timezone.utc)
+        self.reg = dict(races={
+            'b|2': dict(meeting='Ballina', race='2', status='stale_prices', scheduled_start='2026-12-08T03:45:00Z'),
+            's|2': dict(meeting='Stony Creek', race='2', status='stale_prices', scheduled_start='2026-12-08T03:24:00Z'),
+            'n|3': dict(meeting='Newcastle', race='3', status='stale_prices', scheduled_start='2026-12-08T04:05:00Z'),
+            'c|3': dict(meeting='Cairns', race='3', status='assessed', scheduled_start='2026-12-08T03:40:00Z')})
+
+    def test_one_request_per_unassessed_race_6_to_30_min_out(self):
+        from operations.recovery_planner import race_plan
+        self.assertEqual(race_plan(self.reg, self.now, [], [], self.budget, {}), ['RM6 Ballina 2'])
+
+    def test_never_twice_and_caps_apply(self):
+        from operations.recovery_planner import race_plan
+        self.assertEqual(race_plan(self.reg, self.now, ['RM6 BALLINA 2'], [], self.budget, {}), [])
+        self.assertEqual(race_plan(self.reg, self.now, [], ['daily soft credit limit reached'], self.budget, {}), [])
+        self.assertEqual(race_plan(self.reg, self.now, [], [], self.budget, dict(today=195, soft_limit_today=200)), [])
+
+
 class Loop(unittest.TestCase):
     def test_loops_every_10_min_until_racing_ends_then_stops(self):
         from operations import recovery_planner as rp
