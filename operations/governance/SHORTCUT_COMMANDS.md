@@ -1,13 +1,13 @@
 # Monty Racing — permanent shortcut command register
 
-Owner directive, 7 December 2026, 08:50 AEST. All Monty agents must recognise these shortcuts consistently and keep this register across sessions and handovers. Commands are case-insensitive. **A shortcut is never permission to bypass governance, security, deployment or financial approval.** If a shortcut has no native GitHub command, interpret it by its defined purpose and do not invent execution capabilities.
+Authoritative register, updated by the [8 December 2026 owner directive](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7501007559). All Monty agents must recognise these shortcuts consistently and keep this register across sessions and handovers. Commands are case-insensitive. **A shortcut is never permission to bypass governance, security, deployment or financial approval.** If a shortcut has no native GitHub command, interpret it by its defined purpose and do not invent execution capabilities.
 
 ## Project management (conversational)
 | Shortcut | Meaning |
 |---|---|
-| P | Prepare a copyable agent instruction prompt. |
+| P | Provide one consolidated copyable agent prompt. |
 | PA | Post authorised assignments to GitHub and provide one universal agent kickoff prompt. |
-| R | Report on the latest development, achievements, research, testing, costs and outstanding blockers. |
+| R | Give the latest development progress report. |
 | I | Review all Ideas Lab proposals, progress, findings and potential predictive value (read-only, no provider credits). |
 | Co | Continue previously authorised work. |
 | CM | Continue Monty development. |
@@ -18,11 +18,11 @@ Owner directive, 7 December 2026, 08:50 AEST. All Monty agents must recognise th
 |---|---|
 | RM6 | Run the official frozen V6 daily selections. |
 | RM7 | Run the V7 research selections. |
-| RM6PS | Run the V6 provisional selections. |
-| RM7PS | Run the V7 provisional research selections. |
-| RMR | Recover outstanding or previously unassessed races. |
+| RM6PS | Run frozen V6 with the approved tipping slip (existing provisional view). |
+| RM7PS | Run research-only V7 with the approved tipping slip (existing provisional research view). |
+| RMR | Assess roughies using the existing supplementary recovery lane for eligible outstanding races. Acquisition is governed by the recovery policy. |
 | RM8 | V8 experimental baseline. **Currently parked.** |
-| ALL RM / RMA | Run Monty All: one daily command (see RMA_AND_COMMAND_RELIABILITY.md). Native once the owner approves PR (RMA). |
+| ALL RM / RMA | Run the consolidated daily Monty workflow and combine best bets and roughies. Retain approved exotics, private delivery and the Smart Tipping Slip. V7 remains research-only. See [RMA](RMA_AND_COMMAND_RELIABILITY.md). |
 
 ## Single-race assessments
 | Shortcut | Meaning |
@@ -35,9 +35,10 @@ Owner directive, 7 December 2026, 08:50 AEST. All Monty agents must recognise th
 ## Results and presentation
 | Shortcut | Meaning |
 |---|---|
+| SC | Retrieve the latest verified private cumulative running scorecard. Read-only: no model run, settlement job, or provider call. |
 | C | Check outstanding Monty runs and retrieve genuine completed results. Never automatically start another paid capture. |
 | COMBINE | Combine verified selections into one tipping slip, removing duplicates. |
-| PS | Produce the tipping slip. |
+| PS | Produce the approved Monty Racing Smart Tipping Slip. |
 | SBT | Produce the approved Monty Racing Smart Tipping Slip. |
 | IMAGE | Produce the graphical tipping slip. |
 | PNG | Provide the downloadable iPhone-compatible PNG tipping slip. |
@@ -60,8 +61,8 @@ Owner directive, 7 December 2026, 08:50 AEST. All Monty agents must recognise th
 15. Agent assignments must respect current credit availability and owner restrictions.
 16. A shortcut is never permission to bypass governance, security, deployment or financial approval requirements.
 
-## Reconciliation with the native GitHub command parser (Claude, 7 Dec 2026)
-The parser is `monty_operations.command()`. Nothing has been changed; discrepancies are reported for owner decision.
+## Native commands and conversational shortcuts
+The runtime parser is `monty_operations.command()`. The register describes current routing and presentation; it does not change that parser.
 
 | Shortcut | Native in issue titles? | Notes |
 |---|---|---|
@@ -69,10 +70,14 @@ The parser is `monty_operations.command()`. Nothing has been changed; discrepanc
 | RMR | Yes | Also `RECOVERY`, `RUN MONTY RECOVERY`, `RMR AUTO`. Buys a capture only when `recovery_policy` allows. |
 | Track + race / RMx + track + race | Yes | A bare "Track N" becomes `RM6 Track N` (provisional view). |
 | C | Yes | Checks completed runs; does not start a capture. |
-| **ALL RM** | **No** | The parser rejects it. Sending the four commands separately already shares acquisition: a completed live capture is reused within its window (`operations/transport.reusable`). A native alias would need owner approval. |
+| RMA, ALL RM | Yes | Native since [PR #600](https://github.com/Spankman/Monty-Racing/pull/600). Aliases: RUN MONTY ALL and ALL. |
+| SC | No | Conversational read-only lookup. Use the private scorecard at the latest verified revision. Do not post an SC run issue or substitute C. |
 | **RM8** | **No** | Parked; correctly unavailable. |
 | **Le** | **No** | Conversational only. Existing relaxed-fill rules (best-bet and roughie top-ups) already apply automatically and never relax integrity gates. No native command lowers thresholds further. |
 | **O / OR** | **No** | Conversational only. There is no override mechanism, by design; integrity gates can't be overridden. |
 | COMBINE, SBT, IMAGE, PNG | Partly | Each completed run already delivers the private text slip and the PNG (`operations/private_delivery`, `ticket_png`). The day board combines and de-duplicates. There are no separate native commands. |
 | **PS** | Naming clash | "PS" alone means "produce the slip". The suffix "PS" in RM6PS/RM7PS means **provisional selections**. Context decides: a bare "PS" is a presentation request, never a run. |
 | P, PA, R, I, Co, CM, FM | Conversational | Agent instructions, not GitHub commands. |
+
+## SC retrieval
+Read `scorecards/cumulative.json` and optionally `scorecards/latest.md` at the same pinned revision of the private operations archive. The JSON is the source for daily, ISO-weekly, monthly, yearly and lifetime groups; the mobile view has a shorter display. Report the covered dates and freshness, selection categories, strike rates, net P/L, ROI and market comparison, keeping official V6 and research V7, published and provisional overlay policies, and bet families separate. Identify unsettled records and historical gaps. Lifetime means the retained archive, and hypothetical returns must be identified. Missing categories or unavailable private access should be disclosed. Never publish private performance figures to public GitHub.
