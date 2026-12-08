@@ -1,6 +1,6 @@
 # Dominance research and the live-input audit · 9 Dec 2026 (Claude)
 Owner-approved 8 Dec (research only). Data:
-- Retained Betfair monthly archive, AU only, 2020-01 – 2026-11: 117,987 races with 4+ BSP runners. Script `operations/audit/betfair_favourite_dominance.py`.
+- Retained Betfair monthly archive, AU only, 2020-01 – 2026-11: 118,017 races with 4+ BSP runners. Script `operations/audit/betfair_favourite_dominance.py`.
 - Retained private forecasts, 6–8 Dec.
 
 Aggregates only. $0, no provider calls.
