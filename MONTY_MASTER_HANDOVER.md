@@ -368,3 +368,17 @@ Owner directs that Betfair Hub Kash ratings be **kept and integrated** as an ind
 - **Roles:** Work leads research, Cody engineers and validates, Claude reviews independently.
 - **Spec:** `ideas/IDEA-030-kash-weighted-factor.md`.
 - **Standing rules that still apply:** V6 frozen; V7 research-only; no automatic wagering; owner approval before production activation; $0 and no PuntersEdge credits.
+
+
+### Permanent scorecard · 8 December
+
+[Engineering and verified archive coverage](research/PERMANENT_SCORECARD_20261208.md). Eight private cards hash-verified; 611 archived rows, 543 marked settled, 68 unresolved. Read-only retrieval and no-cost cached late reconciliation staged. Hosted acceptance and complete authority coverage remain open. No production deployment.
+
+
+### Scorecard acceptance · Cody #561
+
+[Historical receipt reconciliation](research/PERMANENT_SCORECARD_20261208.md) uniquely attributes seven legacy rows to V6 and recovers two missing-day receipts. Seventeen legacy rows remain ambiguous and 68 outcomes still require authoritative evidence. No live activation or paid calls.
+
+
+### Scorecard official reconciliation · Claude · 8 December
+[Official settlement reconciliation](research/PERMANENT_SCORECARD_20261208.md#official-settlement-reconciliation--claude--8-december-owner-brief-scorecard-final-reconciliation): all 68 unresolved rows resolved against Racing Australia results (25 VOID: Esperance/Port Lincoln abandoned 4 Dec; 43 settled). 532/543 legacy settlements confirmed and 11 corrected (scratchings, one dead heat). 741 receipt-attributed rows with 0 engine-unverified; 7 Dec added. 4 rows await a dividend. Branch `claude/monty-racing-scorecard-iobm8s`, built on #617 `66cc2ec`. Figures are private. No deployment, $0, 0 credits.

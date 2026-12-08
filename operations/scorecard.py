@@ -13,8 +13,12 @@ implied and no result is invented: unsettled races stay UNSETTLED.
   TRIFECTA BOXED   TF dividend if the first three are among the selections
   FIRST FOUR BOXED FF dividend if the first four are among the selections
 Box cost is the number of $1 combinations.
+Officially abandoned races and scratched selections are VOID (refunded, no stake);
+boxed combinations containing a scratched runner are refunded. A WIN dead heat for
+first returns the dividend divided by the number of dead-heaters.
 """
 import json
+import hashlib
 import math
 import sys
 from collections import defaultdict
@@ -32,12 +36,15 @@ def race_key(meeting, race):
 
 
 def index_results(results):
-    out = {}
+    out, conflicts = {}, set()
     for race in results:
-        if race.get('status') != 'final' or race.get('country') != 'AU':
+        if race.get('status') not in ('final', 'abandoned') or race.get('country') != 'AU':
             continue
-        out[race_key(race.get('venue_canonical') or race.get('venue'), race['race_number'])] = race
-    return out
+        key = race_key(race.get('venue_canonical') or race.get('venue'), race['race_number'])
+        if key in out and race != out[key]:
+            conflicts.add(key)
+        out[key] = race
+    return {key: race for key, race in out.items() if key not in conflicts}
 
 
 def placings(race):
@@ -58,22 +65,41 @@ def settle_bet(race, kind, numbers):
     """Return (outcome, stake, hypothetical return) for one $1-per-combination bet."""
     if race is None:
         return 'UNSETTLED', 0.0, 0.0
+    if race.get('status') == 'abandoned':
+        return 'VOID', 0.0, 0.0  # Official abandonment: every bet is refunded.
     place = placings(race)
+    scratched = {int(n) for n in race.get('scratched') or []}
     winner = [n for n, p in place.items() if p == 1]
     if kind == 'WIN':
         n = numbers[0]
+        if n in scratched:
+            return 'VOID', 0.0, 0.0  # Late scratching: refunded (deductions are not modelled).
+        if not winner or n not in place:
+            return 'UNSETTLED', 0.0, 0.0
         won = n in winner
         price = win_price(race, n) if won else 0.0
-        return ('WIN' if won else 'LOSE'), 1.0, (price or 0.0)
+        if won and not (price and math.isfinite(price) and price > 1):
+            return 'UNSETTLED', 0.0, 0.0
+        # Dead heat for first: the dividend is divided by the number of dead-heaters.
+        return ('WIN' if won else 'LOSE'), 1.0, ((price or 0.0) / len(winner))
     code, legs, ordered = next((v for k, v in EXOTIC.items() if k in kind), (None, None, None))
     if not code:
         return 'UNSUPPORTED', 0.0, 0.0
+    # Boxed combinations containing a scratched runner are refunded.
+    numbers = [n for n in numbers if n not in scratched]
+    if len(numbers) < legs:
+        return 'VOID', 0.0, 0.0
+    if len(winner) != 1 or any(n not in place for n in numbers):
+        return 'UNSETTLED', 0.0, 0.0
     k = len(numbers)
     stake = math.perm(k, legs) if ordered else math.comb(k, legs)
     top = {n for n, p in place.items() if p <= legs}
-    hit = len(top) >= legs and top <= set(numbers)
-    dividend = next((float(d['amount']) for d in (race.get('dividends') or {}).get('exotics') or []
-                     if d.get('code') == code), None)
+    if len(top) != legs or {place[n] for n in top} != set(range(1, legs + 1)):
+        return 'UNSETTLED', 0.0, 0.0
+    hit = top <= set(numbers)
+    dividends = {float(d['amount']) for d in (race.get('dividends') or {}).get('exotics') or []
+                 if d.get('code') == code and d.get('amount') is not None}
+    dividend = next(iter(dividends)) if len(dividends) == 1 else None
     if hit and dividend is None:
         return 'HIT_NO_DIVIDEND', float(stake), 0.0
     return ('HIT' if hit else 'MISS'), float(stake), (dividend if hit else 0.0)
@@ -96,6 +122,41 @@ def selections(receipt):
 MODELS = ('V6', 'V7')
 
 
+def attribute_legacy(card, archive):
+    """Add engine attribution only for an exact unique archived selection match."""
+    day = date.fromisoformat(card['date']).isoformat()
+    by_run = {}
+    for row in card['rows']:
+        if row.get('model') or row.get('source') not in ('overlay', 'baseline'):
+            continue
+        run = row['run']
+        if not isinstance(run, str) or not run or not all(c.isascii() and (c.isalnum() or c in '_-') for c in run):
+            continue
+        if run not in by_run:
+            path = archive / 'runs' / day / run / 'receipt.json'
+            receipt = json.loads(path.read_text()) if path.is_file() else {}
+            valid = (receipt.get('date') == day and receipt.get('run_id') == run
+                     and receipt.get('schema') == 'monty.private-delivery-receipt.v1')
+            by_run[run] = list(selections(receipt)) if valid else []
+        models = set()
+        for model, source, kind, pick in by_run[run]:
+            if (source, kind, race_key(pick['meeting'], pick['race'])) != (
+                    row['source'], row['kind'], race_key(row['meeting'], row['race'])):
+                continue
+            if row['bet'] == 'WIN':
+                numbers = [pick.get('number') if kind == 'roughie' else pick.get('primary_number')]
+            elif row['bet'] == pick.get('assessment_type'):
+                numbers = [leg['number'] for leg in pick.get('selections', [])]
+            else:
+                continue
+            if (sorted(map(str, numbers)) == sorted(map(str, row['numbers']))
+                    and (row.get('odds') is None or row.get('odds') == pick.get('odds'))):
+                models.add(model)
+        if len(models) == 1:
+            row['model'] = models.pop()
+            row['engine_attribution'] = 'UNIQUE_ARCHIVE_RECEIPT_MATCH'
+
+
 def favourites(forecast):
     """Market favourite (lowest odds) per race from a run's forecast, for the benchmark."""
     out = {}
@@ -110,10 +171,13 @@ def favourites(forecast):
 def score(receipts, results, forecasts=None):
     """receipts: [(run, receipt)]; forecasts: optional {run: forecast} for the favourite benchmark."""
     races = index_results(results)
-    favs = {}
+    favs, starts = {}, {}
     for run in sorted(forecasts or {}):
         for key, number in favourites(forecasts[run]).items():
             favs.setdefault(key, number)
+        for race in (forecasts[run] or {}).get('races') or []:
+            if race.get('scheduled_start'):
+                starts.setdefault(race_key(race['meeting'], race['race']), race['scheduled_start'])
     rows, seen = [], set()
     for run, receipt in receipts:
         for model, source, kind, pick in selections(receipt):
@@ -126,7 +190,7 @@ def score(receipts, results, forecasts=None):
             else:
                 bet, numbers = 'WIN', [int(pick['number'])]
             # The same pick on several slips in a day counts once.
-            ident = (model, source, kind, key, bet, tuple(numbers))
+            ident = (model, source, kind, key, bet, tuple(sorted(numbers)))
             if ident in seen:
                 continue
             seen.add(ident)
@@ -134,7 +198,8 @@ def score(receipts, results, forecasts=None):
             outcome, stake, ret = settle_bet(races.get(key), bet, numbers)
             rows.append(dict(run=run, model=model, source=source, kind=kind, meeting=pick['meeting'],
                              race=str(pick['race']), bet=bet, numbers=numbers, qualification=qualification,
-                             odds=pick.get('odds'), outcome=outcome, stake=stake, hypothetical_return=round(ret, 2)))
+                             odds=pick.get('odds'), outcome=outcome, stake=stake, hypothetical_return=round(ret, 2),
+                             scheduled_start=starts.get(key)))
             # Market benchmark: $1 win on the favourite in the same race, once per model/type/race.
             bench = (model, 'benchmark', kind, key)
             if key in favs and bench not in seen:
@@ -142,22 +207,28 @@ def score(receipts, results, forecasts=None):
                 outcome, stake, ret = settle_bet(races.get(key), 'WIN', [favs[key]])
                 rows.append(dict(run=run, model=model, source='market_favourite', kind=kind, meeting=pick['meeting'],
                                  race=str(pick['race']), bet='WIN', numbers=[favs[key]], qualification=qualification,
-                                 odds=None, outcome=outcome, stake=stake, hypothetical_return=round(ret, 2)))
-    groups = defaultdict(lambda: dict(bets=0, settled=0, unsettled=0, hits=0, stake=0.0, returned=0.0))
+                                 odds=None, outcome=outcome, stake=stake, hypothetical_return=round(ret, 2),
+                                 scheduled_start=starts.get(key)))
+    return rows, group_rows(rows)
+
+
+def group_rows(rows):
+    groups = defaultdict(lambda: dict(bets=0, settled=0, unsettled=0, void=0, hits=0, stake=0.0, returned=0.0))
     for r in rows:
         tag = 'RELAXED' if 'RELAX' in str(r['qualification']).upper() else 'STANDARD'
         for key in ((r['model'], r['source'], r['kind'], r['bet'], tag), (r['model'], r['source'], r['kind'], 'ALL', 'ALL')):
             g = groups[' | '.join(key)]
             g['bets'] += 1
-            g['unsettled'] += r['outcome'] in ('UNSETTLED', 'UNSUPPORTED')
-            if r['outcome'] in ('WIN', 'LOSE', 'HIT', 'MISS', 'HIT_NO_DIVIDEND'):
+            g['unsettled'] += r['outcome'] in ('UNSETTLED', 'UNSUPPORTED', 'HIT_NO_DIVIDEND')
+            g['void'] += r['outcome'] == 'VOID'
+            if r['outcome'] in ('WIN', 'LOSE', 'HIT', 'MISS'):
                 g['settled'] += 1; g['stake'] += r['stake']; g['returned'] += r['hypothetical_return']
                 g['hits'] += r['outcome'] in ('WIN', 'HIT', 'HIT_NO_DIVIDEND')
     for g in groups.values():
         g['strike_rate'] = round(g['hits'] / g['settled'], 3) if g['settled'] else None
         g['hypothetical_roi'] = round((g['returned'] - g['stake']) / g['stake'], 3) if g['stake'] else None
         g['stake'] = round(g['stake'], 2); g['returned'] = round(g['returned'], 2)
-    return rows, dict(sorted(groups.items()))
+    return dict(sorted(groups.items()))
 
 
 def markdown(day, rows, groups, races_settled):
@@ -192,37 +263,124 @@ def fetch_results(day):
 
 
 def main(argv=None):
-    """Settle each of the last 7 days that has receipts but no scorecard."""
+    """Read archived cards or reconcile one eligible private results day."""
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument('archive', help='checkout of the private results branch')
     parser.add_argument('--days', type=int, default=7)
     parser.add_argument('--rescore', action='append', default=[], help='date to settle again (replaces its scorecard)')
+    parser.add_argument('--archived-report', choices=('json', 'markdown'),
+                        help='read-only rollup; uses no results endpoint or private writer')
+    parser.add_argument('--cached-results', type=Path,
+                        help='read dated result snapshots only; never call the provider')
     args = parser.parse_args(argv)
-    from operations.private_delivery import Sink
     root = Path(args.archive)
     today = datetime.now(timezone(timedelta(hours=10))).date()
-    sink, done = Sink(), []
-    days = [today - timedelta(days=back) for back in range(1, args.days + 1)]
-    # An explicitly requested date (e.g. tonight, before every race has run) is settled too.
-    days += [d for d in (date.fromisoformat(x) for x in args.rescore) if d not in days]
+    done = []
+    days = [today - timedelta(days=back) for back in range(args.days)]
+    from operations.scorecard_rollup import mobile, rollup
+    cards = {p.stem: json.loads(p.read_text()) for p in (root / 'scorecards').glob('????-??-??.json')}
+    if args.archived_report:
+        for card in cards.values():
+            attribute_legacy(card, root)
+        report = rollup(cards)
+        print(mobile(report, str(today)) if args.archived_report == 'markdown'
+              else json.dumps(report, indent=1))
+        return 0
+    if args.cached_results and not args.rescore:
+        # Cache refresh can revisit any retained pending card without paid calls.
+        days = sorted(set(days) | {date.fromisoformat(day) for day in cards})
+    if args.rescore:
+        days = [date.fromisoformat(x) for x in args.rescore]
     for day in days:
         runs = sorted((root / 'runs' / str(day)).glob('*/receipt.json'))
-        if not runs or ((root / 'scorecards' / f'{day}.json').exists() and str(day) not in args.rescore):
+        saved = cards.get(str(day))
+        pending = any(row['outcome'] in ('UNSETTLED', 'HIT_NO_DIVIDEND') for row in (saved or {}).get('rows', []))
+        if not runs:
             continue
-        receipts = [(p.parent.name, json.loads(p.read_text())) for p in runs]
-        forecasts = {p.parent.name: json.loads((p.parent / 'forecast.json').read_text())
-                     for p in runs if (p.parent / 'forecast.json').exists()}
-        results, truncated = fetch_results(day)
+        receipt_hashes = {p.parent.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in runs}
+        # A new or changed cached settlement snapshot can correct a settled card
+        # (scratchings, abandonments, dead heats); an unchanged one is skipped below.
+        new_snapshot = bool(args.cached_results and (args.cached_results / f'{day}.json').is_file())
+        if (saved and not pending and not new_snapshot and str(day) not in args.rescore
+                and (not saved.get('receipt_hashes') or saved['receipt_hashes'] == receipt_hashes)):
+            continue
+        receipts, forecasts, unverified = [], {}, 0
+        for receipt_path in runs:
+            run = receipt_path.parent.name
+            entry = json.loads(receipt_path.read_text())
+            forecast_path = receipt_path.parent / 'forecast.json'
+            if not forecast_path.is_file():
+                unverified += 1
+                continue
+            raw = forecast_path.read_bytes()
+            if (hashlib.sha256(raw).hexdigest() != entry.get('forecast_sha256')
+                    or entry.get('date') != str(day) or entry.get('run_id') != run):
+                unverified += 1
+                continue
+            receipts.append((run, entry))
+            forecasts[run] = json.loads(raw)
+        if not receipts:
+            continue
+        snapshot_hash = None
+        if args.cached_results:
+            path = args.cached_results / f'{day}.json'
+            if not path.is_file():
+                continue
+            raw = path.read_bytes()
+            snapshot_hash = hashlib.sha256(raw).hexdigest()
+            if (saved and snapshot_hash == saved.get('results_snapshot_sha256')
+                    and receipt_hashes == saved.get('receipt_hashes')):
+                continue
+            snapshot = json.loads(raw)
+            if (snapshot.get('date') != str(day) or snapshot.get('country') != 'AU'
+                    or not snapshot.get('source_reference') or not isinstance(snapshot.get('results'), list)):
+                raise ValueError('Invalid cached settlement snapshot provenance')
+            results, truncated = snapshot['results'], snapshot.get('truncated', True)
+        else:
+            results, truncated = fetch_results(day)
         rows, groups = score(receipts, results, forecasts)
         payload = dict(schema='monty.scorecard.v1', date=str(day), results_races=len(results),
                        results_truncated=truncated, hypothetical=True, groups=groups, rows=rows,
+                       verified_receipt_links=len(receipts), unverified_receipt_links=unverified,
+                       results_snapshot_sha256=snapshot_hash, receipt_hashes=receipt_hashes,
                        created_at=datetime.now(timezone.utc).isoformat())
-        sink.commit({f'scorecards/{day}.json': json.dumps(payload, indent=1).encode(),
+        if saved:
+            # An interim or truncated provider response cannot erase a known result.
+            old = {(r['run'], r.get('model'), r['source'], r['kind'], r['meeting'], r['race'],
+                    r['bet'], tuple(sorted(r['numbers']))): r for r in saved['rows']}
+            for row in rows:
+                key = (row['run'], row['model'], row['source'], row['kind'], row['meeting'],
+                       row['race'], row['bet'], tuple(sorted(row['numbers'])))
+                previous = old.pop(key, None)
+                if (previous and previous['outcome'] in ('WIN', 'LOSE', 'HIT', 'MISS')
+                        and row['outcome'] in ('UNSETTLED', 'HIT_NO_DIVIDEND')):
+                    row.update(previous)
+            # A legacy row without an engine is superseded by any receipt-attributed row for the
+            # same pick; keeping both would count one published selection twice.
+            attributed = {(r['source'], r['kind'], race_key(r['meeting'], r['race']), r['bet'],
+                           tuple(sorted(r['numbers']))) for r in rows}
+            rows.extend(dict(previous, model=previous.get('model') or 'ENGINE_UNVERIFIED')
+                        for previous in old.values()
+                        if previous.get('model') or (previous['source'], previous['kind'],
+                                                     race_key(previous['meeting'], previous['race']),
+                                                     previous['bet'], tuple(sorted(previous['numbers'])))
+                        not in attributed)
+        payload['groups'] = groups = group_rows(rows)
+        cards[str(day)] = payload
+        for card in cards.values():
+            attribute_legacy(card, root)
+        cumulative = rollup(cards)
+        from operations.private_delivery import Sink
+        Sink().commit({'scorecards/cumulative.json': json.dumps(cumulative, indent=1).encode(),
+                     'scorecards/latest.md': mobile(cumulative, str(today)).encode(),
+                     f'scorecards/{day}.json': json.dumps(payload, indent=1).encode(),
                      f'scorecards/{day}.md': markdown(day, rows, groups, len(index_results(results))).encode()},
                     message=f'Monty scorecard {day} [skip ci]')
         done.append(str(day))
         print(json.dumps(dict(date=str(day), picks=len(rows), races=len(results))))
+        if not args.cached_results:
+            break  # At most one provider results date per invocation; cached snapshots cost nothing.
     print(json.dumps(dict(scored=done)))
     return 0
 
