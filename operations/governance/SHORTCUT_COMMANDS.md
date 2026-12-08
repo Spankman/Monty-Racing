@@ -35,7 +35,7 @@ Owner directives, 7–8 December 2026. [Latest approval](https://github.com/Span
 ## Results and presentation
 | Shortcut | Meaning |
 |---|---|
-| SC | Read the latest verified private cumulative scorecard. Never enqueue, rescore or fetch provider data. |
+| SC | Read the latest verified private cumulative scorecard and show the two simple tables first (lifetime, V6 official then V7 research; Scorecard 1 daily bundle, Scorecard 2 individual races), with period, last update, pending results and coverage gaps; detail after. Never enqueue, rescore or fetch provider data. |
 | C | Check outstanding Monty runs and retrieve genuine completed results. Never automatically start another paid capture. |
 | COMBINE | Combine verified selections into one tipping slip, removing duplicates. |
 | PS | Retrieve or produce the approved Smart Tipping Slip using existing verified selections. |

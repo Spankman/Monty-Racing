@@ -230,10 +230,10 @@ def wait_for_request(request_id, req, *, timeout=DELIVERY_TIMEOUT_SECONDS, inter
 
 def handle(text, *, date=None, country=None, request_id=None, now=None):
     if text.strip().casefold() == 'sc':
-        from operations.scorecard_readback import retrieve
+        from operations.scorecard_readback import retrieve as scorecard_retrieve
         if any(value is not None for value in (date, country, request_id)):
             raise ValueError('SC retrieves the latest cumulative scorecard without race filters')
-        return retrieve()
+        return scorecard_retrieve()
     day = date or (now or utcnow()).astimezone(TZ).date().isoformat()
     req = command(text, day, country)
     status_only=req['view']=='status'

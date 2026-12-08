@@ -167,4 +167,15 @@ For combined daily and single-race terminal results, present the private **Monty
 
 ## SC · private cumulative scorecard
 
+Owner directive 8 Dec 2026 (simplified running scorecard): show the readback's `display`
+text first and unchanged. It is rendered from `cumulative.json` → `simple` (schema
+`monty.simple-scorecard.v1`): `periods.<lifetime|yearly/…|monthly/…|weekly/…|daily/…>`
+→ `daily` (Scorecard 1, published daily best bets and roughies) and `individual`
+(Scorecard 2, owner-requested single races) per engine, each with `rows.{best_bets,
+roughies, quinellas, trifectas, first_fours}.{winners, settled, strike_rate, pending,
+dividend_pending, refunds}`, `win`/`exotic`/`total` money and `consolidated` (shared
+selections counted once). V6 first; V7 research is never combined with V6. Pending,
+dividend-due and refunds are never in a denominator. Missing history is not zero.
+Only then offer the detailed groups below.
+
 Use the [authoritative command register](governance/SHORTCUT_COMMANDS.md). SC resolves the private branch once and reads the cumulative scorecard at that commit, verifies its Git blob, and reports daily, weekly, monthly, yearly and lifetime groups and the latest included racing date. Report V6, V7, baseline/overlay and market favourite separately, with category, strike rate, units and ROI. Disclose unresolved, missing publication coverage and provisional historical settlement. Archive file integrity cannot certify official results. Never post a command issue, request a refresh or print raw private data in public. If authentication fails, report unavailable. Native RMR remains recovery; conversational RMR roughies may use the existing fresh board.

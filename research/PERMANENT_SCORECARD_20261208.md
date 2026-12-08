@@ -84,3 +84,14 @@ The owner explicitly approved four things:
 - The Racing Australia snapshot producer is not wired to run automatically.
 - The nightly report is written to `scorecards/latest.md` in the private archive; there is no push notification.
 - The first scheduled 19:00 run is still to be verified.
+
+### Simplified running scorecard · Claude · 8 December
+Owner directive "Simplified running scorecard" (Codex ran out of credits; Claude completed it). Branch `claude/simple-scorecard` from main `f9a9c22`, carrying Codex `9f71d1b` (SC readback).
+- **Scorecard 1 (daily bundle)**: published `daily_best_bet_tracking`/`daily_roughie_tracking` picks, as before.
+- **Scorecard 2 (individual races)**: `operations/race_publications.py` recovers owner-requested single races from existing receipts. A race counts only when its forecast carried `single_race_assessment` at publication, the engine scored it, and the receipt-hashed owner slip shows every runner (no "No current selections"/"Prices expired"). Roughies count only inside the slip's RUFFIES block. Staging runs #264/#272 are excluded. Future requests are captured automatically by the same receipts; no new capture.
+- **Simple tables** (`operations/scorecard_simple.py`, `cumulative.json` → `simple`): Best bets, Roughies, Quinellas, Trifectas, First fours, with winners/settled and strike rate; win and exotic P/L split; per day/week/month/year/lifetime. A boxed exotic is one selection; stake is every combination. Pending, refunds and dividend-due hits stay out of denominators; a hit without an official dividend counts as a winner but is not in P/L. Shared picks count once in consolidated totals. Baseline research and market benchmarks are never counted. V6 and V7 are never combined.
+- **SC**: the readback returns `display` (lifetime tables first). `latest.md` leads with the same view.
+- **Settlement fixes**: a non-finisher is ran-and-unplaced (a loss, not unknown). `SCORER_VERSION` lets the 13:00 UTC cached run re-settle older cards once, from unchanged snapshots, at no cost.
+- **Dry run** (live archive copy, provider blocked): individual V6 33 best-bet selections (24 MISS, 2 LOSE, 7 dividend due). V7: 33 best-bet selections plus 2 roughies. 0 unsettled. Daily-bundle rows are unchanged. Figures are private.
+- **Limits**: 7 V6 and 7 V7 individual exotic hits need official dividends (Racing Australia has none; TAB is blocked). Filling them needs a paid rescore or an alternative free source, and needs owner approval. Records start 27 Nov; earlier history is unknown, not zero.
+- **Activation**: merge needs owner approval. After that, the next 13:00 UTC cached run writes the new cards. $0, 0 provider credits.

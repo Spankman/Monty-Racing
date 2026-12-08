@@ -54,6 +54,9 @@ Investigation and proposed design: [operations/governance/AGENT_ASSIGNMENT_SYSTE
 The permanent register (owner, 7 Dec 2026) is [operations/governance/SHORTCUT_COMMANDS.md](operations/governance/SHORTCUT_COMMANDS.md). Recognise every shortcut there, case-insensitively, by its defined purpose. A shortcut never bypasses governance, security, deployment or spending approvals. Where no native command exists, don't invent one.
 
 
+### Simplified running scorecard · 8 December
+Two separate scorecards per engine: daily bundled best bets/roughies and owner-requested individual races (forecast `single_race_assessment`, published slip shows every runner; see `operations/race_publications.py`). Rows Best bets, Roughies, Quinellas, Trifectas, First fours; boxed exotic = one selection; P/L split win/exotic; pending, dividend-due and refunds outside denominators; shared picks counted once in consolidated totals; unpublished research never counted. `operations/scorecard_simple.py` writes `cumulative.json` → `simple`; SC shows it first. V6 official, V7 research, never combined.
+
 ### Owner command directive · 8 December
 
 [Permanent command register](operations/governance/SHORTCUT_COMMANDS.md) is authoritative and case-insensitive. `SC` is authenticated private readback only; `RMA` retains existing consolidated workflow and engine roles. Read the register each session and record future changes there. See #260 comment 7501007559.

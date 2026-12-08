@@ -453,3 +453,6 @@ The owner explicitly approved four things:
 ### Owner command directive · 8 December
 
 [Permanent command register](operations/governance/SHORTCUT_COMMANDS.md) is authoritative and case-insensitive. `SC` is authenticated private readback only; `RMA` retains existing consolidated workflow and engine roles. Read the register each session and record future changes there. See #260 comment 7501007559.
+
+### Simplified running scorecard · 8 December
+Status: implemented on `claude/simple-scorecard`, tested, awaiting owner merge approval. Two separate scorecards (daily bundle, individual races) per engine with the owner's five rows; SC shows them first. Details and limits: [handover](MONTY_MASTER_HANDOVER.md) and [scorecard record](research/PERMANENT_SCORECARD_20261208.md). Next: official dividends for 14 individual exotic hits (needs owner approval for any paid source).

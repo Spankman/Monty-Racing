@@ -18,6 +18,13 @@ def read(endpoint):
     return json.loads(result.stdout)
 
 
+def _display(card):
+    """The owner's two simple tables, lifetime first; None for a card that predates them."""
+    from operations.scorecard_simple import render
+    simple = card.get('simple')
+    return render(simple, 'lifetime', simple.get('notes', ())) if simple else None
+
+
 def retrieve(get=read):
     try:
         if get(BASE).get('private') is not True:
@@ -42,6 +49,6 @@ def retrieve(get=read):
                     coverage_through=dates[-1] if dates else None,
                     counts_are_archived_hypotheticals=True,
                     settlement_and_inception_coverage='INCOMPLETE_OR_NOT_INDEPENDENTLY_VERIFIED',
-                    scorecard=card)
+                    display=_display(card), scorecard=card)
     except (OSError, ValueError, TypeError, KeyError, AttributeError, subprocess.SubprocessError):
         return {'command': 'SC', 'status': 'SCORECARD_UNAVAILABLE_OR_UNVERIFIED'}

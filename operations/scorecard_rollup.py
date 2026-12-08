@@ -3,6 +3,8 @@ from collections import defaultdict
 from datetime import date
 import math
 
+from operations.scorecard_simple import build as simple_build, render as simple_render
+
 
 def rollup(cards):
     totals = defaultdict(lambda: dict(selections=0, settled=0, unresolved=0, void=0, hits=0,
@@ -64,18 +66,13 @@ def rollup(cards):
         del group['streak'], group['peak']
     return dict(schema='monty.scorecard-rollup.v1', hypothetical=True,
                 source_basis='archived daily cards; original publication and settlement coverage varies',
-                dates=daily_counts, groups=dict(totals))
+                dates=daily_counts, groups=dict(totals), simple=simple_build(cards))
 
 
 def mobile(report, day):
-    lines = ['# Monty performance', '', 'Hypothetical archived returns. Coverage varies by date.', '']
-    for period, title in [('daily/' + day, f'{day} · Brisbane'), ('lifetime', 'Lifetime · archived dates')]:
-        lines.extend([f'## {title}', ''])
-        for key, group in report['groups'].items():
-            prefix, model, source, kind, bet, qualification = key.split(' | ', 5)
-            if prefix == period:
-                roi = f"{group['roi']:.1%}" if group['roi'] is not None else 'pending'
-                lines.append(f"- {model} · {source} · {kind} · {bet} · {qualification}: "
-                             f"{group['settled']}/{group['selections']} settled, {group['net']:+.2f}u, ROI {roi}")
-        lines.append('')
-    return '\n'.join(lines)
+    """Owner phone view: the two simple scorecards, lifetime first, then the latest day."""
+    simple = report['simple']
+    text = simple_render(simple, 'lifetime', simple.get('notes', ()))
+    if f'daily/{day}' in simple['periods']:
+        text += '\n' + simple_render(simple, f'daily/{day}')
+    return text
