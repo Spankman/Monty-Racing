@@ -305,6 +305,9 @@ def metadata(payload, day):
     return result
 
 
+FEATURE_PRESENCE={}   # 9 Dec input audit: per-input live presence counts for this run (V6)
+
+
 def invoke(version, snapshot_path, meta, directory, v7_root):
     """Separate interpreters avoid monty/v7 import collisions; no fallback."""
     directory.mkdir(parents=True)
@@ -330,6 +333,13 @@ def invoke(version, snapshot_path, meta, directory, v7_root):
         rows=list(csv.DictReader(f))
     from operations.model_audit import trace
     component_trace=trace(version,directory,v7_root,ROOT/'monty_v6')
+    if version=='V6':
+        try:
+            fp=json.loads((directory/'feature_presence.json').read_text())
+            FEATURE_PRESENCE['runners']=FEATURE_PRESENCE.get('runners',0)+fp['runners']
+            for n,c in fp['present'].items():FEATURE_PRESENCE.setdefault('present',{})[n]=FEATURE_PRESENCE.get('present',{}).get(n,0)+c
+        except Exception:
+            pass
     value_watch=None
     if version=='V7':
         value_watch=json.loads((directory/'provisional_selection.json').read_text()).get('provisional_value_candidate')
@@ -641,6 +651,7 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
             result['races'].append(record)
             recorder.checkpoint('race_scored')
         result['status']=summarize(result,request['version'])
+        if FEATURE_PRESENCE:result['v6_feature_presence']=dict(FEATURE_PRESENCE)
         result['blockers']=['Betting approval DATA BLOCKED: no independent field/conditions attestation, compatible as-of history or validated prospective approval evaluator','V7 remains research only']
     except RaceUnavailable as exc:
         result.update(status='EXPIRED' if exc.outcome == 'EXPIRED' else 'DATA_BLOCKED', operational_outcome=exc.outcome,
