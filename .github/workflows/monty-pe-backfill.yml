@@ -1,0 +1,39 @@
+name: Monty PuntersEdge Plus backfill (owner-approved month only; dispatch only)
+# Owner approval in principle 9 Dec 2026 (#260): one month of Plus from 1 Jan 2027. Refuses to submit
+# anything unless the key's plan is Plus+ and credits stay above the operations reserve. Private research only.
+on:
+  workflow_dispatch:
+    inputs:
+      action: {description: 'probe | run | collect | stop', required: true, default: 'probe'}
+      max_horses: {description: 'Horse cap for run', required: true, default: '0'}
+      wait_minutes: {description: 'Collect loop minutes', required: true, default: '30'}
+concurrency:
+  group: pe-backfill
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: betfair-research
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: private-betfair
+          sparse-checkout: |
+            betfair/history_events.csv.gz
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Backfill (aggregates only in logs; rows encrypted to the owner certificate)
+        env:
+          PUNTERSEDGE_API_KEY: ${{ secrets.PUNTERSEDGE_API_KEY }}
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          GH_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          MONTY_BETFAIR_HISTORY_PATH: private-betfair/betfair/history_events.csv.gz
+        run: python -m operations.pe_backfill ${{ inputs.action }} --max-horses ${{ inputs.max_horses }} --wait-minutes ${{ inputs.wait_minutes }}
