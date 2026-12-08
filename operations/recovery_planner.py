@@ -141,6 +141,54 @@ def venue_dispatches(now):
             seen[venue] = max(seen.get(venue, at), at)
     return seen
 
+SINGLE_WINDOW = (timedelta(minutes=6), timedelta(minutes=30))
+
+
+def race_plan(register, now, dispatched_titles, decision_reasons, budget, ledger):
+    """8 Dec 13:20 P0 evidence: national and venue boards returned stale TAB clocks for races inside the
+    live window, while single-race requests for the same races came back fresh (Ballina R2, Stony Creek R3).
+    So each still-unassessed race gets ONE automatic single-race request 6-30 min before its jump
+    (time to bet), never twice in a day. Caps, soft limit and reserve apply at the per-run estimate."""
+    cfg = budget['auto_recovery']
+    blockers = {'daily automatic run cap reached', 'daily automatic credit cap reached',
+                'daily soft credit limit reached', 'balance at operational reserve'} & set(decision_reasons)
+    if blockers:
+        return []
+    done = {' '.join(str(t).upper().split()) for t in dispatched_titles}
+    spent = (ledger or {}).get('today', 0)
+    est = cfg.get('estimated_single_race_credits', 8)
+    chosen = []
+    entries = sorted((register or {}).get('races', {}).values(), key=lambda e: e.get('scheduled_start') or '')
+    for entry in entries:
+        start = entry.get('scheduled_start')
+        if entry.get('status') not in RECOVERABLE or not start:
+            continue
+        if not SINGLE_WINDOW[0] <= _ts(start) - now <= SINGLE_WINDOW[1]:
+            continue
+        title = f"RM6 {entry['meeting']} {entry['race']}"
+        if ' '.join(title.upper().split()) in done:
+            continue
+        if spent + est > (ledger or {}).get('soft_limit_today', float('inf')):
+            break
+        spent += est
+        chosen.append(title)
+    return chosen
+
+
+def dispatched_titles(now):
+    """Titles of today's workflow_dispatch operations runs (None if GitHub is unavailable)."""
+    import subprocess
+    from operations.credit_ledger import BRISBANE
+    start = now.astimezone(BRISBANE).replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc)
+    try:
+        out = subprocess.run(['gh', 'api', '--paginate',
+                              'repos/{owner}/{repo}/actions/workflows/monty-operations.yml/runs'
+                              f'?event=workflow_dispatch&created=>={start:%Y-%m-%dT%H:%M:%SZ}&per_page=100',
+                              '-q', '.workflow_runs[].display_title'], capture_output=True, text=True, timeout=30, check=True)
+    except Exception:
+        return None
+    return [line.replace('Monty operations ', '', 1).strip() for line in out.stdout.splitlines()]
+
 def dispatched(now):
     """Automatic RMR runs started today (Brisbane), read from GitHub; None if unavailable."""
     import subprocess
@@ -248,13 +296,12 @@ def main_once():
         print('dispatched RMR')
     elif decision['run']:
         print('DRY RUN — would dispatch RMR now')
-    recent = venue_dispatches(now)
-    if recent is not None:     # unknown dispatch history: never risk a duplicate venue purchase
-        for item in venue_plan(register, now, recent, decision['reasons'], BUDGET, ledger):
-            print(json.dumps(dict(stage='venue_recovery', **item)))
+    titles = dispatched_titles(now)
+    if titles is not None:     # unknown dispatch history: never risk a duplicate purchase
+        for title in race_plan(register, now, titles, decision['reasons'], BUDGET, ledger):
+            print(json.dumps(dict(stage='single_race_recovery', command=title)))
             if BUDGET['auto_recovery']['mode'] == 'live' and approved:
-                subprocess.run(['gh', 'workflow', 'run', 'monty-operations.yml', '-f',
-                                f"command=RMR AUTO VENUE {item['venue']}"], check=True)
+                subprocess.run(['gh', 'workflow', 'run', 'monty-operations.yml', '-f', f'command={title}'], check=True)
     summary = os.getenv('GITHUB_STEP_SUMMARY')
     if summary:
         with open(summary, 'a') as fh:

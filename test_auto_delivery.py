@@ -51,6 +51,17 @@ class AutoDelivery(unittest.TestCase):
         self.assertIsNone(worker.deliver_automatic_update('2026-12-08', 'x', sink=FakeSink({}), api=lambda e: 1 / 0))
 
 
+class SingleRaceDelivery(unittest.TestCase):
+    def test_dispatched_single_race_posts_its_slip(self):
+        sent = []
+        files = FakeSink({'runs/2026-12-08/7-1-daily/combined-assessments.png': b'png'})
+        req = dict(date='2026-12-08', meeting='BALLINA', race='2')
+        worker.deliver_single_race_update(req, '7-1-daily', sink=files, api=lambda e: ISSUES,
+                                          report=lambda i, p, b: sent.append((i, p, b)) or True)
+        self.assertEqual(sent[0][:2], (622, 'auto-7-1-daily'))
+        self.assertIn('BALLINA R2', sent[0][2])
+
+
 class RunnerCommandText(unittest.TestCase):
     def test_automatic_and_venue_recovery_survive_to_the_runner(self):
         from unittest import mock

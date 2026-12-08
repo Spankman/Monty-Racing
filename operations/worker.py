@@ -111,6 +111,27 @@ def deliver_automatic_update(day, run_id, sink=None, api=None, report=None):
         return None
 
 
+def deliver_single_race_update(req, run_id, sink=None, api=None, report=None):
+    """P0 8 Dec: a dispatched (non-issue) single-race request posts its private slip on today's daily issue."""
+    from operations.private_delivery import BRANCH, Sink
+    try:
+        sink = sink or Sink()
+        prefix = f"runs/{req['date']}/{run_id}/"
+        if not sink.read(prefix + 'combined-assessments.png'):
+            return None
+        issue = day_request_issue(req['date'], api)
+        if issue is None:
+            return None
+        base = f'https://github.com/Spankman/Monty-Private-Archive/blob/{BRANCH}/{prefix}'
+        body = (f"**Monty UPDATED — automatic near-jump check** · {req['meeting']} R{req['race']}: "
+                f"[PNG]({base}combined-assessments.png) · [Copyable text]({base}combined-assessments.txt) · "
+                "prices valid 5 minutes from capture; recheck before betting.")
+        return (report or issue_delivery.report)(issue, f'auto-{run_id}', body)
+    except Exception as exc:
+        print(json.dumps(dict(stage='single_race_update_delivery', error=type(exc).__name__)), file=sys.stderr)
+        return None
+
+
 def deliver_recovery_deferral(req, number, run_id, workflow_url, decision):
     from operations.recovery_policy import plain
     index = dict(schema='monty.operations.index.v1', date=req['date'], request_id=number, run_id=run_id,
@@ -408,6 +429,8 @@ def main():
             completed[scope(req)] = result
             if number is None and req.get('automatic') and issue_delivery.enabled():
                 deliver_automatic_update(req['date'], run_id)
+            elif number is None and req.get('meeting') and issue_delivery.enabled():
+                deliver_single_race_update(req, run_id)
             print(json.dumps(result))
         except issue_delivery.DELIVERY_ERRORS as exc:
             if number is not None and issue_delivery.enabled():
