@@ -1,0 +1,55 @@
+"""P0 8 Dec: automatic recovery delivers the updated day board to today's daily-request issue."""
+import json
+import unittest
+
+from operations import worker
+
+
+class FakeSink:
+    def __init__(self, files):
+        self.files = files
+
+    def read(self, path):
+        value = self.files.get(path)
+        return value.encode() if isinstance(value, str) else value
+
+
+def sink(newly):
+    register = dict(races={'a': dict(status='assessed'), 'b': dict(status='assessed'), 'c': dict(status='stale_prices')},
+                    attempts=[dict(run='1-1-daily', newly_assessed=2), dict(run='9-1-daily', newly_assessed=newly)])
+    return FakeSink({'coverage/2026-12-08.json': json.dumps(register), 'runs/2026-12-08/9-1-daily/day-board.png': b'png'})
+
+
+ISSUES = [dict(number=630, title='Doomben 3', created_at='2026-12-08T02:00:00Z'),
+          dict(number=622, title='RMA', created_at='2026-12-08T01:16:39Z'),
+          dict(number=600, title='RMA', created_at='2026-12-06T22:00:00Z')]
+
+
+class AutoDelivery(unittest.TestCase):
+    def test_posts_updated_board_on_todays_rma(self):
+        sent = []
+        worker.deliver_automatic_update('2026-12-08', '9-1-daily', sink=sink(1), api=lambda e: ISSUES,
+                                        report=lambda issue, phase, body: sent.append((issue, phase, body)) or True)
+        self.assertEqual(sent[0][:2], (622, 'auto-9-1-daily'))
+        self.assertIn('+1 races assessed (2 of 3 today)', sent[0][2])
+        self.assertIn('runs/2026-12-08/9-1-daily/day-board.png', sent[0][2])
+        self.assertIn('updated by run', sent[0][2])
+
+    def test_nothing_new_posts_nothing(self):
+        sent = []
+        worker.deliver_automatic_update('2026-12-08', '9-1-daily', sink=sink(0), api=lambda e: ISSUES,
+                                        report=lambda *a: sent.append(a))
+        self.assertEqual(sent, [])
+
+    def test_no_daily_issue_today_posts_nothing(self):
+        sent = []
+        worker.deliver_automatic_update('2026-12-08', '9-1-daily', sink=sink(1), api=lambda e: ISSUES[2:],
+                                        report=lambda *a: sent.append(a))
+        self.assertEqual(sent, [])
+
+    def test_errors_never_raise(self):
+        self.assertIsNone(worker.deliver_automatic_update('2026-12-08', 'x', sink=FakeSink({}), api=lambda e: 1 / 0))
+
+
+if __name__ == '__main__':
+    unittest.main()

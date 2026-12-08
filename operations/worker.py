@@ -1,5 +1,5 @@
 """Run queued commands without executing request text as code."""
-from datetime import datetime, time
+from datetime import datetime, time, timedelta
 import json
 import os
 from pathlib import Path
@@ -68,6 +68,47 @@ def current_day_board(day, sink=None):
     except Exception as exc:  # never blocks the deferral reply
         print(json.dumps(dict(stage='rma_day_board_lookup', error=type(exc).__name__)), file=sys.stderr)
     return 'No day board is available yet today.'
+
+
+DAILY_TITLES = ('RMA', 'ALL RM', 'RM6', 'RM7', 'RM6PS', 'RM7PS', 'RMV6PS', 'RMV7PS', 'RMR')
+
+
+def day_request_issue(day, api=None):
+    """Today's latest owner daily-request issue (RMA/RM6/...): where an automatic update is delivered."""
+    from datetime import date as _date
+    api = api or transport.api
+    since = (_date.fromisoformat(day) - timedelta(days=1)).isoformat() + 'T14:00:00Z'   # 00:00 Brisbane
+    rows = api(f'issues?creator=Spankman&state=all&since={since}&per_page=50&sort=created&direction=desc') or []
+    for row in rows:
+        if row.get('pull_request') or str(row.get('created_at', '')) < since:
+            continue
+        if str(row.get('title', '')).strip().upper() in DAILY_TITLES:
+            return row['number']
+    return None
+
+
+def deliver_automatic_update(day, run_id, sink=None, api=None, report=None):
+    """Owner P0 8 Dec: when automatic recovery assesses new races, post the reranked day board (private
+    links only) on today's daily-request issue. One comment per run; nothing when nothing new."""
+    from operations.private_delivery import Sink
+    try:
+        sink = sink or Sink()
+        register = json.loads(sink.read(f'coverage/{day}.json') or b'{}')
+        attempt = next((a for a in reversed(register.get('attempts', [])) if a.get('run') in (run_id, run_id + '-auto')), None)
+        if not attempt or not attempt.get('newly_assessed'):
+            return None
+        races = register.get('races', {}).values()
+        assessed = sum(r.get('status') == 'assessed' for r in races)
+        issue = day_request_issue(day, api)
+        if issue is None:
+            return None
+        body = (f"**Monty UPDATED — automatic recovery** · +{attempt['newly_assessed']} races assessed "
+                f"({assessed} of {len(register.get('races', {}))} today). "
+                + current_day_board(day, sink).replace('unchanged since run', 'updated by run'))
+        return (report or issue_delivery.report)(issue, f'auto-{run_id}', body)
+    except Exception as exc:   # delivery never fails the capture
+        print(json.dumps(dict(stage='automatic_update_delivery', error=type(exc).__name__)), file=sys.stderr)
+        return None
 
 
 def deliver_recovery_deferral(req, number, run_id, workflow_url, decision):
@@ -361,6 +402,8 @@ def main():
                     continue
             result = operate(req, number, run_id, workflow_url, out)
             completed[scope(req)] = result
+            if number is None and req.get('automatic') and issue_delivery.enabled():
+                deliver_automatic_update(req['date'], run_id)
             print(json.dumps(result))
         except issue_delivery.DELIVERY_ERRORS as exc:
             if number is not None and issue_delivery.enabled():
