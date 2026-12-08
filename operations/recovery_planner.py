@@ -234,7 +234,7 @@ def recent_single_race_request(now, minutes=IDLE_MINUTES):
     return False
 
 
-def loop(clock=None, sleep=None, once=None, redispatch=None, active=None):
+def loop(clock=None, sleep=None, once=None, redispatch=None, active=None, nightly=None):
     """Owner 6 Dec 13:04: runs only while the owner is making single-race requests -- started by a single-race
     request, stopped after IDLE_MINUTES without one (or at the end of racing).
     6 Dec audit: GitHub's cron fired the planner 3 times in 30 hours, so the approved 20-minute trial never
@@ -263,7 +263,34 @@ def loop(clock=None, sleep=None, once=None, redispatch=None, active=None):
                 redispatch()
             break
         sleep(LOOP_EVERY_SECONDS)
+    else:
+        import os
+        if nightly or (ticks and os.getenv('PLANNER_LOOP') == '1'):
+            (nightly or nightly_scorecard)(clock())
     return ticks
+
+
+def nightly_scorecard(now, runs=None, dispatch=None):
+    """9 Dec: GitHub fired the owner-approved 19:00 scorecard cron about 12 hours late on 8 Dec. When the
+    racing-day loop ends (~19:45 Brisbane) it starts the nightly settlement once, unless a scorecard run already
+    started since 09:00 UTC today. Same approved job, same caps; never a second run."""
+    import subprocess
+    since = now.replace(hour=9, minute=0, second=0, microsecond=0)
+    if runs is None:
+        try:
+            out = subprocess.run(['gh', 'api', 'repos/{owner}/{repo}/actions/workflows/monty-scorecard.yml/runs'
+                                  f'?created=>={since:%Y-%m-%dT%H:%M:%SZ}&per_page=5', '-q', '.total_count'],
+                                 capture_output=True, text=True, timeout=30, check=True)
+            runs = int(out.stdout.strip() or 0)
+        except Exception:
+            print(json.dumps(dict(stage='nightly_scorecard', decision='skip', reason='run history unavailable')))
+            return False
+    if now < since or runs:
+        print(json.dumps(dict(stage='nightly_scorecard', decision='skip', reason='already started' if runs else 'too early')))
+        return False
+    (dispatch or (lambda: subprocess.run(['gh', 'workflow', 'run', 'monty-scorecard.yml'], check=True)))()
+    print(json.dumps(dict(stage='nightly_scorecard', decision='dispatched')))
+    return True
 
 
 def main():
