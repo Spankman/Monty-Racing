@@ -1,0 +1,758 @@
+{
+  "schema": "monty.operations.v1",
+  "date": "2026-12-08",
+  "timezone": "Australia/Brisbane",
+  "run_id": "48012486260-1-daily",
+  "generated_at": "2026-12-08T07:39:41.596468+00:00",
+  "receipt": "runs/2026-12-08/48012486260-1-daily/receipt.json",
+  "source_mode": "LIVE",
+  "status": "COMPLETED_ASSESSMENTS",
+  "models": {
+    "V6": {
+      "commit": "7b6a01944b66be0f4dcf0c9669b87b525123cdd0",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "blockers": [
+    "Betting approval DATA BLOCKED: no independent field/conditions attestation, compatible as-of history or validated prospective approval evaluator",
+    "V7 remains research only"
+  ],
+  "provider": "PuntersEdge",
+  "coverage": {
+    "provider_inventory": {
+      "pages_fetched": null,
+      "meetings": [
+        {
+          "meeting": "Cairns",
+          "country": "AU",
+          "races": 1
+        }
+      ],
+      "outside_au_nz_meetings": 0,
+      "provider_condition_observations": 1,
+      "runner_field_availability": {
+        "jockey": 7,
+        "trainer": 7,
+        "weight": 7
+      },
+      "priced_active_runners": 7,
+      "named_selected_price_runners": 7,
+      "unknown_scratching_statuses": 0,
+      "historical_feature_compatibility_verified": false,
+      "limitation": "Presence counts only; form strings, BSP and aggregates are not original V6 residual features"
+    },
+    "provider_meetings": 1,
+    "provider_races": 1,
+    "accepted_races": 1,
+    "scored_both": 1,
+    "independently_verified": 0,
+    "complete_au_nz_coverage_verified": false,
+    "provider_skips": [],
+    "jurisdictions_observed": [
+      "AU"
+    ],
+    "limitation": "Provider-only AU/NZ card; independent TAB meeting completeness unavailable"
+  },
+  "provider_acquisition_diagnostics": {
+    "board_scope": "AU rolling board; discovery horizon24h; independent TAB national completeness unverified",
+    "board_races": 40,
+    "board_at_limit": false,
+    "discovered_races": [
+      {
+        "race_id": "114e75f3-6249-4588-9479-36487eea6e7f",
+        "meeting": "Cairns",
+        "race": 8,
+        "scheduled_start": "2026-12-08T07:50:00Z"
+      }
+    ],
+    "dated_meeting_count": 5,
+    "dated_race_count": 29,
+    "dated_priced_count": 1,
+    "dated_acceptances_error": null,
+    "sponsored_meeting_aliases": [
+      {
+        "sponsored": "Ladbrokes Cannon Park",
+        "canonical": "cairns",
+        "race": "1",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Ladbrokes Cannon Park",
+        "canonical": "cairns",
+        "race": "2",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Ladbrokes Cannon Park",
+        "canonical": "cairns",
+        "race": "3",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Ladbrokes Cannon Park",
+        "canonical": "cairns",
+        "race": "4",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Ladbrokes Cannon Park",
+        "canonical": "cairns",
+        "race": "5",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Ladbrokes Cannon Park",
+        "canonical": "cairns",
+        "race": "6",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Ladbrokes Cannon Park",
+        "canonical": "cairns",
+        "race": "7",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Ladbrokes Cannon Park",
+        "canonical": "cairns",
+        "race": "8",
+        "verified": true,
+        "declared_runners": 9,
+        "matching_runners": 7
+      }
+    ],
+    "account_usage": {
+      "plan": "hobby",
+      "credits_used": 2022,
+      "credits_limit": 7500,
+      "credits_remaining": 5478,
+      "period_start": "2026-12-01T00:00:15.832435",
+      "next_reset_at": "2027-01-01T00:00:00",
+      "reset_at": "2026-12-01T00:00:15.832435"
+    },
+    "provider_duplicates_merged": [],
+    "tab_clock_counts": {
+      "live/cached/fresh": 1
+    },
+    "duplicate_board_races": 0,
+    "discovery_error": null,
+    "omissions": [
+      {
+        "race_id": "1bfb2435-1149-4bb7-995a-0a86be0e88f6",
+        "meeting": "Wyong",
+        "race": 1,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "ac45e63d-ca79-43c5-9279-0b467c7d236e",
+        "meeting": "Ipswich",
+        "race": 1,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "c6ba9069-3eb7-45cc-9465-30d366f5f334",
+        "meeting": "Wyong",
+        "race": 2,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "8e64947b-fa1f-43c9-8632-23796b4423da",
+        "meeting": "Wagga",
+        "race": 1,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "38d3dc7f-da4c-43c8-a8af-9a4424ee3643",
+        "meeting": "Ipswich",
+        "race": 2,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "681d1654-b4ac-48c0-9e20-df26c0e171cd",
+        "meeting": "Wyong",
+        "race": 3,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "2484201f-f45a-4535-9f06-d50be766ccc6",
+        "meeting": "Sandown",
+        "race": 1,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "1c8b622b-fd70-4878-aa14-6a2552c1d02a",
+        "meeting": "Wagga",
+        "race": 2,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "b3737434-3204-49cd-85ad-e552a7625bdb",
+        "meeting": "Ipswich",
+        "race": 3,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "a0e20203-e7b9-4a8e-bff1-a1bf56de2119",
+        "meeting": "Wyong",
+        "race": 4,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "870d3e89-4aea-480d-a88c-98c1d53098c3",
+        "meeting": "Sandown",
+        "race": 2,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "addc0560-de3a-442f-8a50-e9259185b42b",
+        "meeting": "Wagga",
+        "race": 3,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "76398c7b-92f8-444e-b583-2d737ea325a8",
+        "meeting": "Ipswich",
+        "race": 4,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "f65d32d5-7d15-49a6-bba3-6f6ea6e9baf8",
+        "meeting": "Strathalbyn",
+        "race": 1,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "eadba981-08f8-4542-9576-24bda7ebb10a",
+        "meeting": "Wyong",
+        "race": 5,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "b9e619f4-5f84-4c63-9f0c-ed48f9f41186",
+        "meeting": "Sandown",
+        "race": 3,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "bcdea737-0659-4aa5-a9b1-0b4b5527870d",
+        "meeting": "Wagga",
+        "race": 4,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "9f6e4dfc-fbe9-47b3-baf3-06c3bdd59856",
+        "meeting": "Ipswich",
+        "race": 5,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "109aa742-21fd-4ad4-b194-fd2628641a72",
+        "meeting": "Strathalbyn",
+        "race": 2,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "8a54d842-f1cf-4254-8398-f8ebccb59de0",
+        "meeting": "Ascot",
+        "race": 1,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "c949c23a-5b46-4985-a930-bb320adec876",
+        "meeting": "Wyong",
+        "race": 6,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "bf3adc17-d7cd-46c2-a8c0-745f34d539f6",
+        "meeting": "Sandown",
+        "race": 4,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "8d4db9fc-5a34-4dce-8ac6-c80ab14bf87b",
+        "meeting": "Wagga",
+        "race": 5,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "00158b3e-8d8c-43ee-8ef7-64972332960d",
+        "meeting": "Ipswich",
+        "race": 6,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "0f651a6c-11f8-47b5-86eb-9b23b41cd4dd",
+        "meeting": "Strathalbyn",
+        "race": 3,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "7b33b63d-a7df-4540-81cf-79dc26f08293",
+        "meeting": "Ascot",
+        "race": 2,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "b4d7af4d-fb38-48c7-b20b-e95b02e8b015",
+        "meeting": "Launceston",
+        "race": 1,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "870efd17-2ed3-42c0-9d01-8d1aa33e3f4f",
+        "meeting": "Sandown",
+        "race": 5,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "285c17fe-38bb-4b9b-bc17-e4576f20f582",
+        "meeting": "Wagga",
+        "race": 6,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "483e084e-18c3-4b9e-a590-0b596cc45d4d",
+        "meeting": "Ipswich",
+        "race": 7,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "9c020c99-dbf5-4045-b214-3d82ca5483c4",
+        "meeting": "Strathalbyn",
+        "race": 4,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "3683ee78-8709-42f0-9c15-801daddac0ca",
+        "meeting": "Ascot",
+        "race": 3,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "4f11e770-8973-4cb9-9e8d-ed354f489306",
+        "meeting": "Sandown",
+        "race": 6,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "f6e6c1f0-5310-4768-8f16-b6e2ea8c6772",
+        "meeting": "Launceston",
+        "race": 2,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "8c767964-ac7b-4092-8c38-68d2add8bb39",
+        "meeting": "Ipswich",
+        "race": 8,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "98a8d45b-18ab-4d2e-a22b-6131627b0004",
+        "meeting": "Strathalbyn",
+        "race": 5,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "ff59843b-5fb9-401b-8e92-c7b5fc91cf47",
+        "meeting": "Ascot",
+        "race": 4,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "99e4d7aa-92e5-4ace-b112-994f55763d0c",
+        "meeting": "Sandown",
+        "race": 7,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "03b45004-4c02-4603-83f7-432cd5227361",
+        "meeting": "Launceston",
+        "race": 3,
+        "reason": "Outside the current AU thoroughbred card"
+      },
+      {
+        "race_id": "2300e84e-019c-4516-b696-e6eb98e0d7e9",
+        "meeting": "Ballina",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "7de63da4-3e01-4b2e-a22a-0b2e181d8645",
+        "meeting": "Ballina",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "e06f8240-24a4-4fc0-ab5f-a50cf6bf39b0",
+        "meeting": "Ballina",
+        "race": 3,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "92065569-a37b-4072-b0f4-837cc0a3eb21",
+        "meeting": "Ballina",
+        "race": 4,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "f8dd3ab6-d902-4789-add5-de6cd63009d2",
+        "meeting": "Ballina",
+        "race": 5,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "64fac2f0-5c65-4638-92a0-afa8f4281e04",
+        "meeting": "Ballina",
+        "race": 6,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "d65afd8f-1bb0-4421-af21-ea39463804b9",
+        "meeting": "Ballina",
+        "race": 7,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "d7685915-c949-484c-87e0-acd0ac071571",
+        "meeting": "Beaumont Newcastle",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "db8986c6-15b0-4d6c-8b0e-fd08f017f641",
+        "meeting": "Beaumont Newcastle",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "5c1394c7-1dab-425a-9cae-7c68e6ecd0c3",
+        "meeting": "Beaumont Newcastle",
+        "race": 3,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "a9a1cb57-5422-4b69-ad56-dc9924cc71f1",
+        "meeting": "Beaumont Newcastle",
+        "race": 4,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "4caafa83-4b0b-448e-9294-9c7f434cb346",
+        "meeting": "Beaumont Newcastle",
+        "race": 5,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "08206c8e-9309-4dba-82e2-8e350a306620",
+        "meeting": "Beaumont Newcastle",
+        "race": 6,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "c24de449-9dc0-423b-9285-2e9f16ff6052",
+        "meeting": "Beaumont Newcastle",
+        "race": 7,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Ladbrokes Cannon Park",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Ladbrokes Cannon Park",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Ladbrokes Cannon Park",
+        "race": 3,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Ladbrokes Cannon Park",
+        "race": 4,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Ladbrokes Cannon Park",
+        "race": 5,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Ladbrokes Cannon Park",
+        "race": 6,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Ladbrokes Cannon Park",
+        "race": 7,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "2b1f7f37-aa00-4da9-88e7-1f56db3ebee8",
+        "meeting": "Stony Creek",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "bf180ff4-6a09-47f4-a13f-b94c493977ad",
+        "meeting": "Stony Creek",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "50b9c38f-40ca-4c9e-94c7-adc917c5173f",
+        "meeting": "Stony Creek",
+        "race": 3,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "7e19e432-c50b-460f-90fb-4cb705a302a2",
+        "meeting": "Stony Creek",
+        "race": 4,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "a1672bd2-54e4-4fc6-bd1f-2f306c7a31c1",
+        "meeting": "Stony Creek",
+        "race": 5,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "9cf0e153-66d7-45d0-b813-21e5c768d2e5",
+        "meeting": "Stony Creek",
+        "race": 6,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "86fc8360-ce7e-446b-8349-2e7667f2b3d0",
+        "meeting": "Stony Creek",
+        "race": 7,
+        "reason": "Dated acceptance absent from priced rolling board"
+      }
+    ],
+    "complete_national_coverage_verified": false,
+    "usage_summary": {
+      "attempts": 4,
+      "measured_credits": 7,
+      "unknown_cost_attempts": 0,
+      "total_credits": 7,
+      "remaining_balance_is_not_monty_usage": true
+    }
+  },
+  "captured_at": "2026-12-08T07:39:39.749970+00:00",
+  "valid_until": "2026-12-08T07:44:39.749970+00:00",
+  "provider_snapshot_sha256": "ad1c34463f57bc42edf3e0ca500966d9848d0f7158761d864b6b9e72addddc73",
+  "qualifying_forecasts": 0,
+  "coverage_register": {
+    "last_attempt": {
+      "run": "48012486260-1-daily",
+      "newly_assessed": 0,
+      "credits": 7
+    },
+    "identified": 82,
+    "unique_races": 82,
+    "assessed": 18,
+    "assessed_v7": 18,
+    "sponsored_duplicates_removed": 8,
+    "outstanding": 39,
+    "stale_prices": 0,
+    "identity_conflicts": 0,
+    "not_on_price_board": 0,
+    "not_covered_by_provider": 14,
+    "closed_unassessed": 11,
+    "other": 39,
+    "attempts": 12,
+    "measured_credits": 133
+  },
+  "credit_ledger": {
+    "plan_used_month": 2022,
+    "plan_used_today_between_snapshots": 224,
+    "untracked_today": 48,
+    "today": 197,
+    "today_by_category": {
+      "routine": 7,
+      "recovery": 68,
+      "single_race": 35,
+      "historical_form": 66,
+      "research": 14,
+      "failed": 7,
+      "unmeasured": 0
+    },
+    "last_7_days": 718,
+    "month_to_date": 718,
+    "projected_month": 4441,
+    "allowance": 7500,
+    "allowance_verified": true,
+    "balance": 5478,
+    "balance_reset": "2027-01-01T00:00:00",
+    "soft_limit_today": 200,
+    "warnings": [
+      "48 credits used today outside Monty's ledger"
+    ]
+  },
+  "races": [],
+  "evidence": {
+    "schema": "monty.evidence-index.v1",
+    "source": "PuntersEdge",
+    "status": "SEALED",
+    "complete": true,
+    "raw_http_pages": 3,
+    "errors": [],
+    "encrypted_checkpoints": 5,
+    "checkpoint_errors": [],
+    "cipher_sha256": "7e287abaa76ee5ce7a70cf65372102ab0f64c0c3dbce9b70df685a4ea6bc53ec",
+    "manifest_sha256": "5615660c2633133a5658466762c2ba58c5b5abb661f283a3fcee91fd3e24291d",
+    "prediction_sha256": "b076951f888d35afe389933670c327bf4c69dd3b3e15d298a7fecb3f286bd079",
+    "policy_sha256": "cb7f6290ac49df5f2a8df01ad7bb6a9859f316f9350a69917a9efba001b58f4b",
+    "recipient_certificate_sha256": "1537670b6c016cfe1ed86ddbb46450d45b0d864265ca7cb14c3ace39e09b3468",
+    "source_code_commit": "7b6a01944b66be0f4dcf0c9669b87b525123cdd0",
+    "source_checkout_clean": true,
+    "expires_at": "2026-12-15T07:39:34.910969+00:00",
+    "retention_days": 7,
+    "private_files": 30,
+    "model_diagnostics": [
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "e6596ca07dd6b5aff6b4a32127fad8d9391e3c6980f4182b5bd20438ecdb57cf",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 1.1102230246251565e-16,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 7,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "9438aec76c37dd93d5de2a05ffd88a27b3507b2ae81927baff562e771ac886d2",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "e9e1b516fe435af09cd0d2c30b373d553498c771cc497cf6a150ad564b3954da",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 1.1102230246251565e-16,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 7,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "f2ca2f39003e38850d3b46dcbcf16fe4074d25739b9111f532987b2a4403bb3f",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      }
+    ],
+    "original_capture": "RAW_HTTP_PAGES_AND_CANONICAL_SNAPSHOT",
+    "artifact_name": "monty-inference-evidence-48012486260-1",
+    "artifact_file": "evidence.cms"
+  },
+  "private_assessment_count": 1,
+  "delivery_visibility": "PRIVATE_RESULTS_AVAILABLE",
+  "privacy_notice": "Owner-private detailed forecasts available in the authenticated private repository; public price display remains disabled.",
+  "private_delivery": {
+    "race_validity": [
+      {
+        "meeting": "Cairns",
+        "race": "8",
+        "country": "AU",
+        "captured_at": "2026-12-08T07:39:39.749970+00:00",
+        "price_observed_at": "2026-12-08T07:39:24.116375+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-08T07:44:24.116375+00:00"
+      }
+    ],
+    "schema": "monty.private-result-index.v1",
+    "repository": "Spankman/Monty-Private-Archive",
+    "ref": "monty-operational-private-results",
+    "run_id": "48012486260-1-daily",
+    "date": "2026-12-08",
+    "status": "COMPLETED_ASSESSMENTS",
+    "provider": "PuntersEdge",
+    "captured_at": "2026-12-08T07:39:39.749970+00:00",
+    "valid_until": "2026-12-08T07:44:39.749970+00:00",
+    "forecast_path": "runs/2026-12-08/48012486260-1-daily/forecast.json",
+    "forecast_sha256": "da07ec1692df3c1a1a0ca19c71ccb98d09305880e8ddfe76f765a020ac9fe147",
+    "receipt_path": "runs/2026-12-08/48012486260-1-daily/receipt.json",
+    "receipt_sha256": "c0d4e9058c0f7f0c2a80f9046fb9764d7da3e12f5d1c9677b7f72dd58e14dfda",
+    "png_delivery_status": "AVAILABLE",
+    "png_valid_until": "2026-12-08T07:44:24.116375+00:00",
+    "tickets": {
+      "v6-official.txt": "runs/2026-12-08/48012486260-1-daily/v6-official.txt",
+      "v6-provisional.txt": "runs/2026-12-08/48012486260-1-daily/v6-provisional.txt",
+      "v7-shadow.txt": "runs/2026-12-08/48012486260-1-daily/v7-shadow.txt",
+      "v7-provisional.txt": "runs/2026-12-08/48012486260-1-daily/v7-provisional.txt",
+      "combined-assessments.txt": "runs/2026-12-08/48012486260-1-daily/combined-assessments.txt",
+      "combined-assessments.html": "runs/2026-12-08/48012486260-1-daily/combined-assessments.html",
+      "combined-qualified.txt": "runs/2026-12-08/48012486260-1-daily/combined-qualified.txt",
+      "combined-assessments.png": "runs/2026-12-08/48012486260-1-daily/combined-assessments.png",
+      "day-board.txt": "runs/2026-12-08/48012486260-1-daily/day-board.txt",
+      "day-board.png": "runs/2026-12-08/48012486260-1-daily/day-board.png",
+      "day-board-audit.txt": "runs/2026-12-08/48012486260-1-daily/day-board-audit.txt"
+    },
+    "day_board": {
+      "runs": 12,
+      "best_bets": 1,
+      "roughies": 0,
+      "earlier_prices": 0,
+      "v6": {
+        "best_bets": 1,
+        "roughies": 0,
+        "races": 18
+      },
+      "v7": {
+        "best_bets": 1,
+        "roughies": 0,
+        "races": 18
+      }
+    },
+    "commit": "80abf9d4398a53d82eaef830d808e11587447a2c"
+  }
+}
