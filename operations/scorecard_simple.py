@@ -1,0 +1,155 @@
+"""The owner's simple running scorecard: how many picked, how many right, money won or lost.
+
+Two separate scorecards built from the daily cards:
+  daily       selections published through the daily bundled best bets and roughies
+  individual  every race the owner requested on its own (see race_publications)
+Only published selections count. Baseline research rows and market benchmarks stay in the
+detailed rollup. Each engine is reported on its own; V6 is official, V7 research only.
+
+Counting: a boxed exotic is one selection for strike rate; its stake is every combination.
+Strike rate = winners / settled. Refunds (scratchings, abandonments) and pending results
+are reported separately and never enter a denominator. A collected exotic whose official
+dividend is not yet held is a known winner for strike rate but stays out of P/L until the
+dividend arrives (dividend_pending), so net is never padded or guessed.
+"""
+from collections import defaultdict
+from datetime import date
+
+SETTLED = ('WIN', 'LOSE', 'HIT', 'MISS')
+PENDING = ('UNSETTLED', 'UNSUPPORTED')
+NO_DIVIDEND = 'HIT_NO_DIVIDEND'
+CHANNELS = (('daily', 'overlay', 'Daily best bets & roughies'), ('individual', 'individual', 'Individual races'))
+ROWS = (('best_bets', 'Best bets', lambda r: r['kind'] == 'best'),
+        ('roughies', 'Roughies', lambda r: r['kind'] == 'roughie'),
+        ('quinellas', 'Quinellas', lambda r: r['kind'] == 'best' and r['bet'].startswith('QUINELLA')),
+        ('trifectas', 'Trifectas', lambda r: r['kind'] == 'best' and r['bet'].startswith('TRIFECTA')),
+        ('first_fours', 'First fours', lambda r: r['kind'] == 'best' and r['bet'].startswith('FIRST')))
+
+
+def _identity(row):
+    return (row['model'], row['kind'], str(row.get('meeting', '')).upper().replace('-', ' '),
+            str(row.get('race', '')), row['bet'], tuple(sorted(row.get('numbers') or ())))
+
+
+def _count(rows):
+    settled = [r for r in rows if r['outcome'] in SETTLED + (NO_DIVIDEND,)]
+    winners = sum(r['outcome'] in ('WIN', 'HIT', NO_DIVIDEND) for r in settled)
+    return dict(winners=winners, settled=len(settled), selections=len(rows),
+                strike_rate=round(winners / len(settled), 4) if settled else None,
+                pending=sum(r['outcome'] in PENDING for r in rows),
+                dividend_pending=sum(r['outcome'] == NO_DIVIDEND for r in rows),
+                refunds=sum(r['outcome'] == 'VOID' for r in rows))
+
+
+def _money(rows):
+    settled = [r for r in rows if r['outcome'] in SETTLED]
+    staked = round(sum(r['stake'] for r in settled), 2)
+    returned = round(sum(r['hypothetical_return'] for r in settled), 2)
+    return dict(staked=staked, returned=returned, net=round(returned - staked, 2),
+                roi=round((returned - staked) / staked, 4) if staked else None)
+
+
+def _card(rows):
+    return dict(rows={key: _count([r for r in rows if test(r)]) for key, _, test in ROWS},
+                win=_money([r for r in rows if r['bet'] == 'WIN']),
+                exotic=_money([r for r in rows if r['bet'] != 'WIN']),
+                total=_money(rows), **{k: v for k, v in _count(rows).items() if k in ('pending', 'dividend_pending', 'refunds')})
+
+
+def summarise(rows):
+    """Both scorecards for every engine, plus a consolidated total without double counting."""
+    out = dict(daily={}, individual={}, consolidated={})
+    for model in sorted({r['model'] for r in rows if r.get('model') in ('V6', 'V7')}):
+        mine = [r for r in rows if r.get('model') == model]
+        daily = [r for r in mine if r['source'] == 'overlay']
+        individual = [r for r in mine if r['source'] == 'individual']
+        out['daily'][model] = _card(daily)
+        out['individual'][model] = _card(individual)
+        # A race pick in both lists keeps its place in each table but is counted once here.
+        seen, combined = set(), []
+        for r in daily + individual:
+            if _identity(r) not in seen:
+                seen.add(_identity(r))
+                combined.append(r)
+        out['consolidated'][model] = dict(total=_money(combined),
+                                          shared_selections=len(daily) + len(individual) - len(combined))
+    return out
+
+
+def build(cards):
+    """cards: {day: card}. Lifetime plus daily, weekly, monthly and yearly breakdowns."""
+    rows_by_period = defaultdict(list)
+    for day, card in sorted(cards.items()):
+        iso = date.fromisoformat(day).isocalendar()
+        for row in card['rows']:
+            for period in ('lifetime', 'yearly/' + day[:4], 'monthly/' + day[:7],
+                           f'weekly/{iso.year}-W{iso.week:02}', 'daily/' + day):
+                rows_by_period[period].append(row)
+    with_rows = sorted(day for day, card in cards.items() if card['rows'])
+    updated = max((card.get('created_at') or '' for card in cards.values()), default='') or None
+    notes = ['Records start 27 Nov 2026; earlier selections were never archived and are not counted as zero.']
+    if with_rows:
+        missing = [d for d in _days(with_rows[0], with_rows[-1]) if d not in cards]
+        if missing:
+            notes.append('No scorecard yet for ' + ', '.join(missing) + '.')
+    lifetime = [card for scope in ('daily', 'individual')
+                for card in summarise(rows_by_period['lifetime'])[scope].values()]
+    pending = sum(card['pending'] for card in lifetime)
+    unpaid = sum(card['dividend_pending'] for card in lifetime)
+    if pending:
+        notes.append(f'{pending} result(s) pending.')
+    if unpaid:
+        notes.append(f'{unpaid} exotic winner(s) awaiting official dividends; their returns are not in net yet.')
+    return dict(schema='monty.simple-scorecard.v1', hypothetical_level_stakes=True, notes=notes,
+                first_date=with_rows[0] if with_rows else None, last_date=with_rows[-1] if with_rows else None,
+                last_update=updated, card_dates=sorted(cards),
+                periods={period: summarise(rows) for period, rows in sorted(rows_by_period.items())})
+
+
+def _days(first, last):
+    start, end = date.fromisoformat(first), date.fromisoformat(last)
+    return [date.fromordinal(n).isoformat() for n in range(start.toordinal(), end.toordinal() + 1)]
+
+
+def _pct(value):
+    return '—' if value is None else f'{value:.0%}'
+
+
+def _units(money):
+    roi = '' if money['roi'] is None else f" ({money['roi']:+.0%})"
+    return f"{money['net']:+.2f}u{roi}"
+
+
+def render(simple, period='lifetime', notes=()):
+    """Compact, phone-friendly text. V6 official first; V7 research shown separately."""
+    data = simple['periods'].get(period)
+    first, last = simple.get('first_date'), simple.get('last_date')
+    title = 'Lifetime' if period == 'lifetime' else period.split('/', 1)[1]
+    lines = ['MONTY SCORECARD', f'{title} · {first} → {last}' if period == 'lifetime' else title,
+             f"Updated {(simple.get('last_update') or 'unknown')[:16].replace('T', ' ')} UTC", '']
+    if not data:
+        return '\n'.join(lines + ['No published selections in this period.'])
+    for model, label in (('V6', 'V6 OFFICIAL'), ('V7', 'V7 RESEARCH')):
+        for channel, _, heading in CHANNELS:
+            card = data[channel].get(model)
+            if not card or not any(card['rows'][k]['selections'] for k in ('best_bets', 'roughies')):
+                continue
+            lines += [f'{label} · {heading}', '```']
+            for key, name, _ in ROWS:
+                c = card['rows'][key]
+                if c['selections']:
+                    lines.append(f"{name:<12}{c['winners']:>3}/{c['settled']:<4}{_pct(c['strike_rate']):>5}")
+            lines += ['```', f"Win {_units(card['win'])} · Exotic {_units(card['exotic'])}",
+                      f"Net {_units(card['total'])}"]
+            extra = [f"{label} {card[key]}" for key, label in (('pending', 'Pending'), (
+                'dividend_pending', 'Dividend due'), ('refunds', 'Refunds')) if card.get(key)]
+            if extra:
+                lines.append(' · '.join(extra))
+            lines.append('')
+        both = data['consolidated'].get(model)
+        if both and both['shared_selections'] is not None and data['individual'].get(model, {}).get('rows'):
+            lines += [f"{label} all selections: {_units(both['total'])}"
+                      + (f" ({both['shared_selections']} shared counted once)" if both['shared_selections'] else ''),
+                      '']
+    lines += ['Winners/settled · $1 level stakes, not real bets.'] + [f'⚠ {note}' for note in notes]
+    return '\n'.join(lines).rstrip() + '\n'

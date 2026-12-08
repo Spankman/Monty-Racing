@@ -19,6 +19,7 @@ first returns the dividend divided by the number of dead-heaters.
 """
 import json
 import hashlib
+import itertools
 import math
 import sys
 from collections import defaultdict
@@ -26,6 +27,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import rq_form
+from operations.race_publications import individual_picks
 
 EXOTIC = {'QUINELLA': ('QN', 2, False), 'TRIFECTA': ('TF', 3, True), 'FIRST FOUR': ('FF', 4, True),
           'FIRST 4': ('FF', 4, True)}
@@ -69,12 +71,14 @@ def settle_bet(race, kind, numbers):
         return 'VOID', 0.0, 0.0  # Official abandonment: every bet is refunded.
     place = placings(race)
     scratched = {int(n) for n in race.get('scratched') or []}
+    # Started but did not finish (fell, lost rider, pulled up): ran and unplaced, so a loss.
+    unplaced = {int(n) for n in race.get('non_finishers') or []}
     winner = [n for n, p in place.items() if p == 1]
     if kind == 'WIN':
         n = numbers[0]
         if n in scratched:
             return 'VOID', 0.0, 0.0  # Late scratching: refunded (deductions are not modelled).
-        if not winner or n not in place:
+        if not winner or (n not in place and n not in unplaced):
             return 'UNSETTLED', 0.0, 0.0
         won = n in winner
         price = win_price(race, n) if won else 0.0
@@ -89,7 +93,7 @@ def settle_bet(race, kind, numbers):
     numbers = [n for n in numbers if n not in scratched]
     if len(numbers) < legs:
         return 'VOID', 0.0, 0.0
-    if len(winner) != 1 or any(n not in place for n in numbers):
+    if len(winner) != 1 or any(n not in place and n not in unplaced for n in numbers):
         return 'UNSETTLED', 0.0, 0.0
     k = len(numbers)
     stake = math.perm(k, legs) if ordered else math.comb(k, legs)
@@ -120,6 +124,9 @@ def selections(receipt):
 
 
 MODELS = ('V6', 'V7')
+# Bump when scoring rules change: a cached late run then re-settles each day once from its
+# unchanged official snapshot. v2 adds owner-requested individual race selections.
+SCORER_VERSION = 'monty.scorer.v2'
 
 
 def attribute_legacy(card, archive):
@@ -168,8 +175,9 @@ def favourites(forecast):
     return out
 
 
-def score(receipts, results, forecasts=None):
-    """receipts: [(run, receipt)]; forecasts: optional {run: forecast} for the favourite benchmark."""
+def score(receipts, results, forecasts=None, individual=None):
+    """receipts: [(run, receipt)]; forecasts: optional {run: forecast} for the favourite benchmark;
+    individual: [(run, model, kind, pick)] owner-requested single-race publications."""
     races = index_results(results)
     favs, starts = {}, {}
     for run in sorted(forecasts or {}):
@@ -179,36 +187,38 @@ def score(receipts, results, forecasts=None):
             if race.get('scheduled_start'):
                 starts.setdefault(race_key(race['meeting'], race['race']), race['scheduled_start'])
     rows, seen = [], set()
-    for run, receipt in receipts:
-        for model, source, kind, pick in selections(receipt):
-            key = race_key(pick['meeting'], pick['race'])
-            if kind == 'best':
-                bet = str(pick.get('assessment_type') or 'WIN').upper()
-                numbers = [int(s['number']) for s in pick.get('selections') or []] or [int(pick['primary_number'])]
-                if 'BOX' not in bet:
-                    bet, numbers = 'WIN', [int(pick.get('primary_number') or numbers[0])]
-            else:
-                bet, numbers = 'WIN', [int(pick['number'])]
-            # The same pick on several slips in a day counts once.
-            ident = (model, source, kind, key, bet, tuple(sorted(numbers)))
-            if ident in seen:
-                continue
-            seen.add(ident)
-            qualification = pick.get('qualification') or pick.get('label', '')
-            outcome, stake, ret = settle_bet(races.get(key), bet, numbers)
-            rows.append(dict(run=run, model=model, source=source, kind=kind, meeting=pick['meeting'],
-                             race=str(pick['race']), bet=bet, numbers=numbers, qualification=qualification,
-                             odds=pick.get('odds'), outcome=outcome, stake=stake, hypothetical_return=round(ret, 2),
+    daily = ((run, model, source, kind, pick) for run, receipt in receipts
+             for model, source, kind, pick in selections(receipt))
+    requested = ((run, model, 'individual', kind, pick) for run, model, kind, pick in individual or [])
+    for run, model, source, kind, pick in itertools.chain(daily, requested):
+        key = race_key(pick['meeting'], pick['race'])
+        if kind == 'best':
+            bet = str(pick.get('assessment_type') or 'WIN').upper()
+            numbers = [int(s['number']) for s in pick.get('selections') or []] or [int(pick['primary_number'])]
+            if 'BOX' not in bet:
+                bet, numbers = 'WIN', [int(pick.get('primary_number') or numbers[0])]
+        else:
+            bet, numbers = 'WIN', [int(pick['number'])]
+        # The same pick on several slips in a day counts once.
+        ident = (model, source, kind, key, bet, tuple(sorted(numbers)))
+        if ident in seen:
+            continue
+        seen.add(ident)
+        qualification = pick.get('qualification') or pick.get('label', '')
+        outcome, stake, ret = settle_bet(races.get(key), bet, numbers)
+        rows.append(dict(run=run, model=model, source=source, kind=kind, meeting=pick['meeting'],
+                         race=str(pick['race']), bet=bet, numbers=numbers, qualification=qualification,
+                         odds=pick.get('odds'), outcome=outcome, stake=stake, hypothetical_return=round(ret, 2),
+                         scheduled_start=starts.get(key)))
+        # Market benchmark: $1 win on the favourite in the same race, once per model/type/race.
+        bench = (model, 'benchmark', kind, key)
+        if source != 'individual' and key in favs and bench not in seen:
+            seen.add(bench)
+            outcome, stake, ret = settle_bet(races.get(key), 'WIN', [favs[key]])
+            rows.append(dict(run=run, model=model, source='market_favourite', kind=kind, meeting=pick['meeting'],
+                             race=str(pick['race']), bet='WIN', numbers=[favs[key]], qualification=qualification,
+                             odds=None, outcome=outcome, stake=stake, hypothetical_return=round(ret, 2),
                              scheduled_start=starts.get(key)))
-            # Market benchmark: $1 win on the favourite in the same race, once per model/type/race.
-            bench = (model, 'benchmark', kind, key)
-            if key in favs and bench not in seen:
-                seen.add(bench)
-                outcome, stake, ret = settle_bet(races.get(key), 'WIN', [favs[key]])
-                rows.append(dict(run=run, model=model, source='market_favourite', kind=kind, meeting=pick['meeting'],
-                                 race=str(pick['race']), bet='WIN', numbers=[favs[key]], qualification=qualification,
-                                 odds=None, outcome=outcome, stake=stake, hypothetical_return=round(ret, 2),
-                                 scheduled_start=starts.get(key)))
     return rows, group_rows(rows)
 
 
@@ -305,7 +315,7 @@ def main(argv=None):
         if (saved and not pending and not new_snapshot and str(day) not in args.rescore
                 and (not saved.get('receipt_hashes') or saved['receipt_hashes'] == receipt_hashes)):
             continue
-        receipts, forecasts, unverified = [], {}, 0
+        receipts, forecasts, unverified, individual = [], {}, 0, []
         for receipt_path in runs:
             run = receipt_path.parent.name
             entry = json.loads(receipt_path.read_text())
@@ -320,6 +330,8 @@ def main(argv=None):
                 continue
             receipts.append((run, entry))
             forecasts[run] = json.loads(raw)
+            individual.extend((run, model, kind, pick) for model, kind, pick in
+                              individual_picks(receipt_path.parent, forecasts[run], entry.get('files') or {}))
         if not receipts:
             continue
         snapshot_hash = None
@@ -330,7 +342,8 @@ def main(argv=None):
             raw = path.read_bytes()
             snapshot_hash = hashlib.sha256(raw).hexdigest()
             if (saved and snapshot_hash == saved.get('results_snapshot_sha256')
-                    and receipt_hashes == saved.get('receipt_hashes')):
+                    and receipt_hashes == saved.get('receipt_hashes')
+                    and saved.get('scorer') == SCORER_VERSION):
                 continue
             snapshot = json.loads(raw)
             if (snapshot.get('date') != str(day) or snapshot.get('country') != 'AU'
@@ -339,8 +352,8 @@ def main(argv=None):
             results, truncated = snapshot['results'], snapshot.get('truncated', True)
         else:
             results, truncated = fetch_results(day)
-        rows, groups = score(receipts, results, forecasts)
-        payload = dict(schema='monty.scorecard.v1', date=str(day), results_races=len(results),
+        rows, groups = score(receipts, results, forecasts, individual)
+        payload = dict(schema='monty.scorecard.v1', scorer=SCORER_VERSION, date=str(day), results_races=len(results),
                        results_truncated=truncated, hypothetical=True, groups=groups, rows=rows,
                        verified_receipt_links=len(receipts), unverified_receipt_links=unverified,
                        results_snapshot_sha256=snapshot_hash, receipt_hashes=receipt_hashes,
@@ -353,7 +366,7 @@ def main(argv=None):
                 key = (row['run'], row['model'], row['source'], row['kind'], row['meeting'],
                        row['race'], row['bet'], tuple(sorted(row['numbers'])))
                 previous = old.pop(key, None)
-                if (previous and previous['outcome'] in ('WIN', 'LOSE', 'HIT', 'MISS')
+                if (previous and previous['outcome'] in ('WIN', 'LOSE', 'HIT', 'MISS', 'VOID')
                         and row['outcome'] in ('UNSETTLED', 'HIT_NO_DIVIDEND')):
                     row.update(previous)
             # A legacy row without an engine is superseded by any receipt-attributed row for the

@@ -1,11 +1,11 @@
 # Monty Racing — permanent shortcut command register
 
-Owner directive, 7 December 2026, 08:50 AEST. All Monty agents must recognise these shortcuts consistently and keep this register across sessions and handovers. Commands are case-insensitive. **A shortcut is never permission to bypass governance, security, deployment or financial approval.** If a shortcut has no native GitHub command, interpret it by its defined purpose and do not invent execution capabilities.
+Owner directives, 7–8 December 2026. [Latest approval](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7501007559). All Monty agents must recognise these shortcuts consistently and keep this register across sessions and handovers. Commands are case-insensitive. **A shortcut is never permission to bypass governance, security, deployment or financial approval.** If a shortcut has no native GitHub command, interpret it by its defined purpose and do not invent execution capabilities.
 
 ## Project management (conversational)
 | Shortcut | Meaning |
 |---|---|
-| P | Prepare a copyable agent instruction prompt. |
+| P | Provide one consolidated copyable agent prompt. |
 | PA | Post authorised assignments to GitHub and provide one universal agent kickoff prompt. |
 | R | Report on the latest development, achievements, research, testing, costs and outstanding blockers. |
 | I | Review all Ideas Lab proposals, progress, findings and potential predictive value (read-only, no provider credits). |
@@ -20,24 +20,25 @@ Owner directive, 7 December 2026, 08:50 AEST. All Monty agents must recognise th
 | RM7 | Run the V7 research selections. |
 | RM6PS | Run the V6 provisional selections. |
 | RM7PS | Run the V7 provisional research selections. |
-| RMR | Recover outstanding or previously unassessed races. |
+| RMR | In conversation, assess the available genuine Monty roughies. Native RMR remains coverage recovery under its existing policy. |
 | RM8 | V8 experimental baseline. **Currently parked.** |
-| ALL RM / RMA | Run Monty All: one daily command (see RMA_AND_COMMAND_RELIABILITY.md). Native once the owner approves PR (RMA). |
+| RMA / ALL RM | Run the consolidated daily workflow and combine best bets and roughies, with existing exotic rules and private Smart Tipping Slip delivery. V7 remains research-only. |
 
 ## Single-race assessments
 | Shortcut | Meaning |
 |---|---|
 | Track + race number | Default V6 single-race assessment (e.g. "Rockhampton 5"). |
 | RM6 / RM7 / RM6PS / RM7PS + track + race | Explicit engine and view. |
-| Le | Lower selection expectations while preserving mandatory data integrity. |
+| LE | Lower selection expectations while preserving mandatory data integrity. |
 | O / OR | Request an override within permitted operating rules. Never bypass mandatory integrity requirements. |
 
 ## Results and presentation
 | Shortcut | Meaning |
 |---|---|
+| SC | Read the latest verified private cumulative scorecard and show the two simple tables first (lifetime, V6 official then V7 research; Scorecard 1 daily bundle, Scorecard 2 individual races), with period, last update, pending results and coverage gaps; detail after. Never enqueue, rescore or fetch provider data. |
 | C | Check outstanding Monty runs and retrieve genuine completed results. Never automatically start another paid capture. |
 | COMBINE | Combine verified selections into one tipping slip, removing duplicates. |
-| PS | Produce the tipping slip. |
+| PS | Retrieve or produce the approved Smart Tipping Slip using existing verified selections. |
 | SBT | Produce the approved Monty Racing Smart Tipping Slip. |
 | IMAGE | Produce the graphical tipping slip. |
 | PNG | Provide the downloadable iPhone-compatible PNG tipping slip. |
@@ -60,18 +61,19 @@ Owner directive, 7 December 2026, 08:50 AEST. All Monty agents must recognise th
 15. Agent assignments must respect current credit availability and owner restrictions.
 16. A shortcut is never permission to bypass governance, security, deployment or financial approval requirements.
 
-## Reconciliation with the native GitHub command parser (Claude, 7 Dec 2026)
-The parser is `monty_operations.command()`. Nothing has been changed; discrepancies are reported for owner decision.
+## Reconciliation with native commands · 8 December
+Native race issue titles are parsed by `monty_operations.command()`. SC is an authenticated client read before that parser.
 
 | Shortcut | Native in issue titles? | Notes |
 |---|---|---|
 | RM6, RM7, RM6PS, RM7PS | Yes | `RMV6PS`/`RMV7PS` are also accepted. |
-| RMR | Yes | Also `RECOVERY`, `RUN MONTY RECOVERY`, `RMR AUTO`. Buys a capture only when `recovery_policy` allows. |
+| RMR | Yes, recovery | Also `RECOVERY`, `RUN MONTY RECOVERY`, `RMR AUTO`. A roughie-only request in conversation reads existing assessments. Submit a native issue only when authorised recovery is intended. |
 | Track + race / RMx + track + race | Yes | A bare "Track N" becomes `RM6 Track N` (provisional view). |
 | C | Yes | Checks completed runs; does not start a capture. |
-| **ALL RM** | **No** | The parser rejects it. Sending the four commands separately already shares acquisition: a completed live capture is reused within its window (`operations/transport.reusable`). A native alias would need owner approval. |
+| RMA and ALL RM | Yes | Also `RUN MONTY ALL` and `ALL`. Shared acquisition and configured recovery gates apply. |
+| SC | No issue | Read via `python -m operations.client SC` with authenticated private GitHub access after #617 acceptance, or inspect the pinned cumulative private archive directly. |
 | **RM8** | **No** | Parked; correctly unavailable. |
-| **Le** | **No** | Conversational only. Existing relaxed-fill rules (best-bet and roughie top-ups) already apply automatically and never relax integrity gates. No native command lowers thresholds further. |
+| **LE** | **No** | Conversational only. Existing relaxed-fill rules (best-bet and roughie top-ups) already apply automatically and never relax integrity gates. No native command lowers thresholds further. |
 | **O / OR** | **No** | Conversational only. There is no override mechanism, by design; integrity gates can't be overridden. |
 | COMBINE, SBT, IMAGE, PNG | Partly | Each completed run already delivers the private text slip and the PNG (`operations/private_delivery`, `ticket_png`). The day board combines and de-duplicates. There are no separate native commands. |
 | **PS** | Naming clash | "PS" alone means "produce the slip". The suffix "PS" in RM6PS/RM7PS means **provisional selections**. Context decides: a bare "PS" is a presentation request, never a run. |
