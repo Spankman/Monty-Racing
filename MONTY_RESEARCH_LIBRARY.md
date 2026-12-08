@@ -326,3 +326,6 @@ Owner directs that Betfair Hub Kash ratings be **kept and integrated** as an ind
 
 ## Scorecard official settlement check · 8 Dec 2026 (Claude, #561)
 Null/negative-control result for settlement integrity. Provider-settled legacy scorecards agreed with Racing Australia official placings on 532/543 rows. All 11 disagreements were provider/scorer handling errors (scratched selections settled as losses; a dead heat paid in full), not wrong placings. Lesson: settle scratchings and abandonments as VOID and apply dead-heat division before reporting ROI. Record: [research/PERMANENT_SCORECARD_20261208.md](research/PERMANENT_SCORECARD_20261208.md).
+
+## Cross-meeting audit · 8 Dec 2026 (Claude, for Work)
+RMA #627 put all three best bets at one meeting because ranking by raw win probability selects the shortest favourites in small fields. It is not a meeting bias. V6 ≈ market: correlation 0.996 today; over 1,125 assessments the top pick is the favourite 95.5% of the time and the mean |model − market| is 0.4 points. No weight changes. Next: a field-size-adjusted dominance view (research), PLACE-01, IDEA-030. Record: `research/CROSS_MEETING_AUDIT_20261208.md`.
