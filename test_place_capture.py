@@ -39,6 +39,34 @@ class Capture(unittest.TestCase):
             ex.call('SportsAPING/v1.0/placeOrders', {})
 
 
+class Resilience(unittest.TestCase):
+    def test_timeout_is_retried_then_skipped_not_fatal(self):
+        now = datetime(2026, 12, 8, 5, 0, tzinfo=timezone.utc)
+        market = dict(marketId='1.1', marketStartTime=(now + timedelta(seconds=60)).isoformat(), description={})
+        calls = []
+
+        class Ex:
+            def call(self, method, params):
+                calls.append(method)
+                raise TimeoutError('The read operation timed out')
+        rows = C.snapshot(Ex(), [(market, 60)], now)
+        self.assertEqual(rows, [])
+        self.assertEqual(len(calls), 2)                 # one retry, then skipped
+
+    def test_small_chunks_within_betfair_weight(self):
+        now = datetime(2026, 12, 8, 5, 0, tzinfo=timezone.utc)
+        markets = [dict(marketId=f'1.{i}', marketStartTime=(now + timedelta(seconds=60)).isoformat(), description={}) for i in range(12)]
+        seen = []
+
+        class Ex:
+            def call(self, method, params):
+                seen.append(params)
+                return []
+        C.snapshot(Ex(), [(m, 60) for m in markets], now)
+        self.assertEqual([len(p['marketIds']) for p in seen], [5, 5, 2])
+        self.assertIn('SP_AVAILABLE', seen[0]['priceProjection']['priceData'])
+
+
 class HomeRunnerStore(unittest.TestCase):
     def test_local_batches_are_sealed_and_committed_once(self):
         import tempfile

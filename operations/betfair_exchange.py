@@ -32,7 +32,7 @@ DISCOUNT = 1.25
 
 def _post(url, data, headers, opener=urllib.request.urlopen):
     req = urllib.request.Request(url, data=data, headers={'User-Agent': 'Monty/1.0', **headers}, method='POST')
-    with opener(req, timeout=20) as response:
+    with opener(req, timeout=45) as response:
         return json.loads(response.read(5_000_001))
 
 
