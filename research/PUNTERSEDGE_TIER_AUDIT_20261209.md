@@ -103,6 +103,7 @@ If the answers are good, **one month of Plus starting 1 Jan 2027 00:00 UTC** (cr
 About 2 days of work; target 22 Dec. The existing PE client, ledger and encryption are reused.
 
 ## 8. Downgrade checklist
+- **Restore `MONTY_PE_FORM_MAX_RACES` to '15'** in `monty-operations.yml` (raised to 80 for the Plus month, 9 Dec).
 - Acquisitions complete and counted.
 - SHA-256 manifest.
 - Encrypted archive read-back.

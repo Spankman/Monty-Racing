@@ -128,7 +128,9 @@ jobs:
           MONTY_EVIDENCE_POLICY: ${{ vars.MONTY_EVIDENCE_POLICY }}
           MONTY_RQ_FORM: 'on'
           MONTY_PE_FORM: 'on'
-          MONTY_PE_FORM_MAX_RACES: '15'
+          # Owner on PuntersEdge Plus 9 Dec - 1 Jan 2027: form for every race in a capture (3 credits/race).
+          # Restore '15' when the plan returns to Hobby (downgrade checklist, research/PUNTERSEDGE_TIER_AUDIT_20261209.md).
+          MONTY_PE_FORM_MAX_RACES: '80'
           MONTY_BETFAIR_HISTORY: 'context'
           MONTY_BETFAIR_HISTORY_PATH: private-betfair/betfair/history_events.csv.gz
           MONTY_CONNECTIONS: 'on'
