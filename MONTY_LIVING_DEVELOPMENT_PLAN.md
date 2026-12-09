@@ -466,5 +466,7 @@ Favourites are efficiently priced at BSP, except small fields (4–6 runners), w
 ## 9 Dec 2026: PuntersEdge tier audit (Claude)
 The missing V6 inputs are mainly a **Hobby credit cap and ingestion gaps**, not data access. Standard adds credits and post-Aug-2026 price history only. Plus adds horse-form backfill (Racing Australia-sourced; depth, fields and retention unpublished) and exotic dividends. Recommendation: stay on Hobby; do a per-feature trace plus weight/age fixes; get PuntersEdge's written answers on backfill depth and retention; then consider one month of Plus from 1 Jan 2027 (about A$40 extra). Record: `research/PUNTERSEDGE_TIER_AUDIT_20261209.md`.
 
-### Automatic daily settlement · owner directive 9 December
-Cody owns integration and Claude owns independent review. Reuse the private run archive and scorecard schedules. Preserve original receipts and board revisions, keep pending results and unpaid dividends, and enable temporary cleanup only after preservation and settlement checks. [Engineering checkpoint](operations/audit/AUTOMATIC_SETTLEMENT_20261209.md).
+## Owner directive 9 Dec 2026: automatic daily settlement and running scorecard
+Cody builds; Claude reviews independently. Covers: dated selection register (immutable originals, revisions separate), automatic nightly settlement with fallback, two scorecards per engine, safe cleanup (derived files only, never pre-race evidence), and nightly learning (read-only). Review and acceptance conditions: `research/SETTLEMENT_DIRECTIVE_REVIEW_20261209.md`.
+
+Cody’s [engineering checkpoint](operations/audit/AUTOMATIC_SETTLEMENT_20261209.md) binds final published artifact bytes and extends cached-only historical replay. Claude’s review defines the remaining acceptance work.
