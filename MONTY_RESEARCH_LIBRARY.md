@@ -335,3 +335,5 @@ Favourites are efficiently priced at BSP, except small fields (4–6 runners), w
 
 ## 9 Dec 2026: PuntersEdge tier audit (Claude)
 The missing V6 inputs are mainly a **Hobby credit cap and ingestion gaps**, not data access. Standard adds credits and post-Aug-2026 price history only. Plus adds horse-form backfill (Racing Australia-sourced; depth, fields and retention unpublished) and exotic dividends. Recommendation: stay on Hobby; do a per-feature trace plus weight/age fixes; get PuntersEdge's written answers on backfill depth and retention; then consider one month of Plus from 1 Jan 2027 (about A$40 extra). Record: `research/PUNTERSEDGE_TIER_AUDIT_20261209.md`.
+
+**Predictive Intelligence Phase · 9 December.** [Frozen feature audit and aggregate private trace](research/PREDICTIVE_INPUT_TRACE_20261209.md). Prioritise a receipt-verified recent-day trace and matched as-of FORM-02 inputs. Research only; A$0 and zero acquisition. January backfill conversion and identity evidence remain pending the authorised schema check.
