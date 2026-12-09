@@ -42,3 +42,25 @@ def course_venue(name):
         if n == course or n.endswith(' ' + course):
             return venue
     return None
+
+
+def restricted_tag(race_class):
+    """Owner 9 Dec (option 2): maidens and 2yo races are on the slip, labelled so the owner can skip them."""
+    import re
+    c = str(race_class or '').lower()
+    if 'maiden' in c or re.search(r'\bmdn\b', c):
+        return 'MAIDEN'
+    if re.search(r'\b2\s*-?\s*y(?:ear)?[\s-]*o(?:ld)?\b|two year old', c):
+        return '2YO'
+    return ''
+
+
+SMALL_FIELD = 7
+
+
+def race_tags(race_class, field_size=None):
+    """Slip labels (owner 9 Dec): MAIDEN / 2YO, and SMALL FIELD when 7 or fewer runners take part."""
+    tags = [restricted_tag(race_class)]
+    if isinstance(field_size, int) and 0 < field_size <= SMALL_FIELD:
+        tags.append(f'SMALL FIELD ({field_size})')
+    return [t for t in tags if t]
