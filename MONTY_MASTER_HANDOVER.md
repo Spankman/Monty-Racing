@@ -435,3 +435,6 @@ Every worker run (RMA, RM6/RM7, single race, recovery, automatic single-race) up
 
 ## 9 Dec 2026: PuntersEdge tier audit (Claude)
 The missing V6 inputs are mainly a **Hobby credit cap and ingestion gaps**, not data access. Standard adds credits and post-Aug-2026 price history only. Plus adds horse-form backfill (Racing Australia-sourced; depth, fields and retention unpublished) and exotic dividends. Recommendation: stay on Hobby; do a per-feature trace plus weight/age fixes; get PuntersEdge's written answers on backfill depth and retention; then consider one month of Plus from 1 Jan 2027 (about A$40 extra). Record: `research/PUNTERSEDGE_TIER_AUDIT_20261209.md`.
+
+### 9 December — frozen input audit
+Cody #561 traced the pinned V6 model design and added a pre-imputation coverage reader. See [audit, reproduction and FORM-02 acceptance gate](research/PREDICTIVE_INPUT_CHECKPOINT_20261209.md). Live feature coverage and prospective uplift remain unverified. A$0 and zero provider calls.
