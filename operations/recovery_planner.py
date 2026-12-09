@@ -28,7 +28,7 @@ In dry-run mode the decision is only printed. Live mode needs owner approval rec
 import json
 from datetime import datetime, timedelta, timezone
 
-RECOVERABLE = {'stale_prices', 'not_on_price_board', 'identity_conflict', 'other'}
+RECOVERABLE = {'stale_prices', 'early_assessed', 'not_on_price_board', 'identity_conflict', 'other'}
 DEFAULT_RATE = 0.15
 
 
