@@ -42,7 +42,7 @@ from urllib.request import Request, build_opener
 BASE = 'https://api.puntersedge.online'
 SUBMIT = '/v1/racing/horses/backfill'
 RESERVE = 12_000          # never let the shared key fall below this (a month of operations)
-BATCH = 500               # provider maximum per submit
+BATCH = 100               # provider allows 500, but a 500-name submit timed out at 60 s (9 Dec)
 PAGE = 50
 CREDITS_PER_HORSE = 3
 PLANS = {'plus', 'business', 'platform', 'scale', 'enterprise'}
@@ -79,9 +79,14 @@ class Backfill:
                 'X-API-Key': self.key, 'Accept': 'application/json', 'Content-Type': 'application/json',
                 'User-Agent': 'Monty-personal-research/1.0'})
             try:
-                with self.open(req, timeout=60) as r:
+                with self.open(req, timeout=180 if method == 'POST' else 60) as r:
                     raw = r.read(20_000_001)
                 return json.loads(raw) if raw else {}
+            except TimeoutError:
+                if attempt < 2:
+                    self.sleep(10)
+                    continue
+                raise Stop('PuntersEdge timed out three times') from None
             except HTTPError as exc:
                 if exc.code == 402:
                     raise Stop('credit allowance exhausted (402)') from None
@@ -117,7 +122,7 @@ def new_state():
                 stopped=None, updated_at=None)
 
 
-def submit(client, state, names, max_horses, reserve=RESERVE):
+def submit(client, state, names, max_horses, reserve=RESERVE, save=None):
     """Submit not-yet-submitted horses in batches of 500 within the horse cap and credit guard."""
     seen = set(state['submitted'])
     todo = [n for n in dict.fromkeys(names) if fold(n) and fold(n) not in seen]
@@ -132,6 +137,8 @@ def submit(client, state, names, max_horses, reserve=RESERVE):
                                   already_stored=out.get('already_stored'), not_found=out.get('not_found'),
                                   done=False, submitted_at=datetime.now(timezone.utc).isoformat())
         state['submitted'] += [fold(n) for n in batch]
+        if save:
+            save(state)                              # checkpoint after every batch (resumable mid-run)
     return state
 
 
@@ -256,7 +263,10 @@ def main(argv=None):
                     # Today's runners first (live value), then every store horse raced since --since.
                     with open(os.environ['MONTY_BETFAIR_HISTORY_PATH'], 'rb') as fh:   # Betfair store checkout
                         names = todays_runners(Sink()) + horse_names(fh.read(), since=args.since)
-                submit(client, state, names, cap)
+                def save(s):
+                    s['updated_at'] = datetime.now(timezone.utc).isoformat()
+                    sink.commit({STATE: json.dumps(s, indent=1).encode()}, message='PE backfill checkpoint [skip ci]')
+                submit(client, state, names, cap, save=save)
             end = time.monotonic() + 60 * args.wait_minutes
             while time.monotonic() < end and open_horses(state):
                 collect(client, state, store)
