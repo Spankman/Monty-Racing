@@ -103,6 +103,7 @@ If the answers are good, **one month of Plus starting 1 Jan 2027 00:00 UTC** (cr
 About 2 days of work; target 22 Dec. The existing PE client, ledger and encryption are reused.
 
 ## 8. Downgrade checklist
+- **Remove the 6-hourly schedule** from `monty-pe-backfill.yml` (it refuses on Hobby anyway, at 0 credits).
 - **Restore `MONTY_PE_FORM_MAX_RACES` to '15'** in `monty-operations.yml` (raised to 80 for the Plus month, 9 Dec).
 - Acquisitions complete and counted.
 - SHA-256 manifest.
@@ -111,3 +112,12 @@ About 2 days of work; target 22 Dec. The existing PE client, ledger and encrypti
 - Balance recorded.
 - No live dependency on Plus-only endpoints (markets, backfill). Operations must run on Hobby.
 - Downgrade emailed before renewal.
+
+## 9. Plus month result: day-1 probe (9 Dec)
+20 horses, 175 runs, 60 credits. **Earliest run 1 Jun 2025; none before 2024.** So backfill can't support 2020–23 validation.
+
+**Fields returned:** barrier, weight, jockey, **trainer**, **race class**, position, margin, SP, time, going (and rating), distance, field size, prize, comment fields, trial flag.
+
+**Owner decision (12:29):**
+- Backfill every store horse raced since 1 Jun 2025 (about 31,900, about 96k credits), today's runners first.
+- Run a **smaller chronological test** on Jun 2025 – Dec 2026.

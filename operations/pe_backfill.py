@@ -210,6 +210,23 @@ def horse_names(store_raw, since='2024-01-01', limit=None):
     return names[:limit] if limit else names
 
 
+def todays_runners(sink, day=None):
+    """Horse names from today's private forecasts (every scored race), so live runners are backfilled first."""
+    from zoneinfo import ZoneInfo
+    day = day or datetime.now(ZoneInfo('Australia/Brisbane')).date().isoformat()
+    names = []
+    try:
+        for entry in sink.api(f'contents/runs/{day}?ref=monty-operational-private-results', optional=True) or []:
+            raw = sink.read(f"runs/{day}/{entry['name']}/forecast.json")
+            for race in (json.loads(raw).get('races') or []) if raw else []:
+                for r in ((race.get('models') or {}).get('V6') or {}).get('ranked_runners') or []:
+                    if r.get('horse'):
+                        names.append(r['horse'])
+    except Exception:
+        pass
+    return list(dict.fromkeys(names))
+
+
 def main(argv=None):
     from operations.private_delivery import Sink
     p = argparse.ArgumentParser()
@@ -217,10 +234,13 @@ def main(argv=None):
     p.add_argument('--max-horses', type=int, default=0)
     p.add_argument('--names-file', help='horse names, one per line (default: Betfair history store)')
     p.add_argument('--wait-minutes', type=int, default=30, help='collect loop length')
+    p.add_argument('--since', default='2025-06-01', help='store horses raced on/after this date (PE depth starts mid-2025)')
     args = p.parse_args(argv)
     sink = Sink(branch=BRANCH)
     raw = sink.read(STATE)
     state = json.loads(raw) if raw else new_state()
+    if args.action != 'stop':
+        state['stopped'] = None            # a stop is per run; a stale one must not mark a good run as failed
     client = Backfill()
     collected = []
     store = encrypted_store(sink, collected)
@@ -233,8 +253,9 @@ def main(argv=None):
                 if args.names_file:
                     names = [n.strip() for n in open(args.names_file) if n.strip()]
                 else:
+                    # Today's runners first (live value), then every store horse raced since --since.
                     with open(os.environ['MONTY_BETFAIR_HISTORY_PATH'], 'rb') as fh:   # Betfair store checkout
-                        names = horse_names(fh.read())
+                        names = todays_runners(Sink()) + horse_names(fh.read(), since=args.since)
                 submit(client, state, names, cap)
             end = time.monotonic() + 60 * args.wait_minutes
             while time.monotonic() < end and open_horses(state):

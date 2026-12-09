@@ -7,6 +7,10 @@ on:
       action: {description: 'probe | run | collect | stop', required: true, default: 'probe'}
       max_horses: {description: 'Horse cap for run', required: true, default: '0'}
       wait_minutes: {description: 'Collect loop minutes', required: true, default: '30'}
+      since: {description: 'Store horses raced since (YYYY-MM-DD)', required: false, default: '2025-06-01'}
+  schedule:
+    # Plus month (owner, 9 Dec): continue/collect every 6 h; submissions are deduped and capped, so a repeat is safe.
+    - cron: '23 */6 * * *'
 concurrency:
   group: pe-backfill
   cancel-in-progress: false
@@ -37,4 +41,4 @@ jobs:
           MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
           GH_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
           MONTY_BETFAIR_HISTORY_PATH: private-betfair/betfair/history_events.csv.gz
-        run: python -m operations.pe_backfill ${{ inputs.action }} --max-horses ${{ inputs.max_horses }} --wait-minutes ${{ inputs.wait_minutes }}
+        run: python -m operations.pe_backfill ${{ inputs.action || 'run' }} --max-horses ${{ inputs.max_horses || '33000' }} --wait-minutes ${{ inputs.wait_minutes || '330' }} --since ${{ inputs.since || '2025-06-01' }}

@@ -80,6 +80,15 @@ class Backfill(unittest.TestCase):
         self.assertEqual(len(stored), before)
         self.assertTrue(all(j['done'] for j in state['jobs'].values()))
 
+    def test_todays_runners_from_forecasts(self):
+        class S:
+            def api(self, path, optional=False):
+                return [dict(name='r1')]
+
+            def read(self, path):
+                return json.dumps(dict(races=[dict(models=dict(V6=dict(ranked_runners=[dict(horse='Alpha'), dict(horse='Beta')])))])).encode()
+        self.assertEqual(pb.todays_runners(S(), '2026-12-09'), ['Alpha', 'Beta'])
+
     def test_stop_cancels_open_jobs(self):
         fake, state = Fake(), pb.new_state()
         c = client(fake)
