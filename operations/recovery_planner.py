@@ -323,7 +323,8 @@ def main_once():
     day = now.astimezone(BRISBANE).date().isoformat()
     sink = Sink()
     raw = sink.read(f'coverage/{day}.json')
-    register = json.loads(raw) if raw else {}
+    from operations.coverage import prune_non_thoroughbred
+    register = prune_non_thoroughbred(json.loads(raw)) if raw else {}
     ledger_raw = sink.read(f"credits/{now.astimezone(BRISBANE):%Y-%m}.json")
     ledger = report(json.loads(ledger_raw), now) if ledger_raw else {}
     decision = plan(register, ledger, now, BUDGET, dispatched_today=dispatched(now))
