@@ -1,0 +1,1011 @@
+{
+  "schema": "monty.operations.v1",
+  "date": "2026-12-09",
+  "timezone": "Australia/Brisbane",
+  "run_id": "48204783007-1-daily",
+  "generated_at": "2026-12-09T01:26:32.439797+00:00",
+  "receipt": "runs/2026-12-09/48204783007-1-daily/receipt.json",
+  "source_mode": "LIVE",
+  "status": "COMPLETED_ASSESSMENTS",
+  "models": {
+    "V6": {
+      "commit": "f70ca035b329d2c23ac55ff509f2b64a311a200b",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 3,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 3,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "blockers": [
+    "Betting approval DATA BLOCKED: no independent field/conditions attestation, compatible as-of history or validated prospective approval evaluator",
+    "V7 remains research only"
+  ],
+  "provider": "PuntersEdge",
+  "coverage": {
+    "provider_inventory": {
+      "pages_fetched": null,
+      "meetings": [
+        {
+          "meeting": "Wyong",
+          "country": "AU",
+          "races": 3
+        },
+        {
+          "meeting": "Ipswich",
+          "country": "AU",
+          "races": 3
+        },
+        {
+          "meeting": "Wagga",
+          "country": "AU",
+          "races": 2
+        },
+        {
+          "meeting": "Sandown",
+          "country": "AU",
+          "races": 1
+        }
+      ],
+      "outside_au_nz_meetings": 0,
+      "provider_condition_observations": 9,
+      "runner_field_availability": {
+        "jockey": 62,
+        "trainer": 62,
+        "weight": 62
+      },
+      "priced_active_runners": 62,
+      "named_selected_price_runners": 62,
+      "unknown_scratching_statuses": 0,
+      "historical_feature_compatibility_verified": false,
+      "limitation": "Presence counts only; form strings, BSP and aggregates are not original V6 residual features"
+    },
+    "provider_meetings": 4,
+    "provider_races": 9,
+    "accepted_races": 3,
+    "scored_both": 3,
+    "independently_verified": 0,
+    "complete_au_nz_coverage_verified": false,
+    "provider_skips": [
+      "Wyong R1: prohibited race type",
+      "Ipswich R1: prohibited race type",
+      "Ipswich R3: prohibited race type",
+      "Wagga R1: prohibited race type",
+      "Wagga R2: prohibited race type",
+      "Sandown R1: prohibited race type"
+    ],
+    "jurisdictions_observed": [
+      "AU"
+    ],
+    "limitation": "Provider-only AU/NZ card; independent TAB meeting completeness unavailable"
+  },
+  "provider_acquisition_diagnostics": {
+    "board_scope": "AU rolling board; discovery horizon24h; independent TAB national completeness unverified",
+    "board_races": 54,
+    "board_at_limit": false,
+    "discovered_races": [
+      {
+        "race_id": "1bfb2435-1149-4bb7-995a-0a86be0e88f6",
+        "meeting": "Wyong",
+        "race": 1,
+        "scheduled_start": "2026-12-09T02:45:00Z"
+      },
+      {
+        "race_id": "ac45e63d-ca79-43c5-9279-0b467c7d236e",
+        "meeting": "Ipswich",
+        "race": 1,
+        "scheduled_start": "2026-12-09T03:03:00Z"
+      },
+      {
+        "race_id": "c6ba9069-3eb7-45cc-9465-30d366f5f334",
+        "meeting": "Wyong",
+        "race": 2,
+        "scheduled_start": "2026-12-09T03:20:00Z"
+      },
+      {
+        "race_id": "8e64947b-fa1f-43c9-8632-23796b4423da",
+        "meeting": "Wagga",
+        "race": 1,
+        "scheduled_start": "2026-12-09T03:30:00Z"
+      },
+      {
+        "race_id": "38d3dc7f-da4c-43c8-a8af-9a4424ee3643",
+        "meeting": "Ipswich",
+        "race": 2,
+        "scheduled_start": "2026-12-09T03:40:00Z"
+      },
+      {
+        "race_id": "5edcbe15-571a-4856-bbdc-c8e4c034b6eb",
+        "meeting": "Taree",
+        "race": 2,
+        "scheduled_start": "2026-12-09T03:51:00Z"
+      },
+      {
+        "race_id": "681d1654-b4ac-48c0-9e20-df26c0e171cd",
+        "meeting": "Wyong",
+        "race": 3,
+        "scheduled_start": "2026-12-09T03:55:00Z"
+      },
+      {
+        "race_id": "2484201f-f45a-4535-9f06-d50be766ccc6",
+        "meeting": "Sandown",
+        "race": 1,
+        "scheduled_start": "2026-12-09T04:05:00Z"
+      },
+      {
+        "race_id": "1c8b622b-fd70-4878-aa14-6a2552c1d02a",
+        "meeting": "Wagga",
+        "race": 2,
+        "scheduled_start": "2026-12-09T04:10:00Z"
+      },
+      {
+        "race_id": "b3737434-3204-49cd-85ad-e552a7625bdb",
+        "meeting": "Ipswich",
+        "race": 3,
+        "scheduled_start": "2026-12-09T04:17:00Z"
+      },
+      {
+        "race_id": "c374ed94-c2e7-47c0-a9ea-09f8949c0cbf",
+        "meeting": "Taree",
+        "race": 4,
+        "scheduled_start": "2026-12-09T04:27:00Z"
+      },
+      {
+        "race_id": "a0e20203-e7b9-4a8e-bff1-a1bf56de2119",
+        "meeting": "Wyong",
+        "race": 4,
+        "scheduled_start": "2026-12-09T04:30:00Z"
+      },
+      {
+        "race_id": "870d3e89-4aea-480d-a88c-98c1d53098c3",
+        "meeting": "Sandown",
+        "race": 2,
+        "scheduled_start": "2026-12-09T04:40:00Z"
+      },
+      {
+        "race_id": "addc0560-de3a-442f-8a50-e9259185b42b",
+        "meeting": "Wagga",
+        "race": 3,
+        "scheduled_start": "2026-12-09T04:44:00Z"
+      },
+      {
+        "race_id": "76398c7b-92f8-444e-b583-2d737ea325a8",
+        "meeting": "Ipswich",
+        "race": 4,
+        "scheduled_start": "2026-12-09T04:51:00Z"
+      },
+      {
+        "race_id": "f65d32d5-7d15-49a6-bba3-6f6ea6e9baf8",
+        "meeting": "Strathalbyn",
+        "race": 1,
+        "scheduled_start": "2026-12-09T04:55:00Z"
+      },
+      {
+        "race_id": "eadba981-08f8-4542-9576-24bda7ebb10a",
+        "meeting": "Wyong",
+        "race": 5,
+        "scheduled_start": "2026-12-09T05:05:00Z"
+      },
+      {
+        "race_id": "b9e619f4-5f84-4c63-9f0c-ed48f9f41186",
+        "meeting": "Sandown",
+        "race": 3,
+        "scheduled_start": "2026-12-09T05:15:00Z"
+      },
+      {
+        "race_id": "bcdea737-0659-4aa5-a9b1-0b4b5527870d",
+        "meeting": "Wagga",
+        "race": 4,
+        "scheduled_start": "2026-12-09T05:19:00Z"
+      },
+      {
+        "race_id": "9f6e4dfc-fbe9-47b3-baf3-06c3bdd59856",
+        "meeting": "Ipswich",
+        "race": 5,
+        "scheduled_start": "2026-12-09T05:26:00Z"
+      },
+      {
+        "race_id": "109aa742-21fd-4ad4-b194-fd2628641a72",
+        "meeting": "Strathalbyn",
+        "race": 2,
+        "scheduled_start": "2026-12-09T05:30:00Z"
+      },
+      {
+        "race_id": "8a54d842-f1cf-4254-8398-f8ebccb59de0",
+        "meeting": "Ascot",
+        "race": 1,
+        "scheduled_start": "2026-12-09T05:34:00Z"
+      },
+      {
+        "race_id": "c949c23a-5b46-4985-a930-bb320adec876",
+        "meeting": "Wyong",
+        "race": 6,
+        "scheduled_start": "2026-12-09T05:40:00Z"
+      },
+      {
+        "race_id": "bf3adc17-d7cd-46c2-a8c0-745f34d539f6",
+        "meeting": "Sandown",
+        "race": 4,
+        "scheduled_start": "2026-12-09T05:50:00Z"
+      },
+      {
+        "race_id": "8d4db9fc-5a34-4dce-8ac6-c80ab14bf87b",
+        "meeting": "Wagga",
+        "race": 5,
+        "scheduled_start": "2026-12-09T05:54:00Z"
+      },
+      {
+        "race_id": "07efb9d3-6408-4489-b9c9-d2b65f513e0b",
+        "meeting": "Taree",
+        "race": 8,
+        "scheduled_start": "2026-12-09T05:58:00Z"
+      },
+      {
+        "race_id": "00158b3e-8d8c-43ee-8ef7-64972332960d",
+        "meeting": "Ipswich",
+        "race": 6,
+        "scheduled_start": "2026-12-09T06:01:00Z"
+      },
+      {
+        "race_id": "0f651a6c-11f8-47b5-86eb-9b23b41cd4dd",
+        "meeting": "Strathalbyn",
+        "race": 3,
+        "scheduled_start": "2026-12-09T06:05:00Z"
+      },
+      {
+        "race_id": "7b33b63d-a7df-4540-81cf-79dc26f08293",
+        "meeting": "Ascot",
+        "race": 2,
+        "scheduled_start": "2026-12-09T06:09:00Z"
+      },
+      {
+        "race_id": "b4d7af4d-fb38-48c7-b20b-e95b02e8b015",
+        "meeting": "Launceston",
+        "race": 1,
+        "scheduled_start": "2026-12-09T06:19:00Z"
+      },
+      {
+        "race_id": "870efd17-2ed3-42c0-9d01-8d1aa33e3f4f",
+        "meeting": "Sandown",
+        "race": 5,
+        "scheduled_start": "2026-12-09T06:25:00Z"
+      },
+      {
+        "race_id": "285c17fe-38bb-4b9b-bc17-e4576f20f582",
+        "meeting": "Wagga",
+        "race": 6,
+        "scheduled_start": "2026-12-09T06:29:00Z"
+      },
+      {
+        "race_id": "483e084e-18c3-4b9e-a590-0b596cc45d4d",
+        "meeting": "Ipswich",
+        "race": 7,
+        "scheduled_start": "2026-12-09T06:36:00Z"
+      },
+      {
+        "race_id": "9c020c99-dbf5-4045-b214-3d82ca5483c4",
+        "meeting": "Strathalbyn",
+        "race": 4,
+        "scheduled_start": "2026-12-09T06:40:00Z"
+      },
+      {
+        "race_id": "3683ee78-8709-42f0-9c15-801daddac0ca",
+        "meeting": "Ascot",
+        "race": 3,
+        "scheduled_start": "2026-12-09T06:44:00Z"
+      },
+      {
+        "race_id": "4f11e770-8973-4cb9-9e8d-ed354f489306",
+        "meeting": "Sandown",
+        "race": 6,
+        "scheduled_start": "2026-12-09T07:00:00Z"
+      },
+      {
+        "race_id": "f6e6c1f0-5310-4768-8f16-b6e2ea8c6772",
+        "meeting": "Launceston",
+        "race": 2,
+        "scheduled_start": "2026-12-09T07:04:00Z"
+      },
+      {
+        "race_id": "8c767964-ac7b-4092-8c38-68d2add8bb39",
+        "meeting": "Ipswich",
+        "race": 8,
+        "scheduled_start": "2026-12-09T07:11:00Z"
+      },
+      {
+        "race_id": "98a8d45b-18ab-4d2e-a22b-6131627b0004",
+        "meeting": "Strathalbyn",
+        "race": 5,
+        "scheduled_start": "2026-12-09T07:15:00Z"
+      },
+      {
+        "race_id": "ff59843b-5fb9-401b-8e92-c7b5fc91cf47",
+        "meeting": "Ascot",
+        "race": 4,
+        "scheduled_start": "2026-12-09T07:19:00Z"
+      },
+      {
+        "race_id": "99e4d7aa-92e5-4ace-b112-994f55763d0c",
+        "meeting": "Sandown",
+        "race": 7,
+        "scheduled_start": "2026-12-09T07:30:00Z"
+      },
+      {
+        "race_id": "03b45004-4c02-4603-83f7-432cd5227361",
+        "meeting": "Launceston",
+        "race": 3,
+        "scheduled_start": "2026-12-09T07:38:00Z"
+      },
+      {
+        "race_id": "20cf558e-8819-4dfb-a80b-b9d1394657ee",
+        "meeting": "Strathalbyn",
+        "race": 6,
+        "scheduled_start": "2026-12-09T07:45:00Z"
+      },
+      {
+        "race_id": "4e33682b-4c20-4fd7-a6f5-d1ba78ae998d",
+        "meeting": "Ascot",
+        "race": 5,
+        "scheduled_start": "2026-12-09T07:49:00Z"
+      },
+      {
+        "race_id": "1fa0ba76-2df4-402c-bfde-d18c951eda85",
+        "meeting": "Launceston",
+        "race": 4,
+        "scheduled_start": "2026-12-09T08:10:00Z"
+      },
+      {
+        "race_id": "c9cdff60-4d82-44af-8ead-fd942b5c5174",
+        "meeting": "Strathalbyn",
+        "race": 7,
+        "scheduled_start": "2026-12-09T08:15:00Z"
+      },
+      {
+        "race_id": "0878cacb-0bd9-48eb-8500-9c69a4f62ed8",
+        "meeting": "Ascot",
+        "race": 6,
+        "scheduled_start": "2026-12-09T08:22:00Z"
+      },
+      {
+        "race_id": "b3120bcf-7656-43de-8855-b2920fe46a10",
+        "meeting": "Launceston",
+        "race": 5,
+        "scheduled_start": "2026-12-09T08:40:00Z"
+      },
+      {
+        "race_id": "7d0dc5c9-5aa2-450d-a418-7df645cb77dd",
+        "meeting": "Ascot",
+        "race": 7,
+        "scheduled_start": "2026-12-09T09:00:00Z"
+      },
+      {
+        "race_id": "bb6dcb76-34d7-4f1b-a583-829fdd90e940",
+        "meeting": "Launceston",
+        "race": 6,
+        "scheduled_start": "2026-12-09T09:20:00Z"
+      },
+      {
+        "race_id": "b9d575ab-165f-40be-8ff4-fdc05df3466e",
+        "meeting": "Ascot",
+        "race": 8,
+        "scheduled_start": "2026-12-09T09:40:00Z"
+      },
+      {
+        "race_id": "22e661c7-9c59-46ed-a810-6559485152a2",
+        "meeting": "Launceston",
+        "race": 7,
+        "scheduled_start": "2026-12-09T10:00:00Z"
+      },
+      {
+        "race_id": "f2adf17c-44cb-435f-bb72-abcda81016a8",
+        "meeting": "Launceston",
+        "race": 8,
+        "scheduled_start": "2026-12-09T10:40:00Z"
+      },
+      {
+        "race_id": "add7f1a2-7b10-4a4c-997c-8f2005f5af16",
+        "meeting": "Launceston",
+        "race": 9,
+        "scheduled_start": "2026-12-09T11:10:00Z"
+      }
+    ],
+    "dated_meeting_count": 7,
+    "dated_race_count": 51,
+    "dated_priced_count": 9,
+    "dated_acceptances_error": null,
+    "sponsored_meeting_aliases": [],
+    "account_usage": {
+      "plan": "hobby",
+      "credits_used": 2090,
+      "credits_limit": 7500,
+      "credits_remaining": 5410,
+      "period_start": "2026-12-01T00:00:15.832435",
+      "next_reset_at": "2027-01-01T00:00:00",
+      "reset_at": "2026-12-01T00:00:15.832435"
+    },
+    "provider_duplicates_merged": [],
+    "tab_clock_counts": {
+      "live/cached/fresh": 9,
+      "card/cached/expired": 42
+    },
+    "duplicate_board_races": 0,
+    "discovery_error": null,
+    "omissions": [
+      {
+        "race_id": "5edcbe15-571a-4856-bbdc-c8e4c034b6eb",
+        "meeting": "Taree",
+        "race": 2,
+        "reason": "Complete single-book field required"
+      },
+      {
+        "race_id": "c374ed94-c2e7-47c0-a9ea-09f8949c0cbf",
+        "meeting": "Taree",
+        "race": 4,
+        "reason": "Complete single-book field required"
+      },
+      {
+        "race_id": "a0e20203-e7b9-4a8e-bff1-a1bf56de2119",
+        "meeting": "Wyong",
+        "race": 4,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "870d3e89-4aea-480d-a88c-98c1d53098c3",
+        "meeting": "Sandown",
+        "race": 2,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "addc0560-de3a-442f-8a50-e9259185b42b",
+        "meeting": "Wagga",
+        "race": 3,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "76398c7b-92f8-444e-b583-2d737ea325a8",
+        "meeting": "Ipswich",
+        "race": 4,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "f65d32d5-7d15-49a6-bba3-6f6ea6e9baf8",
+        "meeting": "Strathalbyn",
+        "race": 1,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "eadba981-08f8-4542-9576-24bda7ebb10a",
+        "meeting": "Wyong",
+        "race": 5,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "b9e619f4-5f84-4c63-9f0c-ed48f9f41186",
+        "meeting": "Sandown",
+        "race": 3,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "bcdea737-0659-4aa5-a9b1-0b4b5527870d",
+        "meeting": "Wagga",
+        "race": 4,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "9f6e4dfc-fbe9-47b3-baf3-06c3bdd59856",
+        "meeting": "Ipswich",
+        "race": 5,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "109aa742-21fd-4ad4-b194-fd2628641a72",
+        "meeting": "Strathalbyn",
+        "race": 2,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "8a54d842-f1cf-4254-8398-f8ebccb59de0",
+        "meeting": "Ascot",
+        "race": 1,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "c949c23a-5b46-4985-a930-bb320adec876",
+        "meeting": "Wyong",
+        "race": 6,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "bf3adc17-d7cd-46c2-a8c0-745f34d539f6",
+        "meeting": "Sandown",
+        "race": 4,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "8d4db9fc-5a34-4dce-8ac6-c80ab14bf87b",
+        "meeting": "Wagga",
+        "race": 5,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "07efb9d3-6408-4489-b9c9-d2b65f513e0b",
+        "meeting": "Taree",
+        "race": 8,
+        "reason": "Complete single-book field required"
+      },
+      {
+        "race_id": "00158b3e-8d8c-43ee-8ef7-64972332960d",
+        "meeting": "Ipswich",
+        "race": 6,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "0f651a6c-11f8-47b5-86eb-9b23b41cd4dd",
+        "meeting": "Strathalbyn",
+        "race": 3,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "7b33b63d-a7df-4540-81cf-79dc26f08293",
+        "meeting": "Ascot",
+        "race": 2,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "b4d7af4d-fb38-48c7-b20b-e95b02e8b015",
+        "meeting": "Launceston",
+        "race": 1,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "870efd17-2ed3-42c0-9d01-8d1aa33e3f4f",
+        "meeting": "Sandown",
+        "race": 5,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "285c17fe-38bb-4b9b-bc17-e4576f20f582",
+        "meeting": "Wagga",
+        "race": 6,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "483e084e-18c3-4b9e-a590-0b596cc45d4d",
+        "meeting": "Ipswich",
+        "race": 7,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "9c020c99-dbf5-4045-b214-3d82ca5483c4",
+        "meeting": "Strathalbyn",
+        "race": 4,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "3683ee78-8709-42f0-9c15-801daddac0ca",
+        "meeting": "Ascot",
+        "race": 3,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "4f11e770-8973-4cb9-9e8d-ed354f489306",
+        "meeting": "Sandown",
+        "race": 6,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "f6e6c1f0-5310-4768-8f16-b6e2ea8c6772",
+        "meeting": "Launceston",
+        "race": 2,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "8c767964-ac7b-4092-8c38-68d2add8bb39",
+        "meeting": "Ipswich",
+        "race": 8,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "98a8d45b-18ab-4d2e-a22b-6131627b0004",
+        "meeting": "Strathalbyn",
+        "race": 5,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "ff59843b-5fb9-401b-8e92-c7b5fc91cf47",
+        "meeting": "Ascot",
+        "race": 4,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "99e4d7aa-92e5-4ace-b112-994f55763d0c",
+        "meeting": "Sandown",
+        "race": 7,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "03b45004-4c02-4603-83f7-432cd5227361",
+        "meeting": "Launceston",
+        "race": 3,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "20cf558e-8819-4dfb-a80b-b9d1394657ee",
+        "meeting": "Strathalbyn",
+        "race": 6,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "4e33682b-4c20-4fd7-a6f5-d1ba78ae998d",
+        "meeting": "Ascot",
+        "race": 5,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "1fa0ba76-2df4-402c-bfde-d18c951eda85",
+        "meeting": "Launceston",
+        "race": 4,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "c9cdff60-4d82-44af-8ead-fd942b5c5174",
+        "meeting": "Strathalbyn",
+        "race": 7,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "0878cacb-0bd9-48eb-8500-9c69a4f62ed8",
+        "meeting": "Ascot",
+        "race": 6,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "b3120bcf-7656-43de-8855-b2920fe46a10",
+        "meeting": "Launceston",
+        "race": 5,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "7d0dc5c9-5aa2-450d-a418-7df645cb77dd",
+        "meeting": "Ascot",
+        "race": 7,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "bb6dcb76-34d7-4f1b-a583-829fdd90e940",
+        "meeting": "Launceston",
+        "race": 6,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "b9d575ab-165f-40be-8ff4-fdc05df3466e",
+        "meeting": "Ascot",
+        "race": 8,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "22e661c7-9c59-46ed-a810-6559485152a2",
+        "meeting": "Launceston",
+        "race": 7,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "f2adf17c-44cb-435f-bb72-abcda81016a8",
+        "meeting": "Launceston",
+        "race": 8,
+        "reason": "TAB poll observation expired"
+      },
+      {
+        "race_id": "add7f1a2-7b10-4a4c-997c-8f2005f5af16",
+        "meeting": "Launceston",
+        "race": 9,
+        "reason": "TAB poll observation expired"
+      }
+    ],
+    "complete_national_coverage_verified": false,
+    "usage_summary": {
+      "attempts": 4,
+      "measured_credits": 7,
+      "unknown_cost_attempts": 0,
+      "total_credits": 7,
+      "remaining_balance_is_not_monty_usage": true
+    }
+  },
+  "captured_at": "2026-12-09T01:26:26.083062+00:00",
+  "valid_until": "2026-12-09T01:31:26.083062+00:00",
+  "provider_snapshot_sha256": "19f99bfe876099276e783aaef64df56ecd68df0d42527819798ddf58251626ea",
+  "qualifying_forecasts": 0,
+  "coverage_register": {
+    "last_attempt": {
+      "run": "48204783007-1-daily-auto",
+      "newly_assessed": 0,
+      "credits": 7
+    },
+    "identified": 59,
+    "unique_races": 59,
+    "assessed": 3,
+    "assessed_v7": 3,
+    "sponsored_duplicates_removed": 0,
+    "outstanding": 56,
+    "stale_prices": 48,
+    "identity_conflicts": 0,
+    "not_on_price_board": 0,
+    "not_covered_by_provider": 0,
+    "closed_unassessed": 0,
+    "other": 8,
+    "attempts": 8,
+    "measured_credits": 62
+  },
+  "credit_ledger": {
+    "plan_used_month": 2090,
+    "plan_used_today_between_snapshots": 55,
+    "untracked_today": 0,
+    "today": 62,
+    "today_by_category": {
+      "routine": 0,
+      "recovery": 35,
+      "single_race": 0,
+      "historical_form": 6,
+      "research": 0,
+      "failed": 21,
+      "unmeasured": 0
+    },
+    "last_7_days": 814,
+    "month_to_date": 814,
+    "projected_month": 4173,
+    "allowance": 7500,
+    "allowance_verified": true,
+    "balance": 5410,
+    "balance_reset": "2027-01-01T00:00:00",
+    "soft_limit_today": 200,
+    "warnings": []
+  },
+  "races": [],
+  "evidence": {
+    "schema": "monty.evidence-index.v1",
+    "source": "PuntersEdge",
+    "status": "SEALED",
+    "complete": true,
+    "raw_http_pages": 3,
+    "errors": [],
+    "encrypted_checkpoints": 7,
+    "checkpoint_errors": [],
+    "cipher_sha256": "207387ac11a735105cc3ee7c8a785bf864394d117e0b508753fa33dfa79e8928",
+    "manifest_sha256": "d7c934cd1117a2304043a5eef4ed50bdd38f93e7a63a414ee99b4c08fb2ee816",
+    "prediction_sha256": "b3b950d21e1051aa0908e6c38c3037fe4071a6c4e47f48f299870ad3109a3d13",
+    "policy_sha256": "cb7f6290ac49df5f2a8df01ad7bb6a9859f316f9350a69917a9efba001b58f4b",
+    "recipient_certificate_sha256": "1537670b6c016cfe1ed86ddbb46450d45b0d864265ca7cb14c3ace39e09b3468",
+    "source_code_commit": "f70ca035b329d2c23ac55ff509f2b64a311a200b",
+    "source_checkout_clean": true,
+    "expires_at": "2026-12-16T01:26:17.788401+00:00",
+    "retention_days": 7,
+    "private_files": 71,
+    "model_diagnostics": [
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "3d29d952e61d33a628a09b23a23a31567731dc639f039c01cb7edba3edee8f7f",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 6.938893903907228e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 6,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "5dd5af3460fc453ce80e4283b58aac9f7046ef81bb59d83aaa06b7e461042433",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "6a1d750db8b98b50cd4d5248a602b5d47ab9e522a2340699320d77cec268b85a",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 1.1102230246251565e-16,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 6,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "59091ffc457f640b6d85e999bbe309e0282f6c612fa420559ba31750ecab387c",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "40a2dffbfec2dd537048fdcc5db670644d85c065ae14abb5f8df9e95cc96113b",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 8.326672684688674e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 6,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "6c4fdebb94040200cbf1925c4beaa31a77e0d15a97fcf8bd379bd97800dcd4c5",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "a0a04830cdb3e6268563ad12632f68d80110024a34c411153c9c0428dbac0aae",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 5.551115123125783e-17,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 6,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "acf7f5d93dee44798d643b4b21025dfa0ce6a8281437e9ffb6c37007cdcc5887",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "7ca1c8919df2996faa6b6147d8f42969cfb16b3bda182b1b34473a2b7c295ec3",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 7.632783294297951e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 6,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "d6c64c65e40639edd4a246bee104d719ce9e57764e4545d690616299f868c9a0",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "080288ea20e3799761425f72fb8877d9b3d243bfb4ec3dfdc1b7dc14562a96cc",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 9.020562075079397e-17,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 6,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "9ebc93a3b8aa93406fe818b04c67d4b1e42dbf175ca814c508c778bc26ddae51",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      }
+    ],
+    "original_capture": "RAW_HTTP_PAGES_AND_CANONICAL_SNAPSHOT",
+    "artifact_name": "monty-inference-evidence-48204783007-1",
+    "artifact_file": "evidence.cms"
+  },
+  "private_assessment_count": 3,
+  "delivery_visibility": "PRIVATE_RESULTS_AVAILABLE",
+  "privacy_notice": "Owner-private detailed forecasts available in the authenticated private repository; public price display remains disabled.",
+  "private_delivery": {
+    "race_validity": [
+      {
+        "meeting": "Wyong",
+        "race": "2",
+        "country": "AU",
+        "captured_at": "2026-12-09T01:26:26.083062+00:00",
+        "price_observed_at": "2026-12-09T01:26:08.599045+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-09T01:31:08.599045+00:00"
+      },
+      {
+        "meeting": "Wyong",
+        "race": "3",
+        "country": "AU",
+        "captured_at": "2026-12-09T01:26:26.083062+00:00",
+        "price_observed_at": "2026-12-09T01:26:08.737238+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-09T01:31:08.737238+00:00"
+      },
+      {
+        "meeting": "Ipswich",
+        "race": "2",
+        "country": "AU",
+        "captured_at": "2026-12-09T01:26:26.083062+00:00",
+        "price_observed_at": "2026-12-09T01:26:08.664647+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-09T01:31:08.664647+00:00"
+      }
+    ],
+    "schema": "monty.private-result-index.v1",
+    "repository": "Spankman/Monty-Private-Archive",
+    "ref": "monty-operational-private-results",
+    "run_id": "48204783007-1-daily",
+    "date": "2026-12-09",
+    "status": "COMPLETED_ASSESSMENTS",
+    "provider": "PuntersEdge",
+    "captured_at": "2026-12-09T01:26:26.083062+00:00",
+    "valid_until": "2026-12-09T01:31:26.083062+00:00",
+    "forecast_path": "runs/2026-12-09/48204783007-1-daily/forecast.json",
+    "forecast_sha256": "64536ea10d3a718ae786794d407454a75f50f2141399c2da71c08af068216eb9",
+    "receipt_path": "runs/2026-12-09/48204783007-1-daily/receipt.json",
+    "receipt_sha256": "a3f3683d8ede0eb68046c46934fb04ed609958423d1335a363931cc0251a9158",
+    "png_delivery_status": "AVAILABLE",
+    "png_valid_until": "2026-12-09T01:31:08.599045+00:00",
+    "tickets": {
+      "v6-official.txt": "runs/2026-12-09/48204783007-1-daily/v6-official.txt",
+      "v6-provisional.txt": "runs/2026-12-09/48204783007-1-daily/v6-provisional.txt",
+      "v7-shadow.txt": "runs/2026-12-09/48204783007-1-daily/v7-shadow.txt",
+      "v7-provisional.txt": "runs/2026-12-09/48204783007-1-daily/v7-provisional.txt",
+      "combined-assessments.txt": "runs/2026-12-09/48204783007-1-daily/combined-assessments.txt",
+      "combined-assessments.html": "runs/2026-12-09/48204783007-1-daily/combined-assessments.html",
+      "combined-qualified.txt": "runs/2026-12-09/48204783007-1-daily/combined-qualified.txt",
+      "combined-assessments.png": "runs/2026-12-09/48204783007-1-daily/combined-assessments.png",
+      "day-board.txt": "runs/2026-12-09/48204783007-1-daily/day-board.txt",
+      "day-board.png": "runs/2026-12-09/48204783007-1-daily/day-board.png",
+      "day-board-audit.txt": "runs/2026-12-09/48204783007-1-daily/day-board-audit.txt"
+    },
+    "day_board": {
+      "runs": 8,
+      "best_bets": 3,
+      "roughies": 0,
+      "earlier_prices": 0,
+      "v6": {
+        "best_bets": 3,
+        "roughies": 0,
+        "races": 3
+      },
+      "v7": {
+        "best_bets": 3,
+        "roughies": 0,
+        "races": 3
+      }
+    },
+    "commit": "fc8eecd23f24817708f4076d2cdad63eddf2a102"
+  }
+}
