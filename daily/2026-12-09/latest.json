@@ -1,38 +1,46 @@
 {
   "schema": "monty.operations.index.v1",
   "date": "2026-12-09",
-  "run_id": "48193596335-1-daily",
-  "status": "DATA_BLOCKED",
+  "run_id": "48195902720-1-daily",
+  "status": "COMPLETED_ASSESSMENTS",
   "source_mode": "LIVE",
   "provider": "PuntersEdge",
-  "receipt_path": "runs/2026-12-09/48193596335-1-daily/receipt.json",
-  "forecast_path": "runs/2026-12-09/48193596335-1-daily/forecast.json",
-  "forecast_sha256": "eabd4caa180201e30a0f4d07cdb0b94b35f358e45884e2db37bdc066cc6a007a",
-  "generated_at": "2026-12-09T00:10:58.982263+00:00",
-  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/48193596335",
-  "captured_at": "2026-12-09T00:10:58.561492+00:00",
-  "valid_until": "2026-12-09T00:15:58.561492+00:00",
+  "receipt_path": "runs/2026-12-09/48195902720-1-daily/receipt.json",
+  "forecast_path": "runs/2026-12-09/48195902720-1-daily/forecast.json",
+  "forecast_sha256": "217122f46a8c7df9997809f533564405041c6e6354bf849bf13ab29e2c37c4da",
+  "generated_at": "2026-12-09T00:26:21.247768+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/48195902720",
+  "captured_at": "2026-12-09T00:26:08.696533+00:00",
+  "valid_until": "2026-12-09T00:31:08.696533+00:00",
   "models": {
     "V6": {
       "commit": "f70ca035b329d2c23ac55ff509f2b64a311a200b",
       "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
-      "status": "NOT_RUN",
-      "research_only": false
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
     },
     "V7": {
       "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
       "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
-      "status": "NOT_RUN",
-      "research_only": true
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
     }
   },
   "forecast_integrity_verified": true,
-  "blocker_codes": [
-    "snapshot_validation"
-  ],
-  "receipt_sha256": "0c60a78fcde19a365c7ba1174be663a70d0ef94c4168c6ff2e484a1ae0451165",
-  "delivery_manifest_path": "runs/2026-12-09/48193596335-1-daily/delivery-manifest.json",
-  "delivery_manifest_sha256": "703630f11a6b99944e384cdd654f1e331cb4c41b731e69f61b596850e51f5002",
+  "blocker_codes": [],
+  "receipt_sha256": "9178619a07f210de73d87aa28de5425decdcd21290f8e3f0d36f4f0d088e4c02",
+  "delivery_manifest_path": "runs/2026-12-09/48195902720-1-daily/delivery-manifest.json",
+  "delivery_manifest_sha256": "3e4e4ffe6c77d97627435b0b32d1a272c2dcbb3b0a1240d3ef110ba76e76539d",
   "request": {
     "command": "RMR",
     "version": "V6",
