@@ -104,6 +104,13 @@ class RestrictedLabels(unittest.TestCase):
         self.assertEqual(restricted_tag('BenchMark 68'), '')
         self.assertEqual(restricted_tag(None), '')
 
+    def test_whole_field_box_becomes_in_order(self):
+        from operations.meeting_names import covers_every_order
+        self.assertTrue(covers_every_order('TRIFECTA BOXED', 3, 3))
+        self.assertFalse(covers_every_order('TRIFECTA BOXED', 3, 7))
+        self.assertFalse(covers_every_order('QUINELLA BOXED', 2, 2))
+        self.assertTrue(covers_every_order('FIRST FOUR BOXED', 4, 4))
+
     def test_small_field_tag(self):
         from operations.meeting_names import race_tags
         self.assertEqual(race_tags('Maiden', 6), ['MAIDEN', 'SMALL FIELD (6)'])

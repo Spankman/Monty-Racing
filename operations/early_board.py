@@ -111,7 +111,11 @@ def text(doc):
     lines.append('BEST BETS')
     for b in doc['best_bets']:
         legs = ' '.join(f"#{s['number']}" for s in b['selections']) or f"#{b['number']}"
-        lines.append(f"{b['meeting']} R{b['race']} {_time(b['scheduled_start'])} · {b['bet_type'] or 'WIN'} {legs} · "
+        from operations.meeting_names import covers_every_order
+        kind = b['bet_type'] or 'WIN'
+        if covers_every_order(kind, len(b['selections']), b.get('field_size')):
+            kind = kind.replace('BOXED', 'IN ORDER')
+        lines.append(f"{b['meeting']} R{b['race']} {_time(b['scheduled_start'])} · {kind} {legs} · "
                      f"#{b['number']} {b['horse']} ${b['odds']} (price at {_time(b['price_observed_at'])})"
                      f"{' · relaxed' if b['qualification'] != 'STANDARD' else ''}{_tag(b)}")
     lines += ['', 'ROUGHIES']

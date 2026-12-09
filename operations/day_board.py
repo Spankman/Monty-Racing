@@ -112,6 +112,7 @@ def board(runs, now, version='V6', current_run=None):
     for row in rough_rows:
         row['note'] = note(row, row.get('price_valid_until'))
     for row in best_rows + rough_rows:
+        row['field_size'] = classes.get(_key(row), (None, None))[1]
         for tag in race_tags(*classes.get(_key(row), (None, None))):
             row['note'] = row['note'] + f'  · {tag}'
     return dict(best_bets=best_rows, roughies=rough_rows, races_considered=len(latest),
@@ -161,6 +162,7 @@ def view(day, merged):
     """A slip view for operations.ticket_png (render with historical=True; closed races already dropped)."""
     races = [dict(country=r.get('country', 'AU'), meeting=r['meeting'], race=str(r['race']),
                   scheduled_start=r['scheduled_start'], captured_at=r['assessed_at'], note=r['note'],
+                  field_size=r.get('field_size'),
                   result=dict(ordered_selections=r['selections'], progression_bet_type=r['assessment_type']))
              for r in merged['best_bets']]
     status = 'Day board — provisional selections, no approved wagers'

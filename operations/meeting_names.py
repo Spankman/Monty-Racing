@@ -64,3 +64,10 @@ def race_tags(race_class, field_size=None):
     if isinstance(field_size, int) and 0 < field_size <= SMALL_FIELD:
         tags.append(f'SMALL FIELD ({field_size})')
     return [t for t in tags if t]
+
+
+def covers_every_order(bet_type, legs, field_size):
+    """A boxed trifecta / first four whose legs are the whole field covers every finishing order (owner 9 Dec:
+    show it IN ORDER instead, Monty's ranked order). Quinellas are unordered and never change."""
+    return (str(bet_type or '').upper() in ('TRIFECTA BOXED', 'FIRST FOUR BOXED')
+            and isinstance(field_size, int) and field_size > 0 and legs >= field_size)

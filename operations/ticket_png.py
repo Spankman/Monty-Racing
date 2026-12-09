@@ -40,6 +40,9 @@ def slip(view, now, *, historical=False):
         assessment = result.get('diagnostic_assessment') or result
         runners = assessment.get('ordered_selections', [])
         bet_type = BET_TYPES.get(assessment.get('progression_bet_type'))
+        from operations.meeting_names import covers_every_order
+        if bet_type and covers_every_order(assessment.get('progression_bet_type'), len(runners), race.get('field_size')):
+            bet_type += ' IN ORDER'      # owner 9 Dec: whole field boxed = every order; play Monty's order instead
         if runners and bet_type:
             races.append((race['meeting'], (f"R{race['race']}  {bet_type}{race.get('note') or ''}", runners)))
         if 'daily_ruffies' not in view:
