@@ -272,6 +272,17 @@ def fetch_results(day):
     return races, True
 
 
+def cached_dates(directory, today):
+    """Include unscored archive dates with a result snapshot, irrespective of age."""
+    for path in directory.glob('????-??-??.json'):
+        try:
+            day = date.fromisoformat(path.stem)
+        except ValueError:
+            continue
+        if day <= today:
+            yield day
+
+
 def main(argv=None):
     """Read archived cards or reconcile one eligible private results day."""
     import argparse
@@ -299,10 +310,12 @@ def main(argv=None):
         return 0
     if args.cached_results and not args.rescore:
         # Cache refresh can revisit any retained pending card without paid calls.
-        days = sorted(set(days) | {date.fromisoformat(day) for day in cards})
+        days = sorted(set(days) | set(cached_dates(args.cached_results, today)))
     if args.rescore:
         days = [date.fromisoformat(x) for x in args.rescore]
     for day in days:
+        if args.cached_results and not (args.cached_results / f'{day}.json').is_file():
+            continue
         runs = sorted((root / 'runs' / str(day)).glob('*/receipt.json'))
         saved = cards.get(str(day))
         pending = any(row['outcome'] in ('UNSETTLED', 'HIT_NO_DIVIDEND') for row in (saved or {}).get('rows', []))
@@ -313,7 +326,7 @@ def main(argv=None):
         # (scratchings, abandonments, dead heats); an unchanged one is skipped below.
         new_snapshot = bool(args.cached_results and (args.cached_results / f'{day}.json').is_file())
         if (saved and not pending and not new_snapshot and str(day) not in args.rescore
-                and (not saved.get('receipt_hashes') or saved['receipt_hashes'] == receipt_hashes)):
+                and saved.get('receipt_hashes') == receipt_hashes):
             continue
         receipts, forecasts, unverified, individual = [], {}, 0, []
         for receipt_path in runs:

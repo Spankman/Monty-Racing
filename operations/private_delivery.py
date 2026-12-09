@@ -28,6 +28,10 @@ class RefConflict(PrivateDeliveryError):
     """The private branch moved under a commit (another Monty run wrote first)."""
 
 
+class PublicationConflict(PrivateDeliveryError):
+    """An original run receipt already exists at the target path."""
+
+
 class Sink:
     def __init__(self,token=None,branch=None):
         self.branch=branch or BRANCH
@@ -49,7 +53,7 @@ class Sink:
         if not item.get('content'):
             item=self.api('git/blobs/'+item['sha'])
         return base64.b64decode(item['content'])
-    def commit(self,files,deletions=(),message='Private Monty derived forecasts [skip ci]',retries=5):
+    def commit(self,files,deletions=(),message='Private Monty derived forecasts [skip ci]',retries=5,*,original_receipt=None):
         """Commit on top of the current branch head. Concurrent writers (single-race lane, day lane,
         planner) can move the head between read and update: then rebuild the same files on the new
         head and try again. Files here are whole replacements, so callers that read-modify-write a
@@ -64,6 +68,8 @@ class Sink:
         tree.extend(dict(path=name,mode='100644',type='blob',sha=None) for name in deletions)
         for attempt in range(retries+1):
             head=self.api('git/ref/heads/'+self.branch)['object']['sha']
+            if original_receipt and self.api('contents/'+original_receipt+'?ref='+head, optional=True) is not None:
+                raise PublicationConflict('private_original_receipt_conflict')
             parent=self.api('git/commits/'+head)
             made_tree=self.api('git/trees','POST',dict(base_tree=parent['tree']['sha'],tree=tree))
             made=self.api('git/commits','POST',dict(message=message,tree=made_tree['sha'],parents=[head]))
@@ -162,7 +168,7 @@ def bundle(forecast,now=None):
                 pass
     receipt=dict(schema='monty.private-delivery-receipt.v1',run_id=run,date=day,provider='PuntersEdge',
         captured_at=data.get('captured_at'),valid_until=data.get('valid_until'),status=data['status'],
-        forecast_sha256=sha(files['forecast.json']),provider_snapshot_sha256=data.get('provider_snapshot_sha256'),models=data['models'],
+        rendered_at=now.isoformat(),forecast_sha256=sha(files['forecast.json']),provider_snapshot_sha256=data.get('provider_snapshot_sha256'),models=data['models'],
         permission_reference=PERMISSION,reviewed_terms_sha256=TERMS_SHA,personal_owner_only=True,raw_provider_responses_retained=False,feature_matrices_retained=False,contains_attributed_prices=True,
         daily_roughie_tracking=tracking, daily_best_bet_tracking=best_bet_tracking, baseline_selection_tracking=baseline_tracking,
         provisional_intelligence=_intelligence_stamp(), png_delivery_status=png_status, files={name:sha(raw) for name,raw in files.items()})
@@ -229,6 +235,20 @@ def day_board(forecast, files, index, sink, now):
         index['day_board'] = dict(status='UNAVAILABLE', reason=type(error).__name__)
 
 
+def seal_publication(files, index):
+    """Bind the rendered views from this run, including its immutable day-board revision."""
+    path = index['receipt_path']
+    prefix = path.removesuffix('receipt.json')
+    receipt = json.loads(files[path])
+    receipt['publication_scope'] = ('daily_bundle' if receipt.get('daily_selection_rule')
+                                    else 'individual_race')
+    receipt['files'] = {path.removeprefix(prefix): sha(raw)
+                        for path, raw in files.items() if path.startswith(prefix)
+                        and path != index['receipt_path']}
+    files[path] = encoded(receipt)
+    index['receipt_sha256'] = sha(files[path])
+
+
 def publish(forecast,*,sink=None,now=None):
     from operations.evidence.store import no_secrets
     no_secrets(forecast)
@@ -241,7 +261,8 @@ def publish(forecast,*,sink=None,now=None):
         index['receipt_sha256']=sha(old)  # Preserve the original timestamped previews.
         return index
     day_board(forecast, files, index, sink, now)
+    seal_publication(files, index)
     # Private derived records remain immutable; only the latest pointer advances.
     files['daily/'+forecast['date']+'/latest.json']=encoded(index)
-    commit=sink.commit(files)
+    commit=sink.commit(files, original_receipt=index['receipt_path'])
     return dict(index,commit=commit)
