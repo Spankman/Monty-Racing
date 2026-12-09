@@ -32,8 +32,13 @@ class FallbackTests(unittest.TestCase):
         for name, race_class in [('RM6', 'Maiden'), ('RM7', '2YO'), ('RM6PS', 'Hurdle'), ('RM7PS', 'Steeplechase')]:
             with self.subTest(command=name):
                 self.payload['data'][0]['races'][0]['class'] = race_class
-                with self.assertRaises(IncompleteFields):
+                if race_class in ('Hurdle', 'Steeplechase'):      # jumps: daily still filters them
+                    with self.assertRaises(IncompleteFields):
+                        ops.normalized_snapshot(self.payload, self.day)
+                else:                                             # owner 9 Dec: maidens/2yo in the daily programme
                     ops.normalized_snapshot(self.payload, self.day)
+                    with self.assertRaises(IncompleteFields):
+                        ops.normalized_snapshot(self.payload, self.day, allow_maiden_2yo=False)
                 request = ops.command(name + ' Test 1', self.day)
                 f = ops.execute(self.day, self.root / name, self.v7, run_id=name, payload=self.payload,
                                 captured=self.now, request=request, fixture=True, scorer=self.scorer)

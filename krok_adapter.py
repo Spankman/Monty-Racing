@@ -53,7 +53,7 @@ def named_bookmaker(r,selected,origin):
             return name
     return None
 
-def normalize(payload,date,*,allow_restricted_classes=False):
+def normalize(payload,date,*,allow_restricted_classes=False,allow_maiden_2yo=False):
     if not isinstance(payload,dict) or payload.get('success') is not True or not isinstance(payload.get('data'),list):
         raise ValueError('Unexpected API response; expected success=true and data[]')
     meta=payload.get('meta') or {}
@@ -75,10 +75,15 @@ def normalize(payload,date,*,allow_restricted_classes=False):
             # Exclude only races positively identified as prohibited; ambiguous classes remain research-only.
             label=' '.join(str(race.get(k) or '') for k in ('name','race_name','class','race_class','description','type')).lower()
             class_label = ' '.join(str(race.get(k) or '') for k in ('class', 'race_class', 'type')).lower()
-            prohibited = any(x in label for x in ('maiden','2yo','2 year old','two year old','hurdle','steeple','jumping'))
-            abbreviated = re.search(r'\b(?:mdn|2[\s-]*y[\s-]*o)\b', class_label)
-            if not allow_restricted_classes and (prohibited or abbreviated):
-                skipped.append(f'{venue} R{n}: prohibited race type');continue
+            # Exact reasons (owner 9 Dec: generic "prohibited race type" is not diagnosable). Owner directive
+            # 9 Dec: maidens and 2yo races are part of the national daily programme; jumps stay excluded.
+            jumps = any(x in label for x in ('hurdle','steeple','jumping'))
+            maiden = 'maiden' in label or re.search(r'\bmdn\b', class_label)
+            two_yo = any(x in label for x in ('2yo','2 year old','two year old')) or re.search(r'\b2[\s-]*y[\s-]*o\b', class_label)
+            if not allow_restricted_classes and jumps:
+                skipped.append(f'{venue} R{n}: jumps race excluded (hurdle/steeple; owner request only)');continue
+            if not allow_restricted_classes and not allow_maiden_2yo and (maiden or two_yo):
+                skipped.append(f"{venue} R{n}: {'maiden' if maiden else '2yo'} race excluded (owner request only)");continue
             rr=race.get('runners')
             if not isinstance(rr,list) or len(rr)<2:
                 skipped.append(f'{venue} R{n}: missing runners');continue

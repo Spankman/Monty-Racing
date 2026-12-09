@@ -85,6 +85,9 @@ BOOKS={'tab':'TAB','sportsbet':'Sportsbet','ladbrokes_au':'Ladbrokes','neds':'Ne
        'pointsbetau':'PointsBet','tabtouch':'TABtouch','unibet':'Unibet','betdeluxe':'BetDeluxe','playup':'PlayUp'}
 
 
+BOOK_ORDER=('tab','sportsbet','ladbrokes_au','neds','pointsbetau','tabtouch','unibet','betdeluxe','playup')
+
+
 def canonical_race(race,*,day,book='tab',acceptance=None):
     """One explicit full fixed-WIN book -> existing feature builder, no fitting.
 
@@ -514,7 +517,19 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
                 priced.pop(key, None)
                 duplicates.add(key)
                 raise ProviderError('Duplicate race identity on price board')
-            converted = canonical_race(source, day=day)['data'][0]
+            converted = None
+            # 9 Dec (Taree, 8 races): TAB was missing from part of the field, so every race failed the
+            # complete single-book rule. Plan B: the first OTHER named book with a complete field, one book
+            # per race (never best-of-book), labelled on the slip. TAB stays first choice.
+            for book in BOOK_ORDER:
+                try:
+                    converted = canonical_race(source, day=day, book=book)['data'][0]
+                    break
+                except ProviderError as exc:
+                    if 'Complete single-book field' not in str(exc):
+                        raise
+            if converted is None:
+                raise ProviderError('Complete single-book field required (no named book priced every runner)')
             card = converted['races'][0]
             if key in declarations:
                 reconcile_field(card, declarations[key][1], captured_at=now)

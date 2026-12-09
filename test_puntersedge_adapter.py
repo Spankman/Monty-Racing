@@ -92,6 +92,27 @@ class ProviderTests(unittest.TestCase):
             fetch_board('2026-11-25', 'test-key', venue='Nowhere', clock=lambda: self.now, client=Client('test-key', opener=open))
         self.assertNotIn('next-to-go', paths)
 
+    def test_tab_incomplete_field_uses_first_complete_named_book(self):
+        # 9 Dec Taree: TAB absent for part of the field. One other named book, never best-of-book.
+        from puntersedge_adapter import canonical_race, BOOK_ORDER, ProviderError
+        import copy
+        race = copy.deepcopy(self.race)
+        for r in race['runners']:
+            tab = [q for q in r['bookmakers'] if q.get('key') == 'tab'][0]
+            r['bookmakers'].append(dict(tab, key='sportsbet', win_price=tab['win_price'] + 0.1))
+        race['runners'][0]['bookmakers'] = [q for q in race['runners'][0]['bookmakers'] if q['key'] != 'tab']
+        with self.assertRaises(ProviderError):
+            canonical_race(race, day='2026-11-25', book='tab')
+        books = []
+        for book in BOOK_ORDER:
+            try:
+                out = canonical_race(race, day='2026-11-25', book=book); books.append(book); break
+            except ProviderError:
+                continue
+        self.assertEqual(books, ['sportsbet'])
+        runners = out['data'][0]['races'][0]['runners']
+        self.assertEqual({r['fixed_win_bookmaker'] for r in runners if not r['is_scratched']}, {'Sportsbet'})
+
     def test_no_pre_jump_freeze_before_advertised_start(self):
         payload, paths, calls = self.scoped_fetch(timedelta(seconds=30))
         self.assertIn('next-to-go', paths)                      # 30 s out: still assessed

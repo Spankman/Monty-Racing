@@ -5,7 +5,7 @@
 ## Selection discipline
 - Recommend a bet only with verified runners, scratchings, conditions, current available odds, credible pre-race form, and a defensible estimate of win chance and value. Never invent data, probabilities, model execution or results.
 - NO BET is the default when evidence, edge, or price is insufficient. Do not force selections, chase losses, or equate favourite status with value.
-- Do not bet on maiden races, two-year-old races, or hurdle races unless the owner specifically requests tips for that category. If verification is unavailable, clearly disclose it; do not represent unverified picks as verified Monty output.
+- Do not bet on maiden races, two-year-old races, or hurdle races unless the owner specifically requests tips for that category. **Owner directive 9 Dec 2026 (#260): maidens and two-year-old races are assessed in the national daily programme; jumps races remain excluded unless requested.** If verification is unavailable, clearly disclose it; do not represent unverified picks as verified Monty output.
 - Freeze picks and odds before the jump; do not retroactively alter them. Keep V6 and historical baselines unchanged.
 
 ## Owner's betting preferences

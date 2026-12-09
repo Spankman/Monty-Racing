@@ -258,9 +258,9 @@ def krok_fallback(day, request, result, gap_code, fetch=None):
     return payload, captured, source, facts
 
 
-def normalized_snapshot(payload, day, allow_restricted=False):
+def normalized_snapshot(payload, day, allow_restricted=False, allow_maiden_2yo=True):
     from krok_adapter import normalize
-    snapshot,audit=normalize(payload, day, allow_restricted_classes=allow_restricted)
+    snapshot,audit=normalize(payload, day, allow_restricted_classes=allow_restricted, allow_maiden_2yo=allow_maiden_2yo)
     # V7 requires explicit false authorisation flags; these are safety labels,
     # not claims that a provider verified field completeness or eligibility.
     for row in snapshot['runners']:
@@ -604,7 +604,7 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
                             candidates=view['roughies'] if version=='V7' else [r for r in ranked if r.get('research_category') in ('BEST BET','RUFFY') and r['probability']*r['odds']>1]
                             view.update(ranked_runners=ranked,most_likely=ranked[0],value_selection=max(candidates,key=lambda r:r['probability']*r['odds']-1) if candidates else None,reduced_confidence=True)
                         view.update(status='SCORED',model_elapsed_seconds=model_seconds,decision_at=utcnow().isoformat(),no_bet_reasons=reasons.copy(),
-                                    bookmaker='TAB ('+result['provider']+' attributed)' if all(r.get('_price_source')=='TAB' for r in runners) else 'Named fixed-win quotes (Krok attributed)' if all(r.get('_bookmaker') for r in runners) else 'Provider win quotes — attribution incomplete',quoted_at=captured.isoformat(),
+                                    bookmaker='TAB ('+result['provider']+' attributed)' if all(r.get('_price_source')=='TAB' for r in runners) else (('Named fixed-win quotes: '+'/'.join(sorted({str(r.get('_bookmaker')) for r in runners}))+' ('+result['provider']+' attributed; TAB unavailable for this field)') if result['provider']!='Krok' else 'Named fixed-win quotes (Krok attributed)') if all(r.get('_bookmaker') for r in runners) else 'Provider win quotes — attribution incomplete',quoted_at=captured.isoformat(),
                                     model_version=version,model_commit=result['models'][version]['commit'])
                         if expired_at_completion:
                             view['expired_at_completion']=True
