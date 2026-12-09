@@ -94,6 +94,17 @@ class PrivateForecastKeepsEarlyFlag(unittest.TestCase):
         self.assertTrue(private_forecast(fc)['races'][0]['early_indicative'])
 
 
+class RestrictedLabels(unittest.TestCase):
+    def test_maiden_and_2yo_tags(self):
+        from operations.meeting_names import restricted_tag
+        self.assertEqual(restricted_tag('Maiden'), 'MAIDEN')
+        self.assertEqual(restricted_tag('MDN-SW'), 'MAIDEN')
+        self.assertEqual(restricted_tag('2YO Handicap'), '2YO')
+        self.assertEqual(restricted_tag('Two Year Old Plate'), '2YO')
+        self.assertEqual(restricted_tag('BenchMark 68'), '')
+        self.assertEqual(restricted_tag(None), '')
+
+
 if __name__ == '__main__':
     unittest.main()
 

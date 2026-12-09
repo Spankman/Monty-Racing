@@ -16,6 +16,12 @@ import json
 from datetime import datetime, timezone
 
 MIN_ROUGHIE_ODDS = 10.0
+
+
+def _tag(row):
+    from operations.meeting_names import restricted_tag
+    tag = restricted_tag(row.get('race_class'))
+    return f' · {tag}' if tag else ''
 TARGET = 3
 
 
@@ -107,11 +113,11 @@ def text(doc):
         legs = ' '.join(f"#{s['number']}" for s in b['selections']) or f"#{b['number']}"
         lines.append(f"{b['meeting']} R{b['race']} {_time(b['scheduled_start'])} · {b['bet_type'] or 'WIN'} {legs} · "
                      f"#{b['number']} {b['horse']} ${b['odds']} (price at {_time(b['price_observed_at'])})"
-                     f"{' · relaxed' if b['qualification'] != 'STANDARD' else ''}")
+                     f"{' · relaxed' if b['qualification'] != 'STANDARD' else ''}{_tag(b)}")
     lines += ['', 'ROUGHIES']
     for r in doc['roughies']:
         lines.append(f"{r['meeting']} R{r['race']} {_time(r['scheduled_start'])} · #{r['number']} {r['horse']} ${r['odds']} "
-                     f"(price at {_time(r['price_observed_at'])}) · {'standard' if r['qualification'] == 'STANDARD' else 'relaxed, negative EV' if r['expected_value'] <= 0 else 'relaxed'}")
+                     f"(price at {_time(r['price_observed_at'])}) · {'standard' if r['qualification'] == 'STANDARD' else 'relaxed, negative EV' if r['expected_value'] <= 0 else 'relaxed'}{_tag(r)}")
     if doc['roughie_shortfall_reason']:
         lines.append(f"Fewer than 3 roughies: {doc['roughie_shortfall_reason']}.")
     lines += ['', 'IN MONTY WE TRUST']
