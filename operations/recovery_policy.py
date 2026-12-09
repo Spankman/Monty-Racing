@@ -16,7 +16,7 @@ Otherwise it is deferred, with the reason and the next useful time. Assessed, cl
 from datetime import datetime, timedelta
 
 LIVE_TIER = timedelta(hours=3)
-RECOVERABLE = {'stale_prices', 'not_on_price_board', 'identity_conflict', 'other'}
+RECOVERABLE = {'stale_prices', 'early_assessed', 'not_on_price_board', 'identity_conflict', 'other'}
 
 
 def _ts(value):

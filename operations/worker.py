@@ -430,6 +430,9 @@ def main():
             # Owner 8 Dec (Newcastle R5): every run updates the authoritative daily race index.
             from operations import race_index
             race_index.update(req['date'], run_id)
+            if not req.get('meeting'):
+                from operations import early_board     # 9 Dec two-stage: whole-card early form board
+                early_board.publish(req['date'], run_id)
             if number is None and req.get('automatic') and issue_delivery.enabled():
                 deliver_automatic_update(req['date'], run_id)
             elif number is None and req.get('meeting') and issue_delivery.enabled():

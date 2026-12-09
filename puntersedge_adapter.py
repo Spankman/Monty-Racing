@@ -374,7 +374,7 @@ def reconcile_field(card, declaration, *, captured_at=None):
         card['race_class'] = declaration['race_class']
 
 
-def board_quote_clocks(source, card, now, cutoff, clock_counts):
+def board_quote_clocks(source, card, now, cutoff, clock_counts, allow_expired=False):
     from operations.market_integrity import timestamp
 
     clocks = [timestamp(row['odds'][0]['captured_at'])
@@ -395,13 +395,15 @@ def board_quote_clocks(source, card, now, cutoff, clock_counts):
     else:
         state = 'fresh'
     clock_counts[f'{tier}/{cache}/{state}'] += 1
-    if state != 'fresh':
+    if state != 'fresh' and not (allow_expired and state == 'expired'):
         raise ProviderError(f'TAB poll observation {state}')
+    if state == 'expired':
+        card['early_indicative'] = True   # 9 Dec two-stage: scored for the EARLY board only, never as current
     return clocks
 
 
 
-def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, command='MONTY_LIVE', observer=None, client=None, venue=None):
+def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, command='MONTY_LIVE', observer=None, client=None, venue=None, early=False):
     """One bounded live AU board plus independent discovery inventory.
 
     Missing/bad races are accounted for individually; no automatic provider or
@@ -533,7 +535,7 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
             card = converted['races'][0]
             if key in declarations:
                 reconcile_field(card, declarations[key][1], captured_at=now)
-            clocks = board_quote_clocks(source, card, now, cutoff, clock_counts)
+            clocks = board_quote_clocks(source, card, now, cutoff, clock_counts, allow_expired=early and not scope)
             state = live_state(live_events.get(identity['race_id']), source, now, card['jump_time'])
             past_start = timestamp(card['jump_time']) <= now
             if past_start and state['state'] == 'UNVERIFIED':

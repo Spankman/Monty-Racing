@@ -289,6 +289,7 @@ def metadata(payload, day):
                      scheduled_start=race.get('jump_time'),price_observed_at=race.get('price_observed_at'),provider_status=race.get('status'),
                      market_open_verified=race.get('market_open_verified'),live_status=race.get('live_status'),
                      assessed_after_advertised_start=race.get('assessed_after_advertised_start'),
+                     early_indicative=bool(race.get('early_indicative')),
                      provider_track_condition=race.get('track_condition') or meeting.get('track_hint'),
                      provider_surface=race.get('surface') or meeting.get('surface'),
                      # Card attributes published before capture; overlay input only, never engine input.
@@ -441,7 +442,7 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
                 result['provider_usage']=[]
                 if provider=='PuntersEdge':
                     from puntersedge_adapter import fetch_board
-                    payload,captured=fetch_board(day,key,meter=result['provider_usage'],command=request['command'],country=request.get('country'),scope=request if request.get('meeting') else None,observer=recorder.raw if recorder.enabled else None,**({'venue':request['venue']} if request.get('venue') else {}))
+                    payload,captured=fetch_board(day,key,meter=result['provider_usage'],command=request['command'],country=request.get('country'),scope=request if request.get('meeting') else None,observer=recorder.raw if recorder.enabled else None,**({'venue':request['venue']} if request.get('venue') else {}),early=not request.get('meeting'))
                 else:
                     from krok_adapter import fetch
                     payload=fetch(day,key,meter=result['provider_usage'],command=request['command'],country=request.get('country'),**({'observer':recorder.raw} if recorder.enabled else {}))
@@ -557,6 +558,8 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
                         scratching_status='PROVIDER ASSERTION ONLY',models={},
                         market_open_verified=m.get('market_open_verified'),live_status=m.get('live_status'),
                         assessed_after_advertised_start=m.get('assessed_after_advertised_start'))
+            if m.get('early_indicative'):
+                record['early_indicative']=True   # prices older than 5 minutes: EARLY board only, never current
             if single:
                 record['single_race_assessment']=True
                 record['assessment_facts']=dict(facts,captured_at=captured.isoformat(),scheduled_start=m['scheduled_start'])
@@ -584,7 +587,10 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
                             if v7_gap:
                                 record['models'][version]=dict(status='BLOCKED',official_classification='NO BET',ordered_selections=[],no_bet_reasons=reasons+[v7_gap],betting_authorised=False)
                                 continue
-                        if freshness(record)!='FRESH AT CHECK TIME':
+                        # 9 Dec two-stage: an early (older-price) race is scored for the EARLY board only. The capture
+                        # itself must be fresh and the race not closed; the price age is labelled, never hidden.
+                        gate=dict(record,price_observed_at=record['captured_at']) if record.get('early_indicative') else record
+                        if freshness(gate)!='FRESH AT CHECK TIME':
                             record['models'][version]=dict(status='BLOCKED',expired_at_completion=True,ordered_selections=[],no_bet_reasons=['capture_expired_or_race_closed_before_inference'])
                             continue
                         model_started=monotonic()
@@ -595,7 +601,7 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
                         validate_output(rows,runners)
                         books={r['number']:r.get('_bookmaker') for r in runners}
                         rows=[dict(r,bookmaker=books[r['number']]) for r in rows]
-                        expired_at_completion=freshness(record)!='FRESH AT CHECK TIME'
+                        expired_at_completion=freshness(gate)!='FRESH AT CHECK TIME'
                         view=selection(rows,version)
                         view['input_evidence']=feature_evidence(runners,*schemas[version])
                         if single:
@@ -610,6 +616,8 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
                             view['expired_at_completion']=True
                             view['no_bet_reasons'].append('race_closed_or_snapshot_expired_during_inference')
                         if version=='V7':view['no_bet_reasons'].append('V7_RESEARCH_ONLY_NOT_APPROVED')
+                        if record.get('early_indicative'):
+                            view['no_bet_reasons'].append('EARLY_BOARD_ONLY_PRICES_OLDER_THAN_5_MINUTES')
                         record['models'][version]=view
                     except Exception as exc:
                         record['models'][version]=dict(status='FAILED',official_classification='NO BET',ordered_selections=[],

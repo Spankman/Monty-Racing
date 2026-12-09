@@ -61,7 +61,10 @@ def observe(result, now=None):
     for race in result.get('races') or []:
         k = _key(race.get('meeting'), race.get('race'))
         v6 = (race.get('models') or {}).get('V6') or {}
-        if v6.get('status') == 'SCORED':
+        if v6.get('status') == 'SCORED' and race.get('early_indicative'):
+            # 9 Dec two-stage: form-assessed on older prices; still needs a fresh-price assessment.
+            status, reason = 'early_assessed', 'early form board only; awaiting fresh prices'
+        elif v6.get('status') == 'SCORED':
             status, reason = 'assessed', None
         elif v6.get('betting_decision') == 'EXPIRED':
             status, reason = 'stale_prices', 'prices aged past 5 minutes before inference'
