@@ -42,7 +42,7 @@ from urllib.request import Request, build_opener
 BASE = 'https://api.puntersedge.online'
 SUBMIT = '/v1/racing/horses/backfill'
 RESERVE = 12_000          # never let the shared key fall below this (a month of operations)
-BATCH = 100               # provider allows 500, but a 500-name submit timed out at 60 s (9 Dec)
+BATCH = 25                # provider allows 500; 500 timed out and 100 returned 504 three times (9 Dec)
 PAGE = 50
 CREDITS_PER_HORSE = 3
 PLANS = {'plus', 'business', 'platform', 'scale', 'enterprise'}
@@ -74,7 +74,7 @@ class Backfill:
             raise Stop(f'route not allowed: {method} {path}')
         url = BASE + path + ('?' + urlencode(params) if params else '')
         data = json.dumps(body).encode() if body is not None else None
-        for attempt in range(3):
+        for attempt in range(5):
             req = Request(url, data=data, method=method, headers={
                 'X-API-Key': self.key, 'Accept': 'application/json', 'Content-Type': 'application/json',
                 'User-Agent': 'Monty-personal-research/1.0'})
@@ -83,8 +83,8 @@ class Backfill:
                     raw = r.read(20_000_001)
                 return json.loads(raw) if raw else {}
             except TimeoutError:
-                if attempt < 2:
-                    self.sleep(10)
+                if attempt < 4:
+                    self.sleep(15 * (attempt + 1))
                     continue
                 raise Stop('PuntersEdge timed out three times') from None
             except HTTPError as exc:
@@ -92,12 +92,12 @@ class Backfill:
                     raise Stop('credit allowance exhausted (402)') from None
                 if exc.code == 403:
                     raise Stop('plan does not include backfill (403)') from None
-                if exc.code in (429, 500, 502, 503, 504) and attempt < 2:
+                if exc.code in (429, 500, 502, 503, 504) and attempt < 4:
                     try:
                         delay = float(exc.headers.get('Retry-After', '5'))
                     except (TypeError, ValueError):
                         delay = 5
-                    self.sleep(min(max(delay, 1), 120))
+                    self.sleep(min(max(delay, 15 * (attempt + 1)), 120))
                     continue
                 raise Stop(f'PuntersEdge HTTP {exc.code}') from None
         raise Stop('PuntersEdge retries exhausted')
