@@ -102,7 +102,7 @@ def derived_forecast(forecast):
         row={k:v for k,v in race.items() if k in ('meeting','race','country','captured_at','scheduled_start','scratchings',
             'market_open_verified','live_status','assessed_after_advertised_start',
             'market_integrity','price_observed_at','single_race_assessment','independent_verification','scratching_status','data_completeness','shared_model_input_sha256',
-            'provider_race_class','provider_distance_m','pi_runner_inputs')}
+            'provider_race_class','provider_distance_m','pi_runner_inputs','early_indicative')}
         row['models']={version:{k:v for k,v in model.items() if k in allowed} for version,model in race['models'].items()}
         value['races'].append(row)
     def scrub(value):
