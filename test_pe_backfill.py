@@ -89,6 +89,19 @@ class Backfill(unittest.TestCase):
                 return json.dumps(dict(races=[dict(models=dict(V6=dict(ranked_runners=[dict(horse='Alpha'), dict(horse='Beta')])))])).encode()
         self.assertEqual(pb.todays_runners(S(), '2026-12-09'), ['Alpha', 'Beta'])
 
+    def test_checkpoint_after_each_batch_and_timeout_retry(self):
+        fake, state, saves = Fake(), pb.new_state(), []
+        pb.submit(client(fake), state, [f'H{i}' for i in range(250)], 250, save=lambda s: saves.append(len(s['submitted'])))
+        self.assertEqual(saves, [100, 200, 250])
+        calls = []
+
+        def slow(req, timeout):
+            calls.append(timeout)
+            raise TimeoutError('read timed out')
+        with self.assertRaises(pb.Stop):
+            pb.Backfill(key='k', opener=slow, sleeper=lambda s: None).call('POST', pb.SUBMIT, body=dict(horses=['A']))
+        self.assertEqual(calls, [180, 180, 180])
+
     def test_stop_cancels_open_jobs(self):
         fake, state = Fake(), pb.new_state()
         c = client(fake)
