@@ -19,9 +19,8 @@ MIN_ROUGHIE_ODDS = 10.0
 
 
 def _tag(row):
-    from operations.meeting_names import restricted_tag
-    tag = restricted_tag(row.get('race_class'))
-    return f' · {tag}' if tag else ''
+    from operations.meeting_names import race_tags
+    return ''.join(f' · {t}' for t in race_tags(row.get('race_class'), row.get('field_size')))
 TARGET = 3
 
 
@@ -44,6 +43,7 @@ def candidates(forecast, version='V6'):
         common = dict(country=race.get('country'), meeting=race.get('meeting'), race=str(race.get('race')),
                       scheduled_start=race.get('scheduled_start'), price_observed_at=race.get('price_observed_at'),
                       early=bool(race.get('early_indicative')), race_class=race.get('provider_race_class'),
+                      field_size=len(ranked),
                       model_version=version)
         bets.append(dict(common, number=str(primary['number']), horse=primary.get('horse'), odds=primary.get('odds'),
                          probability=primary['probability'], bet_type=model.get('progression_bet_type'),

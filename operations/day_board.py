@@ -37,7 +37,8 @@ def pool_document(forecast, now):
                engines={})
     for version in ENGINES:
         scored = [dict(country=r['country'], meeting=r['meeting'], race=str(r['race']), scheduled_start=r.get('scheduled_start'),
-                       race_class=r.get('provider_race_class'))
+                       race_class=r.get('provider_race_class'),
+                       field_size=len((r.get('models') or {}).get(version, {}).get('ranked_runners') or []) or None)
                   for r in races if (r.get('models') or {}).get(version, {}).get('status') == 'SCORED'
                   and not r.get('single_race_assessment')]
         out['engines'][version] = dict(
@@ -76,7 +77,7 @@ def board(runs, now, version='V6', current_run=None):
     """runs: [dict(run_id, captured_at, pool | receipt (+starts))]. Returns ranked best bets and roughies."""
     from operations.daily_best_bets import pick_best_bets
     from operations.ruffies import pick_roughies
-    from operations.meeting_names import restricted_tag
+    from operations.meeting_names import race_tags
     latest = {}                      # race -> (captured_at, run_id, engine pool)
     classes = {}
     for run in sorted(runs, key=lambda r: r['captured_at'] or ''):
@@ -86,7 +87,7 @@ def board(runs, now, version='V6', current_run=None):
             continue
         for race in pool['assessed_races']:
             latest[_key(race)] = (run['captured_at'], run['run_id'], pool, race.get('scheduled_start'))
-            classes[_key(race)] = race.get('race_class') or classes.get(_key(race))
+            classes[_key(race)] = (race.get('race_class'), race.get('field_size'))
 
     def open_(start):
         return bool(start) and _ts(start) > now + FREEZE
@@ -111,8 +112,7 @@ def board(runs, now, version='V6', current_run=None):
     for row in rough_rows:
         row['note'] = note(row, row.get('price_valid_until'))
     for row in best_rows + rough_rows:
-        tag = restricted_tag(classes.get(_key(row)))
-        if tag:
+        for tag in race_tags(*classes.get(_key(row), (None, None))):
             row['note'] = row['note'] + f'  · {tag}'
     return dict(best_bets=best_rows, roughies=rough_rows, races_considered=len(latest),
                 earlier_prices=sum(bool(r['note']) for r in best_rows + rough_rows))

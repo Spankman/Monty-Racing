@@ -104,6 +104,13 @@ class RestrictedLabels(unittest.TestCase):
         self.assertEqual(restricted_tag('BenchMark 68'), '')
         self.assertEqual(restricted_tag(None), '')
 
+    def test_small_field_tag(self):
+        from operations.meeting_names import race_tags
+        self.assertEqual(race_tags('Maiden', 6), ['MAIDEN', 'SMALL FIELD (6)'])
+        self.assertEqual(race_tags('BenchMark 68', 7), ['SMALL FIELD (7)'])
+        self.assertEqual(race_tags('BenchMark 68', 8), [])
+        self.assertEqual(race_tags(None, None), [])
+
 
 if __name__ == '__main__':
     unittest.main()
