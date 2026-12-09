@@ -86,6 +86,14 @@ class Adapter(unittest.TestCase):
         self.assertTrue(c['early_indicative'])
 
 
+class PrivateForecastKeepsEarlyFlag(unittest.TestCase):
+    def test_early_indicative_survives_private_projection(self):
+        # 9 Dec: the projection dropped the flag, so publish() found no early races and wrote nothing.
+        from operations.private_delivery import derived_forecast as private_forecast
+        fc = dict(schema='x', date='2026-12-09', races=[dict(meeting='Wyong', race='4', early_indicative=True, models={})])
+        self.assertTrue(private_forecast(fc)['races'][0]['early_indicative'])
+
+
 if __name__ == '__main__':
     unittest.main()
 
