@@ -122,7 +122,7 @@ def new_state():
                 stopped=None, updated_at=None)
 
 
-def submit(client, state, names, max_horses, reserve=RESERVE, save=None):
+def submit(client, state, names, max_horses, reserve=RESERVE, save=None, every=None):
     """Submit not-yet-submitted horses in batches of 500 within the horse cap and credit guard."""
     seen = set(state['submitted'])
     todo = [n for n in dict.fromkeys(names) if fold(n) and fold(n) not in seen]
@@ -137,6 +137,8 @@ def submit(client, state, names, max_horses, reserve=RESERVE, save=None):
                                   already_stored=out.get('already_stored'), not_found=out.get('not_found'),
                                   done=False, submitted_at=datetime.now(timezone.utc).isoformat())
         state['submitted'] += [fold(n) for n in batch]
+        if every and len(state['jobs']) % 10 == 0:
+            every(state)                             # collect delivered horses while submitting (9 Dec: 25/min)
         if save:
             save(state)                              # checkpoint after every batch (resumable mid-run)
     return state
@@ -266,7 +268,7 @@ def main(argv=None):
                 def save(s):
                     s['updated_at'] = datetime.now(timezone.utc).isoformat()
                     sink.commit({STATE: json.dumps(s, indent=1).encode()}, message='PE backfill checkpoint [skip ci]')
-                submit(client, state, names, cap, save=save)
+                submit(client, state, names, cap, save=save, every=lambda s: collect(client, s, store))
             end = time.monotonic() + 60 * args.wait_minutes
             while time.monotonic() < end and open_horses(state):
                 collect(client, state, store)
