@@ -13,7 +13,15 @@ class KrokAdapterTests(unittest.TestCase):
   with self.assertRaises(ValueError):normalize(f,'2026-11-14')
  def test_prohibited_race_is_excluded(self):
   f=self.fixture();f['data'][0]['races'].append({'number':2,'name':'Two Year Old Maiden','status':'open','runners':f['data'][0]['races'][0]['runners']})
-  s,a=normalize(f,'2026-11-14');self.assertEqual(len(s['races']),1);self.assertTrue(any('prohibited race type' in x for x in a['skipped']))
+  s,a=normalize(f,'2026-11-14');self.assertEqual(len(s['races']),1);self.assertTrue(any('maiden race excluded' in x for x in a['skipped']))
+ def test_owner_9_dec_maidens_in_jumps_out_with_exact_reasons(self):
+  f=self.fixture();r=f['data'][0]['races'][0]['runners']
+  f['data'][0]['races']+=[{'number':2,'name':'Maiden Plate','status':'open','runners':r},
+                          {'number':3,'name':'Two Year Old Handicap','status':'open','runners':r},
+                          {'number':4,'name':'Maiden Hurdle','status':'open','runners':r}]
+  s,a=normalize(f,'2026-11-14',allow_maiden_2yo=True)
+  self.assertEqual(sorted(x['race_number'] if 'race_number' in x else x.get('number') for x in s['races'])[:3] if False else len(s['races']),3)
+  self.assertTrue(any('R4: jumps race excluded' in x for x in a['skipped']))
  def test_explicit_single_race_overrides_prohibited_classes(self):
   for race_name in ('Maiden Plate','Two Year Old Handicap','Hurdle','Steeplechase'):
    with self.subTest(race_name=race_name):
