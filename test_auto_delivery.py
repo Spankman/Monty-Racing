@@ -62,6 +62,29 @@ class SingleRaceDelivery(unittest.TestCase):
         self.assertIn('BALLINA R2', sent[0][2])
 
 
+class EarlyBoardDelivery(unittest.TestCase):
+    DOC = dict(early_races=12, assessed_races=20, known_races=32, best_bets=[1, 2, 3], roughies=[1, 2])
+
+    def test_rma_request_gets_labelled_early_board(self):
+        sent = []
+        worker.deliver_early_board('2026-12-08', '9-1-daily', self.DOC, number=622,
+                                   report=lambda i, p, b: sent.append((i, p, b)) or True)
+        issue, phase, body = sent[0]
+        self.assertEqual((issue, phase), (622, 'early-9-1-daily'))
+        self.assertIn('EARLY FORM BOARD — indicative prices, NOT current', body)
+        self.assertIn('12 early-priced of 20 assessed (32 known today)', body)
+        self.assertIn('runs/2026-12-08/9-1-daily/early-board.txt', body)
+
+    def test_automatic_run_uses_todays_issue(self):
+        sent = []
+        worker.deliver_early_board('2026-12-08', '9-1-daily', self.DOC, api=lambda e: ISSUES,
+                                   report=lambda i, p, b: sent.append(i) or True)
+        self.assertEqual(sent, [622])
+
+    def test_errors_never_raise(self):
+        self.assertIsNone(worker.deliver_early_board('2026-12-08', 'x', {}, api=lambda e: 1 / 0))
+
+
 class RunnerCommandText(unittest.TestCase):
     def test_automatic_and_venue_recovery_survive_to_the_runner(self):
         from unittest import mock

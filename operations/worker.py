@@ -111,6 +111,27 @@ def deliver_automatic_update(day, run_id, sink=None, api=None, report=None):
         return None
 
 
+def deliver_early_board(day, run_id, doc, number=None, api=None, report=None):
+    """Owner 10 Dec: the early form board goes on the RMA issue reply (or today's daily issue for automatic
+    runs), clearly labelled EARLY with indicative prices. Private links only; never fails the capture."""
+    from operations.private_delivery import BRANCH
+    try:
+        issue = number if number is not None else day_request_issue(day, api)
+        if issue is None:
+            return None
+        base = f'https://github.com/Spankman/Monty-Private-Archive/blob/{BRANCH}/runs/{day}/{run_id}/'
+        body = (f"**Monty EARLY FORM BOARD — indicative prices, NOT current** · {doc.get('early_races', 0)} early-priced of "
+                f"{doc.get('assessed_races', 0)} assessed ({doc.get('known_races') or '?'} known today) · "
+                f"{len(doc.get('best_bets') or [])} best bets, {len(doc.get('roughies') or [])} roughies · "
+                f"[Copyable text]({base}early-board.txt) · [JSON]({base}early-board.json). "
+                "Prices are as observed at the time shown on each line; recheck every price before betting. "
+                "The official board uses fresh prices only.")
+        return (report or issue_delivery.report)(issue, f'early-{run_id}', body)
+    except Exception as exc:
+        print(json.dumps(dict(stage='early_board_delivery', error=type(exc).__name__)), file=sys.stderr)
+        return None
+
+
 def deliver_single_race_update(req, run_id, sink=None, api=None, report=None):
     """P0 8 Dec: a dispatched (non-issue) single-race request posts its private slip on today's daily issue."""
     from operations.private_delivery import BRANCH, Sink
@@ -432,7 +453,9 @@ def main():
             race_index.update(req['date'], run_id)
             if not req.get('meeting'):
                 from operations import early_board     # 9 Dec two-stage: whole-card early form board
-                early_board.publish(req['date'], run_id)
+                doc = early_board.publish(req['date'], run_id)
+                if doc and issue_delivery.enabled():
+                    deliver_early_board(req['date'], run_id, doc, number)
             if number is None and req.get('automatic') and issue_delivery.enabled():
                 deliver_automatic_update(req['date'], run_id)
             elif number is None and req.get('meeting') and issue_delivery.enabled():
