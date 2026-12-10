@@ -65,3 +65,11 @@ class RacingCodeTests(unittest.TestCase):
         merge(register, observe(result, NOW), 'retained', {}, NOW)
         self.assertEqual(register['summary']['identified'], 0)
         self.assertEqual(register['non_thoroughbred_exclusions']['shared|1']['status'], 'assessed')
+
+    def test_recovery_filter_skips_excluded_without_pruning(self):
+        from operations.recovery_planner import recovery_entries
+        register = {'day': DAY, 'races': {
+            'taree|1': {'meeting': 'Taree'}, 'ascot|1': {'meeting': 'Ascot'},
+        }}
+        self.assertEqual([r['meeting'] for r in recovery_entries(register)], ['Ascot'])
+        self.assertEqual(len(register['races']), 2)
