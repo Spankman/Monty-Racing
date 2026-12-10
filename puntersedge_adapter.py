@@ -426,7 +426,8 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
     account=client.get('/v1/usage',command=command)
     account_usage=safe_usage(account) if isinstance(account,dict) else {}
     remaining=account.get('credits_remaining')
-    if type(remaining) is not int or remaining<500+client.budget:
+    reserve = int(os.environ.get('MONTY_MORNING_RESERVE', '500'))
+    if type(remaining) is not int or remaining < reserve + client.budget:
         raise ProviderError('PuntersEdge allowance unverified or operational reserve insufficient')
     inventory=[];inventory_error=None;live_events={}
     try:

@@ -1,6 +1,7 @@
 """Recovery planner: urgency window, measured rate, spacing and budget caps (dry-run logic)."""
 import json
 import unittest
+from test_morning_watchdog import MorningWatchdogTests  # integration test suite
 from unittest import mock
 from datetime import datetime, timedelta, timezone
 
@@ -130,6 +131,7 @@ class DailyFallback(unittest.TestCase):
         from operations.recovery_planner import daily_fallback
         at = datetime(2026, 12, 8, 22, 35, tzinfo=timezone.utc)        # 08:35 Brisbane
         self.assertTrue(daily_fallback({}, at, []))
+        self.assertFalse(daily_fallback({}, at, ['RMA']))
         self.assertFalse(daily_fallback({}, at, ['RM6']))              # already dispatched today
         self.assertFalse(daily_fallback({'races': {'a': {}}}, at, []))  # a capture already exists
         self.assertFalse(daily_fallback({}, datetime(2026, 12, 8, 22, 20, tzinfo=timezone.utc), []))  # before 08:30

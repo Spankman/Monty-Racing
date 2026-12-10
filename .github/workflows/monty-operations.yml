@@ -10,6 +10,10 @@ on:
         description: RM6 / RM7 / RM6PS / RM7PS / RM6 track race / RM7 track race
         default: RM6
         type: string
+      morning:
+        description: Use the dated morning RMA guard
+        type: boolean
+        default: false
       date:
         description: Brisbane date (empty means today)
         type: string
@@ -148,7 +152,7 @@ jobs:
           OPERATIONS_DATE: ${{ inputs.date }}
           OPERATIONS_ISSUE: ${{ inputs.request_issue || github.event.issue.number }}
           MONTY_LANE: ${{ needs.acknowledge.outputs.lane }}
-          OPERATIONS_MODE: ${{ (github.event_name == 'issues' || inputs.request_issue || github.event.schedule == '*/5 * * * *') && 'queue' || 'daily' }}
+          OPERATIONS_MODE: ${{ (github.event_name == 'issues' || inputs.request_issue || github.event.schedule == '*/5 * * * *') && 'queue' || (github.event.schedule == '10 22 * * *' || inputs.morning == true) && 'morning' || 'daily' }}
         run: |
           if [ "$GITHUB_REF_NAME" = "recovery/puntersedge-operations-20261127" ]; then
             python operations/private_command_acceptance.py

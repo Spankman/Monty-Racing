@@ -177,13 +177,13 @@ def race_plan(register, now, dispatched_titles, decision_reasons, budget, ledger
 
 def daily_fallback(register, now, titles):
     """9 Dec: GitHub's 08:10 daily cron never fired (and ran ~1 h late on 8 Dec), leaving no day board and no
-    register for near-jump recovery. From 08:30 Brisbane, if today has no capture at all and no RM6 was
-    dispatched today, start the owner-approved daily RM6 once."""
+    register for near-jump recovery. From 08:30 Brisbane, if today has no capture at all and no RMA or RM6 was
+    dispatched today, start the owner-approved guarded RMA once."""
     from operations.credit_ledger import BRISBANE
     local = now.astimezone(BRISBANE)
-    if register or titles is None or (local.hour, local.minute) < (8, 30):
+    if register or titles is None or not (8, 30) <= (local.hour, local.minute) < (12, 0):
         return False
-    return not any(' '.join(str(x).upper().split()) == 'RM6' for x in titles)
+    return not any(' '.join(str(x).upper().split()) in ('RMA', 'RM6') for x in titles)
 
 
 def dispatched_titles(now):
@@ -336,9 +336,9 @@ def main_once():
         print('DRY RUN — would dispatch RMR now')
     titles = dispatched_titles(now)
     if daily_fallback(register, now, titles):
-        print(json.dumps(dict(stage='daily_fallback', command='RM6')))
+        print(json.dumps(dict(stage='daily_fallback', command='RMA')))
         if BUDGET['auto_recovery']['mode'] == 'live' and approved:
-            subprocess.run(['gh', 'workflow', 'run', 'monty-operations.yml', '-f', 'command=RM6'], check=True)
+            subprocess.run(['gh', 'workflow', 'run', 'monty-operations.yml', '-f', 'command=RMA', '-f', 'morning=true'], check=True)
     if titles is not None:     # unknown dispatch history: never risk a duplicate purchase
         for title in race_plan(register, now, titles, decision['reasons'], BUDGET, ledger):
             print(json.dumps(dict(stage='single_race_recovery', command=title)))
