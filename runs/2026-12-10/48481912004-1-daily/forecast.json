@@ -1,0 +1,250 @@
+{
+  "schema": "monty.operations.v1",
+  "date": "2026-12-10",
+  "timezone": "Australia/Brisbane",
+  "run_id": "48481912004-1-daily",
+  "generated_at": "2026-12-10T05:45:32.750192+00:00",
+  "receipt": "runs/2026-12-10/48481912004-1-daily/receipt.json",
+  "source_mode": "LIVE",
+  "status": "DATA_BLOCKED",
+  "models": {
+    "V6": {
+      "commit": "9f3674bdecd3f82572497cd09dfd3e439d449e10",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "NOT_RUN",
+      "research_only": false
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "NOT_RUN",
+      "research_only": true
+    }
+  },
+  "blockers": [
+    "RACE ALREADY JUMPED — provider_market_closed_or_in_play"
+  ],
+  "provider": "PuntersEdge",
+  "coverage": {},
+  "provider_acquisition_diagnostics": {
+    "board_races": 0,
+    "discovered_races": [
+      {
+        "race_id": "8a0020e0-d74f-4038-b881-d9f6f806d6ba",
+        "meeting": "Illawarra Grange",
+        "race": 6,
+        "scheduled_start": "2026-12-10T05:50:00Z"
+      },
+      {
+        "race_id": "e32658b2-0032-465e-ade5-5c65053f5d73",
+        "meeting": "Pinjarra",
+        "race": 1,
+        "scheduled_start": "2026-12-10T05:57:00Z"
+      },
+      {
+        "race_id": "4116a267-6f7c-43a2-8c85-d5737c582db6",
+        "meeting": "Kyneton",
+        "race": 5,
+        "scheduled_start": "2026-12-10T06:00:00Z"
+      },
+      {
+        "race_id": "d1d31a70-4236-4272-a573-3a8f166a2dc0",
+        "meeting": "Dalby",
+        "race": 7,
+        "scheduled_start": "2026-12-10T06:10:00Z"
+      },
+      {
+        "race_id": "4d710733-4722-404f-a735-cc565b6ce1f1",
+        "meeting": "Illawarra Grange",
+        "race": 7,
+        "scheduled_start": "2026-12-10T06:25:00Z"
+      },
+      {
+        "race_id": "ef5b9b7d-b28b-4690-b152-528aac08e757",
+        "meeting": "Kyneton",
+        "race": 6,
+        "scheduled_start": "2026-12-10T06:30:00Z"
+      },
+      {
+        "race_id": "e624fc8e-d812-4463-8e2b-ba3a81848060",
+        "meeting": "Pinjarra",
+        "race": 2,
+        "scheduled_start": "2026-12-10T06:34:00Z"
+      },
+      {
+        "race_id": "42bda30c-3550-4d2b-aee8-7f230fc94091",
+        "meeting": "Dalby",
+        "race": 8,
+        "scheduled_start": "2026-12-10T06:45:00Z"
+      },
+      {
+        "race_id": "fccd8ecc-88d2-4857-8850-4c52d4a81d1e",
+        "meeting": "Kyneton",
+        "race": 7,
+        "scheduled_start": "2026-12-10T07:00:00Z"
+      },
+      {
+        "race_id": "e2b5ebbb-476c-4f6d-804d-ecfc0f633ed2",
+        "meeting": "Pinjarra",
+        "race": 3,
+        "scheduled_start": "2026-12-10T07:12:00Z"
+      },
+      {
+        "race_id": "9a29301c-0718-47ae-be89-baf2cf732749",
+        "meeting": "Dalby",
+        "race": 9,
+        "scheduled_start": "2026-12-10T07:19:00Z"
+      },
+      {
+        "race_id": "b8f314aa-6f1e-4343-8c6f-39868885c08b",
+        "meeting": "Kyneton",
+        "race": 8,
+        "scheduled_start": "2026-12-10T07:30:00Z"
+      },
+      {
+        "race_id": "9c95be0d-3b8b-4ba0-a278-3fa9be9f70a7",
+        "meeting": "Pinjarra",
+        "race": 4,
+        "scheduled_start": "2026-12-10T07:45:00Z"
+      },
+      {
+        "race_id": "e33f3cef-5eb6-4017-a9e3-f090cff89713",
+        "meeting": "Kyneton",
+        "race": 9,
+        "scheduled_start": "2026-12-10T08:00:00Z"
+      },
+      {
+        "race_id": "b519168a-3300-4d28-9d59-dd38eb800d14",
+        "meeting": "Pinjarra",
+        "race": 5,
+        "scheduled_start": "2026-12-10T08:15:00Z"
+      },
+      {
+        "race_id": "e472d81b-4322-4418-8c23-b17dc72c3750",
+        "meeting": "Pinjarra",
+        "race": 6,
+        "scheduled_start": "2026-12-10T08:52:00Z"
+      },
+      {
+        "race_id": "0165e33f-3421-45ef-8f58-b07640ade94d",
+        "meeting": "Pinjarra",
+        "race": 7,
+        "scheduled_start": "2026-12-10T09:31:00Z"
+      }
+    ],
+    "discovery_error": null,
+    "omissions": [
+      {
+        "race_id": "d1d31a70-4236-4272-a573-3a8f166a2dc0",
+        "meeting": "Dalby",
+        "race": 7,
+        "scheduled_start": "2026-12-10T06:10:00Z",
+        "reason": "Race explicitly closed or in play",
+        "live_status": {
+          "market_status": null,
+          "market_closed_at": null,
+          "source": null,
+          "checked_at": "2026-12-10T05:45:32.735255+00:00",
+          "advertised_start": "2026-12-10T06:10:00Z",
+          "state": "CLOSED",
+          "reason": "Race explicitly closed or in play"
+        }
+      }
+    ],
+    "usage_summary": {
+      "attempts": 2,
+      "measured_credits": 1,
+      "unknown_cost_attempts": 0,
+      "total_credits": 1,
+      "remaining_balance_is_not_monty_usage": true
+    }
+  },
+  "captured_at": "2026-12-10T05:45:32.735255+00:00",
+  "valid_until": "2026-12-10T05:50:32.735255+00:00",
+  "provider_snapshot_sha256": "2eb8bb45e170e688b8c58cae2b3fd7ac1c0ae76cec4863a9d4418eb0d5568a24",
+  "operational_outcome": "RACE ALREADY JUMPED",
+  "operational_reason": "provider_market_closed_or_in_play",
+  "qualifying_forecasts": 0,
+  "credit_ledger": {
+    "plan_used_month": 30729,
+    "plan_used_today_between_snapshots": 6249,
+    "untracked_today": 6124,
+    "today": 167,
+    "today_by_category": {
+      "routine": 0,
+      "recovery": 63,
+      "single_race": 0,
+      "historical_form": 69,
+      "research": 28,
+      "failed": 7,
+      "unmeasured": 0
+    },
+    "last_7_days": 1180,
+    "month_to_date": 1180,
+    "projected_month": 5254,
+    "allowance": 140000,
+    "allowance_verified": true,
+    "balance": 109271,
+    "balance_reset": "2027-01-01T00:00:00",
+    "soft_limit_today": 200,
+    "warnings": [
+      "6124 credits used today outside Monty's ledger"
+    ]
+  },
+  "races": [],
+  "evidence": {
+    "schema": "monty.evidence-index.v1",
+    "source": "PuntersEdge",
+    "status": "SEALED",
+    "complete": true,
+    "raw_http_pages": 1,
+    "errors": [],
+    "encrypted_checkpoints": 2,
+    "checkpoint_errors": [],
+    "cipher_sha256": "1da6bc7bd476129759d2758b8f8f71648b32e1ea78da5639737e10e0ef2152c0",
+    "manifest_sha256": "b44624a3ea414389484a0f5bc2486b6bfc362bf5b759c98a6d5da27df33a25e7",
+    "prediction_sha256": "f217634f45a9820b7695ac525772901bc2a7f89730d2e180d8a4f171079b4885",
+    "policy_sha256": "cb7f6290ac49df5f2a8df01ad7bb6a9859f316f9350a69917a9efba001b58f4b",
+    "recipient_certificate_sha256": "1537670b6c016cfe1ed86ddbb46450d45b0d864265ca7cb14c3ace39e09b3468",
+    "source_code_commit": "9f3674bdecd3f82572497cd09dfd3e439d449e10",
+    "source_checkout_clean": true,
+    "expires_at": "2026-12-17T05:45:30.517239+00:00",
+    "retention_days": 7,
+    "private_files": 7,
+    "model_diagnostics": [],
+    "original_capture": "RAW_HTTP_PAGES_AND_CANONICAL_SNAPSHOT",
+    "artifact_name": "monty-inference-evidence-48481912004-1",
+    "artifact_file": "evidence.cms"
+  },
+  "private_assessment_count": 0,
+  "delivery_visibility": "PRIVATE_RESULTS_AVAILABLE",
+  "privacy_notice": "Owner-private detailed forecasts available in the authenticated private repository; public price display remains disabled.",
+  "private_delivery": {
+    "race_validity": [],
+    "schema": "monty.private-result-index.v1",
+    "repository": "Spankman/Monty-Private-Archive",
+    "ref": "monty-operational-private-results",
+    "run_id": "48481912004-1-daily",
+    "date": "2026-12-10",
+    "status": "DATA_BLOCKED",
+    "provider": "PuntersEdge",
+    "captured_at": "2026-12-10T05:45:32.735255+00:00",
+    "valid_until": "2026-12-10T05:50:32.735255+00:00",
+    "forecast_path": "runs/2026-12-10/48481912004-1-daily/forecast.json",
+    "forecast_sha256": "1fe228af5c489b865993d473e138cd93542c444b104c09f65d89f280e7c83cbd",
+    "receipt_path": "runs/2026-12-10/48481912004-1-daily/receipt.json",
+    "receipt_sha256": "597727d0cee0712527925b09f9616184676d0f12b6c54e7b0bded4e3ac046c4e",
+    "png_delivery_status": "NOT_APPLICABLE",
+    "png_valid_until": null,
+    "tickets": {
+      "v6-official.txt": "runs/2026-12-10/48481912004-1-daily/v6-official.txt",
+      "v6-provisional.txt": "runs/2026-12-10/48481912004-1-daily/v6-provisional.txt",
+      "v7-shadow.txt": "runs/2026-12-10/48481912004-1-daily/v7-shadow.txt",
+      "v7-provisional.txt": "runs/2026-12-10/48481912004-1-daily/v7-provisional.txt",
+      "combined-assessments.txt": "runs/2026-12-10/48481912004-1-daily/combined-assessments.txt",
+      "combined-assessments.html": "runs/2026-12-10/48481912004-1-daily/combined-assessments.html",
+      "combined-qualified.txt": "runs/2026-12-10/48481912004-1-daily/combined-qualified.txt"
+    },
+    "commit": "390957cdbe19ee2283dd80c67a3f105925114c85"
+  }
+}
