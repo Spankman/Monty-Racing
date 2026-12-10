@@ -19,6 +19,9 @@ COSTS={'/v1/usage':0,'/v1/racing/events':1,'/v1/racing/next-to-go':4,
        '/v1/racing/price-history':5}
 
 
+
+NEXT_DAY_REASON = 'Another day\'s race on the rolling board (not today\'s card)'
+
 class ProviderError(RuntimeError):pass
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):return None
@@ -525,8 +528,16 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
     def rejected(row):
         return row.get('race_id') in excluded_ids or outside_thoroughbred(day, row.get('venue'), row)
 
-    excluded = [dict(meeting=row.get('venue'), race=row.get('race_number'), race_id=row.get('race_id'))
-                for row in board if isinstance(row, dict) and rejected(row)]
+    excluded = []
+    for row in board:
+        if not isinstance(row, dict) or not rejected(row):
+            continue
+        try:
+            current_day = timestamp(row['start_time']).astimezone(ZoneInfo('Australia/Brisbane')).date().isoformat()
+        except (KeyError, TypeError, ValueError):
+            continue
+        if current_day == day:
+            excluded.append(dict(meeting=row.get('venue'), race=row.get('race_number'), race_id=row.get('race_id')))
     board = [row for row in board if not isinstance(row, dict)
              or not rejected(row)]
     inventory = [row for row in inventory if row['race_id'] not in excluded_ids]
@@ -547,9 +558,12 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
         identity = dict(race_id=source.get('race_id'), meeting=source.get('venue'),
                         race=source.get('race_number'))
         try:
-            if (source.get('country') != 'AU' or source.get('category') != 'horse'
-                    or timestamp(source['start_time']).astimezone(ZoneInfo('Australia/Brisbane')).date().isoformat() != day):
+            if source.get('country') != 'AU' or source.get('category') != 'horse':
                 raise ProviderError('Outside the current AU thoroughbred card')
+            if timestamp(source['start_time']).astimezone(ZoneInfo('Australia/Brisbane')).date().isoformat() != day:
+                # 10 Dec: late in the day the rolling board lists the NEXT day's first races. They are not part of
+                # today's card and must not inflate today's coverage register.
+                raise ProviderError(NEXT_DAY_REASON)
             key = acceptance_ids.get(identity['race_id']) or race_key(source, source['race_number'])
             if identity['race_id']:
                 seen_ids.add(identity['race_id'])

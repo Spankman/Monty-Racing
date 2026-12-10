@@ -42,7 +42,7 @@ from urllib.request import Request, build_opener
 BASE = 'https://api.puntersedge.online'
 SUBMIT = '/v1/racing/horses/backfill'
 RESERVE = 12_000          # never let the shared key fall below this (a month of operations)
-BATCH = 500               # provider maximum per submit
+BATCH = 25                # provider allows 500; 500 timed out and 100 returned 504 three times (9 Dec)
 PAGE = 50
 CREDITS_PER_HORSE = 3
 PLANS = {'plus', 'business', 'platform', 'scale', 'enterprise'}
@@ -74,25 +74,30 @@ class Backfill:
             raise Stop(f'route not allowed: {method} {path}')
         url = BASE + path + ('?' + urlencode(params) if params else '')
         data = json.dumps(body).encode() if body is not None else None
-        for attempt in range(3):
+        for attempt in range(5):
             req = Request(url, data=data, method=method, headers={
                 'X-API-Key': self.key, 'Accept': 'application/json', 'Content-Type': 'application/json',
                 'User-Agent': 'Monty-personal-research/1.0'})
             try:
-                with self.open(req, timeout=60) as r:
+                with self.open(req, timeout=180 if method == 'POST' else 60) as r:
                     raw = r.read(20_000_001)
                 return json.loads(raw) if raw else {}
+            except TimeoutError:
+                if attempt < 4:
+                    self.sleep(15 * (attempt + 1))
+                    continue
+                raise Stop('PuntersEdge timed out three times') from None
             except HTTPError as exc:
                 if exc.code == 402:
                     raise Stop('credit allowance exhausted (402)') from None
                 if exc.code == 403:
                     raise Stop('plan does not include backfill (403)') from None
-                if exc.code in (429, 500, 502, 503, 504) and attempt < 2:
+                if exc.code in (429, 500, 502, 503, 504) and attempt < 4:
                     try:
                         delay = float(exc.headers.get('Retry-After', '5'))
                     except (TypeError, ValueError):
                         delay = 5
-                    self.sleep(min(max(delay, 1), 120))
+                    self.sleep(min(max(delay, 15 * (attempt + 1)), 120))
                     continue
                 raise Stop(f'PuntersEdge HTTP {exc.code}') from None
         raise Stop('PuntersEdge retries exhausted')
@@ -117,7 +122,7 @@ def new_state():
                 stopped=None, updated_at=None)
 
 
-def submit(client, state, names, max_horses, reserve=RESERVE):
+def submit(client, state, names, max_horses, reserve=RESERVE, save=None, every=None):
     """Submit not-yet-submitted horses in batches of 500 within the horse cap and credit guard."""
     seen = set(state['submitted'])
     todo = [n for n in dict.fromkeys(names) if fold(n) and fold(n) not in seen]
@@ -132,6 +137,10 @@ def submit(client, state, names, max_horses, reserve=RESERVE):
                                   already_stored=out.get('already_stored'), not_found=out.get('not_found'),
                                   done=False, submitted_at=datetime.now(timezone.utc).isoformat())
         state['submitted'] += [fold(n) for n in batch]
+        if every and len(state['jobs']) % 10 == 0:
+            every(state)                             # collect delivered horses while submitting (9 Dec: 25/min)
+        if save:
+            save(state)                              # checkpoint after every batch (resumable mid-run)
     return state
 
 
@@ -210,6 +219,23 @@ def horse_names(store_raw, since='2024-01-01', limit=None):
     return names[:limit] if limit else names
 
 
+def todays_runners(sink, day=None):
+    """Horse names from today's private forecasts (every scored race), so live runners are backfilled first."""
+    from zoneinfo import ZoneInfo
+    day = day or datetime.now(ZoneInfo('Australia/Brisbane')).date().isoformat()
+    names = []
+    try:
+        for entry in sink.api(f'contents/runs/{day}?ref=monty-operational-private-results', optional=True) or []:
+            raw = sink.read(f"runs/{day}/{entry['name']}/forecast.json")
+            for race in (json.loads(raw).get('races') or []) if raw else []:
+                for r in ((race.get('models') or {}).get('V6') or {}).get('ranked_runners') or []:
+                    if r.get('horse'):
+                        names.append(r['horse'])
+    except Exception:
+        pass
+    return list(dict.fromkeys(names))
+
+
 def main(argv=None):
     from operations.private_delivery import Sink
     p = argparse.ArgumentParser()
@@ -217,10 +243,13 @@ def main(argv=None):
     p.add_argument('--max-horses', type=int, default=0)
     p.add_argument('--names-file', help='horse names, one per line (default: Betfair history store)')
     p.add_argument('--wait-minutes', type=int, default=30, help='collect loop length')
+    p.add_argument('--since', default='2025-06-01', help='store horses raced on/after this date (PE depth starts mid-2025)')
     args = p.parse_args(argv)
     sink = Sink(branch=BRANCH)
     raw = sink.read(STATE)
     state = json.loads(raw) if raw else new_state()
+    if args.action != 'stop':
+        state['stopped'] = None            # a stop is per run; a stale one must not mark a good run as failed
     client = Backfill()
     collected = []
     store = encrypted_store(sink, collected)
@@ -233,9 +262,13 @@ def main(argv=None):
                 if args.names_file:
                     names = [n.strip() for n in open(args.names_file) if n.strip()]
                 else:
+                    # Today's runners first (live value), then every store horse raced since --since.
                     with open(os.environ['MONTY_BETFAIR_HISTORY_PATH'], 'rb') as fh:   # Betfair store checkout
-                        names = horse_names(fh.read())
-                submit(client, state, names, cap)
+                        names = todays_runners(Sink()) + horse_names(fh.read(), since=args.since)
+                def save(s):
+                    s['updated_at'] = datetime.now(timezone.utc).isoformat()
+                    sink.commit({STATE: json.dumps(s, indent=1).encode()}, message='PE backfill checkpoint [skip ci]')
+                submit(client, state, names, cap, save=save, every=lambda s: collect(client, s, store))
             end = time.monotonic() + 60 * args.wait_minutes
             while time.monotonic() < end and open_horses(state):
                 collect(client, state, store)

@@ -60,6 +60,29 @@ class Coverage(unittest.TestCase):
         self.assertEqual((s2['attempts'], s2['measured_credits']), (2, 14))
         self.assertIn('Automatic recovery', coverage.plain(s2))
 
+    def test_next_day_races_never_enter_todays_register(self):
+        # 10 Dec: Geelong, Doomben, Canberra, Warren, Murwillumbah (11 Dec) were filed under 10 Dec as
+        # 'Outside the current AU thoroughbred card', inflating 32 races to 50.
+        sink = Sink()
+        r = result(scored=[('Kyneton', 1)], omissions=[
+            ('Geelong', 1, "Another day's race on the rolling board (not today's card)"),
+            ('Doomben', 2, 'Outside the current AU thoroughbred card'),
+            ('Bet365 Park Kyneton', 1, 'Dated acceptance absent from priced rolling board')])
+        s = coverage.update('2026-12-10', r, 'run1', sink=sink, now=NOW)
+        reg = json.loads(sink.files['coverage/2026-12-10.json'])
+        self.assertEqual(sorted(reg['races']), ['kyneton|1'])            # no next-day race, no sponsored duplicate
+        self.assertEqual(s['identified'], 1)
+
+    def test_existing_register_self_heals(self):
+        sink = Sink()
+        sink.files['coverage/2026-12-10.json'] = json.dumps(dict(races={
+            'geelong|1': dict(meeting='Geelong', race='1', status='other', reason='Outside the current AU thoroughbred card'),
+            'kyneton|1': dict(meeting='Kyneton', race='1', status='assessed'),
+            'bet365 park kyneton|1': dict(meeting='Bet365 Park Kyneton', race='1', status='not_covered')}, attempts=[]))
+        coverage.update('2026-12-10', result(scored=[('Kyneton', 2)]), 'run2', sink=sink, now=NOW)
+        reg = json.loads(sink.files['coverage/2026-12-10.json'])
+        self.assertEqual(sorted(reg['races']), ['kyneton|1', 'kyneton|2'])
+
     def test_unassessed_race_closes_after_start(self):
         sink = Sink()
         coverage.update('2026-12-05', result(expired=[('Ballarat', 2)]), 'r', sink=sink, now=NOW)
