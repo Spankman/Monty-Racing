@@ -11,6 +11,7 @@ OFFSETS = (7, 90, 365, 1095)
 
 def probe(client, today, offsets=OFFSETS):
     out = dict(usage={k: v for k, v in client.get('/usage').items() if isinstance(v, (int, float, bool, str))})
+    slugs = []
     for days in offsets:
         day = (today - timedelta(days=days)).isoformat()
         row = dict(date=day)
@@ -20,6 +21,7 @@ def probe(client, today, offsets=OFFSETS):
             for c in ('au', 'nz'):
                 ms = [m for m in meetings if m.get('country') == c]
                 row[c] = dict(meetings=len(ms), races=sum(len(m.get('races', [])) for m in ms))
+            slugs += [m['slug'] for m in meetings if m.get('country') == 'au'][:3]
             au = next((m for m in meetings if m.get('country') == 'au' and m.get('races')), None)
             if au:
                 p = dict(q, track=au['slug'], race=int(au['races'][0]['raceNumber']), country='au')
@@ -31,6 +33,14 @@ def probe(client, today, offsets=OFFSETS):
                 row['form_runners'] = len(form.get('runners', []))
         except FormFavError as e:
             row['error'] = str(e)
+            # Meetings list refused: try /results directly for tracks seen on recent days (race 1).
+            for slug in slugs[:3]:
+                try:
+                    r = client.get('/results', dict(date=day, race_code='gallops', timezone='Australia/Brisbane',
+                                                    track=slug, race=1, country='au'))
+                    row.setdefault('direct_results', []).append(dict(ok=True, keys=len(r), placings=len(r.get('placings') or [])))
+                except FormFavError as e2:
+                    row.setdefault('direct_results', []).append(dict(ok=False, error=str(e2)[:30]))
         out[f'-{days}d'] = row
     return out
 
