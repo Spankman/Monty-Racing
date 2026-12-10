@@ -1,20 +1,20 @@
 {
   "schema": "monty.operations.index.v1",
   "date": "2026-12-10",
-  "run_id": "48490624311-1-daily",
+  "run_id": "48524245073-1-daily",
   "status": "DATA_BLOCKED",
   "source_mode": "LIVE",
   "provider": "PuntersEdge",
-  "receipt_path": "runs/2026-12-10/48490624311-1-daily/receipt.json",
-  "forecast_path": "runs/2026-12-10/48490624311-1-daily/forecast.json",
-  "forecast_sha256": "d3b1e4c40011a5734f34055fff736adb2d74f41cd1eaea4cb707ad8c8653630e",
-  "generated_at": "2026-12-10T06:51:00.310318+00:00",
-  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/48490624311",
-  "captured_at": "2026-12-10T06:51:00.295298+00:00",
-  "valid_until": "2026-12-10T06:56:00.295298+00:00",
+  "receipt_path": "runs/2026-12-10/48524245073-1-daily/receipt.json",
+  "forecast_path": "runs/2026-12-10/48524245073-1-daily/forecast.json",
+  "forecast_sha256": "0ddc507d4e0cef31fbc6830169c5fdb7d35abbb828f8ea35df0c983993f5fe18",
+  "generated_at": "2026-12-10T10:22:44.048144+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/48524245073",
+  "captured_at": "2026-12-10T10:22:43.857063+00:00",
+  "valid_until": "2026-12-10T10:27:43.857063+00:00",
   "models": {
     "V6": {
-      "commit": "25ba83a04fdfeeec1cc11dfe80c2b112519bae83",
+      "commit": "2810cfd74ac51f883b0cfff60b0635e528f18ce5",
       "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
       "status": "NOT_RUN",
       "research_only": false
@@ -28,18 +28,18 @@
   },
   "forecast_integrity_verified": true,
   "blocker_codes": [
-    "provider_market_closed_or_in_play"
+    "snapshot_validation"
   ],
-  "receipt_sha256": "c59614c20cbbc34dccb8e55b3a9fb3df0e6023ec867ea0957f51c8958f891060",
-  "delivery_manifest_path": "runs/2026-12-10/48490624311-1-daily/delivery-manifest.json",
-  "delivery_manifest_sha256": "5f7f38021a68818d1bc5172340c51de10904ede606b2d5ba625646ecd8802c4d",
+  "receipt_sha256": "0c2e526edcb27c7d4b63a1ef971aba2620e1b91bfd7c487d7382edad695023b7",
+  "delivery_manifest_path": "runs/2026-12-10/48524245073-1-daily/delivery-manifest.json",
+  "delivery_manifest_sha256": "82c7f1c0467cd834359ce4a2aceaaf25a849c08ac19600e6091800431c38dcba",
   "request": {
-    "command": "RM6 DALBY 9",
+    "command": "RM6",
     "version": "V6",
-    "view": "provisional",
+    "view": "official",
     "date": "2026-12-10",
-    "meeting": "Dalby",
-    "race": "9",
+    "meeting": null,
+    "race": null,
     "country": null,
     "provisional_requested": false
   }
