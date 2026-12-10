@@ -35,6 +35,7 @@ jobs:
             runs
             scorecards
             register
+            settlement-working
             scorecard-inputs
       - name: Reconcile one eligible day and refresh private rollups
         env:
@@ -44,7 +45,7 @@ jobs:
           CACHED_ONLY: ${{ github.event.schedule == '0 13 * * *' || inputs.cached == true }}
         run: |
           if [ "$CACHED_ONLY" = true ]; then
-            python -m operations.scorecard private-archive --cached-results private-archive/scorecard-inputs
+            python -m operations.scorecard private-archive --cached-results private-archive/scorecard-inputs --cleanup-dry-run
           else
             python -m operations.scorecard private-archive ${RESCORE:+--rescore "$RESCORE"}
           fi

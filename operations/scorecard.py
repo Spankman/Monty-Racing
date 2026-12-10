@@ -332,6 +332,7 @@ def main(argv=None):
     parser.add_argument('--rescore', action='append', default=[], help='date to settle again (replaces its scorecard)')
     parser.add_argument('--archived-report', choices=('json', 'markdown'),
                         help='read-only rollup; uses no results endpoint or private writer')
+    parser.add_argument('--cleanup-dry-run', action='store_true')
     parser.add_argument('--cached-results', type=Path,
                         help='read dated result snapshots only; never call the provider')
     args = parser.parse_args(argv)
@@ -469,6 +470,13 @@ def main(argv=None):
         print(json.dumps(dict(date=str(day), picks=len(rows), races=len(results))))
         if not args.cached_results:
             break  # At most one provider results date per invocation; cached snapshots cost nothing.
+    if args.cleanup_dry_run and args.cached_results:
+        from operations.settlement_cleanup import scheduled
+        report = scheduled(root, today)
+        if report is not None:
+            from operations.private_delivery import Sink
+            Sink().commit({f'cleanup-manifests/{today}.json': json.dumps(report, indent=1).encode()},
+                          message=f'Monty cleanup dry-run manifest {today} [skip ci]')
     print(json.dumps(dict(scored=done)))
     return 0
 

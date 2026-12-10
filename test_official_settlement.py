@@ -159,8 +159,9 @@ class OfficialSettlement(unittest.TestCase):
                 self.assertEqual(len(written), 2)  # both settled days corrected in one free run
                 for files in written:
                     for name, body in files.items():
+                        (root / name).parent.mkdir(parents=True, exist_ok=True)
                         (root / name).write_bytes(body)
-                    day = next(n for n in files if n.endswith('.json') and n[-15:-5].startswith('2026'))
+                    day = next(n for n in files if n.startswith('scorecards/') and n.endswith('.json') and n[-15:-5].startswith('2026'))
                     self.assertEqual(json.loads(files[day])['rows'][0]['outcome'], 'VOID')
                 scorecard.main([tmp, '--cached-results', str(inputs)])
                 self.assertEqual(len(written), 2)  # unchanged snapshots: no further write

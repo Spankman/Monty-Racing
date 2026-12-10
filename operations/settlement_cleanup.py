@@ -25,3 +25,19 @@ def manifest(archive, first_day, today, verified_digests):
             continue
         candidates.append({'path': str(path.relative_to(archive)), 'retained': rel, 'sha256': digest})
     return candidates
+
+
+def scheduled(archive, today):
+    """Return only a private manifest backed by an explicitly verified copy map."""
+    import json
+    from datetime import date
+
+    policy = archive / 'settlement-working' / 'cleanup-policy.json'
+    if not policy.is_file() or policy.is_symlink():
+        return None
+    config = json.loads(policy.read_text())
+    first_day = date.fromisoformat(config['first_day'])
+    if not first_day <= today < first_day + timedelta(days=7):
+        return None
+    return {'date': today.isoformat(), 'dry_run': True,
+            'candidates': manifest(archive, first_day, today, config['verified_digests'])}
