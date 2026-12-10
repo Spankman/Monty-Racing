@@ -30,13 +30,29 @@ class FormFavHistory(unittest.TestCase):
             ff.main(['--max-requests', budget, '--delay', '0'], client=client)
         return commits, client
 
-    def test_pulls_window_au_only_and_stats_once(self):
+    def test_pulls_window_au_and_nz_and_stats_once(self):
         commits, client = self.go()
         self.assertEqual(client.calls.count('/form/meetings'), 32)       # 30 back + today + tomorrow
-        self.assertFalse(any('ellerslie' in k for c in commits for k in c))
+        self.assertTrue(any('ellerslie' in k for c in commits for k in c))
         self.assertEqual(client.calls.count('/stats/jockey'), 2)          # 365 and 90 day windows
         state = json.loads(commits[-1]['formfav/state.json'])
-        self.assertEqual(len(state['complete_dates']), 30)
+        self.assertEqual((len(state['complete_dates']), len(state['complete_dates_nz'])), (30, 30))
+
+    def test_newest_first_and_stats_resume_same_day(self):
+        commits, client = self.go()
+        first = [k for k in commits[0] if k.startswith('formfav/') and 'state' not in k][0]
+        state = json.loads(commits[-1]['formfav/state.json'])
+        self.assertEqual(len(state['stats_progress']['done']), 2)
+        _, again = self.go(state)
+        self.assertEqual(again.calls.count('/stats/jockey'), 0)           # already snapshotted today
+
+    def test_archive_names_feed_stats(self):
+        import gzip, os, tempfile
+        root = tempfile.mkdtemp()
+        os.makedirs(os.path.join(root, 'formfav', '2026-11-20', 'form'))
+        with open(os.path.join(root, 'formfav', '2026-11-20', 'form', 'x-1.json.gz'), 'wb') as fh:
+            fh.write(gzip.compress(json.dumps(dict(runners=[dict(jockey='Old J', trainer='Old T')])).encode()))
+        self.assertEqual(ff.archive_names(root), {('jockey', 'Old J'), ('trainer', 'Old T')})
 
     def test_completed_dates_skipped(self):
         commits, client = self.go()
