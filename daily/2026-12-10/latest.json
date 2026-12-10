@@ -1,56 +1,46 @@
 {
   "schema": "monty.operations.index.v1",
   "date": "2026-12-10",
-  "run_id": "48467232269-1-daily",
-  "status": "COMPLETED_ASSESSMENTS",
+  "run_id": "48467867168-1-daily",
+  "status": "DATA_BLOCKED",
   "source_mode": "LIVE",
   "provider": "PuntersEdge",
-  "receipt_path": "runs/2026-12-10/48467232269-1-daily/receipt.json",
-  "forecast_path": "runs/2026-12-10/48467232269-1-daily/forecast.json",
-  "forecast_sha256": "ce535b9d00f0b90a2ab5f604087fda844b1904120b0bd2fa7021643fc2f4fdbf",
-  "generated_at": "2026-12-10T03:50:06.939911+00:00",
-  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/48467232269",
-  "captured_at": "2026-12-10T03:49:31.268340+00:00",
-  "valid_until": "2026-12-10T03:54:31.268340+00:00",
+  "receipt_path": "runs/2026-12-10/48467867168-1-daily/receipt.json",
+  "forecast_path": "runs/2026-12-10/48467867168-1-daily/forecast.json",
+  "forecast_sha256": "c74d44cc659b482824fb42ba4ff5a6159a7340d4122ef555c4079deabd7f1d6f",
+  "generated_at": "2026-12-10T03:54:29.513243+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/48467867168",
+  "captured_at": "2026-12-10T03:54:29.498626+00:00",
+  "valid_until": "2026-12-10T03:59:29.498626+00:00",
   "models": {
     "V6": {
       "commit": "5f21b590044f6776c1d0484dbffe89f4d3b76f6f",
       "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
-      "status": "SCORED",
-      "research_only": false,
-      "scored_races": 21,
-      "failed_races": 0,
-      "blocked_races": 0,
-      "expired_races": 0,
-      "delivery_status": "SCORED"
+      "status": "NOT_RUN",
+      "research_only": false
     },
     "V7": {
       "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
       "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
-      "status": "SCORED",
-      "research_only": true,
-      "scored_races": 21,
-      "failed_races": 0,
-      "blocked_races": 0,
-      "expired_races": 0,
-      "delivery_status": "SCORED"
+      "status": "NOT_RUN",
+      "research_only": true
     }
   },
   "forecast_integrity_verified": true,
-  "blocker_codes": [],
-  "receipt_sha256": "2a2a1c90a6183feecebd0950f843447423135284e86bccc3a6ed76fe0656d167",
-  "delivery_manifest_path": "runs/2026-12-10/48467232269-1-daily/delivery-manifest.json",
-  "delivery_manifest_sha256": "dbf918630704d46f944709e02051ebf93fe9b4f552a2e9c613938dc15f7316c6",
+  "blocker_codes": [
+    "provider_market_closed_or_in_play"
+  ],
+  "receipt_sha256": "173a11449c42f4ac8f3f27697fc9a3ef48f4f1782b2265c29c2306187d0f0754",
+  "delivery_manifest_path": "runs/2026-12-10/48467867168-1-daily/delivery-manifest.json",
+  "delivery_manifest_sha256": "3cac45b6749db2f4233a5dbb6d84108711a2e9db93ec6cc2b32c874865045996",
   "request": {
-    "command": "RMR",
+    "command": "RM6 DALBY 4",
     "version": "V6",
     "view": "provisional",
     "date": "2026-12-10",
-    "meeting": null,
-    "race": null,
+    "meeting": "Dalby",
+    "race": "4",
     "country": null,
-    "provisional_requested": true,
-    "recovery": true,
-    "automatic": true
+    "provisional_requested": false
   }
 }
