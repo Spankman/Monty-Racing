@@ -16,6 +16,7 @@ concurrency:
   cancel-in-progress: false
 permissions:
   contents: read
+  actions: write
 jobs:
   backfill:
     runs-on: ubuntu-latest
@@ -41,4 +42,15 @@ jobs:
           MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
           GH_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
           MONTY_BETFAIR_HISTORY_PATH: private-betfair/betfair/history_events.csv.gz
-        run: python -m operations.pe_backfill ${{ inputs.action || 'run' }} --max-horses ${{ inputs.max_horses || '33000' }} --wait-minutes ${{ inputs.wait_minutes || '330' }} --since ${{ inputs.since || '2025-06-01' }}
+        id: backfill
+        run: |
+          python -m operations.pe_backfill ${{ inputs.action || 'run' }} --max-horses ${{ inputs.max_horses || '33000' }} --wait-minutes ${{ inputs.wait_minutes || '330' }} --since ${{ inputs.since || '2025-06-01' }} --budget-minutes 320
+          python -c "import json;s=json.load(open('backfill-summary.json'));m=not s.get('stopped') and ((s.get('remaining_names') or 0)>0 or s.get('open_jobs',0)>0);print('more='+('yes' if m else 'no'))" >> "$GITHUB_OUTPUT"
+      # 11 Dec: runs hit the 350-minute kill and the 6-hourly cron often never fired, leaving the backfill idle.
+      # Each run now ends cleanly at 320 minutes and re-dispatches itself while work remains (no duplicate spend:
+      # submitted horses are skipped and re-reading delivered pages is free).
+      - name: Continue backfill
+        if: steps.backfill.outputs.more == 'yes' && (inputs.action || 'run') == 'run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: for i in 1 2 3 4 5; do gh workflow run monty-pe-backfill.yml --ref main -f action=run -f max_horses=0 -f wait_minutes=330 -f since=${{ inputs.since || '2025-06-01' }} && break; sleep 60; done
