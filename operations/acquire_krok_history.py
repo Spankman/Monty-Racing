@@ -28,6 +28,7 @@ from operations.acquire_rq_form import commit
 BRANCH = 'krok-research'
 ATTRIBUTION = 'Data: Krok (krokodds.com.au). Personal research retention per Krok terms 6.1-6.2.'
 PLAN_ENDS = date(2026, 12, 19)
+POISON_STRIKES = 3
 
 
 def read_state(token):
@@ -65,6 +66,7 @@ def main(argv=None):
     day = date.fromisoformat(state['next_date']) if state.get('next_date') else datetime.now(timezone.utc).date() - timedelta(days=1)
     done_races = set(state.get('partial_races', [])) if state.get('partial_date') == day.isoformat() else set()
     disabled = set(state.get('disabled', []))
+    strikes = dict(state.get('strikes', {}))       # race id -> runs in a row that hit a 5xx on it
     calls = stored = 0
     stop = None
 
@@ -119,7 +121,15 @@ def main(argv=None):
                         keep(f'form/{rid}', '/api/v1/racing/field-form', dict(race_id=rid, form_limit=10),
                              fetch('/api/v1/racing/field-form', dict(race_id=rid, form_limit=10)))
                     except ProviderError as error:
+                        if error.status >= 500 and error.status != 599 and strikes.get(rid, 0) + 1 >= POISON_STRIKES:
+                            # 11 Dec: one race returned 503 on every run and stalled the collector for hours.
+                            items.append(dict(name=f'form/{rid}', status=error.status, skipped='repeated_server_error'))
+                            strikes.pop(rid, None)
+                            done_races.add(rid)
+                            continue
                         if error.status == 429 or error.status >= 500:
+                            if error.status >= 500:
+                                strikes[rid] = strikes.get(rid, 0) + 1
                             raise  # transient: stop, keep progress, retry this race next run
                         if error.status in (401, 402, 403):
                             disabled.add('field-form'); break
@@ -131,7 +141,7 @@ def main(argv=None):
             ids = locals().get('ids', [])
         stored += len(files)
         nxt = day - timedelta(days=1) if complete else day
-        new_state = dict(next_date=nxt.isoformat(), disabled=sorted(disabled), updated_at=datetime.now(timezone.utc).isoformat(),
+        new_state = dict(next_date=nxt.isoformat(), disabled=sorted(disabled), strikes=strikes, updated_at=datetime.now(timezone.utc).isoformat(),
                          partial_date=None if complete else day.isoformat(),
                          partial_races=[] if complete else sorted(done_races), partial_ids=[] if complete else list(ids),
                          oldest_completed=day.isoformat() if complete else state.get('oldest_completed'))
