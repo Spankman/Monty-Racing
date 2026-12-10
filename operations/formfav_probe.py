@@ -9,9 +9,9 @@ from formfav_client import Client, FormFavError
 OFFSETS = (7, 90, 365, 1095)
 
 
-def probe(client, today):
+def probe(client, today, offsets=OFFSETS):
     out = dict(usage={k: v for k, v in client.get('/usage').items() if isinstance(v, (int, float, bool, str))})
-    for days in OFFSETS:
+    for days in offsets:
         day = (today - timedelta(days=days)).isoformat()
         row = dict(date=day)
         try:
@@ -36,5 +36,6 @@ def probe(client, today):
 
 
 if __name__ == '__main__':
-    print(json.dumps(probe(Client(), date.today()), indent=1))
+    offs = tuple(int(x) for x in sys.argv[1].split(',')) if len(sys.argv) > 1 else OFFSETS
+    print(json.dumps(probe(Client(), date.today(), offs), indent=1))
     sys.exit(0)
