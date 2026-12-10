@@ -34,4 +34,4 @@ jobs:
           STATUS: ${{ steps.collect.outputs.status }}
         run: |
           case "$STATUS" in "HTTP 429") sleep 600 ;; HTTP*) sleep 1800 ;; esac
-          gh workflow run monty-krok-history.yml --ref main -f max_calls=2500
+          for i in 1 2 3 4 5; do gh workflow run monty-krok-history.yml --ref main -f max_calls=2500 && break; sleep 60; done

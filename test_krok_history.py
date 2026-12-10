@@ -69,5 +69,19 @@ class KrokHistory(unittest.TestCase):
         self.assertNotIn('Scone', ' '.join(str(c) for c in printed.call_args_list))
 
 
+    def test_race_failing_every_run_is_skipped_after_three_strikes(self):
+        def poisoned(path, params, key):
+            if params.get('race_id') == '2026-12-02_scone_T_1':
+                raise ProviderError(503)
+            return self.responder(path, params, key)
+        state = dict(next_date='2026-12-02')
+        for run in range(3):
+            commits = self.run_with(poisoned, state)
+            state = json.loads(commits[-1]['krok/state.json'])
+        self.assertLess(state['next_date'], '2026-12-02')              # moved past the poisoned day
+        self.assertNotIn('2026-12-02_scone_T_1', state['strikes'])
+        manifest = next(json.loads(v) for k, v in commits[0].items() if 'manifest' in k)
+        self.assertIn('repeated_server_error', json.dumps(manifest))
+
 if __name__ == '__main__':
     unittest.main()
