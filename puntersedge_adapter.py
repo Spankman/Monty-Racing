@@ -19,6 +19,9 @@ COSTS={'/v1/usage':0,'/v1/racing/events':1,'/v1/racing/next-to-go':4,
        '/v1/racing/price-history':5}
 
 
+
+NEXT_DAY_REASON = 'Another day\'s race on the rolling board (not today\'s card)'
+
 class ProviderError(RuntimeError):pass
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):return None
@@ -507,9 +510,12 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
         identity = dict(race_id=source.get('race_id'), meeting=source.get('venue'),
                         race=source.get('race_number'))
         try:
-            if (source.get('country') != 'AU' or source.get('category') != 'horse'
-                    or timestamp(source['start_time']).astimezone(ZoneInfo('Australia/Brisbane')).date().isoformat() != day):
+            if source.get('country') != 'AU' or source.get('category') != 'horse':
                 raise ProviderError('Outside the current AU thoroughbred card')
+            if timestamp(source['start_time']).astimezone(ZoneInfo('Australia/Brisbane')).date().isoformat() != day:
+                # 10 Dec: late in the day the rolling board lists the NEXT day's first races. They are not part of
+                # today's card and must not inflate today's coverage register.
+                raise ProviderError(NEXT_DAY_REASON)
             key = acceptance_ids.get(identity['race_id']) or race_key(source, source['race_number'])
             if identity['race_id']:
                 seen_ids.add(identity['race_id'])
