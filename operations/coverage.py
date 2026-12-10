@@ -48,6 +48,15 @@ def classify(reason):
 
 NOT_TODAY = ('Outside the current AU thoroughbred card', "Another day's race on the rolling board")
 
+def prune_non_thoroughbred(register):
+    """Remove dated, confirmed non-thoroughbred entries from the active inventory."""
+    from puntersedge_adapter import outside_thoroughbred
+    races = register.get('races', {})
+    for key, row in list(races.items()):
+        if outside_thoroughbred(register.get('day'), row.get('meeting')):
+            register.setdefault('non_thoroughbred_exclusions', {})[key] = races.pop(key)
+    return register
+
 
 def observe(result, now=None):
     """Per-race observations from one run's result (forecast)."""
@@ -82,6 +91,10 @@ def observe(result, now=None):
     for k, start in starts.items():
         if k in seen and start:
             seen[k].setdefault('scheduled_start', start)
+    for excluded in diag.get('non_thoroughbred_exclusions') or []:
+        if excluded.get('meeting') and excluded.get('race') is not None:
+            seen.pop(_key(excluded['meeting'], excluded['race']), None)
+            seen.setdefault('__non_thoroughbred__', []).append(excluded)
     for alias in diag.get('sponsored_meeting_aliases') or []:
         if alias.get('verified'):
             seen.pop(_key(alias['sponsored'], alias['race']), None)
@@ -100,9 +113,15 @@ def merge(register, observations, run, credits, now=None):
             sponsored=alias['sponsored'], canonical=alias['canonical'], race=str(alias['race']),
             matching_runners=alias.get('matching_runners'), declared_runners=alias.get('declared_runners'),
             removed_entry_status=(gone or {}).get('status'), verified_at=now.isoformat())
+    for excluded in observations.pop('__non_thoroughbred__', []):
+        key = _key(excluded['meeting'], excluded['race'])
+        register.setdefault('non_thoroughbred_exclusions', {})[key] = dict(
+            races.pop(key, {}), **excluded)
     newly = 0
     outstanding_before = sum(e.get('status') not in (STICKY, 'closed', 'not_covered') for e in races.values())
     for k, obs in observations.items():
+        if k in register.get('non_thoroughbred_exclusions', {}):
+            continue
         old = races.get(k, {})
         newly += obs['status'] == STICKY and old.get('status') != STICKY
         entry = dict(old, meeting=obs['meeting'], race=obs['race'], last_seen=now.isoformat(),
@@ -126,6 +145,8 @@ def merge(register, observations, run, credits, now=None):
     for k in [k for k, e in races.items() if e.get('status') == 'not_covered' and any(
             str(e.get('meeting', '')).casefold().endswith(' ' + m) and str(e.get('race')) == r for m, r in plain)]:
         races.pop(k)
+
+    prune_non_thoroughbred(register)
     for entry in races.values():
         start = entry.get('scheduled_start')
         if entry.get('status') != STICKY and start and datetime.fromisoformat(start.replace('Z', '+00:00')) <= now:
@@ -147,6 +168,7 @@ def summary(register):
     if last_attempt is not None:
         last_attempt['credits'] = (attempts[-1].get('credits') or {}).get('measured_total')
     return dict(last_attempt=last_attempt, identified=total, unique_races=total, assessed=counts.get('assessed', 0), assessed_v7=v7,
+                non_thoroughbred_excluded=len(register.get('non_thoroughbred_exclusions', {})),
                 sponsored_duplicates_removed=len(register.get('aliases', {})),
                 outstanding=sum(v for k, v in counts.items() if k not in ('assessed', 'closed', 'not_covered')),
                 stale_prices=counts.get('stale_prices', 0), identity_conflicts=counts.get('identity_conflict', 0),

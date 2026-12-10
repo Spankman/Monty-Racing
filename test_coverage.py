@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 
 from monty_operations import command
 from operations import coverage
+from test_racing_code_inventory import RacingCodeTests  # included in coverage CI
 
 
 class Sink:
