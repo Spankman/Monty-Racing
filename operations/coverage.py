@@ -46,6 +46,9 @@ def classify(reason):
     return 'other'
 
 
+NOT_TODAY = ('Outside the current AU thoroughbred card', "Another day's race on the rolling board")
+
+
 def observe(result, now=None):
     """Per-race observations from one run's result (forecast)."""
     now = now or datetime.now(timezone.utc)
@@ -53,6 +56,8 @@ def observe(result, now=None):
     diag = result.get('provider_acquisition_diagnostics') or {}
     starts = {_key(r.get('meeting'), r.get('race')): r.get('scheduled_start') for r in diag.get('discovered_races') or []}
     for o in diag.get('omissions') or []:
+        if str(o.get('reason') or '').startswith(NOT_TODAY):
+            continue                         # 10 Dec: never part of today's programme or denominator
         k = _key(o.get('meeting'), o.get('race'))
         status = classify(o.get('reason'))
         if status == 'not_covered' and k in starts:
@@ -113,6 +118,14 @@ def merge(register, observations, run, credits, now=None):
             if obs['status'] == STICKY:
                 entry['assessed_at'] = now.isoformat()
         races[k] = entry
+    # 10 Dec self-heal: drop entries that were never today's card, and unverified sponsored-name duplicates of a
+    # race already registered under its plain venue (e.g. 'Bet365 Park Kyneton' R1 beside 'Kyneton' R1).
+    for k in [k for k, e in races.items() if str(e.get('reason') or '').startswith(NOT_TODAY)]:
+        races.pop(k)
+    plain = {(e.get('meeting', '').casefold(), str(e.get('race'))) for e in races.values()}
+    for k in [k for k, e in races.items() if e.get('status') == 'not_covered' and any(
+            str(e.get('meeting', '')).casefold().endswith(' ' + m) and str(e.get('race')) == r for m, r in plain)]:
+        races.pop(k)
     for entry in races.values():
         start = entry.get('scheduled_start')
         if entry.get('status') != STICKY and start and datetime.fromisoformat(start.replace('Z', '+00:00')) <= now:
