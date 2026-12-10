@@ -53,7 +53,7 @@ def prune_non_thoroughbred(register):
     from puntersedge_adapter import outside_thoroughbred
     races = register.get('races', {})
     for key, row in list(races.items()):
-        if outside_thoroughbred(register.get('day'), row.get('meeting'), row):
+        if outside_thoroughbred(register.get('day'), row.get('meeting')):
             register.setdefault('non_thoroughbred_exclusions', {})[key] = races.pop(key)
     return register
 

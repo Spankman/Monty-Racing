@@ -47,6 +47,8 @@ def plan(register, ledger, now, budget, dispatched_today=None):
     lo, hi = (timedelta(minutes=m) for m in cfg['window_minutes'])
     outstanding, urgent = [], []
     for entry in (register or {}).get('races', {}).values():
+        if outside_thoroughbred((register or {}).get('day'), entry.get('meeting')):
+            continue
         start = entry.get('scheduled_start')
         if entry.get('status') not in RECOVERABLE or not start or _ts(start) <= now + timedelta(minutes=1):
             continue
@@ -95,6 +97,7 @@ def venue_plan(register, now, recent, decision_reasons, budget, ledger, venue_ru
     apply (a different board); the same venue is not recaptured within VENUE_GAP. Caps, soft limit and
     reserve still apply, counting venue runs at the per-run estimate."""
     from operations.recovery_policy import LAST_CHANCE
+    from puntersedge_adapter import outside_thoroughbred
     cfg = budget['auto_recovery']
     venues = {}
     for entry in (register or {}).get('races', {}).values():
@@ -323,8 +326,7 @@ def main_once():
     day = now.astimezone(BRISBANE).date().isoformat()
     sink = Sink()
     raw = sink.read(f'coverage/{day}.json')
-    from operations.coverage import prune_non_thoroughbred
-    register = prune_non_thoroughbred(json.loads(raw)) if raw else {}
+    register = json.loads(raw) if raw else {}
     ledger_raw = sink.read(f"credits/{now.astimezone(BRISBANE):%Y-%m}.json")
     ledger = report(json.loads(ledger_raw), now) if ledger_raw else {}
     decision = plan(register, ledger, now, BUDGET, dispatched_today=dispatched(now))

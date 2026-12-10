@@ -40,7 +40,7 @@ def assess(register, now, *, card_retry_minutes=15, last=None, min_gap_minutes=M
     outstanding, live, card, newly_live, last_chance = [], [], [], [], []
     from puntersedge_adapter import outside_thoroughbred
     for entry in (register or {}).get('races', {}).values():
-        if outside_thoroughbred((register or {}).get('day'), entry.get('meeting'), entry):
+        if outside_thoroughbred((register or {}).get('day'), entry.get('meeting')):
             continue
         start = entry.get('scheduled_start')
         if entry.get('status') not in RECOVERABLE or not start or _ts(start) <= now:

@@ -20,11 +20,10 @@ class Client:
 
 
 class RacingCodeTests(unittest.TestCase):
-    def test_dated_exclusion_and_explicit_discipline(self):
+    def test_dated_exclusion_does_not_carry_forward(self):
         self.assertTrue(outside_thoroughbred(DAY, 'Q1 Lakeside'))
         self.assertTrue(outside_thoroughbred(DAY, 'Taree'))
-        self.assertFalse(outside_thoroughbred('2026-12-10', 'Taree', {'category': 'horse'}))
-        self.assertTrue(outside_thoroughbred(DAY, 'Shared', {'category': 'horse', 'racing_code': 'HARNESS'}))
+        self.assertFalse(outside_thoroughbred('2026-12-10', 'Taree'))
 
     def test_excluded_target_never_calls_provider(self):
         client = Client({})
@@ -32,11 +31,11 @@ class RacingCodeTests(unittest.TestCase):
             fetch_board(DAY, None, client=client, venue='Taree')
         self.assertEqual(client.calls, [])
 
-    def test_acceptance_code_propagates_to_generic_price_board(self):
-        meeting = {'venue': 'Shared', 'discipline': 'greyhound',
+    def test_dated_exclusion_applies_across_provider_feeds(self):
+        meeting = {'venue': 'Taree',
                    'races': [{'race_id': 'dog-1', 'race_number': 1}]}
         generic = {'country': 'AU', 'category': 'horse', 'race_id': 'dog-1',
-                   'venue': 'Shared', 'race_number': 1, 'start_time': '2026-12-09T02:10:00Z'}
+                   'venue': 'Taree', 'race_number': 1, 'start_time': '2026-12-09T02:10:00Z'}
         client = Client({'/v1/usage': {'credits_remaining': 5000},
                          '/v1/racing/events': [generic],
                          '/v1/racing/acceptances': {'date': DAY, 'meetings': [meeting]},

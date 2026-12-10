@@ -93,14 +93,9 @@ BOOK_ORDER=('tab','sportsbet','ladbrokes_au','neds','pointsbetau','tabtouch','un
 
 # Dated incident correction. Never blacklist a shared venue across dates.
 DATED_NON_THOROUGHBRED = {'2026-12-09': {'taree', 'q1lakeside'}}
-NON_THOROUGHBRED_CODES = {'g', 'greyhound', 'greyhounds', 'dog', 'dogs', 'h', 'harness', 'trots', 'trot', 'standardbred'}
-
-
-def outside_thoroughbred(day, venue, *records):
-    if identity_name(venue) in DATED_NON_THOROUGHBRED.get(day, ()):
-        return True
-    return any(str(record.get(field) or '').strip().casefold() in NON_THOROUGHBRED_CODES
-               for record in records for field in ('category', 'racing_code', 'race_code', 'discipline', 'type'))
+def outside_thoroughbred(day, venue):
+    # The generic provider horse category does not establish racing discipline.
+    return identity_name(venue) in DATED_NON_THOROUGHBRED.get(day, ())
 
 
 def canonical_race(race,*,day,book='tab',acceptance=None):
@@ -114,7 +109,7 @@ def canonical_race(race,*,day,book='tab',acceptance=None):
     from zoneinfo import ZoneInfo
     if book not in BOOKS:raise ProviderError('Unsupported named fixed bookmaker')
     if race.get('country')!='AU' or race.get('category')!='horse':raise ProviderError('Confirmed AU thoroughbred race required')
-    if outside_thoroughbred(day, race.get('venue'), race):
+    if outside_thoroughbred(day, race.get('venue')):
         raise ProviderError('Non-thoroughbred race excluded')
     # Live production returned this harness venue under category=horse. Do not
     # treat that broad provider category as independent thoroughbred evidence.
@@ -173,7 +168,7 @@ def race_key(venue, race_number):
     return name.strip().casefold(), str(int(race_number))
 
 
-def dated_acceptances(client, day, command, excluded_ids=None):
+def dated_acceptances(client, day, command):
     """Capture a same-provider declaration inventory without claiming verification."""
     payload = client.get('/v1/racing/acceptances', {'date': day}, command=command)
     if (not isinstance(payload, dict) or payload.get('date') != day
@@ -181,11 +176,9 @@ def dated_acceptances(client, day, command, excluded_ids=None):
         raise ProviderError('Unexpected dated acceptances contract')
     by_key, by_id = {}, {}
     for meeting in payload['meetings']:
+        if outside_thoroughbred(day, meeting.get('venue')):
+            continue
         for race in meeting.get('races', []):
-            if outside_thoroughbred(day, meeting.get('venue'), meeting, race):
-                if excluded_ids is not None and race.get('race_id'):
-                    excluded_ids.add(race['race_id'])
-                continue
             key = race_key(meeting, race['race_number'])
             race_id = race.get('race_id')
             if key in by_key or (race_id and race_id in by_id):
@@ -450,7 +443,6 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
     if type(remaining) is not int or remaining<500+client.budget:
         raise ProviderError('PuntersEdge allowance unverified or operational reserve insufficient')
     inventory=[];inventory_error=None;live_events={}
-    excluded_ids, excluded_venues = set(), set()
     try:
         # include_jumped keeps races past their ADVERTISED start (often delayed at the barriers) so their
         # live market state can be read; they are not added to the upcoming inventory.
@@ -458,10 +450,7 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
                                                    include_jumped='true'),command=command)
         if not isinstance(events,list):raise ProviderError('Unexpected discovery contract')
         for event in events:
-            if isinstance(event, dict) and outside_thoroughbred(day, event.get('venue'), event):
-                if event.get('race_id'):
-                    excluded_ids.add(event['race_id'])
-                excluded_venues.add(event.get('venue'))
+            if isinstance(event, dict) and outside_thoroughbred(day, event.get('venue')):
                 continue
             if isinstance(event,dict) and event.get('race_id'):
                 live_events[event['race_id']]=event
@@ -485,9 +474,6 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
     # buy the venue-scoped board, not the national one. No early closure decision is taken on an ambiguous pair.
     scoped_venues = {str(e.get('meeting')) for e in scoped_events}
     scoped_venue = scoped_event['meeting'] if scoped_event else (scoped_venues.pop() if len(scoped_venues) == 1 else None)
-    if requested_venue and not matching(requested_venue, {str(e.get('meeting') or '') for e in candidates}):
-        if matching(requested_venue, {name for name in excluded_venues if name}):
-            raise ProviderError('Non-thoroughbred meeting excluded from recovery')
     if venue and not scope:
         # 8 Dec P0: venue recovery. The national rolling board returned stale TAB clocks for races inside
         # the live window while a venue-filtered board returned fresh ones. Whole-venue, whole-day mode.
@@ -512,7 +498,7 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
 
     acceptance_error = None
     try:
-        declarations, acceptance_ids = dated_acceptances(client, day, command, excluded_ids)
+        declarations, acceptance_ids = dated_acceptances(client, day, command)
     except (ProviderError, ValueError, TypeError, KeyError, AttributeError):
         declarations, acceptance_ids = {}, {}
         acceptance_error = 'Dated acceptance inventory unavailable'
@@ -526,7 +512,7 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
     board_count = len(board)
 
     def rejected(row):
-        return row.get('race_id') in excluded_ids or outside_thoroughbred(day, row.get('venue'), row)
+        return outside_thoroughbred(day, row.get('venue'))
 
     excluded = []
     for row in board:
@@ -540,7 +526,6 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
             excluded.append(dict(meeting=row.get('venue'), race=row.get('race_number'), race_id=row.get('race_id')))
     board = [row for row in board if not isinstance(row, dict)
              or not rejected(row)]
-    inventory = [row for row in inventory if row['race_id'] not in excluded_ids]
     declarations, acceptance_ids, aliases = resolve_sponsored_meetings(declarations, acceptance_ids, board)
     board, merged_duplicates = merge_provider_duplicates(board)
     # Do not call a capped board complete; continue safe observed races explicitly.
