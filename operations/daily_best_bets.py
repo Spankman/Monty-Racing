@@ -18,12 +18,21 @@ def best_bet_rank(row):
     return (-score, row['country'], row['meeting'].casefold(), int(row['race']))
 
 
+def tie_score(score):
+    """Scores equal to four decimal places are a tie for the last fill place."""
+    return round(score, 4)
+
+
 def pick_best_bets(rows):
     """All standard qualifiers, relaxed fill to three, ranked by the unchanged score; daily_rank set."""
     ranked = sorted(rows, key=best_bet_rank)
     standards = [row for row in ranked if row['qualification'] == 'STANDARD']
     relaxed = [row for row in ranked if row['qualification'] == 'RELAXED']
-    selected = sorted(standards + relaxed[:max(0, 3 - len(standards))], key=best_bet_rank)
+    fill = relaxed[:max(0, 3 - len(standards))]
+    if fill:   # owner 10 Dec: runners scored the same as the last fill place also count (minimum 3, can be more)
+        cut = tie_score(best_bet_rank(fill[-1])[0])
+        fill += [row for row in relaxed[len(fill):] if tie_score(best_bet_rank(row)[0]) == cut]
+    selected = sorted(standards + fill, key=best_bet_rank)
     return [dict(row, daily_rank=i) for i, row in enumerate(selected, 1)]
 
 

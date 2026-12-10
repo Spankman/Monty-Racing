@@ -177,7 +177,7 @@ def roughie_rank(row):
 
 def pick_roughies(rows):
     """All standard qualifiers (one per race), relaxed fill to three; ranked by the unchanged score."""
-    from operations.daily_best_bets import race_key
+    from operations.daily_best_bets import race_key, tie_score
     ranked = sorted(rows, key=roughie_rank)
     selected = {}
     # Keep the highest-ranked standard candidate in each qualifying race.
@@ -185,10 +185,15 @@ def pick_roughies(rows):
         if row['qualification'] == 'STANDARD':
             selected.setdefault(race_key(row), row)
     # The next highest ranked eligible race sets each relaxed cutoff.
+    cut = None
     for row in ranked:
-        if len(selected) >= 3:
+        if len(selected) >= 3 and (cut is None or tie_score(roughie_rank(row)[0]) != cut):
             break
-        selected.setdefault(race_key(row), row)
+        if race_key(row) in selected:
+            continue
+        selected[race_key(row)] = row
+        if len(selected) == 3 and cut is None:
+            cut = tie_score(roughie_rank(row)[0])   # owner 10 Dec: equal scores at the last place also count
     return sorted(selected.values(), key=roughie_rank)
 
 
