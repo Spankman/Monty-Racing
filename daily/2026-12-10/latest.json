@@ -1,0 +1,56 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-10",
+  "run_id": "48437650087-1-daily",
+  "status": "COMPLETED_ASSESSMENTS",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-10/48437650087-1-daily/receipt.json",
+  "forecast_path": "runs/2026-12-10/48437650087-1-daily/forecast.json",
+  "forecast_sha256": "7195914d32a34541bbbd6e6d0013daafa50d9f6e570260009122b69516decd82",
+  "generated_at": "2026-12-10T00:13:48.047686+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/48437650087",
+  "captured_at": "2026-12-10T00:13:11.916248+00:00",
+  "valid_until": "2026-12-10T00:18:11.916248+00:00",
+  "models": {
+    "V6": {
+      "commit": "5f21b590044f6776c1d0484dbffe89f4d3b76f6f",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 23,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 23,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "forecast_integrity_verified": true,
+  "blocker_codes": [],
+  "receipt_sha256": "b8d5a4e84059f29c5e02ba32512141f6be041ec2e9c446126d69dbcd9039c5b0",
+  "delivery_manifest_path": "runs/2026-12-10/48437650087-1-daily/delivery-manifest.json",
+  "delivery_manifest_sha256": "3d27ca42529f67a9b43163b3c2e42f24383e0b76ebd8d55bc2a185fb5cb98d2b",
+  "request": {
+    "command": "RMR",
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-10",
+    "meeting": null,
+    "race": null,
+    "country": null,
+    "provisional_requested": true,
+    "recovery": true,
+    "automatic": true
+  }
+}
