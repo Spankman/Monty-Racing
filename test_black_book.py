@@ -29,3 +29,5 @@ class BlackBookTests(unittest.TestCase):
         self.assertEqual(list(track([candidate], [official]))[0]['status'], 'RESEARCH_RESULT_VERIFIED')
         self.assertEqual(list(track([candidate], [official, dict(official, position=2)])), [candidate])
         self.assertEqual(list(track([candidate], [dict(official, result_verified=False)])), [candidate])
+        same_race = dict(candidate, nominated_race=official['race_identity'])
+        self.assertEqual(list(track([same_race], [official])), [same_race])

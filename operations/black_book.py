@@ -53,7 +53,8 @@ def track(nominations, starts):
                     and timestamp(row.get('actual_start')) is not None
                     and issued is not None and timestamp(row['actual_start']) > issued
                     and type(row.get('position')) is int and row['position'] > 0
-                    and row.get('source_reference') and row.get('race_identity')]
+                    and row.get('source_reference') and row.get('race_identity')
+                    and row['race_identity'] != nomination.get('nominated_race')]
         if len(verified) == 1:
             row = verified[0]
             yield dict(nomination, status='RESEARCH_RESULT_VERIFIED', next_race=row['race_identity'],
