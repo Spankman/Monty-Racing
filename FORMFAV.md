@@ -44,3 +44,13 @@ This is an audited research pipeline, not a fully informed betting service.
 FormFav Pro does not by itself solve the original historical market contract.
 TAB browser capture is a practical one-time refresh, not the desired fast
 unattended live feed. Do not call sparse-input rankings validated value bets.
+
+## Retention and encryption · owner decision 11 December 2026
+
+The owner approved keeping the FormFav research archive (branch `formfav-research`) after the
+Pro plan ends on 24 December 2026, for private personal research only: no display, sharing or
+redistribution. From 11 December every raw payload is CMS-encrypted to the owner certificate
+(`.json.gz.cms`), and the owner approved encrypting the earlier plain files in place
+(`operations/seal_existing.py`, workflow `monty-seal-archives.yml`; the same applies to
+`krok-research`). Earlier plain versions remain in the private repository's git history;
+removing those needs a history rewrite and separate owner approval.

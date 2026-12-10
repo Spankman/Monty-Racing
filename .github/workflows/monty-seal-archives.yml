@@ -1,0 +1,30 @@
+name: Monty seal existing research archives (owner-approved 11 Dec, one-off)
+on:
+  workflow_dispatch:
+    inputs:
+      branch: {description: 'formfav-research or krok-research', required: true}
+permissions:
+  contents: read
+jobs:
+  seal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: code}
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: ${{ inputs.branch }}
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: archive
+      - name: Encrypt plain payloads (counts only in logs)
+        run: |
+          set -euo pipefail
+          case "${{ inputs.branch }}" in formfav-research) P=formfav ;; krok-research) P=krok ;; *) echo bad branch; exit 1 ;; esac
+          cd code && python -m operations.seal_existing ../archive "$P" && cd ../archive
+          git config user.name monty-archive && git config user.email monty-archive@users.noreply.github.com
+          git add -A "$P"
+          git commit -qm "Encrypt existing $P research payloads to the owner certificate (owner approval 11 Dec) [skip ci]"
+          for i in 1 2 3 4 5 6; do git pull -q --rebase origin "${{ inputs.branch }}" && git push -q origin HEAD:"${{ inputs.branch }}" && exit 0; sleep 30; done
+          exit 1
