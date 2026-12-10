@@ -1,0 +1,13 @@
+name: Monty FormFav depth probe (about 13 requests, counts only)
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          FORMFAV_API_KEY: ${{ secrets.FORMFAV_API_KEY }}
+        run: python -m operations.formfav_probe
