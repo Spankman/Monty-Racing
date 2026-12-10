@@ -27,6 +27,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from formfav_client import Client, FormFavError
 from operations.acquire_rq_form import commit
+from operations.quote_archive import encrypt
 
 BRANCH = 'formfav-research'
 PRO_ENDS = date(2026, 12, 24)
@@ -52,13 +53,20 @@ COUNTRIES = ('au', 'nz')
 CHUNK = 250
 
 
-def archive_names(root):
-    """Every jockey/trainer named in archived /form payloads (local checkout of formfav-research)."""
+def archive_names(root, decrypt=None):
+    """Every jockey/trainer named in archived /form payloads (local checkout of formfav-research).
+    Older files are plain gzip; from 11 Dec they are CMS-encrypted (.cms) and need `decrypt`."""
     import glob
     names = set()
-    for path in glob.glob(os.path.join(root or '', 'formfav', '*', 'form', '*.json.gz')) if root else []:
+    paths = glob.glob(os.path.join(root or '', 'formfav', '*', 'form', '*.json.gz*')) if root else []
+    for path in paths:
         try:
-            payload = json.loads(gzip.decompress(open(path, 'rb').read()))
+            blob = open(path, 'rb').read()
+            if path.endswith('.cms'):
+                if decrypt is None:
+                    continue
+                blob = decrypt(blob)
+            payload = json.loads(gzip.decompress(blob))
         except (OSError, ValueError):
             continue
         for runner in payload.get('runners', []) or []:
@@ -94,7 +102,8 @@ def main(argv=None, client=None):
 
     def pack(files, items, name, path, params, payload):
         raw = json.dumps(payload, separators=(',', ':')).encode()
-        files[name] = gzip.compress(raw, mtime=0)
+        name += '.cms'                                   # 11 Dec audit: licensed raw data encrypted to the owner cert
+        files[name] = encrypt(gzip.compress(raw, mtime=0))
         items.append(dict(file=name, path=path, params=params, sha256=hashlib.sha256(raw).hexdigest(),
                           fetched_at=datetime.now(timezone.utc).isoformat()))
 
@@ -147,7 +156,14 @@ def main(argv=None, client=None):
             print(json.dumps(dict(date=day.isoformat(), files=len(files) - 2, requests=used)), flush=True)
         if stop:
             break
-    names |= archive_names(args.archive_dir)
+    decrypt, cleanup = None, (lambda: None)
+    if os.environ.get('MONTY_RECOVERY_KEY') and os.environ.get('MONTY_RECOVERY_PASSPHRASE'):
+        from operations.recovery_check import decryptor
+        decrypt, cleanup = decryptor(os.environ['MONTY_RECOVERY_KEY'], os.environ['MONTY_RECOVERY_PASSPHRASE'])
+    try:
+        names |= archive_names(args.archive_dir, decrypt)
+    finally:
+        cleanup()
     pending = sorted(n for n in names if f'{n[0]}|{n[1]}' not in stats_seen)
     stats_used = 0
     if pro and not stop and pending:

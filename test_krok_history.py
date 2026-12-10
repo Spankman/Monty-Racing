@@ -30,8 +30,8 @@ class KrokHistory(unittest.TestCase):
     def test_backfills_dates_and_skips_nz(self):
         commits = self.run_with(self.responder, dict(next_date='2026-12-02'), max_calls=8)
         first = commits[0]
-        self.assertIn('krok/2026-12-02/results.json.gz', first)
-        self.assertIn('krok/2026-12-02/form/2026-12-02_scone_T_1.json.gz', first)
+        self.assertIn('krok/2026-12-02/results.json.gz.cms', first)
+        self.assertIn('krok/2026-12-02/form/2026-12-02_scone_T_1.json.gz.cms', first)
         self.assertFalse(any('ellerslie' in name for name in first))
         state = json.loads(first['krok/state.json'])
         self.assertEqual(state['next_date'], '2026-12-01')
