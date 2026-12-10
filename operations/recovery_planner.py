@@ -42,11 +42,18 @@ def recovery_rate(register):
     return sum(rates) / len(rates) if len(rates) >= 2 else DEFAULT_RATE
 
 
+def recovery_entries(register):
+    from puntersedge_adapter import outside_thoroughbred
+    register = register or {}
+    return (entry for entry in register.get('races', {}).values()
+            if not outside_thoroughbred(register.get('day'), entry.get('meeting')))
+
+
 def plan(register, ledger, now, budget, dispatched_today=None):
     cfg = budget['auto_recovery']
     lo, hi = (timedelta(minutes=m) for m in cfg['window_minutes'])
     outstanding, urgent = [], []
-    for entry in (register or {}).get('races', {}).values():
+    for entry in recovery_entries(register):
         start = entry.get('scheduled_start')
         if entry.get('status') not in RECOVERABLE or not start or _ts(start) <= now + timedelta(minutes=1):
             continue
@@ -97,7 +104,7 @@ def venue_plan(register, now, recent, decision_reasons, budget, ledger, venue_ru
     from operations.recovery_policy import LAST_CHANCE
     cfg = budget['auto_recovery']
     venues = {}
-    for entry in (register or {}).get('races', {}).values():
+    for entry in recovery_entries(register):
         start = entry.get('scheduled_start')
         if entry.get('status') not in RECOVERABLE or not start:
             continue
@@ -158,7 +165,7 @@ def race_plan(register, now, dispatched_titles, decision_reasons, budget, ledger
     spent = (ledger or {}).get('today', 0)
     est = cfg.get('estimated_single_race_credits', 8)
     chosen = []
-    entries = sorted((register or {}).get('races', {}).values(), key=lambda e: e.get('scheduled_start') or '')
+    entries = sorted(recovery_entries(register), key=lambda e: e.get('scheduled_start') or '')
     for entry in entries:
         start = entry.get('scheduled_start')
         if entry.get('status') not in RECOVERABLE or not start:
