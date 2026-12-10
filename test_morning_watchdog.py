@@ -54,3 +54,16 @@ class MorningWatchdogTests(unittest.TestCase):
         reader = self.readers(public=claim, private={prefix + 'forecast.json': forecast,
                                                      prefix + 'receipt.json': receipt})
         self.assertEqual(decide(self.at, *reader), ('EXISTING_ATTEMPT_REQUIRES_RECOVERY', None))
+
+    def test_only_provably_unstarted_claim_is_retryable(self):
+        from datetime import timedelta
+        claim = dict(date=self.date, run_id=self.run_id, status='ATTEMPT_RESERVED', attempt=1,
+                     reserved_at=self.at.isoformat())
+        read = self.readers(public={f'morning/{self.date}.json': claim})
+        self.assertEqual(decide(self.at + timedelta(minutes=31), *read), ('REACQUIRE_UNSTARTED', None))
+        claim['status'] = 'ACQUISITION_MAY_HAVE_STARTED'
+        self.assertEqual(decide(self.at + timedelta(minutes=31), *read),
+                         ('EXISTING_ATTEMPT_REQUIRES_RECOVERY', None))
+        claim.update(status='ATTEMPT_RESERVED', attempt=2)
+        self.assertEqual(decide(self.at + timedelta(minutes=31), *read),
+                         ('EXISTING_ATTEMPT_REQUIRES_RECOVERY', None))

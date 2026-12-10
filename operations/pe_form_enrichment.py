@@ -103,12 +103,6 @@ def _fetch(race_ids, cap):
     from puntersedge_adapter import Client
     client = Client(budget=cap * 3 + 3)
     LAST_USAGE[:] = []
-    reserve = os.environ.get('MONTY_MORNING_RESERVE')
-    if reserve is not None:
-        account = client.get('/v1/usage', command='MONTY_LIVE')
-        balance = account.get('credits_remaining') if isinstance(account, dict) else None
-        if type(balance) is not int or balance < int(reserve) + client.budget:
-            return {}
     client.usage = LAST_USAGE  # measured per-call credits (X-Credits-Cost) for the run receipt
     from concurrent.futures import ThreadPoolExecutor
     # Parallel requests (well under the provider's 60/minute limit at cap 15): cuts capture-to-inference time.

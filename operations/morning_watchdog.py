@@ -1,5 +1,5 @@
 """One dated RMA attempt in the serialized operations lane, with private readback."""
-from datetime import time
+from datetime import datetime, time, timedelta
 from hashlib import sha256
 import json
 import re
@@ -43,6 +43,14 @@ def decide(now, public_read, private_read):
             if raw and (not has_index or (pointer.get('status') != 'DATA_BLOCKED' and not has_early)):
                 return 'REPAIR_EXISTING_PUBLICATION', run
             return ('PRIVATE_BOARD_PRESENT' if has_board else 'PRIVATE_RUN_PRESENT'), run
+    if (claim and claim.get('date') == day and claim.get('status') == 'ATTEMPT_RESERVED'
+            and claim.get('attempt') == 1 and not latest):
+        try:
+            reserved_at = datetime.fromisoformat(claim['reserved_at'])
+        except (KeyError, TypeError, ValueError):
+            reserved_at = None
+        if reserved_at and reserved_at.utcoffset() is not None and now - reserved_at >= timedelta(minutes=30):
+            return 'REACQUIRE_UNSTARTED', None
     if claim or (latest and not (latest.get('request') or {}).get('meeting')):
         return 'EXISTING_ATTEMPT_REQUIRES_RECOVERY', None
     return 'ACQUIRE_ONCE', None

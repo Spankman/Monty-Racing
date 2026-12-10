@@ -42,13 +42,14 @@ def morning_request(now, run_tag):
         doc = early_board.publish(day, prior, sink=sink)
         if doc and issue_delivery.enabled():
             deliver_early_board(day, prior, doc)
-    if action != 'ACQUIRE_ONCE':
+    if action not in ('ACQUIRE_ONCE', 'REACQUIRE_UNSTARTED'):
         return None
     # Primary and fallback jobs share the operations queue. Reserve the dated
     # attempt before the first provider call; uncertain runs require readback.
-    write_index(f'morning/{day}.json', dict(date=day, run_id=f'{run_tag}-daily',
-                                          status='ATTEMPT_RESERVED'))
-    return dict(command('RMA', day), morning=True)
+    claim = dict(date=day, run_id=f'{run_tag}-daily', status='ATTEMPT_RESERVED',
+                 reserved_at=local.isoformat(), attempt=2 if action == 'REACQUIRE_UNSTARTED' else 1)
+    write_index(f'morning/{day}.json', claim)
+    return dict(command('RMA', day), morning=True, morning_claim=claim)
 
 
 def lifecycle(req, issue, run_id, workflow_url, state, reason=None):
@@ -221,12 +222,13 @@ def operate(req, issue, run_id, workflow_url, out):
 
     public = out / 'public'
     reason = None
+    if req.get('morning_claim'):
+        claim = dict(req['morning_claim'], status='ACQUISITION_MAY_HAVE_STARTED')
+        write_index(f'morning/{req["date"]}.json', claim)
     try:
         with timed('runner_total', run_id):
             run = subprocess.run(args, capture_output=True, text=True,
-                                 timeout=SINGLE_RACE_TIMEOUT if req.get('meeting') else RUNNER_TIMEOUT,
-                                 **({'env': dict(os.environ, MONTY_MORNING_RESERVE='12000')}
-                                    if req.get('morning') else {}))
+                                 timeout=SINGLE_RACE_TIMEOUT if req.get('meeting') else RUNNER_TIMEOUT)
         forward_runner_timings(run.stderr, run_id)
         if not (public / 'receipt.json').exists() or not (public / 'forecast.json').exists():
             reason = 'runner_startup_failed'
