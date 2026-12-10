@@ -1,0 +1,22 @@
+{
+  "schema": "monty.operations.v1",
+  "run_id": "48458787881-1-daily",
+  "date": "2026-12-10",
+  "view": "shadow",
+  "version": "V7",
+  "status": "DATA_BLOCKED",
+  "races": [],
+  "receipt": "runs/2026-12-10/48458787881-1-daily/receipt.json",
+  "blockers": [
+    "RACE ALREADY JUMPED — provider_market_closed_or_in_play"
+  ],
+  "operational_outcome": "RACE ALREADY JUMPED",
+  "operational_reason": "provider_market_closed_or_in_play",
+  "operational_evidence": null,
+  "provider": "PuntersEdge",
+  "captured_at": "2026-12-10T02:44:08.047368+00:00",
+  "valid_until": "2026-12-10T02:49:08.047368+00:00",
+  "delivery_visibility": "PRIVATE_RESULTS_AVAILABLE",
+  "privacy_notice": "Owner-private detailed forecasts available in the authenticated private repository; public price display remains disabled.",
+  "snapshot_only": true
+}
