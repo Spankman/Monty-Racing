@@ -1,17 +1,17 @@
 {
   "schema": "monty.operations.index.v1",
   "date": "2026-12-10",
-  "run_id": "48481912004-1-daily",
+  "run_id": "48485862430-1-daily",
   "status": "DATA_BLOCKED",
   "source_mode": "LIVE",
   "provider": "PuntersEdge",
-  "receipt_path": "runs/2026-12-10/48481912004-1-daily/receipt.json",
-  "forecast_path": "runs/2026-12-10/48481912004-1-daily/forecast.json",
-  "forecast_sha256": "afe3f1d53a865a804346d8aa6b62f5b49af8bc0f698c6c73f28b4254ca24852b",
-  "generated_at": "2026-12-10T05:45:32.750192+00:00",
-  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/48481912004",
-  "captured_at": "2026-12-10T05:45:32.735255+00:00",
-  "valid_until": "2026-12-10T05:50:32.735255+00:00",
+  "receipt_path": "runs/2026-12-10/48485862430-1-daily/receipt.json",
+  "forecast_path": "runs/2026-12-10/48485862430-1-daily/forecast.json",
+  "forecast_sha256": "f9aef137113c58e9612ae50d2e921a0e042880636bb4cd24e9bd04e797c3a72c",
+  "generated_at": "2026-12-10T06:15:46.305076+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/48485862430",
+  "captured_at": "2026-12-10T06:15:46.290882+00:00",
+  "valid_until": "2026-12-10T06:20:46.290882+00:00",
   "models": {
     "V6": {
       "commit": "9f3674bdecd3f82572497cd09dfd3e439d449e10",
@@ -30,16 +30,16 @@
   "blocker_codes": [
     "provider_market_closed_or_in_play"
   ],
-  "receipt_sha256": "09da98a3bfa543b692209a49b8f89fec4c5cdc857d02dd27831bb260c5312e1f",
-  "delivery_manifest_path": "runs/2026-12-10/48481912004-1-daily/delivery-manifest.json",
-  "delivery_manifest_sha256": "760a37ab4a12d9315a63e6468516d954c56670683c609debcdaf1e31a214c6c7",
+  "receipt_sha256": "f86e2370a363e45def51af6a16b214edca5e45cd9c8e6324d48e3651892ec611",
+  "delivery_manifest_path": "runs/2026-12-10/48485862430-1-daily/delivery-manifest.json",
+  "delivery_manifest_sha256": "ff95ece5cbc15915a4a7c3b86377081780c0bd8008a84c0d418f4be0e04306d4",
   "request": {
-    "command": "RM6 DALBY 7",
+    "command": "RM6 DALBY 8",
     "version": "V6",
     "view": "provisional",
     "date": "2026-12-10",
     "meeting": "Dalby",
-    "race": "7",
+    "race": "8",
     "country": null,
     "provisional_requested": false
   }
