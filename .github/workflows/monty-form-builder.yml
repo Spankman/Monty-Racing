@@ -1,0 +1,37 @@
+name: Monty form builder (point-in-time, inputs only, aggregates in log)
+# FORM_TEST_PREREG (c6d7127). Decrypts the PE backfill only inside this runner; writes encrypted inputs-only
+# feature tables to the private pe-backfill branch and prints aggregate coverage only. No provider calls.
+on:
+  workflow_dispatch:
+    inputs:
+      from: {description: 'First target race date', required: true, default: '2025-06-01'}
+      to: {description: 'Last target race date', required: true, default: '2025-07-31'}
+      store: {description: 'Store encrypted feature tables (yes/no)', required: true, default: 'yes'}
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: pe-backfill
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: private-pe
+          sparse-checkout: |
+            pe-backfill/rows
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build features (aggregates only in logs)
+        env:
+          MONTY_RECOVERY_KEY: ${{ secrets.MONTY_RECOVERY_KEY }}
+          MONTY_RECOVERY_PASSPHRASE: ${{ secrets.MONTY_RECOVERY_PASSPHRASE }}
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: |
+          export SOURCE_COMMIT=$(git -C private-pe rev-parse HEAD)
+          python -m operations.form_builder --src private-pe/pe-backfill/rows --from ${{ inputs.from }} --to ${{ inputs.to }} $([ "${{ inputs.store }}" = "yes" ] || echo --no-store)
