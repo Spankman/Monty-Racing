@@ -39,6 +39,8 @@ In the remaining eligible races, require fixed-win odds of at least $10 and at m
 
 ## Selective daily best-bet ticket · 1 December 2026
 
+Owner 10 Dec 2026: minimum three best bets and three roughies a day (provisional fill as below); runners scoring the same as the last fill place (equal to four decimals) are all included, so a day can have more than three.
+
 Keep every existing standard qualifying race, with at most one primary runner per race. If fewer than three qualify, use existing frozen win probabilities to rank valid provisional leaders globally and fill only the remaining positions. Standards and relaxed assessments remain separate from qualified wagers. Keep V6 as the sole combined best-bet source; V7 has its own research list. (Owner directive 5 Dec 2026: the day board's combined slip may add up to three V7 best bets and three V7 roughies in races V6 does not use, each labelled "V7 research"; V6 remains the official source.) Apply the existing $4 price ladder and omit unselected races from private daily display. Keep the full private forecast for audit and preserve scoped commands and daily roughies. Private receipts track engine, tier, assessment type, original probabilities, prices and market favourite separately from actual wagers. No hypothetical ROI is presented as settlement. Dominance scoring and exotic value research remain independent, chronological research under #260; no weights enter production. White, black and gold HTML accepts only the supplied Monty-Vision-Official-Master.jpeg in operations/assets. The original master is committed byte-for-byte. SHA-256 `869edf57280ab071c42b7abee44c8fc9267ab71f793b9722787ead1a60076125`.
 
 ## RMR recovery command · 5 December 2026
