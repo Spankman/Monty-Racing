@@ -13,6 +13,10 @@ on:
       date:
         description: Brisbane date (empty means today)
         type: string
+      automatic_single:
+        description: Planner-issued near-jump check
+        type: boolean
+        default: false
       request_issue:
         description: Staging queue request issue number (optional)
         type: string
@@ -143,6 +147,7 @@ jobs:
           BETFAIR_USERNAME: ${{ secrets.BETFAIR_USERNAME }}
           BETFAIR_PASSWORD: ${{ secrets.BETFAIR_PASSWORD }}
           MONTY_CONNECTIONS_PATH: private-betfair/connections/rides.csv.gz
+          MONTY_PUBLICATION_ORIGIN: ${{ inputs.automatic_single == true && 'automatic_near_jump' || (github.event_name == 'issues' || inputs.request_issue) && 'owner_request' || 'unattributed' }}
           OPERATIONS_COMMAND: ${{ github.event_name == 'push' && (github.ref_name == 'fix/single-race-fallback' && 'RM6 Ballina 7' || 'RMV6PS') || inputs.command }}
           OPERATIONS_ISSUE_COMMENTS: ${{ (github.ref_name == github.event.repository.default_branch || github.ref_name == 'recovery/puntersedge-operations-20261127') && '1' || '0' }}
           OPERATIONS_DATE: ${{ inputs.date }}

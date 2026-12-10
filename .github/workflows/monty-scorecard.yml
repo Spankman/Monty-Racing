@@ -34,6 +34,7 @@ jobs:
           sparse-checkout: |
             runs
             scorecards
+            register
             scorecard-inputs
       - name: Reconcile one eligible day and refresh private rollups
         env:

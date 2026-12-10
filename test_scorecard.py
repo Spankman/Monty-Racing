@@ -1,6 +1,6 @@
 """Scorecard settlement with synthetic results (no licensed data)."""
 import unittest
-from test_settlement_retention import SettlementRetention  # covered by the scorecard CI suite
+from test_settlement_retention import FirstPublication, SettlementRetention  # covered by the scorecard CI suite
 
 from unittest import mock
 

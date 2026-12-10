@@ -21,6 +21,7 @@ import json
 import hashlib
 import itertools
 import math
+import re
 import sys
 from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
@@ -28,6 +29,7 @@ from pathlib import Path
 
 import rq_form
 from operations.race_publications import individual_picks
+from operations.selection_register import register, timestamp as publication_clock
 
 EXOTIC = {'QUINELLA': ('QN', 2, False), 'TRIFECTA': ('TF', 3, True), 'FIRST FOUR': ('FF', 4, True),
           'FIRST 4': ('FF', 4, True)}
@@ -126,7 +128,7 @@ def selections(receipt):
 MODELS = ('V6', 'V7')
 # Bump when scoring rules change: a cached late run then re-settles each day once from its
 # unchanged official snapshot. v2 adds owner-requested individual race selections.
-SCORER_VERSION = 'monty.scorer.v2'
+SCORER_VERSION = 'monty.scorer.v3'
 
 
 def attribute_legacy(card, archive):
@@ -175,7 +177,7 @@ def favourites(forecast):
     return out
 
 
-def score(receipts, results, forecasts=None, individual=None):
+def score(receipts, results, forecasts=None, individual=None, *, ledger=None):
     """receipts: [(run, receipt)]; forecasts: optional {run: forecast} for the favourite benchmark;
     individual: [(run, model, kind, pick)] owner-requested single-race publications."""
     races = index_results(results)
@@ -189,7 +191,17 @@ def score(receipts, results, forecasts=None, individual=None):
     rows, seen = [], set()
     daily = ((run, model, source, kind, pick) for run, receipt in receipts
              for model, source, kind, pick in selections(receipt))
-    requested = ((run, model, 'individual', kind, pick) for run, model, kind, pick in individual or [])
+    origins = {run: receipt.get('publication_origin') for run, receipt in receipts}
+    def request_source(run):
+        origin = origins.get(run)
+        if origin == 'owner_request' or (origin is None and (ledger is None or
+                re.fullmatch(r'[0-9]+-[0-9]+-[0-9]+', run))):
+            return 'individual'
+        return origin or 'historical_origin_unverified'
+
+    requested = ((run, model, request_source(run), kind, pick)
+                 for run, model, kind, pick in individual or [])
+    candidates = []
     for run, model, source, kind, pick in itertools.chain(daily, requested):
         key = race_key(pick['meeting'], pick['race'])
         if kind == 'best':
@@ -199,6 +211,33 @@ def score(receipts, results, forecasts=None, individual=None):
                 bet, numbers = 'WIN', [int(pick.get('primary_number') or numbers[0])]
         else:
             bet, numbers = 'WIN', [int(pick['number'])]
+        candidates.append((run, model, source, kind, pick, bet, numbers))
+    if ledger is not None:
+        tracked = [(run, model, source, kind, pick, bet, legs)
+                   for run, model, source, kind, pick, bet, legs in candidates if source != 'baseline']
+        receipt_index = dict(receipts)
+
+        def clock(run):
+            receipt, forecast = receipt_index.get(run, {}), (forecasts or {}).get(run, {})
+            for value, basis in ((receipt.get('rendered_at'), 'receipt_render_clock'),
+                                 (forecast.get('generated_at'), 'legacy_forecast_clock')):
+                if (stamp := publication_clock(value)) is not None:
+                    return stamp, basis
+            return None, None
+
+        ledger.update(register(ledger['date'], tracked, clock, race_key, ledger))
+        candidates = [candidate for candidate in candidates if candidate[2] == 'baseline']
+        ids = {}
+        for entry in ledger['entries'].values():
+            original = entry['original']
+            run, model, scope, kind = (original[k] for k in ('run', 'engine', 'scope', 'kind'))
+            pick, bet, legs = (original[k] for k in ('selection', 'bet', 'legs'))
+            candidates.append((run, model, scope, kind, pick, bet, legs))
+            ids[(run, model, scope, kind, race_key(pick['meeting'], pick['race']))] = original['selection_id']
+    else:
+        ids = {}
+    for run, model, source, kind, pick, bet, numbers in candidates:
+        key = race_key(pick['meeting'], pick['race'])
         # The same pick on several slips in a day counts once.
         ident = (model, source, kind, key, bet, tuple(sorted(numbers)))
         if ident in seen:
@@ -209,10 +248,11 @@ def score(receipts, results, forecasts=None, individual=None):
         rows.append(dict(run=run, model=model, source=source, kind=kind, meeting=pick['meeting'],
                          race=str(pick['race']), bet=bet, numbers=numbers, qualification=qualification,
                          odds=pick.get('odds'), outcome=outcome, stake=stake, hypothetical_return=round(ret, 2),
-                         scheduled_start=starts.get(key)))
+                         scheduled_start=starts.get(key),
+                         selection_id=ids.get((run, model, source, kind, key))))
         # Market benchmark: $1 win on the favourite in the same race, once per model/type/race.
         bench = (model, 'benchmark', kind, key)
-        if source != 'individual' and key in favs and bench not in seen:
+        if source in ('overlay', 'baseline') and key in favs and bench not in seen:
             seen.add(bench)
             outcome, stake, ret = settle_bet(races.get(key), 'WIN', [favs[key]])
             rows.append(dict(run=run, model=model, source='market_favourite', kind=kind, meeting=pick['meeting'],
@@ -311,6 +351,20 @@ def main(argv=None):
     if args.cached_results and not args.rescore:
         # Cache refresh can revisit any retained pending card without paid calls.
         days = sorted(set(days) | set(cached_dates(args.cached_results, today)))
+    if not args.cached_results and not args.rescore:
+        # If a late race was still pending at the race-day pass, give it the
+        # next evening's existing paid slot once. Keep the one-date budget.
+        late = []
+        for day in days[1:]:
+            saved = cards.get(str(day)) or {}
+            last = publication_clock(saved.get('created_at'))
+            if (last and last.astimezone(timezone(timedelta(hours=10))).date() == day
+                    and any(row.get('outcome') in ('UNSETTLED', 'HIT_NO_DIVIDEND')
+                            for row in saved.get('rows', []))):
+                late.append(day)
+        if late:
+            next_evening = min(late)
+            days = [next_evening, *(day for day in days if day != next_evening)]
     if args.rescore:
         days = [date.fromisoformat(x) for x in args.rescore]
     for day in days:
@@ -326,7 +380,7 @@ def main(argv=None):
         # (scratchings, abandonments, dead heats); an unchanged one is skipped below.
         new_snapshot = bool(args.cached_results and (args.cached_results / f'{day}.json').is_file())
         if (saved and not pending and not new_snapshot and str(day) not in args.rescore
-                and saved.get('receipt_hashes') == receipt_hashes):
+                and saved.get('receipt_hashes') == receipt_hashes and saved.get('scorer') == SCORER_VERSION):
             continue
         receipts, forecasts, unverified, individual = [], {}, 0, []
         for receipt_path in runs:
@@ -365,7 +419,9 @@ def main(argv=None):
             results, truncated = snapshot['results'], snapshot.get('truncated', True)
         else:
             results, truncated = fetch_results(day)
-        rows, groups = score(receipts, results, forecasts, individual)
+        ledger_path = root / 'register' / f'{day}.json'
+        ledger = json.loads(ledger_path.read_text()) if ledger_path.is_file() else {'date': str(day)}
+        rows, groups = score(receipts, results, forecasts, individual, ledger=ledger)
         payload = dict(schema='monty.scorecard.v1', scorer=SCORER_VERSION, date=str(day), results_races=len(results),
                        results_truncated=truncated, hypothetical=True, groups=groups, rows=rows,
                        verified_receipt_links=len(receipts), unverified_receipt_links=unverified,
@@ -388,17 +444,23 @@ def main(argv=None):
                            tuple(sorted(r['numbers']))) for r in rows}
             rows.extend(dict(previous, model=previous.get('model') or 'ENGINE_UNVERIFIED')
                         for previous in old.values()
-                        if previous.get('model') or (previous['source'], previous['kind'],
+                        if not any(previous['source'] == original['scope']
+                                   and previous['kind'] == original['kind']
+                                   and previous.get('model') == original['engine']
+                                   and race_key(previous['meeting'], previous['race']) == tuple(original['race_identity'][1:])
+                                   for original in (entry['original'] for entry in ledger['entries'].values()))
+                        and (previous.get('model') or (previous['source'], previous['kind'],
                                                      race_key(previous['meeting'], previous['race']),
                                                      previous['bet'], tuple(sorted(previous['numbers'])))
-                        not in attributed)
+                        not in attributed))
         payload['groups'] = groups = group_rows(rows)
         cards[str(day)] = payload
         for card in cards.values():
             attribute_legacy(card, root)
         cumulative = rollup(cards)
         from operations.private_delivery import Sink
-        Sink().commit({'scorecards/cumulative.json': json.dumps(cumulative, indent=1).encode(),
+        Sink().commit({f'register/{day}.json': json.dumps(ledger, indent=1).encode(),
+                     'scorecards/cumulative.json': json.dumps(cumulative, indent=1).encode(),
                      'scorecards/latest.md': mobile(cumulative, str(today)).encode(),
                      f'scorecards/{day}.json': json.dumps(payload, indent=1).encode(),
                      f'scorecards/{day}.md': markdown(day, rows, groups, len(index_results(results))).encode()},

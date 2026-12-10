@@ -240,6 +240,7 @@ def seal_publication(files, index):
     path = index['receipt_path']
     prefix = path.removesuffix('receipt.json')
     receipt = json.loads(files[path])
+    receipt['publication_origin'] = os.getenv('MONTY_PUBLICATION_ORIGIN', 'unattributed')
     receipt['publication_scope'] = ('daily_bundle' if receipt.get('daily_selection_rule')
                                     else 'individual_race')
     receipt['files'] = {path.removeprefix(prefix): sha(raw)
