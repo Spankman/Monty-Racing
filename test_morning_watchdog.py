@@ -39,3 +39,18 @@ class MorningWatchdogTests(unittest.TestCase):
                      prefix + 'forecast.json': dict(request_scope={}), prefix + 'day-board.txt': 'Board',
                      f'index/{self.date}.json': {1: 2}, f'early/{self.date}.json': {1: 2}})
         self.assertEqual(decide(self.at, *read), ('PRIVATE_BOARD_PRESENT', self.run_id))
+
+    def test_claim_recovers_an_intact_private_forecast_without_latest_pointer(self):
+        from hashlib import sha256
+        prefix = f'runs/{self.date}/{self.run_id}/'
+        forecast = {'request_scope': {}}
+        receipt = dict(date=self.date, run_id=self.run_id,
+                       forecast_sha256=sha256(json.dumps(forecast).encode()).hexdigest())
+        claim = {f'morning/{self.date}.json': dict(date=self.date, run_id=self.run_id)}
+        reader = self.readers(public=claim, private={prefix + 'forecast.json': forecast,
+                                                     prefix + 'receipt.json': receipt})
+        self.assertEqual(decide(self.at, *reader), ('REPAIR_EXISTING_PUBLICATION', self.run_id))
+        receipt['forecast_sha256'] = 'mismatched'
+        reader = self.readers(public=claim, private={prefix + 'forecast.json': forecast,
+                                                     prefix + 'receipt.json': receipt})
+        self.assertEqual(decide(self.at, *reader), ('EXISTING_ATTEMPT_REQUIRES_RECOVERY', None))

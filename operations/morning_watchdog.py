@@ -1,5 +1,6 @@
 """One dated RMA attempt in the serialized operations lane, with private readback."""
 from datetime import time
+from hashlib import sha256
 import json
 import re
 from zoneinfo import ZoneInfo
@@ -14,6 +15,20 @@ def decide(now, public_read, private_read):
     if not time(8, 10) <= now.time() < time(12):
         return 'OUTSIDE_MORNING_WINDOW', None
     pointer = json.loads(private_read(f'daily/{day}/latest.json') or b'{}')
+    claim = public_read(f'morning/{day}.json')
+    latest = public_read(f'daily/{day}/latest.json')
+    # A crash can leave a valid run but no private latest pointer. The dated
+    # reservation identifies the only run we can recover without acquisition.
+    if not pointer and claim and claim.get('date') == day:
+        run = claim.get('run_id')
+        if isinstance(run, str) and RUN_ID.fullmatch(run):
+            prefix = f'runs/{day}/{run}/'
+            receipt = json.loads(private_read(prefix + 'receipt.json') or b'{}')
+            raw = private_read(prefix + 'forecast.json')
+            if (raw and receipt.get('date') == day and receipt.get('run_id') == run
+                    and sha256(raw).hexdigest() == receipt.get('forecast_sha256')
+                    and not (json.loads(raw).get('request_scope') or {}).get('meeting')):
+                return 'REPAIR_EXISTING_PUBLICATION', run
     run = pointer.get('run_id')
     if run:
         if pointer.get('date') != day or not RUN_ID.fullmatch(run):
@@ -28,7 +43,6 @@ def decide(now, public_read, private_read):
             if raw and (not has_index or (pointer.get('status') != 'DATA_BLOCKED' and not has_early)):
                 return 'REPAIR_EXISTING_PUBLICATION', run
             return ('PRIVATE_BOARD_PRESENT' if has_board else 'PRIVATE_RUN_PRESENT'), run
-    latest = public_read(f'daily/{day}/latest.json')
-    if public_read(f'morning/{day}.json') or (latest and not (latest.get('request') or {}).get('meeting')):
+    if claim or (latest and not (latest.get('request') or {}).get('meeting')):
         return 'EXISTING_ATTEMPT_REQUIRES_RECOVERY', None
     return 'ACQUIRE_ONCE', None
