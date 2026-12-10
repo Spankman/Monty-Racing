@@ -1,20 +1,20 @@
 {
   "schema": "monty.operations.index.v1",
   "date": "2026-12-10",
-  "run_id": "48485862430-1-daily",
+  "run_id": "48490624311-1-daily",
   "status": "DATA_BLOCKED",
   "source_mode": "LIVE",
   "provider": "PuntersEdge",
-  "receipt_path": "runs/2026-12-10/48485862430-1-daily/receipt.json",
-  "forecast_path": "runs/2026-12-10/48485862430-1-daily/forecast.json",
-  "forecast_sha256": "f9aef137113c58e9612ae50d2e921a0e042880636bb4cd24e9bd04e797c3a72c",
-  "generated_at": "2026-12-10T06:15:46.305076+00:00",
-  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/48485862430",
-  "captured_at": "2026-12-10T06:15:46.290882+00:00",
-  "valid_until": "2026-12-10T06:20:46.290882+00:00",
+  "receipt_path": "runs/2026-12-10/48490624311-1-daily/receipt.json",
+  "forecast_path": "runs/2026-12-10/48490624311-1-daily/forecast.json",
+  "forecast_sha256": "d3b1e4c40011a5734f34055fff736adb2d74f41cd1eaea4cb707ad8c8653630e",
+  "generated_at": "2026-12-10T06:51:00.310318+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/48490624311",
+  "captured_at": "2026-12-10T06:51:00.295298+00:00",
+  "valid_until": "2026-12-10T06:56:00.295298+00:00",
   "models": {
     "V6": {
-      "commit": "9f3674bdecd3f82572497cd09dfd3e439d449e10",
+      "commit": "25ba83a04fdfeeec1cc11dfe80c2b112519bae83",
       "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
       "status": "NOT_RUN",
       "research_only": false
@@ -30,16 +30,16 @@
   "blocker_codes": [
     "provider_market_closed_or_in_play"
   ],
-  "receipt_sha256": "f86e2370a363e45def51af6a16b214edca5e45cd9c8e6324d48e3651892ec611",
-  "delivery_manifest_path": "runs/2026-12-10/48485862430-1-daily/delivery-manifest.json",
-  "delivery_manifest_sha256": "ff95ece5cbc15915a4a7c3b86377081780c0bd8008a84c0d418f4be0e04306d4",
+  "receipt_sha256": "c59614c20cbbc34dccb8e55b3a9fb3df0e6023ec867ea0957f51c8958f891060",
+  "delivery_manifest_path": "runs/2026-12-10/48490624311-1-daily/delivery-manifest.json",
+  "delivery_manifest_sha256": "5f7f38021a68818d1bc5172340c51de10904ede606b2d5ba625646ecd8802c4d",
   "request": {
-    "command": "RM6 DALBY 8",
+    "command": "RM6 DALBY 9",
     "version": "V6",
     "view": "provisional",
     "date": "2026-12-10",
     "meeting": "Dalby",
-    "race": "8",
+    "race": "9",
     "country": null,
     "provisional_requested": false
   }
