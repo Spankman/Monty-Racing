@@ -98,6 +98,19 @@ def load_runs(rows):
             seen.add(key)
             starts.append(dict(run, _day=day[:10], _ord=ordinal(day), _venue=venue, _race=str(number), _horse=horse,
                                _trial=bool(run.get('trial'))))
+    import re
+    shapes = defaultdict(int)
+    for s in starts:
+        v = s.get('position')
+        shape = ('missing' if v in (None, '') else 'number' if isinstance(v, (int, float)) else
+                 re.sub(r'[A-Za-z]', 'a', re.sub(r'[0-9]+', '9', str(v)))[:8])
+        shapes[shape] += 1
+    audit['position_shapes'] = dict(sorted(shapes.items(), key=lambda kv: -kv[1])[:12])
+    fsz = defaultdict(int)
+    for s in starts:
+        fsz['field_size_' + ('ok' if num(s.get('field_size')) else 'missing')] += 1
+    audit.update(fsz)
+    audit['venues'] = len({s['_venue'] for s in starts})
     audit['starts'] = len(starts)
     audit['trials'] = sum(s['_trial'] for s in starts)
     return starts, audit
