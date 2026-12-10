@@ -376,6 +376,10 @@ def main(argv=None):
             continue
         runs = sorted((root / 'runs' / str(day)).glob('*/receipt.json'))
         saved = cards.get(str(day))
+        evidence_path = root / 'black-book' / f'{day}-verified-starts.json'
+        starts_raw = evidence_path.read_bytes() if evidence_path.is_file() else None
+        starts_hash = hashlib.sha256(starts_raw).hexdigest() if starts_raw else None
+        starts_changed = starts_hash != (saved or {}).get('black_book_start_sha256')
         pending = any(row['outcome'] in ('UNSETTLED', 'HIT_NO_DIVIDEND') for row in (saved or {}).get('rows', []))
         if not runs:
             continue
@@ -383,7 +387,7 @@ def main(argv=None):
         # A new or changed cached settlement snapshot can correct a settled card
         # (scratchings, abandonments, dead heats); an unchanged one is skipped below.
         new_snapshot = bool(args.cached_results and (args.cached_results / f'{day}.json').is_file())
-        if (saved and not pending and not new_snapshot and str(day) not in args.rescore
+        if (saved and not pending and not new_snapshot and not starts_changed and str(day) not in args.rescore
                 and saved.get('receipt_hashes') == receipt_hashes and saved.get('scorer') == SCORER_VERSION):
             continue
         receipts, forecasts, unverified, individual = [], {}, 0, []
@@ -412,7 +416,7 @@ def main(argv=None):
                 continue
             raw = path.read_bytes()
             snapshot_hash = hashlib.sha256(raw).hexdigest()
-            if (saved and snapshot_hash == saved.get('results_snapshot_sha256')
+            if (saved and not starts_changed and snapshot_hash == saved.get('results_snapshot_sha256')
                     and receipt_hashes == saved.get('receipt_hashes')
                     and saved.get('scorer') == SCORER_VERSION):
                 continue
@@ -430,6 +434,7 @@ def main(argv=None):
                        results_truncated=truncated, hypothetical=True, groups=groups, rows=rows,
                        verified_receipt_links=len(receipts), unverified_receipt_links=unverified,
                        results_snapshot_sha256=snapshot_hash, receipt_hashes=receipt_hashes,
+                       black_book_start_sha256=starts_hash,
                        created_at=datetime.now(timezone.utc).isoformat())
         if saved:
             # An interim or truncated provider response cannot erase a known result.
@@ -463,8 +468,23 @@ def main(argv=None):
             attribute_legacy(card, root)
         cumulative = rollup(cards)
         if not args.replay_read_only:
+            events = sorted((item for _, receipt in receipts for item in receipt.get('black_book_nominations', [])),
+                            key=lambda item: (item['recorded_at'], item['run']))
+            nominations = {}
+            for item in events:
+                nominations.setdefault(item['nomination_id'], item)
+            black_book = {}
+            if nominations:
+                from operations.black_book import track
+                register_path = root / 'black-book' / f'{day}.json'
+                old_nominations = json.loads(register_path.read_text()) if register_path.is_file() else {}
+                nominations.update({item['nomination_id']: item for item in old_nominations.get('nominations', [])})
+                evidence = json.loads(starts_raw) if starts_raw else {}
+                rows_black_book = list(track(nominations.values(), evidence.get('starts', [])))
+                black_book[f'black-book/{day}.json'] = json.dumps(
+                    dict(date=str(day), research_only=True, nominations=rows_black_book), indent=1).encode()
             from operations.private_delivery import Sink
-            Sink().commit({f'register/{day}.json': json.dumps(ledger, indent=1).encode(),
+            Sink().commit({**black_book, f'register/{day}.json': json.dumps(ledger, indent=1).encode(),
                          'scorecards/cumulative.json': json.dumps(cumulative, indent=1).encode(),
                          'scorecards/latest.md': mobile(cumulative, str(today)).encode(),
                          f'scorecards/{day}.json': json.dumps(payload, indent=1).encode(),

@@ -39,6 +39,7 @@ jobs:
             runs
             scorecards
             register
+            black-book
             settlement-working
             scorecard-inputs
       - name: Reconcile one eligible day and refresh private rollups

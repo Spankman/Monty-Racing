@@ -246,6 +246,8 @@ def seal_publication(files, index):
     receipt['files'] = {path.removeprefix(prefix): sha(raw)
                         for path, raw in files.items() if path.startswith(prefix)
                         and path != index['receipt_path']}
+    from operations.black_book import nominate
+    receipt['black_book_nominations'] = nominate(receipt)
     files[path] = encoded(receipt)
     index['receipt_sha256'] = sha(files[path])
 
