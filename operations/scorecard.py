@@ -332,10 +332,13 @@ def main(argv=None):
     parser.add_argument('--rescore', action='append', default=[], help='date to settle again (replaces its scorecard)')
     parser.add_argument('--archived-report', choices=('json', 'markdown'),
                         help='read-only rollup; uses no results endpoint or private writer')
+    parser.add_argument('--replay-read-only', action='store_true')
     parser.add_argument('--cleanup-dry-run', action='store_true')
     parser.add_argument('--cached-results', type=Path,
                         help='read dated result snapshots only; never call the provider')
     args = parser.parse_args(argv)
+    if args.replay_read_only and (not args.cached_results or args.cleanup_dry_run):
+        parser.error('Read-only replay requires cached results and forbids cleanup writes')
     root = Path(args.archive)
     today = datetime.now(timezone(timedelta(hours=10))).date()
     done = []
@@ -459,13 +462,14 @@ def main(argv=None):
         for card in cards.values():
             attribute_legacy(card, root)
         cumulative = rollup(cards)
-        from operations.private_delivery import Sink
-        Sink().commit({f'register/{day}.json': json.dumps(ledger, indent=1).encode(),
-                     'scorecards/cumulative.json': json.dumps(cumulative, indent=1).encode(),
-                     'scorecards/latest.md': mobile(cumulative, str(today)).encode(),
-                     f'scorecards/{day}.json': json.dumps(payload, indent=1).encode(),
-                     f'scorecards/{day}.md': markdown(day, rows, groups, len(index_results(results))).encode()},
-                    message=f'Monty scorecard {day} [skip ci]')
+        if not args.replay_read_only:
+            from operations.private_delivery import Sink
+            Sink().commit({f'register/{day}.json': json.dumps(ledger, indent=1).encode(),
+                         'scorecards/cumulative.json': json.dumps(cumulative, indent=1).encode(),
+                         'scorecards/latest.md': mobile(cumulative, str(today)).encode(),
+                         f'scorecards/{day}.json': json.dumps(payload, indent=1).encode(),
+                         f'scorecards/{day}.md': markdown(day, rows, groups, len(index_results(results))).encode()},
+                        message=f'Monty scorecard {day} [skip ci]')
         done.append(str(day))
         print(json.dumps(dict(date=str(day), picks=len(rows), races=len(results))))
         if not args.cached_results:

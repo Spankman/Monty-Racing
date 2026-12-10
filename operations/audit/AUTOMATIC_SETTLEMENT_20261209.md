@@ -19,3 +19,11 @@ Inspected archived daily cards 1–10 December. A targeted replay of the origina
 The existing paid pass can use its next-evening one-date slot for an outstanding late day once; the 23:00 Brisbane pass still uses cached official results. No added schedule or paid slot. The opt-in Plus dividend reader requires a verified identity map, explicit cap (at most 12 credits), Plus, a 12,000-credit reserve and a clock before 1 January UTC. It returns evidence for review. Response validation against a retained payload and automated promotion to verified dividends remain open. No live requests made.
 
 The seven-day cleanup manifest only considers temporary scratch files with byte-identical, independently verified permanent copies. It cannot delete anything. Hosted dry-run scheduling and acceptance remain open. Original receipts, forecasts, snapshots and Git history are out of scope. Black Book nominations are preregistered separately, without backfilling or promoting unverified nominations.
+
+### Legacy publication and replay checkpoint
+
+For Cairns R2 and R1 on 8 December, independently checked the private receipt digests against terminal GitHub comments 7501694101 and 7502249748, and the retained forecasts against those receipts. Both terminal comments predate the corresponding advertised jumps. This establishes that these receipts were announced by those times. It does not establish an independently verified actual jump or the first owner-visible publication for every legacy selection.
+
+A unique clockless legacy receipt may establish an engine and pick for reconciliation with an explicit unavailable-clock marker. Competing candidates with incomplete or indistinguishable ordering remain unresolved. Manual cached read-only replay writes neither scorecards nor manifests and never calls the provider. The nightly cached lane can write a private dry-run cleanup manifest only when a verified private policy file supplies the seven-day window and canonical copy hashes. There is no delete path.
+
+The Plus reader remains disabled. The live `/markets` response shape and authoritative identity/dividend evidence have not been verified, so automatic application of those results remains gated.
