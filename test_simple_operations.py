@@ -171,11 +171,26 @@ class QueueRecoveryTests(unittest.TestCase):
 
     def test_scheduled_worker_preserves_daily_catch_up_before_backlog(self):
         from datetime import datetime
-        req = ops.command('RM6', '2026-11-23')
-        with (patch.object(worker, 'read', return_value=None),
-              patch.object(worker, 'requests', return_value=[(200, req)])):
-            self.assertEqual(list(worker.work_items('queue', '', datetime(2026,11,23,8,15), '1-1')),
-                             [(None, req), (200, req)])
+        from zoneinfo import ZoneInfo
+
+        now = datetime(2026, 11, 23, 8, 15, tzinfo=ZoneInfo('Australia/Brisbane'))
+        queued = ops.command('RM6', '2026-11-23')
+        morning = dict(ops.command('RMA', '2026-11-23'), morning=True)
+        with (patch.object(worker, 'morning_request', return_value=morning) as guard,
+              patch.object(worker, 'requests', return_value=[(200, queued)])):
+            self.assertEqual(list(worker.work_items('queue', '', now, '1-1')),
+                             [(None, morning), (200, queued)])
+            guard.assert_called_once_with(now, '1-1')
+
+    def test_scheduled_worker_drains_backlog_when_guard_cannot_verify_archive(self):
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+
+        now = datetime(2026, 11, 23, 8, 15, tzinfo=ZoneInfo('Australia/Brisbane'))
+        queued = ops.command('RM6', '2026-11-23')
+        with (patch.object(worker, 'morning_request', side_effect=RuntimeError('archive unavailable')),
+              patch.object(worker, 'requests', return_value=[(200, queued)])):
+            self.assertEqual(list(worker.work_items('queue', '', now, '1-1')), [(200, queued)])
 
     def test_direct_issue_reads_still_require_owner_and_strict_body(self):
         issue = dict(state='open', title='Monty command: RM6', user={'login':'Spankman'},
