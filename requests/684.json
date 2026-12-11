@@ -1,0 +1,35 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-11",
+  "request_id": 684,
+  "run_id": "48687798155-1-684",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/48687798155",
+  "request_status": "COMPLETED",
+  "status": "RECOVERY_DEFERRED",
+  "updated_at": "2026-12-11T01:13:12.607308+00:00",
+  "request": {
+    "command": "RMA",
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-11",
+    "meeting": null,
+    "race": null,
+    "country": "AU",
+    "provisional_requested": true,
+    "recovery": true,
+    "consolidated": true,
+    "automatic": false,
+    "requested_at": "2026-12-11T01:09:28Z"
+  },
+  "recovery_decision": {
+    "worthwhile": false,
+    "reason": "a capture ran 2 min ago (minimum 10 min between captures; its prices are still the latest available)",
+    "outstanding": 52,
+    "last_chance": [],
+    "live_tier": 1,
+    "card_tier": 51,
+    "newly_live": [],
+    "last_capture": "2026-12-11T01:10:19.171153+00:00",
+    "next_useful_at": "2026-12-11T01:20:19.171153+00:00"
+  }
+}
