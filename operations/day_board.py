@@ -105,7 +105,8 @@ def board(runs, now, version='V6', current_run=None):
 
     def note(row, valid_until):
         current = row['run_id'] == current_run and valid_until and now < _ts(valid_until)
-        return '' if current else f"  ({_ts(row['assessed_at']).astimezone(BRISBANE):%-I:%M} price)"
+        seen = row.get('price_observed_at') or row.get('race_price_observed_at') or row['assessed_at']
+        return '' if current else f"  ({_ts(seen).astimezone(BRISBANE):%-I:%M} price)"
 
     for row in best_rows:
         row['note'] = note(row, row.get('capture_valid_until') or _valid(row))

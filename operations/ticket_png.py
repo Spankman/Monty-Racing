@@ -19,10 +19,10 @@ BET_TYPES = {'WIN': 'BEST BET · MARKET-LED', 'BB': 'BEST BET · MARKET-LED', 'Q
 def slip(view, now, *, historical=False):
     """Return display sections, preserving saved selections and exotic legs."""
     if not historical:
-        from monty_operations import freshness, timestamp
+        from monty_operations import selectable
 
     def current(race):
-        return historical or freshness(race, now) == 'FRESH AT CHECK TIME'
+        return historical or selectable(race, now)       # owner 11 Dec: any price age; the price time is shown
 
     races = []
     roughies = []
@@ -52,8 +52,7 @@ def slip(view, now, *, historical=False):
         key = row['meeting'].casefold(), str(row['race'])
         if key in ranked_races or (row.get('odds') or 0) < 10:
             continue
-        if not historical and (now >= timestamp(row['price_valid_until']) or
-                               not current(dict(row, price_observed_at=row['race_price_observed_at']))):
+        if not historical and not current(row):
             expired = True
             continue
         ranked_races.add(key)

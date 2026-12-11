@@ -125,6 +125,21 @@ def freshness(record, now=None):
     return 'FRESH AT CHECK TIME'
 
 
+def selectable(record, now=None):
+    """Owner 11 Dec 10:56: best bets and roughies use whatever is known when asked -- prices may be minutes or
+    hours old (their time is shown). A race stays selectable until its advertised start, or after it only while
+    the market was verified open at capture (POST_START_SECONDS). Inference-time gates are unchanged."""
+    now = now or utcnow()
+    try:
+        start = timestamp(record['scheduled_start'])
+        if start > now:
+            return True
+        return bool(record.get('market_open_verified')) and \
+            (now - timestamp(record['captured_at'])).total_seconds() < POST_START_SECONDS
+    except (ValueError, KeyError, TypeError):
+        return False
+
+
 def current_result(race, saved, mode, now):
     from copy import deepcopy
     result = deepcopy(saved)

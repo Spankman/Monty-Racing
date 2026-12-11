@@ -33,8 +33,12 @@ class Ruffies(unittest.TestCase):
         self.assertEqual([row['qualification'] for row in selected], ['STANDARD', 'RELAXED', 'RELAXED'])
         self.assertTrue(all(row['ruffy_score'] == row['predictive_advantage'] for row in selected))
         self.assertFalse(any(row['betting_authorised'] for row in selected))
-        self.assertNotIn('TEST RUNNER', '\n'.join(daily_text(
+        self.assertIn('TEST RUNNER', '\n'.join(daily_text(                    # owner 11 Dec: any price age
             {'daily_ruffies': selected}, self.now + timedelta(seconds=300))))
+        from datetime import datetime as _dt
+        start = max(_dt.fromisoformat(r['scheduled_start']) for r in selected)
+        self.assertNotIn('TEST RUNNER', '\n'.join(daily_text(
+            {'daily_ruffies': selected}, start + timedelta(minutes=1))))
         races[2]['models']['V6']['market_integrity']['warnings'].append('identity_conflict')
         self.assertNotIn('3', [row['race'] for row in daily_shortlist(races, 'V6', self.now, excluded_races=())])
 

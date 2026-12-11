@@ -30,7 +30,8 @@ def combined(forecast, now=None, *, private_daily_ruffies=False):
     for view in views:
         for race in view['races']:
             result = race['result']
-            if result['freshness_at_retrieval'] != 'FRESH AT CHECK TIME':
+            # Owner 11 Dec: an older price is still a selection (its time is shown); only closed races drop out.
+            if result['freshness_at_retrieval'] not in ('FRESH AT CHECK TIME', 'STALE — REQUEST A FRESH RUN'):
                 continue
             key = race['country'], race['meeting'].casefold(), str(race['race'])
             entries = by_race.setdefault(key, {})

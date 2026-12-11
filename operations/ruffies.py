@@ -200,14 +200,14 @@ def pick_roughies(rows):
 def roughie_pool(races, version, now, *, excluded_races=(), intelligence=True):
     """Every eligible $10+ daily roughie candidate (before selection), keyed by race and runner."""
     candidates = {}
-    from monty_operations import freshness
+    from monty_operations import selectable
     from operations.daily_best_bets import race_key
     from operations.provisional_intelligence import active_config, adjust, stamp
     config = active_config() if intelligence else None
     excluded_races = set(excluded_races)
     for race in races:
         if (race_key(race) in excluded_races or race.get('single_race_assessment')
-                or freshness(race, now) != 'FRESH AT CHECK TIME'):
+                or not selectable(race, now)):
             continue
         model = race['models'].get(version, {})
         overlay = adjust(race, model.get('ranked_runners') or [], config) if config else None
@@ -234,11 +234,9 @@ def roughie_pool(races, version, now, *, excluded_races=(), intelligence=True):
 def daily_text(view, now):
     if 'daily_ruffies' not in view:
         return []
-    from monty_operations import freshness, utcnow
+    from monty_operations import selectable, utcnow
     now = now or utcnow()
-    rows = [row for row in view['daily_ruffies']
-            if now < timestamp(row['price_valid_until']) and freshness(
-                dict(row, price_observed_at=row['race_price_observed_at']), now) == 'FRESH AT CHECK TIME']
+    rows = [row for row in view['daily_ruffies'] if selectable(row, now)]   # owner 11 Dec: any price age, time shown
     lines = ['DAILY ROUGHIES · LONGSHOTS · NO PROVEN EDGE']
     for rank, row in enumerate(rows, 1):
         label = 'LOWER CONFIDENCE · RELAXED' if row['qualification'] == 'RELAXED' else 'STANDARD THRESHOLD'
