@@ -1,0 +1,37 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-11",
+  "request_id": 683,
+  "run_id": "48687168441-1-683",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/48687168441",
+  "request_status": "COMPLETED",
+  "status": "RECOVERY_DEFERRED",
+  "updated_at": "2026-12-11T01:05:52.157839+00:00",
+  "request": {
+    "command": "RMA",
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-11",
+    "meeting": null,
+    "race": null,
+    "country": "AU",
+    "provisional_requested": true,
+    "recovery": true,
+    "consolidated": true,
+    "automatic": false,
+    "requested_at": "2026-12-11T01:04:58Z"
+  },
+  "recovery_decision": {
+    "worthwhile": false,
+    "reason": "a capture ran 7 min ago (minimum 10 min between captures; its prices are still the latest available)",
+    "outstanding": 58,
+    "last_chance": [],
+    "live_tier": 1,
+    "card_tier": 57,
+    "newly_live": [
+      "Doomben R2"
+    ],
+    "last_capture": "2026-12-11T00:58:49.782609+00:00",
+    "next_useful_at": "2026-12-11T01:08:49.782609+00:00"
+  }
+}
