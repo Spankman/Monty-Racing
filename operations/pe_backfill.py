@@ -99,6 +99,13 @@ class Backfill:
                         delay = 5
                     self.sleep(min(max(delay, 15 * (attempt + 1)), 120))
                     continue
+                if exc.code == 422:
+                    try:
+                        body = json.loads(exc.read(4000) or b'{}')
+                        detail = body.get('error') or body.get('message') or body.get('detail') or body
+                    except Exception:
+                        detail = ''
+                    raise Rejected(f'PuntersEdge HTTP 422: {str(detail)[:200]}') from None
                 raise Stop(f'PuntersEdge HTTP {exc.code}') from None
         raise Stop('PuntersEdge retries exhausted')
 
@@ -109,6 +116,10 @@ class Backfill:
 
 LAST_USAGE = {}
 STALE_HOURS = 12            # a job still short this long after submit is closed (undelivered rows are never charged)
+
+
+class Rejected(Exception):
+    """HTTP 422: the provider refused this request's content (nothing queued, nothing charged)."""
 
 
 class TimeUp(Exception):
@@ -149,17 +160,34 @@ def submit(client, state, names, max_horses, reserve=RESERVE, save=None, every=N
     for i in range(0, len(todo), BATCH):
         batch = todo[i:i + BATCH]
         guard(client, CREDITS_PER_HORSE * (len(batch) + open_horses(state)), reserve)
-        out = client.call('POST', SUBMIT, body=dict(horses=batch))
-        job = str(out.get('job_id') or out.get('id'))
-        state['jobs'][job] = dict(offset=0, submitted=len(batch), queued=out.get('queued'),
-                                  already_stored=out.get('already_stored'), not_found=out.get('not_found'),
-                                  done=False, submitted_at=datetime.now(timezone.utc).isoformat())
-        state['submitted'] += [fold(n) for n in batch]
+        post_batch(client, state, batch)
         if every and len(state['jobs']) % 10 == 0:
             every(state)                             # collect delivered horses while submitting (9 Dec: 25/min)
         if save:
             save(state)                              # checkpoint after every batch (resumable mid-run)
     return state
+
+
+def post_batch(client, state, batch):
+    """11 Dec: one batch drew HTTP 422 on every run and stopped the backfill at 20,563 horses. A refused batch is
+    split in half until the refused name(s) are isolated; those are recorded in state['rejected'] and never resent.
+    A 422 queues and charges nothing."""
+    try:
+        out = client.call('POST', SUBMIT, body=dict(horses=batch))
+    except Rejected as exc:
+        if len(batch) == 1:
+            state.setdefault('rejected', []).append(dict(horse=fold(batch[0]), reason=str(exc)[:240]))
+            state['submitted'].append(fold(batch[0]))
+            return
+        half = len(batch) // 2
+        post_batch(client, state, batch[:half])
+        post_batch(client, state, batch[half:])
+        return
+    job = str(out.get('job_id') or out.get('id'))
+    state['jobs'][job] = dict(offset=0, submitted=len(batch), queued=out.get('queued'),
+                              already_stored=out.get('already_stored'), not_found=out.get('not_found'),
+                              done=False, submitted_at=datetime.now(timezone.utc).isoformat())
+    state['submitted'] += [fold(n) for n in batch]
 
 
 def open_horses(state):
@@ -322,7 +350,8 @@ def main(argv=None):
     summary = dict(stage='pe_backfill', action=args.action, delivered=state['delivered'],
                    credits_charged_estimate=state['credits_charged'], credits_remaining=LAST_USAGE.get('remaining'),
                    open_jobs=sum(not j['done'] for j in state['jobs'].values()), open_horses=open_horses(state),
-                   remaining_names=remaining, stopped=state['stopped'])
+                   remaining_names=remaining, rejected=len(state.get('rejected', [])),
+                   last_rejection=(state.get('rejected') or [{}])[-1].get('reason'), stopped=state['stopped'])
     if args.action == 'probe':
         summary['probe'] = probe_report(collected)
     print(json.dumps(summary, indent=1))
