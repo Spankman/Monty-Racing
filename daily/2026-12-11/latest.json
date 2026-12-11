@@ -1,0 +1,54 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-11",
+  "run_id": "48687295562-1-daily",
+  "status": "COMPLETED_ASSESSMENTS",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-11/48687295562-1-daily/receipt.json",
+  "forecast_path": "runs/2026-12-11/48687295562-1-daily/forecast.json",
+  "forecast_sha256": "fb113a8392c1a33a59afa2507efbe40ef7bdf5f31bc22043ac989394f0ea2dd2",
+  "generated_at": "2026-12-11T01:10:18.923165+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/48687295562",
+  "captured_at": "2026-12-11T01:07:05.555077+00:00",
+  "valid_until": "2026-12-11T01:12:05.555077+00:00",
+  "models": {
+    "V6": {
+      "commit": "61ce989ef7819d6473be61e6e2530effaf11dcf1",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 73,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 73,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 1,
+      "delivery_status": "SCORED"
+    }
+  },
+  "forecast_integrity_verified": true,
+  "blocker_codes": [],
+  "receipt_sha256": "b1c69a8fca2fc6186039f38bb82812d0719ac37bed56ba3463a5835a4d1fef15",
+  "delivery_manifest_path": "runs/2026-12-11/48687295562-1-daily/delivery-manifest.json",
+  "delivery_manifest_sha256": "1533a6b61b5416057681d01960e93b714020607be484c7bd9db66f6f836e8c63",
+  "request": {
+    "command": "RM6",
+    "version": "V6",
+    "view": "official",
+    "date": "2026-12-11",
+    "meeting": null,
+    "race": null,
+    "country": null,
+    "provisional_requested": false
+  }
+}
