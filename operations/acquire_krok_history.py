@@ -57,6 +57,7 @@ def race_ids(meetings, day):
 def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument('--max-calls', type=int, default=400)
+    parser.add_argument('--budget-minutes', type=int, default=60)   # 11 Dec: runs were killed at the job timeout before re-dispatching
     parser.add_argument('--delay', type=float, default=1.2)
     args = parser.parse_args(argv)
     if datetime.now(timezone.utc).date() > PLAN_ENDS:
@@ -84,7 +85,8 @@ def main(argv=None):
                 raise
             raise ProviderError(599) from None
 
-    while calls < args.max_calls and stop is None:
+    deadline = time.monotonic() + 60 * args.budget_minutes
+    while calls < args.max_calls and stop is None and time.monotonic() < deadline:
         files, items = {}, []
         base = f'krok/{day.isoformat()}'
 
@@ -118,7 +120,7 @@ def main(argv=None):
                 for rid in ids:
                     if rid in done_races:
                         continue
-                    if calls >= args.max_calls:
+                    if calls >= args.max_calls or time.monotonic() >= deadline:
                         complete = False
                         break
                     try:
