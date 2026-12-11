@@ -366,7 +366,7 @@ def main_once():
         for title in race_plan(register, now, titles, decision['reasons'], BUDGET, ledger):
             print(json.dumps(dict(stage='single_race_recovery', command=title)))
             if BUDGET['auto_recovery']['mode'] == 'live' and approved:
-                subprocess.run(['gh', 'workflow', 'run', 'monty-operations.yml', '-f', f'command={title}'], check=True)
+                subprocess.run(['gh', 'workflow', 'run', 'monty-operations.yml', '-f', f'command={title}', '-f', 'automatic_single=true'], check=True)
     summary = os.getenv('GITHUB_STEP_SUMMARY')
     if summary:
         with open(summary, 'a') as fh:

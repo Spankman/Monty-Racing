@@ -6,6 +6,10 @@ on:
         description: 'Date to settle again, e.g. 2026-12-03 (optional)'
         required: false
         default: ''
+      replay_only:
+        description: 'Replay private snapshots without publishing a scorecard or making provider calls'
+        type: boolean
+        default: false
       cached:
         description: 'Re-settle from private official snapshots only (no provider calls)'
         type: boolean
@@ -34,16 +38,22 @@ jobs:
           sparse-checkout: |
             runs
             scorecards
+            register
+            black-book
+            settlement-working
             scorecard-inputs
       - name: Reconcile one eligible day and refresh private rollups
         env:
           PUNTERSEDGE_API_KEY: ${{ secrets.PUNTERSEDGE_API_KEY }}
           MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
           RESCORE: ${{ inputs.rescore }}
+          REPLAY_ONLY: ${{ inputs.replay_only == true }}
           CACHED_ONLY: ${{ github.event.schedule == '0 13 * * *' || inputs.cached == true }}
         run: |
-          if [ "$CACHED_ONLY" = true ]; then
-            python -m operations.scorecard private-archive --cached-results private-archive/scorecard-inputs
+          if [ "$REPLAY_ONLY" = true ]; then
+            python -m operations.scorecard private-archive --cached-results private-archive/scorecard-inputs --replay-read-only
+          elif [ "$CACHED_ONLY" = true ]; then
+            python -m operations.scorecard private-archive --cached-results private-archive/scorecard-inputs --cleanup-dry-run
           else
             python -m operations.scorecard private-archive ${RESCORE:+--rescore "$RESCORE"}
           fi

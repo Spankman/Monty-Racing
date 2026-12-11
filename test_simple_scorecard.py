@@ -161,6 +161,7 @@ class CachedResettle(unittest.TestCase):
             def commit(files, message):
                 writes.append(files)
                 for name, body in files.items():
+                    (root / name).parent.mkdir(parents=True, exist_ok=True)
                     (root / name).write_bytes(body)
             sink = mock.Mock()
             sink.return_value.commit.side_effect = commit

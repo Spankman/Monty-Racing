@@ -21,6 +21,7 @@ import json
 import hashlib
 import itertools
 import math
+import re
 import sys
 from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
@@ -28,6 +29,7 @@ from pathlib import Path
 
 import rq_form
 from operations.race_publications import individual_picks
+from operations.selection_register import register, timestamp as publication_clock
 
 EXOTIC = {'QUINELLA': ('QN', 2, False), 'TRIFECTA': ('TF', 3, True), 'FIRST FOUR': ('FF', 4, True),
           'FIRST 4': ('FF', 4, True)}
@@ -126,7 +128,7 @@ def selections(receipt):
 MODELS = ('V6', 'V7')
 # Bump when scoring rules change: a cached late run then re-settles each day once from its
 # unchanged official snapshot. v2 adds owner-requested individual race selections.
-SCORER_VERSION = 'monty.scorer.v2'
+SCORER_VERSION = 'monty.scorer.v3'
 
 
 def attribute_legacy(card, archive):
@@ -175,7 +177,7 @@ def favourites(forecast):
     return out
 
 
-def score(receipts, results, forecasts=None, individual=None):
+def score(receipts, results, forecasts=None, individual=None, *, ledger=None):
     """receipts: [(run, receipt)]; forecasts: optional {run: forecast} for the favourite benchmark;
     individual: [(run, model, kind, pick)] owner-requested single-race publications."""
     races = index_results(results)
@@ -189,7 +191,17 @@ def score(receipts, results, forecasts=None, individual=None):
     rows, seen = [], set()
     daily = ((run, model, source, kind, pick) for run, receipt in receipts
              for model, source, kind, pick in selections(receipt))
-    requested = ((run, model, 'individual', kind, pick) for run, model, kind, pick in individual or [])
+    origins = {run: receipt.get('publication_origin') for run, receipt in receipts}
+    def request_source(run):
+        origin = origins.get(run)
+        if origin == 'owner_request' or (origin is None and (ledger is None or
+                re.fullmatch(r'[0-9]+-[0-9]+-[0-9]+', run))):
+            return 'individual'
+        return origin or 'historical_origin_unverified'
+
+    requested = ((run, model, request_source(run), kind, pick)
+                 for run, model, kind, pick in individual or [])
+    candidates = []
     for run, model, source, kind, pick in itertools.chain(daily, requested):
         key = race_key(pick['meeting'], pick['race'])
         if kind == 'best':
@@ -199,6 +211,33 @@ def score(receipts, results, forecasts=None, individual=None):
                 bet, numbers = 'WIN', [int(pick.get('primary_number') or numbers[0])]
         else:
             bet, numbers = 'WIN', [int(pick['number'])]
+        candidates.append((run, model, source, kind, pick, bet, numbers))
+    if ledger is not None:
+        tracked = [(run, model, source, kind, pick, bet, legs)
+                   for run, model, source, kind, pick, bet, legs in candidates if source != 'baseline']
+        receipt_index = dict(receipts)
+
+        def clock(run):
+            receipt, forecast = receipt_index.get(run, {}), (forecasts or {}).get(run, {})
+            for value, basis in ((receipt.get('rendered_at'), 'receipt_render_clock'),
+                                 (forecast.get('generated_at'), 'legacy_forecast_clock')):
+                if (stamp := publication_clock(value)) is not None:
+                    return stamp, basis
+            return None, None
+
+        ledger.update(register(ledger['date'], tracked, clock, race_key, ledger))
+        candidates = [candidate for candidate in candidates if candidate[2] == 'baseline']
+        ids = {}
+        for entry in ledger['entries'].values():
+            original = entry['original']
+            run, model, scope, kind = (original[k] for k in ('run', 'engine', 'scope', 'kind'))
+            pick, bet, legs = (original[k] for k in ('selection', 'bet', 'legs'))
+            candidates.append((run, model, scope, kind, pick, bet, legs))
+            ids[(run, model, scope, kind, race_key(pick['meeting'], pick['race']))] = original['selection_id']
+    else:
+        ids = {}
+    for run, model, source, kind, pick, bet, numbers in candidates:
+        key = race_key(pick['meeting'], pick['race'])
         # The same pick on several slips in a day counts once.
         ident = (model, source, kind, key, bet, tuple(sorted(numbers)))
         if ident in seen:
@@ -209,10 +248,11 @@ def score(receipts, results, forecasts=None, individual=None):
         rows.append(dict(run=run, model=model, source=source, kind=kind, meeting=pick['meeting'],
                          race=str(pick['race']), bet=bet, numbers=numbers, qualification=qualification,
                          odds=pick.get('odds'), outcome=outcome, stake=stake, hypothetical_return=round(ret, 2),
-                         scheduled_start=starts.get(key)))
+                         scheduled_start=starts.get(key),
+                         selection_id=ids.get((run, model, source, kind, key))))
         # Market benchmark: $1 win on the favourite in the same race, once per model/type/race.
         bench = (model, 'benchmark', kind, key)
-        if source != 'individual' and key in favs and bench not in seen:
+        if source in ('overlay', 'baseline') and key in favs and bench not in seen:
             seen.add(bench)
             outcome, stake, ret = settle_bet(races.get(key), 'WIN', [favs[key]])
             rows.append(dict(run=run, model=model, source='market_favourite', kind=kind, meeting=pick['meeting'],
@@ -272,6 +312,17 @@ def fetch_results(day):
     return races, True
 
 
+def cached_dates(directory, today):
+    """Include unscored archive dates with a result snapshot, irrespective of age."""
+    for path in directory.glob('????-??-??.json'):
+        try:
+            day = date.fromisoformat(path.stem)
+        except ValueError:
+            continue
+        if day <= today:
+            yield day
+
+
 def main(argv=None):
     """Read archived cards or reconcile one eligible private results day."""
     import argparse
@@ -281,9 +332,13 @@ def main(argv=None):
     parser.add_argument('--rescore', action='append', default=[], help='date to settle again (replaces its scorecard)')
     parser.add_argument('--archived-report', choices=('json', 'markdown'),
                         help='read-only rollup; uses no results endpoint or private writer')
+    parser.add_argument('--replay-read-only', action='store_true')
+    parser.add_argument('--cleanup-dry-run', action='store_true')
     parser.add_argument('--cached-results', type=Path,
                         help='read dated result snapshots only; never call the provider')
     args = parser.parse_args(argv)
+    if args.replay_read_only and (not args.cached_results or args.cleanup_dry_run):
+        parser.error('Read-only replay requires cached results and forbids cleanup writes')
     root = Path(args.archive)
     today = datetime.now(timezone(timedelta(hours=10))).date()
     done = []
@@ -299,12 +354,32 @@ def main(argv=None):
         return 0
     if args.cached_results and not args.rescore:
         # Cache refresh can revisit any retained pending card without paid calls.
-        days = sorted(set(days) | {date.fromisoformat(day) for day in cards})
+        days = sorted(set(days) | set(cached_dates(args.cached_results, today)))
+    if not args.cached_results and not args.rescore:
+        # If a late race was still pending at the race-day pass, give it the
+        # next evening's existing paid slot once. Keep the one-date budget.
+        late = []
+        for day in days[1:]:
+            saved = cards.get(str(day)) or {}
+            last = publication_clock(saved.get('created_at'))
+            if (last and last.astimezone(timezone(timedelta(hours=10))).date() == day
+                    and any(row.get('outcome') in ('UNSETTLED', 'HIT_NO_DIVIDEND')
+                            for row in saved.get('rows', []))):
+                late.append(day)
+        if late:
+            next_evening = min(late)
+            days = [next_evening, *(day for day in days if day != next_evening)]
     if args.rescore:
         days = [date.fromisoformat(x) for x in args.rescore]
     for day in days:
+        if args.cached_results and not (args.cached_results / f'{day}.json').is_file():
+            continue
         runs = sorted((root / 'runs' / str(day)).glob('*/receipt.json'))
         saved = cards.get(str(day))
+        evidence_path = root / 'black-book' / f'{day}-verified-starts.json'
+        starts_raw = evidence_path.read_bytes() if evidence_path.is_file() else None
+        starts_hash = hashlib.sha256(starts_raw).hexdigest() if starts_raw else None
+        starts_changed = starts_hash != (saved or {}).get('black_book_start_sha256')
         pending = any(row['outcome'] in ('UNSETTLED', 'HIT_NO_DIVIDEND') for row in (saved or {}).get('rows', []))
         if not runs:
             continue
@@ -312,8 +387,8 @@ def main(argv=None):
         # A new or changed cached settlement snapshot can correct a settled card
         # (scratchings, abandonments, dead heats); an unchanged one is skipped below.
         new_snapshot = bool(args.cached_results and (args.cached_results / f'{day}.json').is_file())
-        if (saved and not pending and not new_snapshot and str(day) not in args.rescore
-                and (not saved.get('receipt_hashes') or saved['receipt_hashes'] == receipt_hashes)):
+        if (saved and not pending and not new_snapshot and not starts_changed and str(day) not in args.rescore
+                and saved.get('receipt_hashes') == receipt_hashes and saved.get('scorer') == SCORER_VERSION):
             continue
         receipts, forecasts, unverified, individual = [], {}, 0, []
         for receipt_path in runs:
@@ -341,7 +416,7 @@ def main(argv=None):
                 continue
             raw = path.read_bytes()
             snapshot_hash = hashlib.sha256(raw).hexdigest()
-            if (saved and snapshot_hash == saved.get('results_snapshot_sha256')
+            if (saved and not starts_changed and snapshot_hash == saved.get('results_snapshot_sha256')
                     and receipt_hashes == saved.get('receipt_hashes')
                     and saved.get('scorer') == SCORER_VERSION):
                 continue
@@ -352,11 +427,14 @@ def main(argv=None):
             results, truncated = snapshot['results'], snapshot.get('truncated', True)
         else:
             results, truncated = fetch_results(day)
-        rows, groups = score(receipts, results, forecasts, individual)
+        ledger_path = root / 'register' / f'{day}.json'
+        ledger = json.loads(ledger_path.read_text()) if ledger_path.is_file() else {'date': str(day)}
+        rows, groups = score(receipts, results, forecasts, individual, ledger=ledger)
         payload = dict(schema='monty.scorecard.v1', scorer=SCORER_VERSION, date=str(day), results_races=len(results),
                        results_truncated=truncated, hypothetical=True, groups=groups, rows=rows,
                        verified_receipt_links=len(receipts), unverified_receipt_links=unverified,
                        results_snapshot_sha256=snapshot_hash, receipt_hashes=receipt_hashes,
+                       black_book_start_sha256=starts_hash,
                        created_at=datetime.now(timezone.utc).isoformat())
         if saved:
             # An interim or truncated provider response cannot erase a known result.
@@ -375,25 +453,60 @@ def main(argv=None):
                            tuple(sorted(r['numbers']))) for r in rows}
             rows.extend(dict(previous, model=previous.get('model') or 'ENGINE_UNVERIFIED')
                         for previous in old.values()
-                        if previous.get('model') or (previous['source'], previous['kind'],
+                        if not any(previous['source'] == original['scope']
+                                   and previous['kind'] == original['kind']
+                                   and previous.get('model') == original['engine']
+                                   and race_key(previous['meeting'], previous['race']) == tuple(original['race_identity'][1:])
+                                   for original in (entry['original'] for entry in ledger['entries'].values()))
+                        and (previous.get('model') or (previous['source'], previous['kind'],
                                                      race_key(previous['meeting'], previous['race']),
                                                      previous['bet'], tuple(sorted(previous['numbers'])))
-                        not in attributed)
+                        not in attributed))
         payload['groups'] = groups = group_rows(rows)
         cards[str(day)] = payload
         for card in cards.values():
             attribute_legacy(card, root)
         cumulative = rollup(cards)
-        from operations.private_delivery import Sink
-        Sink().commit({'scorecards/cumulative.json': json.dumps(cumulative, indent=1).encode(),
-                     'scorecards/latest.md': mobile(cumulative, str(today)).encode(),
-                     f'scorecards/{day}.json': json.dumps(payload, indent=1).encode(),
-                     f'scorecards/{day}.md': markdown(day, rows, groups, len(index_results(results))).encode()},
-                    message=f'Monty scorecard {day} [skip ci]')
+        if not args.replay_read_only:
+            events = sorted((item for _, receipt in receipts for item in receipt.get('black_book_nominations', [])),
+                            key=lambda item: (item['recorded_at'], item['run']))
+            nominations = {}
+            for item in events:
+                nominations.setdefault(item['nomination_id'], item)
+            black_book = {}
+            if nominations:
+                from operations.black_book import track
+                register_path = root / 'black-book' / f'{day}.json'
+                old_nominations = json.loads(register_path.read_text()) if register_path.is_file() else {}
+                nominations.update({item['nomination_id']: item for item in old_nominations.get('nominations', [])})
+                evidence = json.loads(starts_raw) if starts_raw else {}
+                rows_black_book = list(track(nominations.values(), evidence.get('starts', [])))
+                black_book[f'black-book/{day}.json'] = json.dumps(
+                    dict(date=str(day), research_only=True, nominations=rows_black_book), indent=1).encode()
+            from operations.private_delivery import Sink
+            Sink().commit({**black_book, f'register/{day}.json': json.dumps(ledger, indent=1).encode(),
+                         'scorecards/cumulative.json': json.dumps(cumulative, indent=1).encode(),
+                         'scorecards/latest.md': mobile(cumulative, str(today)).encode(),
+                         f'scorecards/{day}.json': json.dumps(payload, indent=1).encode(),
+                         f'scorecards/{day}.md': markdown(day, rows, groups, len(index_results(results))).encode()},
+                        message=f'Monty scorecard {day} [skip ci]')
         done.append(str(day))
         print(json.dumps(dict(date=str(day), picks=len(rows), races=len(results))))
         if not args.cached_results:
             break  # At most one provider results date per invocation; cached snapshots cost nothing.
+    if args.cached_results and not args.replay_read_only:
+        from operations.black_book import cached_followups
+        followups = cached_followups(root, skip=done)
+        if followups:
+            from operations.private_delivery import Sink
+            Sink().commit(followups, message='Monty verified Blackbook follow-ups [skip ci]')
+    if args.cleanup_dry_run and args.cached_results:
+        from operations.settlement_cleanup import scheduled
+        report = scheduled(root, today)
+        if report is not None:
+            from operations.private_delivery import Sink
+            Sink().commit({f'cleanup-manifests/{today}.json': json.dumps(report, indent=1).encode()},
+                          message=f'Monty cleanup dry-run manifest {today} [skip ci]')
     print(json.dumps(dict(scored=done)))
     return 0
 
