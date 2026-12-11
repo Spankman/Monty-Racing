@@ -133,23 +133,14 @@ def _valid(row):
         return None
 
 
-def combined(boards, v7_display_limit=3):
+def combined(boards):
     """Include all non-conflicting standard qualifiers, with V7 labelled research."""
     v6, v7 = boards['V6'], boards.get('V7') or dict(best_bets=[], roughies=[])
     used = {_key(r) for r in v6['best_bets'] + v6['roughies']}
 
     def research_rows(rows):
-        eligible = [r for r in rows if _key(r) not in used]
-        standards = sum(r.get('qualification') == 'STANDARD' for r in eligible)
-        relaxed_limit = max(0, v7_display_limit - standards)
-        out = []
-        for row in eligible:
-            if row.get('qualification') != 'STANDARD':
-                if not relaxed_limit:
-                    continue
-                relaxed_limit -= 1
-            out.append(dict(row, note=row['note'] + '  · V7 research'))
-        return out
+        return [dict(row, note=row['note'] + '  · V7 research') for row in rows
+                if _key(row) not in used]
 
     extra_best = research_rows(v7['best_bets'])
     used |= {_key(r) for r in extra_best}

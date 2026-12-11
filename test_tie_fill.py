@@ -104,3 +104,11 @@ class MinimumNotMaximum(unittest.TestCase):
         index = merge(None, entries({'date': '2026-12-12','races': races}, 'verified'), '2026-12-12')
         self.assertEqual(len(index['races']), 20)
         self.assertTrue(all(slot['assessments'][0]['roughies'] for slot in index['races'].values()))
+
+    def test_combined_keeps_a_fourth_relaxed_research_tie(self):
+        from operations.day_board import combined
+        roughies = [dict(country='AU', meeting='Test', race=str(i+1), qualification='RELAXED',
+                        ruffy_score=.01, note='') for i in range(4)]
+        result = combined({'V6': {'best_bets': [], 'roughies': []},
+                           'V7': {'best_bets': [], 'roughies': roughies}})
+        self.assertEqual(len(result['roughies']), 4)
