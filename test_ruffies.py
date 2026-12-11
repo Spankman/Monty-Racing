@@ -15,7 +15,7 @@ class Ruffies(unittest.TestCase):
         self.model=ops.selection(rows,'V6');self.model.update(status='SCORED',model_version='V6',no_bet_reasons=['independent_verification_missing'],input_evidence=dict(historical_form_verified=False,active_features=43,fully_observed_active_features=12))
         market=analyze(rows,expected_active=4,captured_at=self.race['captured_at'],now=self.now,context=dict(active_identities=[[r['number'],r['horse']] for r in rows]))
         market_attach(self.model,market)
-    def test_daily_roughies_keep_original_score_tiers_and_expiry(self):
+    def test_daily_roughies_keep_original_score_tiers_and_race_closure(self):
         from operations.ruffies import daily_shortlist, daily_text
 
         races = []
@@ -26,7 +26,7 @@ class Ruffies(unittest.TestCase):
             target['probability'] = win_probability
             race = dict(self.race, country='AU', race=str(number), models={'V6': model})
             if number == 5:
-                race['captured_at'] = (self.now - timedelta(seconds=300)).isoformat()
+                race['scheduled_start'] = self.now.isoformat()
             races.append(race)
         selected = daily_shortlist(races, 'V6', self.now, excluded_races=())
         self.assertEqual([row['race'] for row in selected], ['2', '3', '1'])
@@ -80,7 +80,23 @@ class Ruffies(unittest.TestCase):
                 races.append(dict(self.race, country='AU', race=str(number), models={version: model}))
             selected = daily_shortlist(races, version, self.now, excluded_races=())
             self.assertEqual({r['odds'] for r in selected}, {10, 10.01})
-            self.assertEqual(len(daily_shortlist(races, version, self.now + timedelta(seconds=300), excluded_races=())), 0)
+            aged = daily_shortlist(races, version, self.now + timedelta(seconds=300), excluded_races=())
+            self.assertEqual({r['odds'] for r in aged}, {10, 10.01})
+            self.assertTrue(all(r['price_observed_at'] == self.now.isoformat() for r in aged))
+            self.assertFalse(any(r['betting_authorised'] for r in aged))
+
+    def test_older_daily_audit_keeps_non_timing_guards(self):
+        at = self.now + timedelta(minutes=6)
+        model = deepcopy(self.model)
+        model['market_integrity']['warnings'].append('stale_price')
+        self.assertEqual(audit(self.race, model, 'V6', at)['research_candidates'], 0)
+        aged = audit(self.race, model, 'V6', at, allow_older=True)
+        self.assertEqual(aged['research_candidates'], 1)
+        self.assertEqual(aged['rows'][0]['price_observed_at'], self.now.isoformat())
+        model['market_integrity']['warnings'].append('identity_conflict')
+        self.assertEqual(audit(self.race, model, 'V6', at, allow_older=True)['research_candidates'], 0)
+        self.assertEqual(audit(self.race, self.model, 'V6', self.now + timedelta(minutes=10),
+                               allow_older=True)['research_candidates'], 0)
 
     def test_roughie_roi_keeps_threshold_cohorts_separate(self):
         from operations.audit.daily_roughie_roi import report
