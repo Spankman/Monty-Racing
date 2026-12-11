@@ -248,3 +248,21 @@ class RepositoryRootRouteTests(unittest.TestCase):
             opener.return_value.open.side_effect=open_request
             self.assertEqual(probe.main()['status'],'PRIVATE_WRITE_VERIFIED')
         self.assertEqual(len(requests),4)
+
+
+
+class SingleRaceStaysFresh(unittest.TestCase):
+    """Owner 11 Dec 11:17: single-race selections must use the latest prices."""
+    def test_single_race_slip_hides_prices_older_than_five_minutes(self):
+        from datetime import datetime, timedelta, timezone
+        from operations.ticket_png import slip
+        now = datetime(2026, 12, 11, 2, 0, tzinfo=timezone.utc)
+        race = dict(meeting='Doomben', race='5', country='AU', single_race_assessment=True,
+                    captured_at=(now - timedelta(minutes=6)).isoformat(), price_observed_at=(now - timedelta(minutes=6)).isoformat(),
+                    scheduled_start=(now + timedelta(hours=1)).isoformat(),
+                    result=dict(ordered_selections=[dict(number='1', horse='A', odds=2.0)], progression_bet_type='WIN'))
+        daily = dict(race, single_race_assessment=False, meeting='Eagle Farm')
+        sections = slip(dict(races=[race, daily], date='2026-12-11'), now)
+        text = repr(sections)
+        self.assertNotIn('Doomben', text)
+        self.assertIn('Eagle Farm', text)

@@ -329,13 +329,16 @@ def retrieve_combined_private(result, *, reader=read_private_bytes, clock=utcnow
         if not receipt.get('personal_owner_only') or forecast['source_mode'] != 'LIVE':
             raise ValueError('Invalid private delivery scope')
         now = clock()
+        request = result.get('requested_view') or {}
+        single = bool(request.get('meeting')) or any(r.get('single_race_assessment') for r in forecast['races'])
+        # Owner 11 Dec: a single-race request needs the latest prices (5-minute rule kept); the daily best bets
+        # and roughies use whatever is known when asked.
         validity = {(row['country'], row['meeting'].casefold(), str(row['race']))
                     for row in pointer['race_validity']
-                    if timestamp(row['captured_at']) <= now}
-        request = result.get('requested_view') or {}
+                    if timestamp(row['captured_at']) <= now and (not single or now < timestamp(row['valid_until']))}
         races = [row for row in forecast['races']
                  if (row['country'], row['meeting'].casefold(), str(row['race'])) in validity
-                 and selectable(row, now)
+                 and (freshness(row, now) == 'FRESH AT CHECK TIME' if single else selectable(row, now))
                  and request.get('country') in (None, row['country'])
                  and (not request.get('meeting') or (row['meeting'].casefold(), str(row['race'])) ==
                       (request['meeting'].casefold(), str(request['race'])))]
