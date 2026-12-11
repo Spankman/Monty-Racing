@@ -182,5 +182,28 @@ class JobCompletion(unittest.TestCase):
         finally:
             pb.DEADLINE[0] = None
 
+
+class RejectedBatch(unittest.TestCase):
+    """11 Dec: one batch drew HTTP 422 on every run and stopped the backfill."""
+    def test_refused_name_is_isolated_and_the_rest_submitted(self):
+        posted = []
+
+        class Client:
+            def usage(self): return dict(plan='plus', remaining=90000)
+            def call(self, method, path, params=None, body=None):
+                if 'Bad Name!' in body['horses']:
+                    raise pb.Rejected('PuntersEdge HTTP 422: invalid horse name')
+                posted.append(list(body['horses']))
+                return dict(job_id=f'j{len(posted)}')
+        s = pb.new_state()
+        pb.submit(Client(), s, ['Alpha', 'Bravo', 'Bad Name!', 'Delta'], 100)
+        self.assertEqual(sorted(sum(posted, [])), ['Alpha', 'Bravo', 'Delta'])
+        self.assertEqual([r['horse'] for r in s['rejected']], [pb.fold('Bad Name!')])
+        self.assertIn('invalid horse name', s['rejected'][0]['reason'])
+        posted.clear()
+        pb.submit(Client(), s, ['Alpha', 'Bravo', 'Bad Name!', 'Delta'], 100)
+        self.assertEqual(posted, [])                                   # never resent
+
+
 if __name__ == '__main__':
     unittest.main()
