@@ -42,6 +42,22 @@ def recovery_rate(register):
     return sum(rates) / len(rates) if len(rates) >= 2 else DEFAULT_RATE
 
 
+OPERATIONAL = ('routine', 'recovery', 'single_race', 'failed', 'unmeasured')
+
+
+def operational_today(ledger):
+    """11 Dec: the PE history backfill (historical_form) and research spend filled the 200 soft limit before racing,
+    and blocked every near-jump capture. Only operational spend counts toward the planner's limit."""
+    rep = ledger or {}
+    by = rep.get('today_by_category')
+    return sum(by.get(k, 0) for k in OPERATIONAL) if by else rep.get('today', 0)
+
+
+def operational_limit(ledger, cfg):
+    """Soft limit plus the owner-approved automatic recovery allowance (11 Dec: 600 a day)."""
+    return (ledger or {}).get('soft_limit_today', float('inf')) + cfg.get('max_credits_per_day', 0)
+
+
 def recovery_entries(register):
     from puntersedge_adapter import outside_thoroughbred
     register = register or {}
@@ -80,7 +96,7 @@ def plan(register, ledger, now, budget, dispatched_today=None):
     if auto_credits + cfg['estimated_credits_per_run'] > cfg['max_credits_per_day']:
         reasons.append('daily automatic credit cap reached')
     rep = ledger or {}
-    if rep.get('today', 0) + cfg['estimated_credits_per_run'] > rep.get('soft_limit_today', float('inf')):
+    if operational_today(rep) + cfg['estimated_credits_per_run'] > operational_limit(rep, cfg):
         reasons.append('daily soft credit limit reached')
     if rep.get('balance') is not None and rep['balance'] < budget['operational_reserve'] + cfg['estimated_credits_per_run']:
         reasons.append('balance at operational reserve')
@@ -113,12 +129,12 @@ def venue_plan(register, now, recent, decision_reasons, budget, ledger, venue_ru
     blockers = [r for r in decision_reasons if r in ('daily automatic run cap reached', 'daily automatic credit cap reached',
                                                     'daily soft credit limit reached', 'balance at operational reserve')]
     chosen = []
-    spent = (ledger or {}).get('today', 0)
+    spent = operational_today(ledger)
     for venue, races in sorted(venues.items()):
         last = recent.get(venue.casefold())
         if last and now - last < VENUE_GAP:
             continue
-        if blockers or spent + cfg['estimated_credits_per_run'] > (ledger or {}).get('soft_limit_today', float('inf')):
+        if blockers or spent + cfg['estimated_credits_per_run'] > operational_limit(ledger, cfg):
             break
         spent += cfg['estimated_credits_per_run']
         chosen.append(dict(venue=venue, races=sorted(races)))
@@ -162,7 +178,7 @@ def race_plan(register, now, dispatched_titles, decision_reasons, budget, ledger
     if blockers:
         return []
     done = {' '.join(str(t).upper().split()) for t in dispatched_titles}
-    spent = (ledger or {}).get('today', 0)
+    spent = operational_today(ledger)
     est = cfg.get('estimated_single_race_credits', 8)
     chosen = []
     entries = sorted(recovery_entries(register), key=lambda e: e.get('scheduled_start') or '')
@@ -175,7 +191,7 @@ def race_plan(register, now, dispatched_titles, decision_reasons, budget, ledger
         title = f"RM6 {entry['meeting']} {entry['race']}"
         if ' '.join(title.upper().split()) in done:
             continue
-        if spent + est > (ledger or {}).get('soft_limit_today', float('inf')):
+        if spent + est > operational_limit(ledger, cfg):
             break
         spent += est
         chosen.append(title)

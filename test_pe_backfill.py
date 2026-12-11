@@ -140,5 +140,70 @@ class Backfill(unittest.TestCase):
         self.assertEqual(pb.horse_names(raw), ['new', 'mid'])
 
 
+class JobCompletion(unittest.TestCase):
+    """11 Dec: jobs were never marked done, so every collect pass re-polled all 818."""
+
+    class Client:
+        def __init__(self, rows): self.rows, self.calls = rows, []
+        def usage(self): return dict(plan='plus', remaining=50000)
+        def call(self, method, path, params=None, body=None):
+            self.calls.append(path)
+            if path.endswith('/results'):
+                return dict(rows=self.rows[params['offset']:params['offset'] + 100])
+            return dict(status='running')
+
+    def state(self, submitted, not_found=(), hours=0):
+        from datetime import datetime, timedelta, timezone
+        at = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat()
+        return dict(pb.new_state(), jobs={'j': dict(offset=0, submitted=submitted, not_found=list(not_found), done=False, submitted_at=at)})
+
+    def test_done_when_all_delivered_or_not_found(self):
+        s = self.state(3, not_found=['x'])
+        pb.collect(self.Client([dict(available=True)] * 2), s, lambda *a: None)
+        self.assertTrue(s['jobs']['j']['done'])
+        calls = []
+        pb.collect(self.Client([]), s, lambda *a: calls.append(a))
+        self.assertEqual(calls, [])                                  # closed jobs are not polled again
+
+    def test_short_job_stays_open_then_closes_after_stale_hours(self):
+        s = self.state(3)
+        pb.collect(self.Client([dict(available=True)]), s, lambda *a: None)
+        self.assertFalse(s['jobs']['j']['done'])
+        s['jobs']['j']['submitted_at'] = self.state(3, hours=13)['jobs']['j']['submitted_at']
+        pb.collect(self.Client([dict(available=True)]), s, lambda *a: None)
+        self.assertEqual((s['jobs']['j']['done'], s['jobs']['j']['short']), (True, 2))
+
+    def test_time_budget_raises_cleanly(self):
+        import time
+        pb.DEADLINE[0] = time.monotonic() - 1
+        try:
+            with self.assertRaises(pb.TimeUp):
+                pb.guard(self.Client([]), 0)
+        finally:
+            pb.DEADLINE[0] = None
+
+
+class RejectedBatch(unittest.TestCase):
+    """11 Dec: one batch drew HTTP 422 on every run and stopped the backfill."""
+    def test_refused_name_is_isolated_and_the_rest_submitted(self):
+        posted = []
+
+        class Client:
+            def usage(self): return dict(plan='plus', remaining=90000)
+            def call(self, method, path, params=None, body=None):
+                if 'Bad Name!' in body['horses']:
+                    raise pb.Rejected('PuntersEdge HTTP 422: invalid horse name')
+                posted.append(list(body['horses']))
+                return dict(job_id=f'j{len(posted)}')
+        s = pb.new_state()
+        pb.submit(Client(), s, ['Alpha', 'Bravo', 'Bad Name!', 'Delta'], 100)
+        self.assertEqual(sorted(sum(posted, [])), ['Alpha', 'Bravo', 'Delta'])
+        self.assertEqual([r['horse'] for r in s['rejected']], [pb.fold('Bad Name!')])
+        self.assertIn('invalid horse name', s['rejected'][0]['reason'])
+        posted.clear()
+        pb.submit(Client(), s, ['Alpha', 'Bravo', 'Bad Name!', 'Delta'], 100)
+        self.assertEqual(posted, [])                                   # never resent
+
+
 if __name__ == '__main__':
     unittest.main()

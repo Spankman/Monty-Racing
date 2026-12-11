@@ -53,7 +53,10 @@ class PrivateDeliveryTests(unittest.TestCase):
         self.assertEqual(len(choices),4)
         self.assertTrue(all(row['qualification']=='STANDARD' for row in choices))
         self.assertEqual(choices[-1]['assessment_type'],'FIRST FOUR BOXED')
-        self.assertFalse(select(self.f,'V6',self.now+timedelta(seconds=300)))
+        # Owner 11 Dec: older prices stay selectable (time shown) until the race starts.
+        self.assertTrue(select(self.f,'V6',self.now+timedelta(seconds=300)))
+        after_start = max(datetime.fromisoformat(r['scheduled_start']) for r in races) + timedelta(minutes=1)
+        self.assertFalse(select(self.f,'V6',after_start))
         self.assertEqual(len(select(self.f,'V7',self.now)),3)
         self.assertFalse(races[0]['models']['V6']['betting_authorised'])
 
@@ -73,7 +76,10 @@ class PrivateDeliveryTests(unittest.TestCase):
             self.assertEqual(image.info['Monty-master-sha256'], MASTER_SHA256)
             image.verify()
         self.assertEqual(index['png_valid_until'], (self.now + timedelta(seconds=300)).isoformat())
-        _, expired = bundle(self.f,self.now + timedelta(seconds=300))
+        _, older = bundle(self.f,self.now + timedelta(seconds=300))           # owner 11 Dec: older price still a slip
+        self.assertIn('combined-assessments.png', older['tickets'])
+        start = max(datetime.fromisoformat(r['scheduled_start']) for r in self.f['races'])
+        _, expired = bundle(self.f, start + timedelta(minutes=1))
         self.assertNotIn('combined-assessments.png', expired['tickets'])
 
     def test_scoped_slip_has_complete_exotic_and_matching_copy(self):
@@ -123,11 +129,12 @@ class PrivateDeliveryTests(unittest.TestCase):
             unittest.mock.call(pointer['receipt_path'], 'a' * 40),
             unittest.mock.call(pointer['forecast_path'], 'a' * 40)])
         self.assertIn('Synthetic', checked['combined_ticket'])
-        self.assertNotIn('Expired fixture', checked['combined_ticket'])
-        self.assertEqual(checked['fresh_race_assessments'], 1)
+        self.assertIn('EXPIRED FIXTURE', checked['combined_ticket'])         # owner 11 Dec: older price kept
+        self.assertEqual(checked['fresh_race_assessments'], 2)
 
+        start = max(datetime.fromisoformat(r['scheduled_start']) for r in self.f['races'])
         after = retrieve_combined_private(result, reader=reader,
-                                          clock=lambda: self.now + timedelta(seconds=300))
+                                          clock=lambda: start + timedelta(minutes=1))
         self.assertEqual(after['delivery_status'], 'PRIVATE_RESULTS_EXPIRED')
         self.assertNotIn('combined_ticket', after)
 
@@ -241,3 +248,24 @@ class RepositoryRootRouteTests(unittest.TestCase):
             opener.return_value.open.side_effect=open_request
             self.assertEqual(probe.main()['status'],'PRIVATE_WRITE_VERIFIED')
         self.assertEqual(len(requests),4)
+
+
+
+class SingleRacePrefersFresh(unittest.TestCase):
+    """Owner 11 Dec 11:18: single race prefers the latest prices; if unavailable, the best we have, labelled."""
+    def test_single_race_slip_labels_an_older_price(self):
+        from datetime import datetime, timedelta, timezone
+        from operations.ticket_png import slip
+        now = datetime(2026, 12, 11, 2, 0, tzinfo=timezone.utc)
+        race = dict(meeting='Doomben', race='5', country='AU', single_race_assessment=True,
+                    captured_at=(now - timedelta(minutes=6)).isoformat(), price_observed_at=(now - timedelta(minutes=6)).isoformat(),
+                    scheduled_start=(now + timedelta(hours=1)).isoformat(),
+                    result=dict(ordered_selections=[dict(number='1', horse='A', odds=2.0)], progression_bet_type='WIN'))
+        daily = dict(race, single_race_assessment=False, meeting='Eagle Farm')
+        sections = slip(dict(races=[race, daily], date='2026-12-11'), now)
+        text = repr(sections)
+        self.assertIn('Doomben', text)
+        self.assertIn('older price 11:54', text)               # 01:54 UTC = 11:54 Brisbane
+        self.assertIn('Eagle Farm', text)
+        fresh = dict(race, captured_at=now.isoformat(), price_observed_at=now.isoformat())
+        self.assertNotIn('older price', repr(slip(dict(races=[fresh], date='2026-12-11'), now)))

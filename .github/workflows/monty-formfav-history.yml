@@ -2,9 +2,11 @@ name: Monty FormFav research collection (private archive only)
 on:
   workflow_dispatch:
     inputs:
-      max_requests: {description: 'FormFav requests this run (Pro limit 20,000/day)', default: '6000'}
-  schedule:
+      max_requests: {description: 'FormFav requests this run (Pro limit 20,000/day; 3 runs x 6,000 = 18,000)', default: '6000'}
+  schedule:   # owner 11 Dec: three runs a day until Pro ends 24 Dec (04:41, 12:41, 18:41 Brisbane)
     - cron: '41 18 * * *'
+    - cron: '41 2 * * *'
+    - cron: '41 8 * * *'
 permissions:
   contents: read
 concurrency:
@@ -16,8 +18,19 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4     # archived cards: every jockey/trainer name for the stats snapshot
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: formfav-research
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: ff-archive
+          sparse-checkout: |
+            formfav/*/form/
+          sparse-checkout-cone-mode: false
       - env:
           FORMFAV_API_KEY: ${{ secrets.FORMFAV_API_KEY }}
+          MONTY_RECOVERY_KEY: ${{ secrets.MONTY_RECOVERY_KEY }}
+          MONTY_RECOVERY_PASSPHRASE: ${{ secrets.MONTY_RECOVERY_PASSPHRASE }}
           MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
           MAX_REQUESTS: ${{ inputs.max_requests || '6000' }}
-        run: python -m operations.acquire_formfav_history --max-requests "$MAX_REQUESTS"
+        run: python -m operations.acquire_formfav_history --max-requests "$MAX_REQUESTS" --archive-dir ff-archive

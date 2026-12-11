@@ -125,7 +125,22 @@ def freshness(record, now=None):
     return 'FRESH AT CHECK TIME'
 
 
-def current_result(race, saved, mode, now):
+def selectable(record, now=None):
+    """Owner 11 Dec 10:56: best bets and roughies use whatever is known when asked -- prices may be minutes or
+    hours old (their time is shown). A race stays selectable until its advertised start, or after it only while
+    the market was verified open at capture (POST_START_SECONDS). Inference-time gates are unchanged."""
+    now = now or utcnow()
+    try:
+        start = timestamp(record['scheduled_start'])
+        if start > now:
+            return True
+        return bool(record.get('market_open_verified')) and \
+            (now - timestamp(record['captured_at'])).total_seconds() < POST_START_SECONDS
+    except (ValueError, KeyError, TypeError):
+        return False
+
+
+def current_result(race, saved, mode, now, allow_older=False):
     from copy import deepcopy
     result = deepcopy(saved)
     if result.get('market_integrity'):
@@ -133,7 +148,13 @@ def current_result(race, saved, mode, now):
         attach(result,refresh(result['market_integrity'],now))
     result['freshness_at_retrieval']=freshness(race, now)
     result['freshness_checked_at']=now.isoformat()
-    if result['freshness_at_retrieval'].startswith(('STALE','CLOSED')):
+    # Owner 11 Dec: an older price is still the best we have (time shown) until the race starts; official view unchanged.
+    older = (allow_older and mode != 'official' and result['freshness_at_retrieval'].startswith('STALE')
+             and selectable(race, now))
+    if older:
+        result['older_price_observed_at'] = race.get('price_observed_at') or race.get('captured_at')
+        result['delivery_classification'] = 'OLDER PRICE — LATEST UNAVAILABLE'
+    elif result['freshness_at_retrieval'].startswith(('STALE','CLOSED')):
         result['delivery_classification']='EXPIRED'
         result['betting_decision']='EXPIRED'
     from operations.ruffies import attach as attach_ruffies
@@ -147,9 +168,10 @@ def current_result(race, saved, mode, now):
             from operations.market_integrity import attach
             attach(existing_diagnostic,result['market_integrity'])
         result['diagnostic_assessment'] = existing_diagnostic or diagnostic(result)
-    if result['freshness_at_retrieval'] != 'FRESH AT CHECK TIME':
+    usable = result['freshness_at_retrieval'] == 'FRESH AT CHECK TIME' or older
+    if not usable:
         result['ruffies_to_watch'].update(rows=[],research_candidates=0,assessment_state='INSUFFICIENT DATA TO ASSESS RUFFIES — EXPIRED',none_reason='EXPIRED OR CLOSED — no current research watches; request a fresh assessment')
-    if mode=='official' or result['freshness_at_retrieval'] != 'FRESH AT CHECK TIME':
+    if mode=='official' or not usable:
         for key in ('best_bets', 'ordered_selections', 'roughies'):
             result[key] = []
         result.pop('best_chance', None)
@@ -183,7 +205,8 @@ def projection(forecast, request, now=None):
             from operations.market_integrity import archived_race
             race=archived_race(race,race.get('captured_at',forecast.get('captured_at')),now)
         item=dict(race)
-        result = current_result(race, race['models'][request['version']], request['view'], now)
+        result = current_result(race, race['models'][request['version']], request['view'], now,
+                                allow_older=bool(request.get('allow_older')))
         item['result']=result
         item.pop('models')
         selected.append(item)
@@ -442,7 +465,7 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
                 result['provider_usage']=[]
                 if provider=='PuntersEdge':
                     from puntersedge_adapter import fetch_board
-                    payload,captured=fetch_board(day,key,meter=result['provider_usage'],command=request['command'],country=request.get('country'),scope=request if request.get('meeting') else None,observer=recorder.raw if recorder.enabled else None,**({'venue':request['venue']} if request.get('venue') else {}),early=not request.get('meeting'))
+                    payload,captured=fetch_board(day,key,meter=result['provider_usage'],command=request['command'],country=request.get('country'),scope=request if request.get('meeting') else None,observer=recorder.raw if recorder.enabled else None,**({'venue':request['venue']} if request.get('venue') else {}),early=True)
                 else:
                     from krok_adapter import fetch
                     payload=fetch(day,key,meter=result['provider_usage'],command=request['command'],country=request.get('country'),**({'observer':recorder.raw} if recorder.enabled else {}))
@@ -517,7 +540,11 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
             # Remaining races: PuntersEdge race form (cached per race per day, capped).
             from operations.pe_form_enrichment import enrich as pe_enrich
             with timed('enrich_pe_form',run_id,enabled=timings):
-                result['pe_form_enrichment']=pe_enrich(snapshot,day,(result.get('provider_acquisition_diagnostics') or {}).get('discovered_races'))
+                acquisition_diag = result.get('provider_acquisition_diagnostics') or {}
+                result['pe_form_enrichment'] = pe_enrich(
+                    snapshot, day, acquisition_diag.get('discovered_races'),
+                    board_usage=(acquisition_diag.get('usage_summary') or {})
+                    if result['provider'] == 'PuntersEdge' else None)
             # Horse history from official Betfair monthly files (V6's own history source), all states.
             from operations.betfair_history_enrichment import enrich as bf_enrich
             with timed('enrich_betfair_history',run_id,enabled=timings):
@@ -576,6 +603,13 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
             # A missing TAB attribution is an official evidence gap, not a
             # missing market input. Complete provider prices support research.
             if not any(x in reasons for x in blocked_by):
+                # 11 Dec: 55 of 73 races were fresh at capture but their price passed 5 minutes before inference, and
+                # were dropped entirely. They now fall to the EARLY board (labelled, never official) when the capture
+                # itself is fresh and the race is still open; the official 5-minute rule is unchanged.
+                if (not record.get('early_indicative') and freshness(record)!='FRESH AT CHECK TIME'
+                        and freshness(dict(record,price_observed_at=record['captured_at']))=='FRESH AT CHECK TIME'):
+                    record['early_indicative']=True
+                    record['aged_before_inference']=True
                 private=output/'private'/str(len(result['races']))
                 common=private/'snapshot.json'
                 write(common,dict(date=day,runners=runners,races=[race]))
@@ -589,14 +623,8 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
                                 continue
                         # 9 Dec two-stage: an early (older-price) race is scored for the EARLY board only. The capture
                         # itself must be fresh and the race not closed; the price age is labelled, never hidden.
-                        from operations.indicative_timing import admit_aged_quote
-                        checked = utcnow()
-                        if not single and admit_aged_quote(record, checked, MAX_AGE_SECONDS):
-                            record['early_indicative'] = True
-                        # Ignore quote age only for a labelled indicative assessment.
-                        # Both original timestamps remain intact on the archived race.
-                        gate = dict(record, price_observed_at=None) if record.get('early_indicative') else record
-                        if freshness(gate, checked)!='FRESH AT CHECK TIME':
+                        gate=dict(record,price_observed_at=record['captured_at']) if record.get('early_indicative') else record
+                        if freshness(gate)!='FRESH AT CHECK TIME':
                             record['models'][version]=dict(status='BLOCKED',expired_at_completion=True,ordered_selections=[],no_bet_reasons=['capture_expired_or_race_closed_before_inference'])
                             continue
                         model_started=monotonic()
@@ -607,11 +635,7 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
                         validate_output(rows,runners)
                         books={r['number']:r.get('_bookmaker') for r in runners}
                         rows=[dict(r,bookmaker=books[r['number']]) for r in rows]
-                        checked = utcnow()
-                        if not single and admit_aged_quote(record, checked, MAX_AGE_SECONDS):
-                            record['early_indicative'] = True
-                            gate = dict(record, price_observed_at=None)
-                        expired_at_completion=freshness(gate, checked)!='FRESH AT CHECK TIME'
+                        expired_at_completion=freshness(gate)!='FRESH AT CHECK TIME'
                         view=selection(rows,version)
                         view['input_evidence']=feature_evidence(runners,*schemas[version])
                         if single:

@@ -9,3 +9,13 @@ The normal publisher supplies the four engine views, combined PNG and private in
 ## Review follow-up
 
 The 12,000-credit reserve is protected at the historical backfill boundary so that authorised operations can use it. Keep the existing 500-credit operating floor. The watchdog's dated claim now records when a provider acquisition may have started before launching the worker. Only a first, at least 30-minute-old claim that never reached that state can be retried, at most once. If a provider call may have happened, retain the claim and recover private evidence. The noon cutoff prevents delayed crons from unexpectedly purchasing a later card. Ordinary owner requests remain available after noon.
+
+## 12 December reconciliation
+
+Reconciled the watchdog to main after #678, #679, #681, #686 and #687. Main's existing inference-age and later single-race policies are retained. Work's separate expiry-at-completion early-board regression remains covered.
+
+The watchdog validates exact receipt and forecast bytes against identity, schema and the pointer when present. A missing pointer is rebuilt from the verified claimed bundle once, using a create-only private update against the pinned parent. Without the original live window it exposes digest-checked ticket files as historical. Corrupt evidence blocks the recovery path and does not authorise a recapture. Missing coverage and PNG are explicit degraded states. The rescued pointer does not fill missing coverage or rebuild a damaged PNG.
+
+The board client retains its existing 10-credit request ceiling, and paid form now uses the measured board spend against a combined ceiling derived from the existing 10-credit board allowance and per-race form cap. Unknown board charges disable extra paid form for that run while leaving cache reads available. The configured 80-race form limit implies 250 combined request credits at current costs, inclusive of retries, without overriding the operational ledger or the backfill reserve. No budget or plan increase. These are reservation bounds and measured provider charges are still recorded separately.
+
+Local replay of #676 used the private hash-matched forecast, receipt and retained views. The pointer was reconstructed once, a mismatched forecast was refused, and missing PNG was surfaced. Twenty-two provider-free tests passed in the local checkout subset; repository integration tests run in hosted CI. No Saturday capture was launched for testing. Live morning and seven-day acceptance remain unverified.

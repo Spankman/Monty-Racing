@@ -25,7 +25,7 @@ def daily_due(now, latest):
 
 
 def morning_request(now, run_tag):
-    from operations.morning_watchdog import BRISBANE, decide
+    from operations.morning_watchdog import BRISBANE, decide, restore_pointer
     from operations.private_delivery import Sink
     local = now.astimezone(BRISBANE)
     if not time(8, 10) <= local.time() < time(12):
@@ -36,7 +36,9 @@ def morning_request(now, run_tag):
         raise RuntimeError('private_morning_archive_access_unverified')
     action, prior = decide(local, read, sink.read)
     print(json.dumps(dict(stage='morning_watchdog', date=day, action=action, run_id=prior)))
-    if action == 'REPAIR_EXISTING_PUBLICATION':
+    if action == 'RESTORE_PRIVATE_POINTER':
+        restore_pointer(day, prior, sink)
+    if action in ('RESTORE_PRIVATE_POINTER', 'REPAIR_EXISTING_PUBLICATION'):
         from operations import early_board, race_index
         race_index.update(day, prior, sink=sink)
         doc = early_board.publish(day, prior, sink=sink)

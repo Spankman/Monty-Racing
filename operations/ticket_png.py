@@ -19,10 +19,15 @@ BET_TYPES = {'WIN': 'BEST BET · MARKET-LED', 'BB': 'BEST BET · MARKET-LED', 'Q
 def slip(view, now, *, historical=False):
     """Return display sections, preserving saved selections and exotic legs."""
     if not historical:
-        from monty_operations import freshness, timestamp
+        from monty_operations import freshness, selectable, timestamp
+        from zoneinfo import ZoneInfo
+        BRISBANE = ZoneInfo('Australia/Brisbane')
 
     def current(race):
-        return historical or freshness(race, now) == 'FRESH AT CHECK TIME'
+        # Owner 11 Dec: daily selections use any price age (time shown); a single-race slip keeps the 5-minute rule.
+        if historical:
+            return True
+        return selectable(race, now)    # single races prefer fresh prices; an older one is shown with its time
 
     races = []
     roughies = []
@@ -40,8 +45,15 @@ def slip(view, now, *, historical=False):
         assessment = result.get('diagnostic_assessment') or result
         runners = assessment.get('ordered_selections', [])
         bet_type = BET_TYPES.get(assessment.get('progression_bet_type'))
+        note = race.get('note') or ''
+        if not historical and race.get('single_race_assessment') and freshness(race, now) != 'FRESH AT CHECK TIME':
+            seen_at = race.get('price_observed_at') or race.get('captured_at')
+            try:
+                note += f"  (older price {timestamp(seen_at).astimezone(BRISBANE):%-I:%M} — latest unavailable)"
+            except (TypeError, ValueError):
+                note += '  (older price — latest unavailable)'
         if runners and bet_type:
-            races.append((race['meeting'], (f"R{race['race']}  {bet_type}{race.get('note') or ''}", runners)))
+            races.append((race['meeting'], (f"R{race['race']}  {bet_type}{note}", runners)))
         if 'daily_ruffies' not in view:
             roughie = next((row for row in assessment.get('roughies', []) if (row.get('odds') or 0) >= 10), None)
             if roughie:
@@ -52,8 +64,7 @@ def slip(view, now, *, historical=False):
         key = row['meeting'].casefold(), str(row['race'])
         if key in ranked_races or (row.get('odds') or 0) < 10:
             continue
-        if not historical and (now >= timestamp(row['price_valid_until']) or
-                               not current(dict(row, price_observed_at=row['race_price_observed_at']))):
+        if not historical and not current(row):
             expired = True
             continue
         ranked_races.add(key)

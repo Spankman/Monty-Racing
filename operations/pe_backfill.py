@@ -99,6 +99,13 @@ class Backfill:
                         delay = 5
                     self.sleep(min(max(delay, 15 * (attempt + 1)), 120))
                     continue
+                if exc.code == 422:
+                    try:
+                        body = json.loads(exc.read(4000) or b'{}')
+                        detail = body.get('error') or body.get('message') or body.get('detail') or body
+                    except Exception:
+                        detail = ''
+                    raise Rejected(f'PuntersEdge HTTP 422: {str(detail)[:200]}') from None
                 raise Stop(f'PuntersEdge HTTP {exc.code}') from None
         raise Stop('PuntersEdge retries exhausted')
 
@@ -107,9 +114,31 @@ class Backfill:
         return dict(plan=str(u.get('plan', '')).lower(), remaining=int(u.get('credits_remaining', 0)))
 
 
+LAST_USAGE = {}
+STALE_HOURS = 12            # a job still short this long after submit is closed (undelivered rows are never charged)
+
+
+class Rejected(Exception):
+    """HTTP 422: the provider refused this request's content (nothing queued, nothing charged)."""
+
+
+class TimeUp(Exception):
+    """Run wall-clock budget reached: checkpoint and end cleanly (not a stop; nothing cancelled)."""
+
+
+DEADLINE = [None]
+
+
+def check_time():
+    if DEADLINE[0] is not None and time.monotonic() >= DEADLINE[0]:
+        raise TimeUp()
+
+
 def guard(client, need, reserve=RESERVE):
     """Plus+ plan and enough credits above the reserve for `need` more credits, or Stop."""
+    check_time()
     u = client.usage()
+    LAST_USAGE.update(u, checked_at=datetime.now(timezone.utc).isoformat())
     if u['plan'] not in PLANS:
         raise Stop(f"plan '{u['plan']}' has no backfill: nothing submitted")
     if u['remaining'] - need < reserve:
@@ -131,17 +160,34 @@ def submit(client, state, names, max_horses, reserve=RESERVE, save=None, every=N
     for i in range(0, len(todo), BATCH):
         batch = todo[i:i + BATCH]
         guard(client, CREDITS_PER_HORSE * (len(batch) + open_horses(state)), reserve)
-        out = client.call('POST', SUBMIT, body=dict(horses=batch))
-        job = str(out.get('job_id') or out.get('id'))
-        state['jobs'][job] = dict(offset=0, submitted=len(batch), queued=out.get('queued'),
-                                  already_stored=out.get('already_stored'), not_found=out.get('not_found'),
-                                  done=False, submitted_at=datetime.now(timezone.utc).isoformat())
-        state['submitted'] += [fold(n) for n in batch]
+        post_batch(client, state, batch)
         if every and len(state['jobs']) % 10 == 0:
             every(state)                             # collect delivered horses while submitting (9 Dec: 25/min)
         if save:
             save(state)                              # checkpoint after every batch (resumable mid-run)
     return state
+
+
+def post_batch(client, state, batch):
+    """11 Dec: one batch drew HTTP 422 on every run and stopped the backfill at 20,563 horses. A refused batch is
+    split in half until the refused name(s) are isolated; those are recorded in state['rejected'] and never resent.
+    A 422 queues and charges nothing."""
+    try:
+        out = client.call('POST', SUBMIT, body=dict(horses=batch))
+    except Rejected as exc:
+        if len(batch) == 1:
+            state.setdefault('rejected', []).append(dict(horse=fold(batch[0]), reason=str(exc)[:240]))
+            state['submitted'].append(fold(batch[0]))
+            return
+        half = len(batch) // 2
+        post_batch(client, state, batch[:half])
+        post_batch(client, state, batch[half:])
+        return
+    job = str(out.get('job_id') or out.get('id'))
+    state['jobs'][job] = dict(offset=0, submitted=len(batch), queued=out.get('queued'),
+                              already_stored=out.get('already_stored'), not_found=out.get('not_found'),
+                              done=False, submitted_at=datetime.now(timezone.utc).isoformat())
+    state['submitted'] += [fold(n) for n in batch]
 
 
 def open_horses(state):
@@ -167,8 +213,18 @@ def collect(client, state, store, reserve=RESERVE):
             state['delivered'] += got
             state['credits_charged'] += CREDITS_PER_HORSE * got
             pages += 1
-        if str(status.get('status', '')).lower() in ('done', 'complete', 'completed', 'finished'):
+        # 11 Dec: no job was ever marked done (818 open), so every collect pass re-polled them all.
+        # A job is done once every submitted horse is delivered or not found, or when the provider says so,
+        # or when it has been short for STALE_HOURS (rows never delivered are never charged).
+        expected = (j.get('submitted') or 0) - len(j.get('not_found') or [])
+        age_h = (datetime.now(timezone.utc) - datetime.fromisoformat(j['submitted_at'])).total_seconds() / 3600 \
+            if j.get('submitted_at') else 0
+        if (j['offset'] >= expected
+                or str(status.get('status', '')).lower() in ('done', 'complete', 'completed', 'finished', 'succeeded', 'success')
+                or age_h >= STALE_HOURS):
             j['done'] = True
+            if j['offset'] < expected:
+                j['short'] = expected - j['offset']
     return pages
 
 
@@ -244,6 +300,7 @@ def main(argv=None):
     p.add_argument('--names-file', help='horse names, one per line (default: Betfair history store)')
     p.add_argument('--wait-minutes', type=int, default=30, help='collect loop length')
     p.add_argument('--since', default='2025-06-01', help='store horses raced on/after this date (PE depth starts mid-2025)')
+    p.add_argument('--budget-minutes', type=int, default=0, help='end cleanly (checkpoint) after this long; 0 = no limit')
     args = p.parse_args(argv)
     sink = Sink(branch=BRANCH)
     raw = sink.read(STATE)
@@ -251,6 +308,9 @@ def main(argv=None):
     if args.action != 'stop':
         state['stopped'] = None            # a stop is per run; a stale one must not mark a good run as failed
     client = Backfill()
+    if args.budget_minutes:
+        DEADLINE[0] = time.monotonic() + 60 * args.budget_minutes
+    remaining_names = None
     collected = []
     store = encrypted_store(sink, collected)
     try:
@@ -258,13 +318,15 @@ def main(argv=None):
             stop_all(client, state, 'owner/operator stop')
         else:
             if args.action in ('probe', 'run'):
-                cap = 20 if args.action == 'probe' else args.max_horses
+                cap = 20 if args.action == 'probe' else (args.max_horses or 33000)   # 0 = owner-approved ~32k target (11 Dec: 0 submitted nothing)
                 if args.names_file:
                     names = [n.strip() for n in open(args.names_file) if n.strip()]
                 else:
                     # Today's runners first (live value), then every store horse raced since --since.
                     with open(os.environ['MONTY_BETFAIR_HISTORY_PATH'], 'rb') as fh:   # Betfair store checkout
                         names = todays_runners(Sink()) + horse_names(fh.read(), since=args.since)
+                seen = set(state['submitted'])
+                remaining_names = len({fold(n) for n in names if fold(n)} - seen)
                 def save(s):
                     s['updated_at'] = datetime.now(timezone.utc).isoformat()
                     sink.commit({STATE: json.dumps(s, indent=1).encode()}, message='PE backfill checkpoint [skip ci]')
@@ -274,17 +336,27 @@ def main(argv=None):
                 collect(client, state, store)
                 time.sleep(60)
             collect(client, state, store)
+    except TimeUp:
+        print(json.dumps(dict(stage='pe_backfill_time_budget', note='checkpointed; next run resumes')))
     except Stop as exc:
         stop_all(client, state, str(exc))
         print(json.dumps(dict(stage='pe_backfill_stop', reason=str(exc))))
     finally:
         state['updated_at'] = datetime.now(timezone.utc).isoformat()
+        if LAST_USAGE:
+            state['account'] = dict(LAST_USAGE)          # provider-reported credits, not our estimate
         sink.commit({STATE: json.dumps(state, indent=1).encode()}, message='PE backfill checkpoint [skip ci]')
+    remaining = None if remaining_names is None else len({fold(n) for n in names if fold(n)} - set(state['submitted']))
     summary = dict(stage='pe_backfill', action=args.action, delivered=state['delivered'],
-                   credits_charged=state['credits_charged'], open_horses=open_horses(state), stopped=state['stopped'])
+                   credits_charged_estimate=state['credits_charged'], credits_remaining=LAST_USAGE.get('remaining'),
+                   open_jobs=sum(not j['done'] for j in state['jobs'].values()), open_horses=open_horses(state),
+                   remaining_names=remaining, rejected=len(state.get('rejected', [])),
+                   last_rejection=(state.get('rejected') or [{}])[-1].get('reason'), stopped=state['stopped'])
     if args.action == 'probe':
         summary['probe'] = probe_report(collected)
     print(json.dumps(summary, indent=1))
+    with open('backfill-summary.json', 'w') as fh:
+        json.dump(summary, fh)
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as fh:
             fh.write('## PuntersEdge backfill (aggregates only)\n```json\n' + json.dumps(summary, indent=1) + '\n```\n')

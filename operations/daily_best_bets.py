@@ -38,20 +38,20 @@ def pick_best_bets(rows):
 
 def candidate_pool(forecast, version, now, *, intelligence=True):
     """Every eligible daily best-bet candidate (one per race, before selection), keyed by race."""
-    from monty_operations import freshness
+    from monty_operations import selectable
     from operations.provisional_intelligence import active_config, adjust, stamp
 
     config = active_config() if intelligence else None
 
     candidates = {}
     for race in forecast.get('races', []):
-        if race.get('single_race_assessment') or freshness(race, now) != 'FRESH AT CHECK TIME':
+        if race.get('single_race_assessment') or not selectable(race, now):
             continue
         model = race['models'].get(version, {})
         market = model.get('market_integrity') or race.get('market_integrity') or {}
         if (model.get('status') != 'SCORED' or not market.get('complete_price_vector')
                 or not market.get('oldest_quote_at') or not isinstance(market.get('warnings'), list)
-                or set(refresh(market, now)['warnings']) - {'independent_field_unverified'}):
+                or set(refresh(market, now)['warnings']) - {'independent_field_unverified', 'stale_price', 'capture_stale_or_future'}):
             continue
         ranked = model.get('ranked_runners', [])
         if (len(ranked) < 2 or len(ranked) != race.get('data_completeness', {}).get('active_runners')
@@ -83,6 +83,7 @@ def candidate_pool(forecast, version, now, *, intelligence=True):
                          market_favourite_odds=favourite['odds'],
                          market_favourite_probability=favourite.get('market_probability'),
                          scheduled_start=race.get('scheduled_start'),
+                         price_observed_at=race.get('price_observed_at') or race.get('captured_at'),
                          actual_wager=False)
         if overlay:
             candidate['provisional_intelligence'] = dict(

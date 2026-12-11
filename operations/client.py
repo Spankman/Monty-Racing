@@ -9,7 +9,7 @@ import subprocess
 import sys
 from time import monotonic, sleep
 
-from monty_operations import MAX_AGE_SECONDS, TZ, command, freshness, projection, ticket, timestamp, utcnow
+from monty_operations import MAX_AGE_SECONDS, TZ, command, freshness, projection, selectable, ticket, timestamp, utcnow
 from operations import transport
 from operations.render import render
 from operations.single_race import handoffs, research_request
@@ -329,22 +329,32 @@ def retrieve_combined_private(result, *, reader=read_private_bytes, clock=utcnow
         if not receipt.get('personal_owner_only') or forecast['source_mode'] != 'LIVE':
             raise ValueError('Invalid private delivery scope')
         now = clock()
+        request = result.get('requested_view') or {}
+        single = bool(request.get('meeting')) or any(r.get('single_race_assessment') for r in forecast['races'])
+        # Owner 11 Dec: a single-race request needs the latest prices (5-minute rule kept); the daily best bets
+        # and roughies use whatever is known when asked.
         validity = {(row['country'], row['meeting'].casefold(), str(row['race']))
                     for row in pointer['race_validity']
-                    if timestamp(row['captured_at']) <= now < timestamp(row['valid_until'])}
-        request = result.get('requested_view') or {}
-        races = [row for row in forecast['races']
-                 if (row['country'], row['meeting'].casefold(), str(row['race'])) in validity
-                 and freshness(row, now) == 'FRESH AT CHECK TIME'
-                 and request.get('country') in (None, row['country'])
-                 and (not request.get('meeting') or (row['meeting'].casefold(), str(row['race'])) ==
-                      (request['meeting'].casefold(), str(request['race'])))]
+                    if timestamp(row['captured_at']) <= now}
+
+        def wanted(row, fresh_only):
+            return ((row['country'], row['meeting'].casefold(), str(row['race'])) in validity
+                    and (freshness(row, now) == 'FRESH AT CHECK TIME' if fresh_only else selectable(row, now))
+                    and request.get('country') in (None, row['country'])
+                    and (not request.get('meeting') or (row['meeting'].casefold(), str(row['race'])) ==
+                         (request['meeting'].casefold(), str(request['race']))))
+        # Owner 11 Dec 11:18: a single race prefers the latest prices; if none are current, fall back to the best we have.
+        races = [row for row in forecast['races'] if wanted(row, single)]
+        if single and not races:
+            races = [row for row in forecast['races'] if wanted(row, False)]
+            result = dict(result, price_fallback='OLDER PRICE — LATEST UNAVAILABLE')
         scoped = request.get('meeting') or any(race.get('single_race_assessment') for race in races)
         source = dict(forecast, races=races)
         if scoped:
             research = request.get('version') == 'V7'
             view = projection(source, dict(version='V7' if research else 'V6',
-                                           view='shadow' if research else 'provisional'), now)
+                                           view='shadow' if research else 'provisional',
+                                           allow_older=bool(result.get('price_fallback'))), now)
         else:
             view = combined(source, now, private_daily_ruffies=True)
         if not races:
