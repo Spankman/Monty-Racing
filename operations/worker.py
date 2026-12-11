@@ -196,7 +196,14 @@ def deliver_recovery_deferral(req, number, run_id, workflow_url, decision):
     body = (f'**Monty COMPLETED — RECOVERY DEFERRED**\nRun: `{run_id}` · [Workflow]({workflow_url})\n\n'
             + plain(decision, ZoneInfo('Australia/Brisbane')))
     if req.get('consolidated'):
-        body += '\n\n' + current_day_board(req['date'])
+        from operations import deferred_board
+        from operations.private_delivery import Sink
+        try:
+            body += '\n\n' + deferred_board.message(req['date'], run_id, utcnow(), Sink())
+        except issue_delivery.DELIVERY_ERRORS as exc:
+            print(json.dumps(dict(stage='deferred_board_replay_failed', error=type(exc).__name__)),
+                  file=sys.stderr)
+            body += '\n\nThe retained board could not be verified or rebuilt. No new capture was requested.'
     if not issue_delivery.report(number, 'terminal', body):
         raise RuntimeError('issue_result_delivery_failed')
     print(json.dumps(dict(request_id=number, stage='recovery_deferred', **decision)))

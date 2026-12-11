@@ -197,6 +197,11 @@ def pick_roughies(rows):
     return sorted(selected.values(), key=roughie_rank)
 
 
+PRICE_AGE_REASONS = {'expired_offer_or_race_closed', 'stale_price', 'capture_stale_or_future'}
+SOFT_REASONS = {'no_positive_model_advantage_over_market', 'no_positive_captured_price_expected_value',
+                'existing_V7_probability_floor_6pct'}
+
+
 def roughie_pool(races, version, now, *, excluded_races=(), intelligence=True):
     """Every eligible $10+ daily roughie candidate (before selection), keyed by race and runner."""
     candidates = {}
@@ -212,12 +217,18 @@ def roughie_pool(races, version, now, *, excluded_races=(), intelligence=True):
         model = race['models'].get(version, {})
         overlay = adjust(race, model.get('ranked_runners') or [], config) if config else None
         for row in audit(race, model, version, now)['rows']:
-            if row['status'] == 'DATA BLOCKED' or row['predictive_advantage'] is None:
+            # 12 Dec: the audit still applies the 5-minute price age, so every candidate became DATA BLOCKED once the
+            # slip was built >5 minutes after capture and the day board showed no roughies. Owner 11 Dec: daily
+            # selections use any price age until the race starts (selectable() above), so age reasons do not block.
+            other = [] if row['research_candidate'] else [r for r in row['reasons'] if r not in PRICE_AGE_REASONS]
+            blocked = any(r not in SOFT_REASONS for r in other)
+            if blocked or row['predictive_advantage'] is None:
                 continue
+            standard = not [r for r in other if r in SOFT_REASONS]
             identity = race['country'], race['meeting'].casefold(), str(race['race']), row['number']
             entry = dict(row, country=race['country'],
                          ruffy_score=row['predictive_advantage'],
-                         qualification='STANDARD' if row['research_candidate'] else 'RELAXED',
+                         qualification='STANDARD' if standard else 'RELAXED',
                          scheduled_start=race['scheduled_start'], captured_at=race['captured_at'],
                          race_price_observed_at=race.get('price_observed_at'))
             if overlay and row['number'] in overlay and row['normalised_market_probability'] is not None:

@@ -33,3 +33,22 @@ class TieFill(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ThreeIsTheMinimumNotTheMaximum(unittest.TestCase):
+    """Owner 12 Dec: every standard qualifier is kept; relaxed fill only tops up to three."""
+
+    def test_best_bets_keep_every_standard(self):
+        for n in (0, 1, 2, 3, 5, 10, 20):
+            rows = [bb(i, .6 - i / 100, 'STANDARD') for i in range(n)] + [bb(100 + i, .3 - i / 100) for i in range(10)]
+            picked = pick_best_bets(rows)
+            self.assertEqual(sum(r['qualification'] == 'STANDARD' for r in picked), n, n)
+            self.assertEqual(len(picked), max(3, n), n)
+            self.assertEqual(sum(r['qualification'] == 'RELAXED' for r in picked), max(0, 3 - n), n)
+
+    def test_roughies_keep_every_standard(self):
+        for n in (0, 1, 2, 3, 5, 10, 20):
+            rows = [rr(i, 1, .9 - i / 100, 'STANDARD') for i in range(n)] + [rr(100 + i, 1, .2 - i / 100) for i in range(10)]
+            picked = pick_roughies(rows)
+            self.assertEqual(sum(r['qualification'] == 'STANDARD' for r in picked), n, n)
+            self.assertEqual(len(picked), max(3, n), n)

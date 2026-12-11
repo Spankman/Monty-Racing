@@ -1,5 +1,6 @@
 import json
 import unittest
+from test_deferred_board import DeferredBoardTests  # existing day-board CI
 from datetime import datetime, timezone
 
 from operations.morning_watchdog import decide, restore_pointer

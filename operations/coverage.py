@@ -46,6 +46,7 @@ def classify(reason):
     return 'other'
 
 
+NON_TAB_REASON = 'Dated acceptance absent from priced rolling board'
 NOT_TODAY = ('Outside the current AU thoroughbred card', "Another day's race on the rolling board")
 
 def prune_non_thoroughbred(register):
@@ -147,6 +148,19 @@ def merge(register, observations, run, credits, now=None):
         races.pop(k)
 
     prune_non_thoroughbred(register)
+    # Owner 12 Dec: "I don't even want to waste time looking at non-TAB meetings." A meeting with no race on the
+    # priced (TAB) board and none assessed is a non-TAB meeting: it leaves the register and the coverage count.
+    # If PuntersEdge later prices it, its races come back on the next run like any other.
+    by_meeting = {}
+    for k, e in races.items():
+        by_meeting.setdefault(e.get('meeting'), []).append(k)
+    for meeting, keys in by_meeting.items():
+        entries = [races[k] for k in keys]
+        if all(e.get('status') in ('not_covered', 'closed') and str(e.get('reason') or '').startswith(NON_TAB_REASON)
+               for e in entries):
+            register.setdefault('non_tab_meetings', {})[meeting] = len(keys)
+            for k in keys:
+                races.pop(k)
     for entry in races.values():
         start = entry.get('scheduled_start')
         if entry.get('status') != STICKY and start and datetime.fromisoformat(start.replace('Z', '+00:00')) <= now:
@@ -170,6 +184,7 @@ def summary(register):
     return dict(last_attempt=last_attempt, identified=total, unique_races=total, assessed=counts.get('assessed', 0), assessed_v7=v7,
                 non_thoroughbred_excluded=len(register.get('non_thoroughbred_exclusions', {})),
                 sponsored_duplicates_removed=len(register.get('aliases', {})),
+                non_tab_meetings_excluded=sorted(register.get('non_tab_meetings', {})),
                 outstanding=sum(v for k, v in counts.items() if k not in ('assessed', 'closed', 'not_covered')),
                 stale_prices=counts.get('stale_prices', 0), identity_conflicts=counts.get('identity_conflict', 0),
                 not_on_price_board=counts.get('not_on_price_board', 0), not_covered_by_provider=counts.get('not_covered', 0),

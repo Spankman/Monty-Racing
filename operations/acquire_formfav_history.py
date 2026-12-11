@@ -79,10 +79,12 @@ def archive_names(root, decrypt=None):
 def main(argv=None, client=None):
     parser = argparse.ArgumentParser()
     parser.add_argument('--max-requests', type=int, default=6000)
+    parser.add_argument('--budget-minutes', type=int, default=100)   # end before the 120-minute job timeout
     parser.add_argument('--delay', type=float, default=0.3)
     parser.add_argument('--lookback', type=int, default=30)
     parser.add_argument('--archive-dir', default='')
     args = parser.parse_args(argv)
+    deadline = time.monotonic() + 60 * args.budget_minutes
     token = os.environ['MONTY_PRIVATE_RESULTS_TOKEN']
     client = client or Client()
     today = datetime.now(timezone(timedelta(hours=10))).date()
@@ -113,7 +115,7 @@ def main(argv=None, client=None):
         day = today + timedelta(days=offset)
         # Past dates are final once complete; today/tomorrow are refreshed each run for stats names only.
         need = [c for c, d in (('au', done), ('nz', done_nz)) if offset >= 0 or day.isoformat() not in d]
-        if not need or used >= args.max_requests:
+        if not need or used >= args.max_requests or time.monotonic() >= deadline:
             continue
         files, items = {}, []
         base = f'formfav/{day.isoformat()}'
@@ -127,7 +129,7 @@ def main(argv=None, client=None):
                 if country not in need:
                     continue
                 for race in meeting.get('races', []):
-                    if used + 2 > args.max_requests:
+                    if used + 2 > args.max_requests or time.monotonic() >= deadline:
                         complete[country] = False
                         break
                     params = dict(query, track=meeting['slug'], race=int(race['raceNumber']), country=country)
@@ -181,7 +183,7 @@ def main(argv=None, client=None):
             commit_branch(files, f'FormFav stats {today} [skip ci]', token)
             files, items = {}, []
         for kind, name in pending:
-            if used + 2 > args.max_requests:
+            if used + 2 > args.max_requests or time.monotonic() >= deadline:
                 break
             for window in (365, 90):
                 try:
