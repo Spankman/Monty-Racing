@@ -9,7 +9,7 @@ import subprocess
 import sys
 from time import monotonic, sleep
 
-from monty_operations import MAX_AGE_SECONDS, TZ, command, freshness, projection, ticket, timestamp, utcnow
+from monty_operations import MAX_AGE_SECONDS, TZ, command, freshness, projection, selectable, ticket, timestamp, utcnow
 from operations import transport
 from operations.render import render
 from operations.single_race import handoffs, research_request
@@ -331,11 +331,11 @@ def retrieve_combined_private(result, *, reader=read_private_bytes, clock=utcnow
         now = clock()
         validity = {(row['country'], row['meeting'].casefold(), str(row['race']))
                     for row in pointer['race_validity']
-                    if timestamp(row['captured_at']) <= now < timestamp(row['valid_until'])}
+                    if timestamp(row['captured_at']) <= now}
         request = result.get('requested_view') or {}
         races = [row for row in forecast['races']
                  if (row['country'], row['meeting'].casefold(), str(row['race'])) in validity
-                 and freshness(row, now) == 'FRESH AT CHECK TIME'
+                 and selectable(row, now)
                  and request.get('country') in (None, row['country'])
                  and (not request.get('meeting') or (row['meeting'].casefold(), str(row['race'])) ==
                       (request['meeting'].casefold(), str(request['race'])))]

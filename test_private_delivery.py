@@ -53,7 +53,10 @@ class PrivateDeliveryTests(unittest.TestCase):
         self.assertEqual(len(choices),4)
         self.assertTrue(all(row['qualification']=='STANDARD' for row in choices))
         self.assertEqual(choices[-1]['assessment_type'],'FIRST FOUR BOXED')
-        self.assertFalse(select(self.f,'V6',self.now+timedelta(seconds=300)))
+        # Owner 11 Dec: older prices stay selectable (time shown) until the race starts.
+        self.assertTrue(select(self.f,'V6',self.now+timedelta(seconds=300)))
+        after_start = max(datetime.fromisoformat(r['scheduled_start']) for r in races) + timedelta(minutes=1)
+        self.assertFalse(select(self.f,'V6',after_start))
         self.assertEqual(len(select(self.f,'V7',self.now)),3)
         self.assertFalse(races[0]['models']['V6']['betting_authorised'])
 
@@ -73,7 +76,10 @@ class PrivateDeliveryTests(unittest.TestCase):
             self.assertEqual(image.info['Monty-master-sha256'], MASTER_SHA256)
             image.verify()
         self.assertEqual(index['png_valid_until'], (self.now + timedelta(seconds=300)).isoformat())
-        _, expired = bundle(self.f,self.now + timedelta(seconds=300))
+        _, older = bundle(self.f,self.now + timedelta(seconds=300))           # owner 11 Dec: older price still a slip
+        self.assertIn('combined-assessments.png', older['tickets'])
+        start = max(datetime.fromisoformat(r['scheduled_start']) for r in self.f['races'])
+        _, expired = bundle(self.f, start + timedelta(minutes=1))
         self.assertNotIn('combined-assessments.png', expired['tickets'])
 
     def test_scoped_slip_has_complete_exotic_and_matching_copy(self):
@@ -123,11 +129,12 @@ class PrivateDeliveryTests(unittest.TestCase):
             unittest.mock.call(pointer['receipt_path'], 'a' * 40),
             unittest.mock.call(pointer['forecast_path'], 'a' * 40)])
         self.assertIn('Synthetic', checked['combined_ticket'])
-        self.assertNotIn('Expired fixture', checked['combined_ticket'])
-        self.assertEqual(checked['fresh_race_assessments'], 1)
+        self.assertIn('EXPIRED FIXTURE', checked['combined_ticket'])         # owner 11 Dec: older price kept
+        self.assertEqual(checked['fresh_race_assessments'], 2)
 
+        start = max(datetime.fromisoformat(r['scheduled_start']) for r in self.f['races'])
         after = retrieve_combined_private(result, reader=reader,
-                                          clock=lambda: self.now + timedelta(seconds=300))
+                                          clock=lambda: start + timedelta(minutes=1))
         self.assertEqual(after['delivery_status'], 'PRIVATE_RESULTS_EXPIRED')
         self.assertNotIn('combined_ticket', after)
 
