@@ -55,6 +55,16 @@ class Roughies(unittest.TestCase):
         eb.document(dict(date='d', races=[r]))
         self.assertEqual(before, r['models']['V6']['ranked_runners'])
 
+    def test_expiry_during_inference_excludes_raw_and_retained_assessments(self):
+        expiry = 'race_closed_or_snapshot_expired_during_inference'
+        for status in ({'expired_at_completion': True}, {'no_bet_reasons': [expiry]}):
+            with self.subTest(status=status):
+                ineligible = race('Expired', 1, FIELD)
+                ineligible['models']['V6'].update(status)
+                eligible = race('Indicative', 1, FIELD)
+                bets, roughies = eb.candidates(dict(races=[ineligible, eligible]))
+                self.assertEqual({row['meeting'] for row in bets + roughies}, {'Indicative'})
+
     def test_text_never_calls_prices_current(self):
         t = eb.text(self.doc([race('M', 1, FIELD)]))
         self.assertIn('NOT current', t)

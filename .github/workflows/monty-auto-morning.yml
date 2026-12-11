@@ -1,36 +1,12 @@
-name: Monty automatic morning live run
+name: Monty planner manual bootstrap
 on:
-  schedule:
-    # 08:10 Australia/Brisbane (UTC+10).
-    - cron: '10 22 * * *'
   workflow_dispatch:
 permissions:
   actions: write
-  contents: read
 jobs:
-  dispatch-v6:
+  bootstrap:
     runs-on: ubuntu-latest
-    timeout-minutes: 28
     steps:
-      - name: Dispatch and verify the dated V6 daily run
-        env:
+      - env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          TARGET_REF: ${{ github.ref_name }}
-        run: |
-          set -euo pipefail
-          DATE=$(TZ=Australia/Brisbane date +%F)
-          REQUEST_ID="morning-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          TITLE="Monty V6 ${DATE} ${REQUEST_ID}"
-          echo "Dispatching V6 for Brisbane date $DATE on $TARGET_REF"
-          gh workflow run monty-v6-readiness.yml --ref "$TARGET_REF" -f date="$DATE" -f daily=true -f request_id="$REQUEST_ID"
-          RUN_ID=
-          for attempt in {1..20}; do
-            RUN_ID=$(gh run list --workflow monty-v6-readiness.yml --branch "$TARGET_REF" --event workflow_dispatch --limit 30 \
-              --json databaseId,displayTitle --jq ".[] | select(.displayTitle == \"$TITLE\") | .databaseId")
-            if [[ -n "$RUN_ID" ]]; then break; fi
-            sleep 5
-          done
-          test -n "$RUN_ID"
-          echo "[V6 daily for $DATE](https://github.com/$GH_REPO/actions/runs/$RUN_ID)" >> "$GITHUB_STEP_SUMMARY"
-          gh run watch "$RUN_ID" --exit-status --interval 10
+        run: gh workflow run monty-recovery-planner.yml --ref "$GITHUB_REF_NAME"

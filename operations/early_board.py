@@ -37,6 +37,9 @@ def candidates(forecast, version='V6'):
         ranked = model.get('ranked_runners') or []
         if model.get('status') != 'SCORED' or len(ranked) < 2:
             continue
+        if (model.get('expired_at_completion') or
+                'race_closed_or_snapshot_expired_during_inference' in (model.get('no_bet_reasons') or ())):
+            continue
         standard = {str(r['number']) for r in model.get('best_bets') or []}
         top = sorted(ranked, key=lambda r: -r['probability'])
         primary = next((r for r in top if str(r['number']) in standard), top[0])

@@ -24,6 +24,36 @@ def daily_due(now, latest):
     return now.time() >= time(8, 10) and latest is None
 
 
+def morning_request(now, run_tag):
+    from operations.morning_watchdog import BRISBANE, decide, restore_pointer
+    from operations.private_delivery import Sink
+    local = now.astimezone(BRISBANE)
+    if not time(8, 10) <= local.time() < time(12):
+        return None
+    day = local.date().isoformat()
+    sink = Sink()
+    if sink.api('').get('private') is not True:
+        raise RuntimeError('private_morning_archive_access_unverified')
+    action, prior = decide(local, read, sink.read)
+    print(json.dumps(dict(stage='morning_watchdog', date=day, action=action, run_id=prior)))
+    if action == 'RESTORE_PRIVATE_POINTER':
+        restore_pointer(day, prior, sink)
+    if action in ('RESTORE_PRIVATE_POINTER', 'REPAIR_EXISTING_PUBLICATION'):
+        from operations import early_board, race_index
+        race_index.update(day, prior, sink=sink)
+        doc = early_board.publish(day, prior, sink=sink)
+        if doc and issue_delivery.enabled():
+            deliver_early_board(day, prior, doc)
+    if action not in ('ACQUIRE_ONCE', 'REACQUIRE_UNSTARTED'):
+        return None
+    # Primary and fallback jobs share the operations queue. Reserve the dated
+    # attempt before the first provider call; uncertain runs require readback.
+    claim = dict(date=day, run_id=f'{run_tag}-daily', status='ATTEMPT_RESERVED',
+                 reserved_at=local.isoformat(), attempt=2 if action == 'REACQUIRE_UNSTARTED' else 1)
+    write_index(f'morning/{day}.json', claim)
+    return dict(command('RMA', day), morning=True, morning_claim=claim)
+
+
 def lifecycle(req, issue, run_id, workflow_url, state, reason=None):
     index = dict(schema='monty.operations.index.v1', date=req['date'], request_id=issue,
                  run_id=run_id, workflow_url=workflow_url, request_status=state,
@@ -166,7 +196,14 @@ def deliver_recovery_deferral(req, number, run_id, workflow_url, decision):
     body = (f'**Monty COMPLETED — RECOVERY DEFERRED**\nRun: `{run_id}` · [Workflow]({workflow_url})\n\n'
             + plain(decision, ZoneInfo('Australia/Brisbane')))
     if req.get('consolidated'):
-        body += '\n\n' + current_day_board(req['date'])
+        from operations import deferred_board
+        from operations.private_delivery import Sink
+        try:
+            body += '\n\n' + deferred_board.message(req['date'], run_id, utcnow(), Sink())
+        except issue_delivery.DELIVERY_ERRORS as exc:
+            print(json.dumps(dict(stage='deferred_board_replay_failed', error=type(exc).__name__)),
+                  file=sys.stderr)
+            body += '\n\nThe retained board could not be verified or rebuilt. No new capture was requested.'
     if not issue_delivery.report(number, 'terminal', body):
         raise RuntimeError('issue_result_delivery_failed')
     print(json.dumps(dict(request_id=number, stage='recovery_deferred', **decision)))
@@ -194,6 +231,9 @@ def operate(req, issue, run_id, workflow_url, out):
 
     public = out / 'public'
     reason = None
+    if req.get('morning_claim'):
+        claim = dict(req['morning_claim'], status='ACQUISITION_MAY_HAVE_STARTED')
+        write_index(f'morning/{req["date"]}.json', claim)
     try:
         with timed('runner_total', run_id):
             run = subprocess.run(args, capture_output=True, text=True,
@@ -275,6 +315,14 @@ def owned_by_single_lane(number, req, now):
 
 def work_items(mode, issue, now, run_tag):
     day = now.date().isoformat()
+    if mode == 'morning':
+        target = os.environ.get('OPERATIONS_DATE')
+        if target and target != day:
+            return
+        request = morning_request(now, run_tag)
+        if request:
+            yield None, request
+        return
     if mode != 'queue':
         yield None, command(os.environ.get('OPERATIONS_COMMAND') or 'RM6',
                             os.environ.get('OPERATIONS_DATE') or day)
@@ -310,8 +358,6 @@ def work_items(mode, issue, now, run_tag):
                           if (primary is None or n != number) and not owned_by_single_lane(n, req, now)),
                          key=lambda item: (number is not None and item[0] != number,
                                            not item[1].get('meeting'), item[0]))
-    if not issue and daily_due(now, read(f'daily/{day}/latest.json')):
-        yield None, command('RM6', day)
     yield from backlog[:9 if primary is not None else 10]
 
 

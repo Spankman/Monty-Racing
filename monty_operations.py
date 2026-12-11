@@ -540,7 +540,11 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
             # Remaining races: PuntersEdge race form (cached per race per day, capped).
             from operations.pe_form_enrichment import enrich as pe_enrich
             with timed('enrich_pe_form',run_id,enabled=timings):
-                result['pe_form_enrichment']=pe_enrich(snapshot,day,(result.get('provider_acquisition_diagnostics') or {}).get('discovered_races'))
+                acquisition_diag = result.get('provider_acquisition_diagnostics') or {}
+                result['pe_form_enrichment'] = pe_enrich(
+                    snapshot, day, acquisition_diag.get('discovered_races'),
+                    board_usage=(acquisition_diag.get('usage_summary') or {})
+                    if result['provider'] == 'PuntersEdge' else None)
             # Horse history from official Betfair monthly files (V6's own history source), all states.
             from operations.betfair_history_enrichment import enrich as bf_enrich
             with timed('enrich_betfair_history',run_id,enabled=timings):
