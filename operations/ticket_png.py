@@ -19,10 +19,15 @@ BET_TYPES = {'WIN': 'BEST BET · MARKET-LED', 'BB': 'BEST BET · MARKET-LED', 'Q
 def slip(view, now, *, historical=False):
     """Return display sections, preserving saved selections and exotic legs."""
     if not historical:
-        from monty_operations import selectable
+        from monty_operations import freshness, selectable
 
     def current(race):
-        return historical or selectable(race, now)       # owner 11 Dec: any price age; the price time is shown
+        # Owner 11 Dec: daily selections use any price age (time shown); a single-race slip keeps the 5-minute rule.
+        if historical:
+            return True
+        if race.get('single_race_assessment'):
+            return freshness(race, now) == 'FRESH AT CHECK TIME'
+        return selectable(race, now)
 
     races = []
     roughies = []
