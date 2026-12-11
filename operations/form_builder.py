@@ -209,7 +209,8 @@ def build(rows, start, end):
             for k, v in feats.items():
                 missing[k] += v is None
             current = {k: r.get(k) for k in ('barrier', 'weight_kg', 'distance_m', 'field_size', 'jockey', 'trainer', 'race_class')}
-            out.append(dict(runner=hashlib.sha256(r['_horse'].encode()).hexdigest()[:16], features=feats,
+            out.append(dict(runner=hashlib.sha256(r['_horse'].encode()).hexdigest()[:16], number=str(r.get('number') or ''),
+                            features=feats,
                             current=dict(current, provenance='post_race_export')))
         with_history = sum(o['features']['prior_starts'] > 0 for o in out)
         history_ok = declared > 0 and with_history >= HISTORY_SHARE * declared
@@ -244,6 +245,66 @@ def build(rows, start, end):
     return races, summary
 
 
+BF_LABEL_FIELDS = ('WIN_RESULT', 'PLACE_RESULT', 'WIN_BSP', 'PLACE_BSP', 'ACTUAL_OFF_TIME')   # never read here
+
+
+def load_betfair(bf_dir, months):
+    """Betfair ANZ thoroughbred monthly files -> {(date, track, race_no): [runner rows]} with pre-off fields only."""
+    import csv
+    index = {}
+    for month in months:
+        path = os.path.join(bf_dir, f"ANZ_Thoroughbreds_{month.replace('-', '_')}.csv.gz")
+        if not os.path.exists(path):
+            continue
+        with gzip.open(path, 'rt', newline='') as fh:
+            for row in csv.DictReader(fh):
+                if row.get('RACING_TYPE') not in (None, '', 'Thoroughbred'):
+                    continue
+                key = (row['LOCAL_MEETING_DATE'][:10], fold(row['TRACK']), str(row['RACE_NO']).split('.')[0])
+                index.setdefault(key, []).append(dict(
+                    market_id=row['WIN_MARKET_ID'], selection_id=row['SELECTION_ID'],
+                    number=str(row['TAB_NUMBER']).split('.')[0], scheduled=row['SCHEDULED_RACE_TIME'],
+                    back=num(row.get('BEST_AVAIL_BACK_AT_SCHEDULED_OFF'))))
+    return index
+
+
+def attach_betfair(races, index):
+    """Canonical roster and same-clock market baseline (best back at scheduled off, de-margined) per race.
+    Identity is Betfair market + TAB number, never horse name. Results, BSP and in-play fields are not read."""
+    for race in races:
+        rows = index.get((race['day'], race['venue'], str(race['race_number'])))
+        race['betfair'] = None
+        if not rows:
+            continue
+        roster = [r for r in rows if r['back'] and r['back'] > 1]
+        total = sum(1 / r['back'] for r in roster)
+        ours = {o['number']: o for o in race['runners'] if o.get('number')}
+        for r in roster:
+            if r['number'] in ours:
+                ours[r['number']]['selection_id'] = r['selection_id']
+        race['betfair'] = dict(
+            market_id=rows[0]['market_id'], scheduled_off=rows[0]['scheduled'], roster_size=len(roster),
+            roster_matched=sum(r['number'] in ours for r in roster),
+            roster_complete=bool(roster) and all(r['number'] in ours for r in roster),
+            overround=round(total, 4) if total else None,
+            market_baseline=dict(source='betfair_best_back_at_scheduled_off_demargined',
+                                 probability={r['number']: (1 / r['back']) / total for r in roster}) if total else None)
+    return races
+
+
+def betfair_summary(races):
+    months = sorted({r['day'][:7] for r in races})
+    out = {}
+    for m in months:
+        rs = [r for r in races if r['day'][:7] == m]
+        matched = [r for r in rs if r.get('betfair')]
+        complete = [r for r in matched if r['betfair']['roster_complete']]
+        out[m] = dict(races=len(rs), market_matched=len(matched), roster_complete=len(complete),
+                      roster_complete_and_history=sum(r['history_ok'] for r in complete),
+                      admissible_share=round(sum(r['history_ok'] for r in complete) / max(1, len(rs)), 3))
+    return out
+
+
 def read_rows(src, decrypt):
     rows, files, digest = [], 0, hashlib.sha256()
     for path in sorted(glob.glob(os.path.join(src, '**', '*.json.gz.cms'), recursive=True)):
@@ -257,6 +318,7 @@ def read_rows(src, decrypt):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--src', required=True)
+    ap.add_argument('--betfair-dir', default='', help='Betfair ANZ monthly CSVs: canonical roster + scheduled-off market')
     ap.add_argument('--from', dest='start', default='2025-06-01')
     ap.add_argument('--to', dest='end', default='2025-07-31')
     ap.add_argument('--commit', default=os.environ.get('SOURCE_COMMIT', ''))
@@ -274,6 +336,9 @@ def main(argv=None):
         cleanup()
     races, summary = build(rows, args.start, args.end)
     del rows
+    if args.betfair_dir:
+        attach_betfair(races, load_betfair(args.betfair_dir, summary['months']))
+        summary['betfair_by_month'] = betfair_summary(races)
     summary['source'] = dict(source, pe_backfill_commit=args.commit)
     if not args.no_store:
         from operations.private_delivery import Sink
