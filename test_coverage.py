@@ -51,7 +51,7 @@ class Coverage(unittest.TestCase):
                        discovered=[('Rosehill', 3)])
         s1 = coverage.update('2026-12-05', first, 'run1', sink=sink, now=NOW)
         self.assertEqual((s1['identified'], s1['assessed'], s1['stale_prices'], s1['not_covered_by_provider'],
-                          s1['not_on_price_board'], s1['identity_conflicts']), (5, 1, 1, 1, 1, 1))
+                          s1['not_on_price_board'], s1['identity_conflicts']), (4, 1, 1, 0, 1, 1))   # owner 12 Dec: Cooma (no priced race) is non-TAB, not counted
         second = result(scored=[('Ballarat', 2), ('Rosehill', 3)], expired=[('Ballarat', 1)])
         s2 = coverage.update('2026-12-05', second, 'run2', sink=sink, now=NOW)
         self.assertEqual(s2['assessed'], 3)                               # Ballarat R1 stays assessed (sticky)
@@ -95,6 +95,22 @@ class Coverage(unittest.TestCase):
             def read(self, path):
                 raise OSError('down')
         self.assertEqual(coverage.update('2026-12-05', result(), 'r', sink=Broken())['status'], 'COVERAGE_UNAVAILABLE')
+
+
+
+class NonTabMeetings(unittest.TestCase):
+    """Owner 12 Dec: non-TAB meetings are not looked at and not counted."""
+    def test_unpriced_meeting_leaves_the_count(self):
+        sink = Sink()
+        reason = 'Dated acceptance absent from priced rolling board'
+        r = result(scored=[('Eagle Farm', 1)],
+                   omissions=[('Texas', 1, reason), ('Texas', 2, reason), ('Eagle Farm', 2, reason)])
+        s = coverage.update('2026-12-12', r, 'run1', sink=sink, now=NOW)
+        reg = json.loads(sink.files['coverage/2026-12-12.json'])
+        self.assertEqual(sorted(reg['races']), ['eaglefarm|1', 'eaglefarm|2'])   # a TAB meeting's gap stays visible
+        self.assertEqual(reg['non_tab_meetings'], {'Texas': 2})
+        self.assertEqual(s['identified'], 2)
+        self.assertEqual(s['non_tab_meetings_excluded'], ['Texas'])
 
 
 if __name__ == '__main__':

@@ -39,6 +39,8 @@ In the remaining eligible races, require fixed-win odds of at least $10 and at m
 
 ## Selective daily best-bet ticket · 1 December 2026
 
+Owner 12 Dec 2026: non-TAB meetings are not looked at. A meeting with no race on the priced (TAB) board is recorded under `non_tab_meetings` in the coverage register and left out of coverage counts and recovery.
+
 Owner 11 Dec 2026 10:56: when the owner asks for best bets and roughies, give the best selections from whatever is known at that moment. Prices may be minutes or hours old; show their time instead of withholding the selection. A race leaves the selections only when it starts (`monty_operations.selectable`). Inference-time model gates are unchanged.
 
 Owner 10 Dec 2026: minimum three best bets and three roughies a day (provisional fill as below); runners scoring the same as the last fill place (equal to four decimals) are all included, so a day can have more than three.
