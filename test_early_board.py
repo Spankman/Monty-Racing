@@ -61,6 +61,76 @@ class Roughies(unittest.TestCase):
         self.assertIn('PARTIAL COVERAGE', t)
 
 
+class DailyQualification(unittest.TestCase):
+    def rows(self, prefix, count, roughie=False):
+        rows = []
+        for i in range(count + 3):
+            score = (50 - i) / 100
+            runner = dict(number='1', horse=f'{prefix.title()} Horse {i:02}', odds=12 if roughie else 4)
+            rows.append(dict(runner, country='AU', meeting=f'{prefix}-{i % 2}', race=str(i + 1),
+                             primary_number='1', qualification='STANDARD' if i < count else 'RELAXED',
+                             probability=score, ruffy_score=score, numerical_expected_value=score,
+                             expected_value=score, selections=[runner], assessment_type='WIN',
+                             assessed_at='2026-12-12T00:00:00+00:00',
+                             scheduled_start='2026-12-12T08:00:00+00:00', note=''))
+        return list(reversed(rows))
+
+    def test_minimum_and_all_standards_across_engines_and_boards(self):
+        from operations.daily_best_bets import pick_best_bets
+        from operations.ruffies import pick_roughies
+
+        for count in (0, 1, 2, 3, 5, 10, 20):
+            with self.subTest(standard_count=count):
+                bets = self.rows('best', count)
+                roughs = self.rows('rough', count, roughie=True)
+                # A better roughie score must not override best-bet race precedence.
+                overlap = dict(roughs[-1], meeting=bets[-1]['meeting'], race=bets[-1]['race'],
+                               ruffy_score=1.0)
+                best, rough, _ = eb.pick(bets, [overlap] + roughs)
+                for published in (best, rough, pick_best_bets(bets), pick_roughies(roughs)):
+                    self.assertEqual(len(published), max(3, count))
+                    self.assertEqual(sum(r['qualification'] == 'STANDARD' for r in published), count)
+                    self.assertEqual([int(r['race']) for r in published],
+                                     list(range(1, max(3, count) + 1)))
+                self.assertNotIn(overlap, rough)
+
+    def test_early_board_retains_relaxed_cutoff_ties_in_both_lists(self):
+        bets, roughs = self.rows('best', 1), self.rows('rough', 1, roughie=True)
+        bets[0]['probability'] = bets[1]['probability'] - 0.00001
+        roughs[0]['ruffy_score'] = roughs[1]['ruffy_score'] - 0.00001
+        best, rough, _ = eb.pick(bets, roughs)
+        self.assertEqual((len(best), len(rough)), (4, 4))
+
+    def test_twenty_standards_per_list_reach_txt_png_and_private_index(self):
+        from datetime import datetime
+        from unittest.mock import patch
+        from PIL import ImageDraw
+        from operations import day_board, race_index, ticket_png
+
+        day = '2026-12-12'
+        now = datetime.fromisoformat(day + 'T01:00:00+00:00')
+        best, rough, _ = eb.pick(self.rows('best', 20), self.rows('rough', 20, roughie=True))
+        view = day_board.view(day, dict(best_bets=best, roughies=rough, earlier_prices=0))
+        txt = ticket_png.render_text(view, now, historical=True)
+        with patch.object(ImageDraw.ImageDraw, 'text', autospec=True,
+                          side_effect=ImageDraw.ImageDraw.text) as draw:
+            self.assertTrue(ticket_png.render_png(view, now, historical=True).startswith(b'\x89PNG'))
+        png_text = [call.args[2] for call in draw.call_args_list if len(call.args) > 2]
+        selected = best + rough
+        for row in selected:
+            label = '#1 ' + row['horse']
+            self.assertIn(label, txt)
+            self.assertIn(label, png_text)
+        forecast = dict(date=day, captured_at=now.isoformat(), races=[
+            dict(meeting=row['meeting'], race=row['race'], scheduled_start=row['scheduled_start'],
+                 models={'V6': dict(status='SCORED', ordered_selections=row['selections'])})
+            for row in selected])
+        index = race_index.merge(None, race_index.entries(forecast, 'test'), day)
+        self.assertEqual(len(index['races']), 40)
+        self.assertEqual({r['assessments'][0]['selections'][0]['horse'] for r in index['races'].values()},
+                         {row['horse'] for row in selected})
+
+
 class Coverage(unittest.TestCase):
     def test_early_scored_race_stays_recoverable(self):
         from operations.coverage import observe
