@@ -62,3 +62,25 @@ def track(nominations, starts):
                        result_source=row['source_reference'])
         else:
             yield nomination
+
+
+def cached_followups(root, skip=()):
+    """Update existing nominations when independent next-start evidence arrives."""
+    updates = {}
+    for path in sorted((root / 'black-book').glob('????-??-??-verified-starts.json')):
+        day = path.name.removesuffix('-verified-starts.json')
+        if day in skip:
+            continue
+        ledger = path.with_name(f'{day}.json')
+        if not ledger.is_file():
+            continue
+        original = json.loads(ledger.read_text())
+        evidence = json.loads(path.read_text())
+        if (original.get('date') != day or original.get('research_only') is not True
+                or evidence.get('date') != day or not isinstance(evidence.get('starts'), list)):
+            continue
+        nominations = original.get('nominations') or []
+        updated = list(track(nominations, evidence['starts']))
+        if updated != nominations:
+            updates[f'black-book/{day}.json'] = json.dumps(dict(original, nominations=updated), indent=1).encode()
+    return updates

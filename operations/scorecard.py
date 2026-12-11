@@ -494,6 +494,12 @@ def main(argv=None):
         print(json.dumps(dict(date=str(day), picks=len(rows), races=len(results))))
         if not args.cached_results:
             break  # At most one provider results date per invocation; cached snapshots cost nothing.
+    if args.cached_results and not args.replay_read_only:
+        from operations.black_book import cached_followups
+        followups = cached_followups(root, skip=done)
+        if followups:
+            from operations.private_delivery import Sink
+            Sink().commit(followups, message='Monty verified Blackbook follow-ups [skip ci]')
     if args.cleanup_dry_run and args.cached_results:
         from operations.settlement_cleanup import scheduled
         report = scheduled(root, today)
