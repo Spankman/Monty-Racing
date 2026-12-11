@@ -23,12 +23,12 @@ def tie_score(score):
     return round(score, 4)
 
 
-def pick_best_bets(rows):
+def pick_best_bets(rows, target=3):
     """All standard qualifiers, relaxed fill to three, ranked by the unchanged score; daily_rank set."""
     ranked = sorted(rows, key=best_bet_rank)
     standards = [row for row in ranked if row['qualification'] == 'STANDARD']
     relaxed = [row for row in ranked if row['qualification'] == 'RELAXED']
-    fill = relaxed[:max(0, 3 - len(standards))]
+    fill = relaxed[:max(0, target - len(standards))]
     if fill:   # owner 10 Dec: runners scored the same as the last fill place also count (minimum 3, can be more)
         cut = tie_score(best_bet_rank(fill[-1])[0])
         fill += [row for row in relaxed[len(fill):] if tie_score(best_bet_rank(row)[0]) == cut]

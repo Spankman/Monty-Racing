@@ -70,10 +70,12 @@ class DayBoard(unittest.TestCase):
         self.assertIn('E R1: V6 — · V7 best bet #1 · V7 ONLY', audit)
 
     def test_earlier_price_labelled_and_expires(self):
-        r = run('b', LATE, [race('A', 1)], best=[bb('A', 1, .9)])
-        self.assertEqual(day_board.board([r], NOW, current_run='b')['best_bets'][0]['note'], '')
+        r = run('b', LATE, [race('A', 1)], best=[dict(bb('A', 1, .9), price_observed_at=LATE)])
+        row = day_board.board([r], NOW, current_run='b')['best_bets'][0]
+        self.assertFalse(row['price_is_older'])
+        self.assertIn('10:59am price', row['note'])
         later = datetime(2026, 12, 5, 1, 10, tzinfo=timezone.utc)
-        self.assertIn('price', day_board.board([r], later, current_run='b')['best_bets'][0]['note'])
+        self.assertIn('older price 10:59am', day_board.board([r], later, current_run='b')['best_bets'][0]['note'])
 
     def test_legacy_receipts_fall_back_to_shortlists(self):
         legacy = dict(run_id='old', captured_at=EARLY, pool=None, starts={},

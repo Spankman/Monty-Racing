@@ -103,20 +103,27 @@ def board(runs, now, version='V6', current_run=None):
     taken = {_key(r) for r in best_rows}
     rough_rows = pick_roughies([r for r in rough if _key(r) not in taken])
 
-    def note(row, valid_until):
-        current = row['run_id'] == current_run and valid_until and now < _ts(valid_until)
-        seen = row.get('price_observed_at') or row.get('race_price_observed_at') or row['assessed_at']
-        return '' if current else f"  ({_ts(seen).astimezone(BRISBANE):%-I:%M} price)"
+    def label(row, valid_until):
+        seen = row.get('price_observed_at') or row.get('race_price_observed_at')
+        current = (row['run_id'] == current_run and valid_until and seen
+                   and _ts(seen) <= now < min(_ts(valid_until), _ts(seen) + timedelta(minutes=5)))
+        if seen:
+            stamp = _ts(seen).astimezone(BRISBANE).strftime('%-I:%M%p').lower()
+            quote = f'  ({stamp} price)' if current else f'  (older price {stamp})'
+        else:
+            quote = '  (quote time unavailable)'
+        tier = 'standard' if row.get('qualification') == 'STANDARD' else 'relaxed'
+        row.update(note=quote + f'  · {tier}', price_is_older=not current)
 
     for row in best_rows:
-        row['note'] = note(row, row.get('capture_valid_until') or _valid(row))
+        label(row, row.get('capture_valid_until') or _valid(row))
     for row in rough_rows:
-        row['note'] = note(row, row.get('price_valid_until'))
+        label(row, row.get('price_valid_until'))
     for row in best_rows + rough_rows:
         for tag in race_tags(*classes.get(_key(row), (None, None))):
             row['note'] = row['note'] + f'  · {tag}'
     return dict(best_bets=best_rows, roughies=rough_rows, races_considered=len(latest),
-                earlier_prices=sum(bool(r['note']) for r in best_rows + rough_rows))
+                earlier_prices=sum(bool(r.get('price_is_older')) for r in best_rows + rough_rows))
 
 
 def _valid(row):
@@ -127,17 +134,28 @@ def _valid(row):
 
 
 def combined(boards, v7_display_limit=3):
-    """V6 selections, plus V7 research selections only in races V6 does not use. No race appears twice.
-    At most v7_display_limit V7 best bets and roughies are added to keep the slip compact; the full V7
-    ranking stays in day-board.json and the audit."""
+    """Include all non-conflicting standard qualifiers, with V7 labelled research."""
     v6, v7 = boards['V6'], boards.get('V7') or dict(best_bets=[], roughies=[])
     used = {_key(r) for r in v6['best_bets'] + v6['roughies']}
-    extra_best = [dict(r, note=r['note'] + '  · V7 research') for r in v7['best_bets'] if _key(r) not in used][:v7_display_limit]
+
+    def research_rows(rows):
+        eligible = [r for r in rows if _key(r) not in used]
+        standards = sum(r.get('qualification') == 'STANDARD' for r in eligible)
+        relaxed_limit = max(0, v7_display_limit - standards)
+        out = []
+        for row in eligible:
+            if row.get('qualification') != 'STANDARD':
+                if not relaxed_limit:
+                    continue
+                relaxed_limit -= 1
+            out.append(dict(row, note=row['note'] + '  · V7 research'))
+        return out
+
+    extra_best = research_rows(v7['best_bets'])
     used |= {_key(r) for r in extra_best}
-    extra_rough = [dict(r, note=r['note'] + '  · V7 research') for r in v7['roughies']
-                   if _key(r) not in used][:v7_display_limit]
+    extra_rough = research_rows(v7['roughies'])
     return dict(best_bets=v6['best_bets'] + extra_best, roughies=v6['roughies'] + extra_rough,
-                earlier_prices=sum(bool(r['note'].split('  · V7')[0]) for r in
+                earlier_prices=sum(bool(r.get('price_is_older')) for r in
                                    v6['best_bets'] + v6['roughies'] + extra_best + extra_rough))
 
 

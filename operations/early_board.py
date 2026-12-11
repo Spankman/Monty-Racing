@@ -63,17 +63,11 @@ def candidates(forecast, version='V6'):
 
 def pick(bets, roughies, target=TARGET):
     """Approved order: best bets first (standard, then relaxed by probability); roughies exclude best-bet races."""
-    order = sorted(bets, key=lambda b: (b['qualification'] != 'STANDARD', -b['probability'], b['meeting'], int(b['race'])))
-    chosen = [b for b in order if b['qualification'] == 'STANDARD']
-    chosen += [b for b in order if b['qualification'] != 'STANDARD'][:max(0, target - len(chosen))]
+    from operations.daily_best_bets import pick_best_bets
+    from operations.ruffies import pick_roughies
+    chosen = pick_best_bets(bets, target=target)
     blocked = {_key(b) for b in chosen}
-    per_race = {}
-    for r in sorted(roughies, key=lambda r: (r['qualification'] != 'STANDARD', -r['ruffy_score'], -r['expected_value'])):
-        if _key(r) not in blocked:
-            per_race.setdefault(_key(r), r)
-    ranked = list(per_race.values())
-    picks = [r for r in ranked if r['qualification'] == 'STANDARD']
-    picks += [r for r in ranked if r['qualification'] != 'STANDARD'][:max(0, target - len(picks))]
+    picks = pick_roughies((r for r in roughies if _key(r) not in blocked), target=target)
     reason = None
     if len(picks) < target:
         reason = (f'only {len(picks)} eligible $10+ races outside the best-bet races'
