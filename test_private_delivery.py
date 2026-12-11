@@ -251,9 +251,9 @@ class RepositoryRootRouteTests(unittest.TestCase):
 
 
 
-class SingleRaceStaysFresh(unittest.TestCase):
-    """Owner 11 Dec 11:17: single-race selections must use the latest prices."""
-    def test_single_race_slip_hides_prices_older_than_five_minutes(self):
+class SingleRacePrefersFresh(unittest.TestCase):
+    """Owner 11 Dec 11:18: single race prefers the latest prices; if unavailable, the best we have, labelled."""
+    def test_single_race_slip_labels_an_older_price(self):
         from datetime import datetime, timedelta, timezone
         from operations.ticket_png import slip
         now = datetime(2026, 12, 11, 2, 0, tzinfo=timezone.utc)
@@ -264,5 +264,8 @@ class SingleRaceStaysFresh(unittest.TestCase):
         daily = dict(race, single_race_assessment=False, meeting='Eagle Farm')
         sections = slip(dict(races=[race, daily], date='2026-12-11'), now)
         text = repr(sections)
-        self.assertNotIn('Doomben', text)
+        self.assertIn('Doomben', text)
+        self.assertIn('older price 11:54', text)               # 01:54 UTC = 11:54 Brisbane
         self.assertIn('Eagle Farm', text)
+        fresh = dict(race, captured_at=now.isoformat(), price_observed_at=now.isoformat())
+        self.assertNotIn('older price', repr(slip(dict(races=[fresh], date='2026-12-11'), now)))

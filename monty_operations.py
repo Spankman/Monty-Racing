@@ -140,7 +140,7 @@ def selectable(record, now=None):
         return False
 
 
-def current_result(race, saved, mode, now):
+def current_result(race, saved, mode, now, allow_older=False):
     from copy import deepcopy
     result = deepcopy(saved)
     if result.get('market_integrity'):
@@ -148,7 +148,13 @@ def current_result(race, saved, mode, now):
         attach(result,refresh(result['market_integrity'],now))
     result['freshness_at_retrieval']=freshness(race, now)
     result['freshness_checked_at']=now.isoformat()
-    if result['freshness_at_retrieval'].startswith(('STALE','CLOSED')):
+    # Owner 11 Dec: an older price is still the best we have (time shown) until the race starts; official view unchanged.
+    older = (allow_older and mode != 'official' and result['freshness_at_retrieval'].startswith('STALE')
+             and selectable(race, now))
+    if older:
+        result['older_price_observed_at'] = race.get('price_observed_at') or race.get('captured_at')
+        result['delivery_classification'] = 'OLDER PRICE — LATEST UNAVAILABLE'
+    elif result['freshness_at_retrieval'].startswith(('STALE','CLOSED')):
         result['delivery_classification']='EXPIRED'
         result['betting_decision']='EXPIRED'
     from operations.ruffies import attach as attach_ruffies
@@ -162,9 +168,10 @@ def current_result(race, saved, mode, now):
             from operations.market_integrity import attach
             attach(existing_diagnostic,result['market_integrity'])
         result['diagnostic_assessment'] = existing_diagnostic or diagnostic(result)
-    if result['freshness_at_retrieval'] != 'FRESH AT CHECK TIME':
+    usable = result['freshness_at_retrieval'] == 'FRESH AT CHECK TIME' or older
+    if not usable:
         result['ruffies_to_watch'].update(rows=[],research_candidates=0,assessment_state='INSUFFICIENT DATA TO ASSESS RUFFIES — EXPIRED',none_reason='EXPIRED OR CLOSED — no current research watches; request a fresh assessment')
-    if mode=='official' or result['freshness_at_retrieval'] != 'FRESH AT CHECK TIME':
+    if mode=='official' or not usable:
         for key in ('best_bets', 'ordered_selections', 'roughies'):
             result[key] = []
         result.pop('best_chance', None)
@@ -198,7 +205,8 @@ def projection(forecast, request, now=None):
             from operations.market_integrity import archived_race
             race=archived_race(race,race.get('captured_at',forecast.get('captured_at')),now)
         item=dict(race)
-        result = current_result(race, race['models'][request['version']], request['view'], now)
+        result = current_result(race, race['models'][request['version']], request['view'], now,
+                                allow_older=bool(request.get('allow_older')))
         item['result']=result
         item.pop('models')
         selected.append(item)
@@ -457,7 +465,7 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
                 result['provider_usage']=[]
                 if provider=='PuntersEdge':
                     from puntersedge_adapter import fetch_board
-                    payload,captured=fetch_board(day,key,meter=result['provider_usage'],command=request['command'],country=request.get('country'),scope=request if request.get('meeting') else None,observer=recorder.raw if recorder.enabled else None,**({'venue':request['venue']} if request.get('venue') else {}),early=not request.get('meeting'))
+                    payload,captured=fetch_board(day,key,meter=result['provider_usage'],command=request['command'],country=request.get('country'),scope=request if request.get('meeting') else None,observer=recorder.raw if recorder.enabled else None,**({'venue':request['venue']} if request.get('venue') else {}),early=True)
                 else:
                     from krok_adapter import fetch
                     payload=fetch(day,key,meter=result['provider_usage'],command=request['command'],country=request.get('country'),**({'observer':recorder.raw} if recorder.enabled else {}))
@@ -594,7 +602,7 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
                 # 11 Dec: 55 of 73 races were fresh at capture but their price passed 5 minutes before inference, and
                 # were dropped entirely. They now fall to the EARLY board (labelled, never official) when the capture
                 # itself is fresh and the race is still open; the official 5-minute rule is unchanged.
-                if (not single and not record.get('early_indicative') and freshness(record)!='FRESH AT CHECK TIME'
+                if (not record.get('early_indicative') and freshness(record)!='FRESH AT CHECK TIME'
                         and freshness(dict(record,price_observed_at=record['captured_at']))=='FRESH AT CHECK TIME'):
                     record['early_indicative']=True
                     record['aged_before_inference']=True

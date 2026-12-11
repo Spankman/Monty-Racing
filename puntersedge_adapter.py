@@ -572,7 +572,7 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
             card = converted['races'][0]
             if key in declarations:
                 reconcile_field(card, declarations[key][1], captured_at=now)
-            clocks = board_quote_clocks(source, card, now, cutoff, clock_counts, allow_expired=early and not scope)
+            clocks = board_quote_clocks(source, card, now, cutoff, clock_counts, allow_expired=early)
             state = live_state(live_events.get(identity['race_id']), source, now, card['jump_time'])
             past_start = timestamp(card['jump_time']) <= now
             if past_start and state['state'] == 'UNVERIFIED':
