@@ -137,3 +137,22 @@ class EngineIntegration(unittest.TestCase):
         self.assertIn('EARLY_BOARD_ONLY_PRICES_OLDER_THAN_5_MINUTES', r['models']['V6']['no_bet_reasons'])
         self.assertEqual(candidate_pool(f, 'V6', t.now), {})          # official board: 5-minute rule unchanged
         self.assertTrue(eb.document(f)['best_bets'])                    # early board: assessed
+
+
+    def test_price_aged_before_inference_falls_to_early_board(self):
+        """11 Dec: fresh at capture, older than 5 minutes at inference -> EARLY board, never official, never dropped."""
+        import test_monty_operations as original
+        import monty_operations as ops
+        from datetime import timedelta
+        from operations.daily_best_bets import candidate_pool
+        t = original.RunTests('setUp')
+        original.RunTests.setUp(t)
+        race = t.payload['data'][0]['races'][0]
+        race['price_observed_at'] = (t.now - timedelta(minutes=6)).isoformat()   # no early flag from the adapter
+        f = ops.execute(t.day, t.root / 'aged', t.v7, run_id='aged', payload=t.payload, captured=t.now,
+                        request=ops.command('RM6', t.day), fixture=True, scorer=t.scorer)
+        r = f['races'][0]
+        self.assertTrue(r.get('early_indicative') and r.get('aged_before_inference'))
+        self.assertEqual(r['models']['V6']['status'], 'SCORED')
+        self.assertEqual(candidate_pool(f, 'V6', t.now), {})
+        self.assertTrue(eb.document(f)['best_bets'])

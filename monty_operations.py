@@ -576,6 +576,13 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
             # A missing TAB attribution is an official evidence gap, not a
             # missing market input. Complete provider prices support research.
             if not any(x in reasons for x in blocked_by):
+                # 11 Dec: 55 of 73 races were fresh at capture but their price passed 5 minutes before inference, and
+                # were dropped entirely. They now fall to the EARLY board (labelled, never official) when the capture
+                # itself is fresh and the race is still open; the official 5-minute rule is unchanged.
+                if (not single and not record.get('early_indicative') and freshness(record)!='FRESH AT CHECK TIME'
+                        and freshness(dict(record,price_observed_at=record['captured_at']))=='FRESH AT CHECK TIME'):
+                    record['early_indicative']=True
+                    record['aged_before_inference']=True
                 private=output/'private'/str(len(result['races']))
                 common=private/'snapshot.json'
                 write(common,dict(date=day,runners=runners,races=[race]))
