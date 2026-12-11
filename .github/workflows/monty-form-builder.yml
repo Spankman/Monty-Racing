@@ -24,6 +24,16 @@ jobs:
           sparse-checkout: |
             pe-backfill/rows
           sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4      # Betfair monthly files: canonical roster + scheduled-off market (pre-off fields only)
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: betfair-research
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: private-bf
+          sparse-checkout: |
+            betfair/ANZ_Thoroughbreds_2025_*.csv.gz
+            betfair/ANZ_Thoroughbreds_2026_*.csv.gz
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -34,4 +44,4 @@ jobs:
           MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
         run: |
           export SOURCE_COMMIT=$(git -C private-pe rev-parse HEAD)
-          python -m operations.form_builder --src private-pe/pe-backfill/rows --from ${{ inputs.from }} --to ${{ inputs.to }} $([ "${{ inputs.store }}" = "yes" ] || echo --no-store)
+          python -m operations.form_builder --src private-pe/pe-backfill/rows --betfair-dir private-bf/betfair --from ${{ inputs.from }} --to ${{ inputs.to }} $([ "${{ inputs.store }}" = "yes" ] || echo --no-store)

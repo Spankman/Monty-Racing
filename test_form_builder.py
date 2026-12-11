@@ -1,3 +1,4 @@
+import json
 import unittest
 
 from operations import form_builder as fb
@@ -64,6 +65,32 @@ class FormBuilder(unittest.TestCase):
         r2 = next(r for r in self.races if r['race_id'] == '2025-06-07|eaglefarm|2')
         self.assertFalse(r2['whole_field'])
         self.assertEqual((r2['declared'], r2['observed']), (9, 1))
+
+
+
+class BetfairRoster(unittest.TestCase):
+    def test_roster_and_baseline_by_tab_number_without_results(self):
+        import csv, gzip, os, tempfile
+        d = tempfile.mkdtemp()
+        cols = ['LOCAL_MEETING_DATE', 'TRACK', 'RACE_NO', 'RACING_TYPE', 'WIN_MARKET_ID', 'SELECTION_ID', 'TAB_NUMBER',
+                'SCHEDULED_RACE_TIME', 'BEST_AVAIL_BACK_AT_SCHEDULED_OFF', 'WIN_RESULT', 'WIN_BSP']
+        rows = [['2025-06-07', 'Eagle Farm', '4', 'Thoroughbred', 'M1', str(100 + n), str(n), '13:00:00', b, w, '9.9']
+                for n, b, w in ((1, '2.0', 'WINNER'), (2, '3.0', 'LOSER'), (3, '6.0', 'LOSER'))]
+        with gzip.open(os.path.join(d, 'ANZ_Thoroughbreds_2025_06.csv.gz'), 'wt', newline='') as fh:
+            w = csv.writer(fh); w.writerow(cols); w.writerows(rows)
+        rows_pe = [dict(input=h, available=True, form=dict(runs=[run('2025-06-07', 'Eagle Farm', 4, 1, 3, number=n)]))
+                   for h, n in (('A', 1), ('B', 2), ('C', 3))]
+        races, _ = fb.build(rows_pe, '2025-06-01', '2025-06-30')
+        fb.attach_betfair(races, fb.load_betfair(d, ['2025-06']))
+        bf = races[0]['betfair']
+        self.assertTrue(bf['roster_complete'])
+        self.assertAlmostEqual(sum(bf['market_baseline']['probability'].values()), 1.0)
+        self.assertAlmostEqual(bf['market_baseline']['probability']['1'], 0.5)
+        text = json.dumps(races)
+        self.assertNotIn('WINNER', text)
+        self.assertNotIn('9.9', text)
+        self.assertEqual({o['selection_id'] for o in races[0]['runners']}, {'101', '102', '103'})
+        self.assertEqual(fb.betfair_summary(races)['2025-06']['roster_complete'], 1)
 
 
 if __name__ == '__main__':
