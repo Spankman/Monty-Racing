@@ -54,7 +54,7 @@ class Planner(unittest.TestCase):
         autos = [dict(run=f'{i}-auto', at='2026-12-05T00:00:00+00:00', credits=dict(measured_total=7)) for i in range(8)]
         reasons = plan(register(*self.busy(), attempts=autos), {}, NOW, self.budget)['reasons']
         self.assertIn('daily automatic run cap reached', reasons)
-        reasons = plan(register(*self.busy()), dict(today=299, soft_limit_today=300), NOW, self.budget)['reasons']
+        reasons = plan(register(*self.busy()), dict(today=299 + self.budget['auto_recovery']['max_credits_per_day'], soft_limit_today=300), NOW, self.budget)['reasons']
         self.assertIn('daily soft credit limit reached', reasons)
         reasons = plan(register(*self.busy()), dict(balance=505), NOW, self.budget)['reasons']
         self.assertIn('balance at operational reserve', reasons)
@@ -89,7 +89,7 @@ class VenueRecovery(unittest.TestCase):
         from operations.recovery_planner import venue_plan
         self.assertEqual(venue_plan(self.reg, self.now, {}, ['daily soft credit limit reached'], self.budget, {}), [])
         est = self.budget['auto_recovery']['estimated_credits_per_run']
-        got = venue_plan(self.reg, self.now, {}, [], self.budget, dict(today=200 - est, soft_limit_today=200))
+        got = venue_plan(self.reg, self.now, {}, [], self.budget, dict(today=200 + self.budget['auto_recovery']['max_credits_per_day'] - est, soft_limit_today=200))
         self.assertEqual(len(got), 1)
 
 
@@ -111,7 +111,7 @@ class SingleRaceRecovery(unittest.TestCase):
         from operations.recovery_planner import race_plan
         self.assertEqual(race_plan(self.reg, self.now, ['RM6 BALLINA 2'], [], self.budget, {}), [])
         self.assertEqual(race_plan(self.reg, self.now, [], ['daily soft credit limit reached'], self.budget, {}), [])
-        self.assertEqual(race_plan(self.reg, self.now, [], [], self.budget, dict(today=195, soft_limit_today=200)), [])
+        self.assertEqual(race_plan(self.reg, self.now, [], [], self.budget, dict(today=195 + self.budget['auto_recovery']['max_credits_per_day'], soft_limit_today=200)), [])
 
 
 class NightlyScorecard(unittest.TestCase):
@@ -184,6 +184,19 @@ class Loop(unittest.TestCase):
         from operations import recovery_planner as rp
         t = datetime(2026, 12, 6, 10, 30, tzinfo=timezone.utc)
         self.assertEqual(rp.loop(clock=lambda: t, sleep=lambda s: None, once=lambda: None), 0)
+
+
+
+class OperationalSpendOnly(unittest.TestCase):
+    """11 Dec: backfill/research spend (243 credits) hit the 200 soft limit and blocked every near-jump capture."""
+    def test_history_and_research_do_not_block_operations(self):
+        from operations import recovery_planner as rp
+        cfg = dict(max_credits_per_day=600)
+        ledger = dict(today=264, soft_limit_today=200,
+                      today_by_category=dict(routine=7, recovery=14, historical_form=195, research=48))
+        self.assertEqual(rp.operational_today(ledger), 21)
+        self.assertEqual(rp.operational_limit(ledger, cfg), 800)
+        self.assertEqual(rp.operational_today(dict(today=50)), 50)       # older ledgers without categories
 
 
 if __name__ == '__main__':
