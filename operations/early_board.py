@@ -61,19 +61,30 @@ def candidates(forecast, version='V6'):
     return bets, roughies
 
 
+def fill_to_minimum(ranked, target, score):
+    """Retain every standard and any four-decimal tie at the relaxed cutoff."""
+    from operations.daily_best_bets import tie_score
+
+    standard = [row for row in ranked if row['qualification'] == 'STANDARD']
+    relaxed = [row for row in ranked if row['qualification'] == 'RELAXED']
+    fill = relaxed[:max(0, target - len(standard))]
+    if fill:
+        cutoff = tie_score(score(fill[-1]))
+        fill += [row for row in relaxed[len(fill):] if tie_score(score(row)) == cutoff]
+    return standard + fill
+
+
 def pick(bets, roughies, target=TARGET):
     """Approved order: best bets first (standard, then relaxed by probability); roughies exclude best-bet races."""
     order = sorted(bets, key=lambda b: (b['qualification'] != 'STANDARD', -b['probability'], b['meeting'], int(b['race'])))
-    chosen = [b for b in order if b['qualification'] == 'STANDARD']
-    chosen += [b for b in order if b['qualification'] != 'STANDARD'][:max(0, target - len(chosen))]
+    chosen = fill_to_minimum(order, target, lambda row: row['probability'])
     blocked = {_key(b) for b in chosen}
     per_race = {}
     for r in sorted(roughies, key=lambda r: (r['qualification'] != 'STANDARD', -r['ruffy_score'], -r['expected_value'])):
         if _key(r) not in blocked:
             per_race.setdefault(_key(r), r)
     ranked = list(per_race.values())
-    picks = [r for r in ranked if r['qualification'] == 'STANDARD']
-    picks += [r for r in ranked if r['qualification'] != 'STANDARD'][:max(0, target - len(picks))]
+    picks = fill_to_minimum(ranked, target, lambda row: row['ruffy_score'])
     reason = None
     if len(picks) < target:
         reason = (f'only {len(picks)} eligible $10+ races outside the best-bet races'

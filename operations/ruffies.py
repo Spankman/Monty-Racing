@@ -10,7 +10,7 @@ from operations.market_integrity import timestamp,MAX_AGE_SECONDS
 MIN_ROUGHIE_ODDS = 10.0
 
 
-def audit(race,model,version,now):
+def audit(race,model,version,now, *, allow_older=False):
     rows=model.get('ranked_runners') or []
     expected=race.get('data_completeness',{}).get('active_runners')
     usable=bool(rows) and len(rows)==expected and len({str(r['number']) for r in rows})==len(rows)
@@ -65,9 +65,12 @@ def audit(race,model,version,now):
             expires=min(quoted+timedelta(seconds=MAX_AGE_SECONDS),timestamp(race['captured_at'])+timedelta(seconds=MAX_AGE_SECONDS),timestamp(race['scheduled_start']))
             if timestamp(race['captured_at'])>now:reasons.append('future_capture_timestamp')
             if quoted>now:reasons.append('future_offer_timestamp')
-            if now>=expires:reasons.append('expired_offer_or_race_closed')
+            older_indicative = allow_older and quoted <= now and timestamp(race['captured_at']) <= now < timestamp(race['scheduled_start'])
+            if now>=expires and not older_indicative:reasons.append('expired_offer_or_race_closed')
         except (ValueError,TypeError,KeyError,AttributeError):reasons.append('offer_observation_timestamp_unavailable' if quoted is None else 'capture_or_jump_timing_unavailable')
-        reasons.extend(essential)
+        reasons.extend(reason for reason in essential
+                       if reason != 'stale_price' or not allow_older or quoted is None
+                       or 'expired_offer_or_race_closed' in reasons)
         reasons=list(dict.fromkeys(reasons))
         candidate=not reasons
         data_blocked=any(r not in ('no_positive_model_advantage_over_market','no_positive_captured_price_expected_value','existing_V7_probability_floor_6pct') for r in reasons)
@@ -211,7 +214,7 @@ def roughie_pool(races, version, now, *, excluded_races=(), intelligence=True):
             continue
         model = race['models'].get(version, {})
         overlay = adjust(race, model.get('ranked_runners') or [], config) if config else None
-        for row in audit(race, model, version, now)['rows']:
+        for row in audit(race, model, version, now, allow_older=True)['rows']:
             if row['status'] == 'DATA BLOCKED' or row['predictive_advantage'] is None:
                 continue
             identity = race['country'], race['meeting'].casefold(), str(race['race']), row['number']
