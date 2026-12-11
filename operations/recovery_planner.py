@@ -198,15 +198,21 @@ def race_plan(register, now, dispatched_titles, decision_reasons, budget, ledger
     return chosen
 
 
-def daily_fallback(register, now, titles):
-    """9 Dec: GitHub's 08:10 daily cron never fired (and ran ~1 h late on 8 Dec), leaving no day board and no
-    register for near-jump recovery. From 08:30 Brisbane, if today has no capture at all and no RMA or RM6 was
-    dispatched today, start the owner-approved guarded RMA once."""
-    from operations.credit_ledger import BRISBANE
+def morning_phase(now, titles):
+    """A single provider-guarded dispatch per phase and Brisbane date."""
+    from operations.morning_watchdog import BRISBANE
     local = now.astimezone(BRISBANE)
-    if register or titles is None or not (8, 30) <= (local.hour, local.minute) < (12, 0):
-        return False
-    return not any(' '.join(str(x).upper().split()) in ('RMA', 'RM6') for x in titles)
+    minute = local.hour * 60 + local.minute
+    if titles is None or not 490 <= minute < 720:
+        return None
+    sent = {str(title).upper().strip() for title in titles}
+    if minute < 505:
+        return None if 'MORNING PRIMARY' in sent else 'primary'
+    if 'MORNING WATCHDOG' not in sent:
+        return 'watchdog'
+    if minute >= 525 and 'MORNING RETRY' not in sent:
+        return 'retry'
+    return None
 
 
 def dispatched_titles(now):
@@ -240,67 +246,47 @@ def dispatched(now):
 
 LOOP_EVERY_SECONDS = 300            # a GitHub read every 5 min; provider credits only on a 'run' decision
 LOOP_MAX_SECONDS = 5 * 3600 + 40 * 60   # under GitHub's 6-hour job limit, then hand over to a fresh run
-RACING_END_UTC = (9, 45)            # ~19:45 Brisbane
-
-
-IDLE_MINUTES = 90   # owner 6 Dec: run only while he is making single-race requests
-
-
-def recent_single_race_request(now, minutes=IDLE_MINUTES):
-    """Did the owner open a single-race request issue in the last `minutes`? (One GitHub read, no provider calls.)"""
-    import subprocess
-    since = (now - timedelta(minutes=minutes)).strftime('%Y-%m-%dT%H:%M:%SZ')
-    try:
-        out = subprocess.run(['gh', 'api', f'repos/{{owner}}/{{repo}}/issues?creator=Spankman&since={since}&state=all&per_page=50',
-                              '-q', '.[]|[.created_at,.title]|@tsv'], capture_output=True, text=True, timeout=30, check=True)
-    except Exception:
-        return True          # cannot tell: keep running rather than silently stop mid-session
-    from monty_operations import command
-    for line in out.stdout.splitlines():
-        created, _, title = line.partition('\t')
-        if created < since:
-            continue
-        try:
-            if command(title.strip()).get('meeting'):
-                return True
-        except ValueError:
-            continue
-    return False
 
 
 def loop(clock=None, sleep=None, once=None, redispatch=None, active=None, nightly=None):
-    """Owner 6 Dec 13:04: runs only while the owner is making single-race requests -- started by a single-race
-    request, stopped after IDLE_MINUTES without one (or at the end of racing).
-    6 Dec audit: GitHub's cron fired the planner 3 times in 30 hours, so the approved 20-minute trial never
-    ran. One job now loops through racing hours (one GitHub read per tick, no provider calls unless the policy
-    says a capture is worthwhile) and re-dispatches itself before the 6-hour job limit."""
+    """Keep a serialized planner alive across overnight handoffs and racing days."""
+    import subprocess
     import time as _time
+    from operations.morning_watchdog import BRISBANE
+
     clock = clock or (lambda: datetime.now(timezone.utc))
     sleep = sleep or _time.sleep
     once = once or main_once
+    active = active or (lambda now: True)
     started = clock()
-    end = started.replace(hour=RACING_END_UTC[0], minute=RACING_END_UTC[1], second=0, microsecond=0)
-    if started.hour >= 20:          # started before the Australian racing day (UTC evening)
-        end += timedelta(days=1)
-    # Owner P0 directive 8 Dec 2026: recover outstanding races automatically all racing day, not only while
-    # single-race requests are being made (the 6 Dec idle stop left the loop off on 7-8 Dec).
-    active = active or (lambda t: True)
+    nightly_day = None
     ticks = 0
-    while clock() < end:
-        if not active(clock()):
-            print(json.dumps(dict(stage='recovery_loop_stopped', reason=f'no single-race request in the last {IDLE_MINUTES} min')))
+    while active(clock()):
+        now = clock()
+        if (now - started).total_seconds() + LOOP_EVERY_SECONDS > LOOP_MAX_SECONDS:
+            if redispatch:
+                for attempt in range(3):
+                    try:
+                        redispatch()
+                        break
+                    except (OSError, subprocess.SubprocessError):
+                        if attempt == 2:
+                            raise
+                        sleep(15)
             break
-        once()
-        ticks += 1
-        if (clock() - started).total_seconds() + LOOP_EVERY_SECONDS > LOOP_MAX_SECONDS:
-            if clock() < end and redispatch:
-                redispatch()
-            break
-        sleep(LOOP_EVERY_SECONDS)
-    else:
-        import os
-        if nightly or (ticks and os.getenv('PLANNER_LOOP') == '1'):
-            (nightly or nightly_scorecard)(clock())
+        local = now.astimezone(BRISBANE)
+        minute = local.hour * 60 + local.minute
+        try:
+            if 490 <= minute < 1185:
+                once()
+                ticks += 1
+            elif minute >= 1185 and nightly and nightly_day != local.date():
+                nightly(now)
+                nightly_day = local.date()
+        except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
+            print(json.dumps(dict(stage='planner_tick_failed', error=type(exc).__name__)), flush=True)
+        # Align to Brisbane's five-minute slots even if a preceding read was slow.
+        sleep(LOOP_EVERY_SECONDS - clock().timestamp() % LOOP_EVERY_SECONDS)
     return ticks
 
 
@@ -331,7 +317,9 @@ def main():
     import os
     if os.getenv('PLANNER_LOOP') == '1':
         import subprocess
-        loop(redispatch=lambda: subprocess.run(['gh', 'workflow', 'run', 'monty-recovery-planner.yml'], check=False))
+        loop(redispatch=lambda: subprocess.run(
+            ['gh', 'workflow', 'run', 'monty-recovery-planner.yml'], check=True, timeout=30),
+            nightly=nightly_scorecard)
         return
     main_once()
 
@@ -344,6 +332,21 @@ def main_once():
     from operations.credit_ledger import BUDGET, BRISBANE, report
     now = datetime.now(timezone.utc)
     day = now.astimezone(BRISBANE).date().isoformat()
+    approved = BUDGET['auto_recovery'].get('approval') or os.getenv('MONTY_AUTO_RECOVERY_APPROVED') == 'yes'
+    live = BUDGET['auto_recovery']['mode'] == 'live' and approved
+    titles = dispatched_titles(now)
+    phase = morning_phase(now, titles)
+    if phase == 'retry':
+        from operations.transport import read
+        from operations.morning_watchdog import unstarted_retry_due
+        if not unstarted_retry_due(read(f'morning/{day}.json'), day, now):
+            phase = None
+    if phase:
+        print(json.dumps(dict(stage='morning_dispatch', phase=phase, date=day)))
+        if live:
+            subprocess.run(['gh', 'workflow', 'run', 'monty-operations.yml', '-f', 'command=RMA',
+                            '-f', f'morning_phase={phase}', '-f', f'date={day}'], check=True, timeout=30)
+        return  # Keep morning dispatch separate from near-jump or national recovery at this tick.
     sink = Sink()
     raw = sink.read(f'coverage/{day}.json')
     register = json.loads(raw) if raw else {}
@@ -351,17 +354,11 @@ def main_once():
     ledger = report(json.loads(ledger_raw), now) if ledger_raw else {}
     decision = plan(register, ledger, now, BUDGET, dispatched_today=dispatched(now))
     print(json.dumps(decision, indent=1))
-    approved = BUDGET['auto_recovery'].get('approval') or os.getenv('MONTY_AUTO_RECOVERY_APPROVED') == 'yes'
     if decision['run'] and BUDGET['auto_recovery']['mode'] == 'live' and approved:
         subprocess.run(['gh', 'workflow', 'run', 'monty-operations.yml', '-f', 'command=RMR AUTO'], check=True)
         print('dispatched RMR')
     elif decision['run']:
         print('DRY RUN — would dispatch RMR now')
-    titles = dispatched_titles(now)
-    if daily_fallback(register, now, titles):
-        print(json.dumps(dict(stage='daily_fallback', command='RMA')))
-        if BUDGET['auto_recovery']['mode'] == 'live' and approved:
-            subprocess.run(['gh', 'workflow', 'run', 'monty-operations.yml', '-f', 'command=RMA', '-f', 'morning=true'], check=True)
     if titles is not None:     # unknown dispatch history: never risk a duplicate purchase
         for title in race_plan(register, now, titles, decision['reasons'], BUDGET, ledger):
             print(json.dumps(dict(stage='single_race_recovery', command=title)))

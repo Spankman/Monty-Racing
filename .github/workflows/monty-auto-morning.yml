@@ -1,20 +1,12 @@
-name: Monty automatic morning live run
+name: Monty planner manual bootstrap
 on:
-  schedule:
-    # 08:25 Australia/Brisbane (UTC+10), after the primary 08:10 run.
-    - cron: '25 22 * * *'
   workflow_dispatch:
 permissions:
   actions: write
-  contents: read
 jobs:
-  watchdog:
+  bootstrap:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
     steps:
-      - name: Dispatch the dated RMA watchdog in the operations lane
-        env:
+      - env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          TARGET_REF: ${{ github.ref_name }}
-        run: gh workflow run monty-operations.yml --ref "$TARGET_REF" -f command=RMA -f morning=true
+        run: gh workflow run monty-recovery-planner.yml --ref "$GITHUB_REF_NAME"

@@ -1,5 +1,5 @@
 name: Monty ChatGPT operations (shared snapshot)
-run-name: Monty operations ${{ inputs.command || github.event.issue.title || github.event.schedule }}
+run-name: Monty operations ${{ inputs.morning_phase && format('MORNING {0}', inputs.morning_phase) || inputs.command || github.event.issue.title || github.event.schedule }}
 on:
   push:
     branches: [recovery/puntersedge-operations-20261127, integration/chatgpt-operations, fix/simple-chatgpt-requests, fix/single-race-fallback, fix/prediction-approval-diagnostics, integration/verified-operations]
@@ -10,10 +10,10 @@ on:
         description: RM6 / RM7 / RM6PS / RM7PS / RM6 track race / RM7 track race
         default: RM6
         type: string
-      morning:
-        description: Use the dated morning RMA guard
-        type: boolean
-        default: false
+      morning_phase:
+        description: Planner's dated morning phase (primary, watchdog or retry)
+        type: string
+        default: ''
       date:
         description: Brisbane date (empty means today)
         type: string
@@ -23,7 +23,6 @@ on:
   issues:
     types: [opened]
   schedule:
-    - cron: '10 22 * * *'
     - cron: '*/5 * * * *'
 permissions:
   contents: write
@@ -152,7 +151,7 @@ jobs:
           OPERATIONS_DATE: ${{ inputs.date }}
           OPERATIONS_ISSUE: ${{ inputs.request_issue || github.event.issue.number }}
           MONTY_LANE: ${{ needs.acknowledge.outputs.lane }}
-          OPERATIONS_MODE: ${{ (github.event_name == 'issues' || inputs.request_issue || github.event.schedule == '*/5 * * * *') && 'queue' || (github.event.schedule == '10 22 * * *' || inputs.morning == true) && 'morning' || 'daily' }}
+          OPERATIONS_MODE: ${{ (github.event_name == 'issues' || inputs.request_issue || github.event.schedule == '*/5 * * * *') && 'queue' || inputs.morning_phase && 'morning' || 'daily' }}
         run: |
           if [ "$GITHUB_REF_NAME" = "recovery/puntersedge-operations-20261127" ]; then
             python operations/private_command_acceptance.py
@@ -169,7 +168,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          running=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/monty-recovery-planner.yml/runs?status=in_progress&per_page=1" -q '.total_count' || echo 1)
+          running=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/monty-recovery-planner.yml/runs?per_page=12" -q '[.workflow_runs[] | select(.status != "completed")] | length' || echo 1)
           if [ "$running" = "0" ]; then gh workflow run monty-recovery-planner.yml || true; fi
       - name: Reconcile interrupted private evidence and remove plaintext
         if: always() && steps.event.outputs.settled != 'true'

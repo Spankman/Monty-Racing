@@ -68,6 +68,17 @@ def restore_pointer(day, run, sink):
     return True
 
 
+def unstarted_retry_due(claim, day, now):
+    if (not claim or claim.get('date') != day or claim.get('status') != 'ATTEMPT_RESERVED'
+            or claim.get('attempt') != 1):
+        return False
+    try:
+        reserved_at = datetime.fromisoformat(claim['reserved_at'])
+        return reserved_at.utcoffset() is not None and now - reserved_at >= timedelta(minutes=30)
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 def decide(now, public_read, private_read):
     now = now.astimezone(BRISBANE)
     day = now.date().isoformat()
@@ -106,14 +117,8 @@ def decide(now, public_read, private_read):
             return ('PRIVATE_BOARD_PRESENT' if has_board else 'PRIVATE_RUN_PRESENT'), run
         if pointer and not receipt:
             return 'PRIVATE_BUNDLE_UNVERIFIED', run
-    if (claim and claim.get('date') == day and claim.get('status') == 'ATTEMPT_RESERVED'
-            and claim.get('attempt') == 1 and not latest):
-        try:
-            reserved_at = datetime.fromisoformat(claim['reserved_at'])
-        except (KeyError, TypeError, ValueError):
-            reserved_at = None
-        if reserved_at and reserved_at.utcoffset() is not None and now - reserved_at >= timedelta(minutes=30):
-            return 'REACQUIRE_UNSTARTED', None
+    if not latest and unstarted_retry_due(claim, day, now):
+        return 'REACQUIRE_UNSTARTED', None
     if claim or (latest and not (latest.get('request') or {}).get('meeting')):
         return 'EXISTING_ATTEMPT_REQUIRES_RECOVERY', None
     return 'ACQUIRE_ONCE', None

@@ -309,6 +309,9 @@ def owned_by_single_lane(number, req, now):
 def work_items(mode, issue, now, run_tag):
     day = now.date().isoformat()
     if mode == 'morning':
+        target = os.environ.get('OPERATIONS_DATE')
+        if target and target != day:
+            return
         request = morning_request(now, run_tag)
         if request:
             yield None, request
@@ -348,14 +351,6 @@ def work_items(mode, issue, now, run_tag):
                           if (primary is None or n != number) and not owned_by_single_lane(n, req, now)),
                          key=lambda item: (number is not None and item[0] != number,
                                            not item[1].get('meeting'), item[0]))
-    if not issue:
-        try:
-            request = morning_request(now, run_tag)
-        except issue_delivery.DELIVERY_ERRORS as exc:
-            print(json.dumps(dict(stage='morning_watchdog_unavailable', error=type(exc).__name__)), file=sys.stderr)
-        else:
-            if request:
-                yield None, request
     yield from backlog[:9 if primary is not None else 10]
 
 
