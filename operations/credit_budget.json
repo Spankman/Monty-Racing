@@ -9,8 +9,8 @@
   "saturday_soft_limit": 300,
   "auto_recovery": {
     "mode": "live",
-    "max_runs_per_day": 30,
-    "max_credits_per_day": 210,
+    "max_runs_per_day": 80,
+    "max_credits_per_day": 600,
     "estimated_credits_per_run": 7,
     "min_recoverable_races": 3,
     "window_minutes": [
@@ -22,6 +22,7 @@
     "approval": "Owner approved 5 Dec 2026 12:43 AEST: trial, every 20 minutes; review if credit use is too high.",
     "card_retry_minutes": 180,
     "p0_8_dec": "Owner P0 directive 8 Dec 2026: loop runs all racing day; near-jump last-chance trigger (3-20 min); far-out card retries cut from 30 to 60 min to save credits. Caps unchanged. 13:30: near-jump recovery uses one automatic single-race request per unassessed race (6-30 min out), which returned fresh prices where national/venue boards did not. National whole-board retries cut to every 180 min (0 recovered in 6 national captures 01:53-03:14).",
-    "estimated_single_race_credits": 8
+    "estimated_single_race_credits": 8,
+    "owner_11_dec": "Owner 11 Dec 2026 10:47 AEST ('Continue' to: raise caps to 80 runs / 600 credits a day so every eligible race can get a near-jump assessment). Was 30 / 210. 12,000 reserve guard unchanged."
   }
 }
