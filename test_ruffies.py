@@ -29,8 +29,9 @@ class Ruffies(unittest.TestCase):
                 race['captured_at'] = (self.now - timedelta(seconds=300)).isoformat()
             races.append(race)
         selected = daily_shortlist(races, 'V6', self.now, excluded_races=())
-        self.assertEqual([row['race'] for row in selected], ['2', '3', '1'])
-        self.assertEqual([row['qualification'] for row in selected], ['STANDARD', 'RELAXED', 'RELAXED'])
+        # Owner 11 Dec: race 5's 5-minute-old price no longer excludes it (any price age until the start).
+        self.assertEqual([row['race'] for row in selected], ['5', '2', '3'])
+        self.assertEqual([row['qualification'] for row in selected], ['STANDARD', 'STANDARD', 'RELAXED'])
         self.assertTrue(all(row['ruffy_score'] == row['predictive_advantage'] for row in selected))
         self.assertFalse(any(row['betting_authorised'] for row in selected))
         self.assertIn('TEST RUNNER', '\n'.join(daily_text(                    # owner 11 Dec: any price age
@@ -80,7 +81,9 @@ class Ruffies(unittest.TestCase):
                 races.append(dict(self.race, country='AU', race=str(number), models={version: model}))
             selected = daily_shortlist(races, version, self.now, excluded_races=())
             self.assertEqual({r['odds'] for r in selected}, {10, 10.01})
-            self.assertEqual(len(daily_shortlist(races, version, self.now + timedelta(seconds=300), excluded_races=())), 0)
+            # Owner 11 Dec: an older price stays selectable until the race starts (10 minutes here).
+            self.assertEqual(len(daily_shortlist(races, version, self.now + timedelta(seconds=300), excluded_races=())), 2)
+            self.assertEqual(len(daily_shortlist(races, version, self.now + timedelta(minutes=11), excluded_races=())), 0)
 
     def test_roughie_roi_keeps_threshold_cohorts_separate(self):
         from operations.audit.daily_roughie_roi import report
@@ -248,3 +251,17 @@ class Ruffies(unittest.TestCase):
         self.assertFalse(row['research_candidate']);self.assertIsNone(row['price_observed_at'])
         self.assertIn('offer_observation_basis_unverified',row['reasons'])
 if __name__=='__main__':unittest.main()
+
+
+class RoughiePoolIgnoresPriceAge(unittest.TestCase):
+    """12 Dec: the audit's 5-minute expiry emptied the daily roughie pool once a slip was built later."""
+
+    def test_pool_survives_price_age_until_the_race_starts(self):
+        from datetime import timedelta
+        from operations.ruffies import roughie_pool
+        t = Ruffies('setUp'); Ruffies.setUp(t)
+        race = dict(t.race, country='AU', models={'V6': t.model})
+        early = roughie_pool([race], 'V6', t.now)
+        later = roughie_pool([race], "V6", t.now + timedelta(minutes=8))      # price 8 min old, race starts at 10
+        self.assertTrue(early)
+        self.assertEqual(set(early), set(later))
