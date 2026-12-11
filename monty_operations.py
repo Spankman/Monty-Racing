@@ -589,8 +589,14 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
                                 continue
                         # 9 Dec two-stage: an early (older-price) race is scored for the EARLY board only. The capture
                         # itself must be fresh and the race not closed; the price age is labelled, never hidden.
-                        gate=dict(record,price_observed_at=record['captured_at']) if record.get('early_indicative') else record
-                        if freshness(gate)!='FRESH AT CHECK TIME':
+                        from operations.indicative_timing import admit_aged_quote
+                        checked = utcnow()
+                        if not single and admit_aged_quote(record, checked, MAX_AGE_SECONDS):
+                            record['early_indicative'] = True
+                        # Ignore quote age only for a labelled indicative assessment.
+                        # Both original timestamps remain intact on the archived race.
+                        gate = dict(record, price_observed_at=None) if record.get('early_indicative') else record
+                        if freshness(gate, checked)!='FRESH AT CHECK TIME':
                             record['models'][version]=dict(status='BLOCKED',expired_at_completion=True,ordered_selections=[],no_bet_reasons=['capture_expired_or_race_closed_before_inference'])
                             continue
                         model_started=monotonic()
@@ -601,7 +607,11 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
                         validate_output(rows,runners)
                         books={r['number']:r.get('_bookmaker') for r in runners}
                         rows=[dict(r,bookmaker=books[r['number']]) for r in rows]
-                        expired_at_completion=freshness(gate)!='FRESH AT CHECK TIME'
+                        checked = utcnow()
+                        if not single and admit_aged_quote(record, checked, MAX_AGE_SECONDS):
+                            record['early_indicative'] = True
+                            gate = dict(record, price_observed_at=None)
+                        expired_at_completion=freshness(gate, checked)!='FRESH AT CHECK TIME'
                         view=selection(rows,version)
                         view['input_evidence']=feature_evidence(runners,*schemas[version])
                         if single:

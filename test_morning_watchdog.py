@@ -1,5 +1,6 @@
 import json
 import unittest
+from test_indicative_timing import IndicativeTiming  # included in recovery CI
 from datetime import datetime, timezone
 
 from operations.morning_watchdog import decide
