@@ -1,0 +1,321 @@
+{
+  "schema": "monty.operations.v1",
+  "date": "2026-12-11",
+  "timezone": "Australia/Brisbane",
+  "run_id": "48746078469-1-daily",
+  "generated_at": "2026-12-11T08:40:00.662108+00:00",
+  "receipt": "runs/2026-12-11/48746078469-1-daily/receipt.json",
+  "source_mode": "LIVE",
+  "status": "COMPLETED_ASSESSMENTS",
+  "models": {
+    "V6": {
+      "commit": "7f2e5bbe2e67195fc0bd6bd54461f5a28771b358",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "blockers": [
+    "Betting approval DATA BLOCKED: no independent field/conditions attestation, compatible as-of history or validated prospective approval evaluator",
+    "V7 remains research only"
+  ],
+  "provider": "PuntersEdge",
+  "coverage": {
+    "provider_inventory": {
+      "pages_fetched": null,
+      "meetings": [
+        {
+          "meeting": "Canterbury",
+          "country": "AU",
+          "races": 1
+        }
+      ],
+      "outside_au_nz_meetings": 0,
+      "provider_condition_observations": 1,
+      "runner_field_availability": {
+        "jockey": 8,
+        "trainer": 8,
+        "weight": 8
+      },
+      "priced_active_runners": 8,
+      "named_selected_price_runners": 8,
+      "unknown_scratching_statuses": 0,
+      "historical_feature_compatibility_verified": false,
+      "limitation": "Presence counts only; form strings, BSP and aggregates are not original V6 residual features"
+    },
+    "provider_meetings": 1,
+    "provider_races": 1,
+    "accepted_races": 1,
+    "scored_both": 1,
+    "independently_verified": 0,
+    "complete_au_nz_coverage_verified": false,
+    "provider_skips": [],
+    "jurisdictions_observed": [
+      "AU"
+    ],
+    "limitation": "Provider-only AU/NZ card; independent TAB meeting completeness unavailable"
+  },
+  "provider_acquisition_diagnostics": {
+    "board_scope": "AU rolling board; discovery horizon24h; independent TAB national completeness unverified",
+    "board_races": 4,
+    "board_at_limit": false,
+    "discovered_races": [
+      {
+        "race_id": "9d97a532-f591-4b59-a5ba-8433c8a472a6",
+        "meeting": "Cranbourne",
+        "race": 4,
+        "scheduled_start": "2026-12-11T08:45:00Z"
+      },
+      {
+        "race_id": "5a0c9578-37e7-4019-9de3-9fe6de5c57eb",
+        "meeting": "Morphettville",
+        "race": 10,
+        "scheduled_start": "2026-12-11T08:53:00Z"
+      },
+      {
+        "race_id": "6d6daa9b-adb2-46c4-903c-78b5ace6cc91",
+        "meeting": "Canterbury",
+        "race": 5,
+        "scheduled_start": "2026-12-11T09:00:00Z"
+      },
+      {
+        "race_id": "a40f1c89-72aa-4e68-8d03-14d2ead6b0df",
+        "meeting": "Mount Barker",
+        "race": 7,
+        "scheduled_start": "2026-12-11T09:10:00Z"
+      },
+      {
+        "race_id": "a875ed89-f02b-445b-a785-7c1756cd498f",
+        "meeting": "Cranbourne",
+        "race": 5,
+        "scheduled_start": "2026-12-11T09:15:00Z"
+      },
+      {
+        "race_id": "d15ece75-ddc9-437b-a3d2-b10f4f1190d1",
+        "meeting": "Canterbury",
+        "race": 6,
+        "scheduled_start": "2026-12-11T09:30:00Z"
+      },
+      {
+        "race_id": "d2f4725f-c3f8-4db3-ae9e-a07096f895cb",
+        "meeting": "Cranbourne",
+        "race": 6,
+        "scheduled_start": "2026-12-11T09:45:00Z"
+      },
+      {
+        "race_id": "656a9ca5-b89c-4960-a171-6790a5f921d8",
+        "meeting": "Canterbury",
+        "race": 7,
+        "scheduled_start": "2026-12-11T10:00:00Z"
+      },
+      {
+        "race_id": "428c455b-cf5b-42f5-9849-723f1e1702db",
+        "meeting": "Cranbourne",
+        "race": 7,
+        "scheduled_start": "2026-12-11T10:15:00Z"
+      },
+      {
+        "race_id": "a639660a-ba4c-42c9-a6b5-60d884667f6d",
+        "meeting": "Canterbury",
+        "race": 8,
+        "scheduled_start": "2026-12-11T10:30:00Z"
+      },
+      {
+        "race_id": "369ffb58-cb75-4fbc-9e6c-eed385bde04b",
+        "meeting": "Cranbourne",
+        "race": 8,
+        "scheduled_start": "2026-12-11T10:45:00Z"
+      }
+    ],
+    "dated_meeting_count": 9,
+    "dated_race_count": 73,
+    "dated_priced_count": 4,
+    "dated_acceptances_error": null,
+    "sponsored_meeting_aliases": [],
+    "account_usage": {
+      "plan": "plus",
+      "credits_used": 47290,
+      "credits_limit": 140000,
+      "credits_remaining": 92710,
+      "period_start": "2026-12-01T00:00:15.832435",
+      "next_reset_at": "2027-01-01T00:00:00",
+      "reset_at": "2026-12-01T00:00:15.832435"
+    },
+    "provider_duplicates_merged": [],
+    "tab_clock_counts": {
+      "live/cache-unreported-or-fresh/fresh": 4
+    },
+    "duplicate_board_races": 0,
+    "non_thoroughbred_exclusions": [],
+    "discovery_error": null,
+    "omissions": [],
+    "complete_national_coverage_verified": false,
+    "usage_summary": {
+      "attempts": 4,
+      "measured_credits": 5,
+      "unknown_cost_attempts": 0,
+      "total_credits": 5,
+      "remaining_balance_is_not_monty_usage": true
+    }
+  },
+  "captured_at": "2026-12-11T08:39:58.771094+00:00",
+  "valid_until": "2026-12-11T08:44:58.771094+00:00",
+  "provider_snapshot_sha256": "ba61e003d2d581cf3795e1ba7d295e3a81e82d2f2db0b727a00e2f6a0031d244",
+  "qualifying_forecasts": 0,
+  "credit_ledger": {
+    "plan_used_month": 47290,
+    "plan_used_today_between_snapshots": 529,
+    "untracked_today": 296,
+    "today": 286,
+    "today_by_category": {
+      "routine": 7,
+      "recovery": 21,
+      "single_race": 15,
+      "historical_form": 195,
+      "research": 48,
+      "failed": 0,
+      "unmeasured": 0
+    },
+    "last_7_days": 1495,
+    "month_to_date": 1495,
+    "projected_month": 5779,
+    "allowance": 140000,
+    "allowance_verified": true,
+    "balance": 92710,
+    "balance_reset": "2027-01-01T00:00:00",
+    "soft_limit_today": 200,
+    "warnings": [
+      "today 286 credits ≥ soft limit 200",
+      "296 credits used today outside Monty's ledger"
+    ]
+  },
+  "races": [],
+  "evidence": {
+    "schema": "monty.evidence-index.v1",
+    "source": "PuntersEdge",
+    "status": "SEALED",
+    "complete": true,
+    "raw_http_pages": 3,
+    "errors": [],
+    "encrypted_checkpoints": 5,
+    "checkpoint_errors": [],
+    "cipher_sha256": "83a58694b78b05d27c998dd1bbe3f0b1aa51b5861fe523788956314462d7fe0e",
+    "manifest_sha256": "fc4cba923cd2e66838e06c1eefc934822dc8e85a1074379aebf86ae83408a36a",
+    "prediction_sha256": "aacac9ee2ca823ba7825b39a11f7635b343a6d3766de9bd0f593699a4f3dd30f",
+    "policy_sha256": "cb7f6290ac49df5f2a8df01ad7bb6a9859f316f9350a69917a9efba001b58f4b",
+    "recipient_certificate_sha256": "1537670b6c016cfe1ed86ddbb46450d45b0d864265ca7cb14c3ace39e09b3468",
+    "source_code_commit": "7f2e5bbe2e67195fc0bd6bd54461f5a28771b358",
+    "source_checkout_clean": true,
+    "expires_at": "2026-12-18T08:39:52.460150+00:00",
+    "retention_days": 7,
+    "private_files": 31,
+    "model_diagnostics": [
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "8d420b3d52ea6d36ea5aebeba1cffd465f5fbe8d6773399f5f51c6cdb7b28428",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 8.153200337090993e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 8,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "17618351c00b9100967d80fbe83bab5be66bf27ca8ae619813ceff0a5549730b",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "d08108b7ed4095788ebbfa75947f5f7c614488b116280cc04ee0a34e03b117c6",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 1.1102230246251565e-16,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 8,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "6e4452792d2562602fff9b2b578ff9599aba8e72978c4d56d838435ceec316ed",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      }
+    ],
+    "original_capture": "RAW_HTTP_PAGES_AND_CANONICAL_SNAPSHOT",
+    "artifact_name": "monty-inference-evidence-48746078469-1",
+    "artifact_file": "evidence.cms"
+  },
+  "private_assessment_count": 1,
+  "delivery_visibility": "PRIVATE_RESULTS_AVAILABLE",
+  "privacy_notice": "Owner-private detailed forecasts available in the authenticated private repository; public price display remains disabled.",
+  "private_delivery": {
+    "race_validity": [
+      {
+        "meeting": "Canterbury",
+        "race": "5",
+        "country": "AU",
+        "captured_at": "2026-12-11T08:39:58.771094+00:00",
+        "price_observed_at": "2026-12-11T08:39:50.725045+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-11T08:44:50.725045+00:00"
+      }
+    ],
+    "schema": "monty.private-result-index.v1",
+    "repository": "Spankman/Monty-Private-Archive",
+    "ref": "monty-operational-private-results",
+    "run_id": "48746078469-1-daily",
+    "date": "2026-12-11",
+    "status": "COMPLETED_ASSESSMENTS",
+    "provider": "PuntersEdge",
+    "captured_at": "2026-12-11T08:39:58.771094+00:00",
+    "valid_until": "2026-12-11T08:44:58.771094+00:00",
+    "forecast_path": "runs/2026-12-11/48746078469-1-daily/forecast.json",
+    "forecast_sha256": "d3673e15ea474cdbed46d40638eb7a0985b5fd0a186fec36b2aa3d304c697321",
+    "receipt_path": "runs/2026-12-11/48746078469-1-daily/receipt.json",
+    "receipt_sha256": "8f55655b852f5f9cc37f17fcfbc976a90ee6fa84dc600fd3b45148cbc6b7caf0",
+    "png_delivery_status": "AVAILABLE",
+    "png_valid_until": "2026-12-11T08:44:50.725045+00:00",
+    "tickets": {
+      "v6-official.txt": "runs/2026-12-11/48746078469-1-daily/v6-official.txt",
+      "v6-provisional.txt": "runs/2026-12-11/48746078469-1-daily/v6-provisional.txt",
+      "v7-shadow.txt": "runs/2026-12-11/48746078469-1-daily/v7-shadow.txt",
+      "v7-provisional.txt": "runs/2026-12-11/48746078469-1-daily/v7-provisional.txt",
+      "combined-assessments.txt": "runs/2026-12-11/48746078469-1-daily/combined-assessments.txt",
+      "combined-assessments.html": "runs/2026-12-11/48746078469-1-daily/combined-assessments.html",
+      "combined-qualified.txt": "runs/2026-12-11/48746078469-1-daily/combined-qualified.txt",
+      "combined-assessments.png": "runs/2026-12-11/48746078469-1-daily/combined-assessments.png",
+      "research-slip.txt": "runs/2026-12-11/48746078469-1-daily/research-slip.txt",
+      "research-slip.png": "runs/2026-12-11/48746078469-1-daily/research-slip.png"
+    },
+    "commit": "4179c9110a1ada89c1f1cd0ac74d68861c461ab8"
+  }
+}
