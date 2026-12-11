@@ -233,6 +233,13 @@ def build(rows, start, end):
                    missing_rate={k: round(v / n, 4) for k, v in sorted(missing.items())},
                    months=sorted({r['day'][:7] for r in races}),
                    eligible_by_month={m: sum(r['eligible'] for r in races if r['day'][:7] == m) for m in sorted({r['day'][:7] for r in races})},
+                   by_month={m: dict(races=sum(1 for r in races if r['day'][:7] == m),
+                                     whole_field=sum(r['whole_field'] for r in races if r['day'][:7] == m),
+                                     history_ok=sum(r['history_ok'] for r in races if r['day'][:7] == m),
+                                     eligible=sum(r['eligible'] for r in races if r['day'][:7] == m),
+                                     runner_share=round(sum(r['observed'] for r in races if r['day'][:7] == m) /
+                                                        max(1, sum(r['declared'] for r in races if r['day'][:7] == m)), 3))
+                             for m in sorted({r['day'][:7] for r in races})},
                    shrink_prior=round(prior, 4))
     return races, summary
 
