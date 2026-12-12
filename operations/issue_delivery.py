@@ -170,6 +170,12 @@ def result_body(request, forecast, receipt, index):
             lines.append(f"**Day board** (all of today's runs, reranked: {board['best_bets']} best bets, {board['roughies']} roughies"
                          + (f"; {board['earlier_prices']} at earlier prices — recheck" if board['earlier_prices'] else '')
                          + f"): [PNG]({raw + tickets['day-board.png']}) · [Copyable text]({raw + tickets['day-board.txt']})")
+            # Owner 12 Dec: SS / RMA SS ask for the Sweet Spot or merged ticket; always listed when present.
+            for stem, label in (('day-board-plus-sweet', 'Best bets · roughies · Sweet Spot'), ('sweet-spot', 'Sweet Spot ($4–$10 win)')):
+                if tickets.get(stem + '.png'):
+                    line = f"**{label}**: [PNG]({raw + tickets[stem + '.png']}) · [Copyable text]({raw + tickets[stem + '.txt']})"
+                    wanted = {'plus-sweet': 'day-board-plus-sweet', 'sweet-spot': 'sweet-spot'}.get(request.get('ticket'))
+                    lines.append(('➡️ ' + line) if wanted == stem else line)
     if index.get('forecast_path'):
         lines += ['', links(index)]
     else:

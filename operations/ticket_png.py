@@ -73,6 +73,10 @@ def slip(view, now, *, historical=False):
     sections = [(meeting, [row for _, row in group]) for meeting, group in groupby(races, key=lambda x: x[0])]
     if roughies:
         sections.append(('RUFFIES · LONGSHOTS · NO PROVEN EDGE', roughies))
+    sweet = [(f"R{row['race']}  WIN  {row['meeting']}{row.get('note') or ''}", row['selections'][:1])
+             for row in view.get('sweet_spot', []) if row.get('selections')]
+    if sweet:                                      # owner 12 Dec: Sweet Spot merged onto the main slip
+        sections.append(('SWEET SPOT · $4–$10 · WIN', sweet))
     if historical:
         status = 'Historical provisional selections — expired prices'
     elif sections:
