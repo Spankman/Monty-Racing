@@ -166,7 +166,15 @@ def deliver_recovery_deferral(req, number, run_id, workflow_url, decision):
     body = (f'**Monty COMPLETED — RECOVERY DEFERRED**\nRun: `{run_id}` · [Workflow]({workflow_url})\n\n'
             + plain(decision, ZoneInfo('Australia/Brisbane')))
     if req.get('consolidated'):
-        body += '\n\n' + current_day_board(req['date'])
+        # Owner 12 Dec: a deferred RMA rebuilds the day board from retained forecasts with the current rules
+        # (free) instead of returning a slip built under older rules.
+        try:
+            from operations.day_board_rebuild import rebuild, links
+            summary = rebuild(req['date'])
+            body += '\n\n' + (links(summary) if summary else current_day_board(req['date']))
+        except Exception as exc:
+            print(json.dumps(dict(stage='day_board_rebuild', error=type(exc).__name__)), file=sys.stderr)
+            body += '\n\n' + current_day_board(req['date'])
     if not issue_delivery.report(number, 'terminal', body):
         raise RuntimeError('issue_result_delivery_failed')
     print(json.dumps(dict(request_id=number, stage='recovery_deferred', **decision)))
