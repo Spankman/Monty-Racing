@@ -1,0 +1,57 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-12",
+  "run_id": "48938685442-1-710",
+  "status": "COMPLETED_ASSESSMENTS",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-12/48938685442-1-710/receipt.json",
+  "forecast_path": "runs/2026-12-12/48938685442-1-710/forecast.json",
+  "forecast_sha256": "faafbabdf496f0e1c136c8bac0fb1323294c48cfefc137cccdbe7f8f1d0fbc12",
+  "generated_at": "2026-12-12T05:54:57.474585+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/48938685442",
+  "captured_at": "2026-12-12T05:54:55.814065+00:00",
+  "valid_until": "2026-12-12T05:59:55.814065+00:00",
+  "models": {
+    "V6": {
+      "commit": "22ee1db91e1bba92d93aca7ca9fadf42a6525c5f",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "forecast_integrity_verified": true,
+  "blocker_codes": [],
+  "receipt_sha256": "773574e5c2038605692c2fbc34117d849fd2e89b22cac14980b398455280bcb5",
+  "delivery_manifest_path": "runs/2026-12-12/48938685442-1-710/delivery-manifest.json",
+  "delivery_manifest_sha256": "5c0af14706eb57959265845ad6794a3460161ffc4002c56aa286a3354971b8ec",
+  "request": {
+    "command": "RM6 EAGLE FARM 7",
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-12",
+    "meeting": "Eagle Farm",
+    "race": "7",
+    "country": "AU",
+    "provisional_requested": false,
+    "requested_at": "2026-12-12T05:54:13Z"
+  },
+  "request_id": 710,
+  "request_status": "COMPLETED"
+}
