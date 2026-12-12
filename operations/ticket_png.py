@@ -245,7 +245,7 @@ def render_table_png(view, now, *, historical=False, headline=HEADLINE):
         y += 70
     draw.line((margin, y, width - margin, y), fill=rule, width=2)
     y += 24
-    for line in wrap(status, f_small, width - 2 * margin) + ['All selections WIN only. No automatic exotics.']:
+    for line in wrap(status, f_small, width - 2 * margin):   # owner 13 Dec 09:45: no WIN-only footer line
         draw.text((margin, y), line, font=f_small, fill=grey)
         y += 34
     y += 24
