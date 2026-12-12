@@ -188,9 +188,11 @@ def score(receipts, results, forecasts=None, individual=None, sweet=None):
                 starts.setdefault(race_key(race['meeting'], race['race']), race['scheduled_start'])
     rows, seen = [], set()
     daily = ((run, model, source, kind, pick) for run, receipt in receipts
-             for model, source, kind, pick in selections(receipt))
+             for model, source, kind, pick in selections(receipt)
+             if receipt.get('published_strategy') != 'sweet_spot_roughies.v1')
     requested = ((run, model, 'individual', kind, pick) for run, model, kind, pick in individual or [])
-    sweet_spot = ((run, pick.get('model', 'V6'), 'sweet_spot', 'best', pick) for run, pick in sweet or [])
+    sweet_spot = ((run, pick.get('model', 'V6'), ('strategy_roughie' if pick.get('strategy_roughie') else 'sweet_spot'),
+                   ('roughie' if pick.get('strategy_roughie') else 'best'), pick) for run, pick in sweet or [])
     for run, model, source, kind, pick in itertools.chain(daily, requested, sweet_spot):
         key = race_key(pick['meeting'], pick['race'])
         if kind == 'best':
@@ -317,6 +319,8 @@ def main(argv=None):
             ledger = json.loads(sweet_path.read_text())
             if ledger.get('date') == str(day):
                 sweet = [(ledger.get('run_id') or 'sweet-spot', pick) for pick in ledger.get('picks', [])]
+                sweet += [(ledger.get('run_id') or 'sweet-spot', dict(pick, strategy_roughie=True))
+                          for pick in ledger.get('roughies', [])]
             receipt_hashes['sweet-spot-ledger'] = hashlib.sha256(sweet_path.read_bytes()).hexdigest()
         # A new or changed cached settlement snapshot can correct a settled card
         # (scratchings, abandonments, dead heats); an unchanged one is skipped below.

@@ -83,3 +83,18 @@ Before telling the owner that a race has no Monty assessment, read the private r
 4. CLI equivalent (no provider calls): `python -m operations.race_index lookup <private-checkout> <date> "<meeting>" <race>`. Rebuild or backfill a day with `python -m operations.race_index rebuild <checkout> <date> --write`.
 
 Every worker run (RMA, RM6/RM7, single race, recovery, automatic single-race) updates the index (`operations/race_index.update`). History is append-only and newest first.
+
+
+### Owner decision effective 13 December 2026
+
+[RMA and the scheduled daily Smart Tipping Slip](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7660958989)
+publish **Sweet Spot & Roughies**, standalone WIN assessments. Sweet Spot ranks each eligible race’s
+frozen V6 top-rated runner nationally by win probability at $4–$10 inclusive, taking complete tied
+groups through the three-selection target. SS requests Sweet Spot alone. Roughies retain every standard
+qualifier, one per race and at $10 or higher, and use the highest-ranked relaxed candidates to fill
+to three when valid candidates exist. Sweet Spot races take precedence.
+
+Scoped race requests default to WIN. Use `EXOTICS <meeting> <race>` for the existing explicit exotic
+assessment. The automatic $4 ladder is suspended for default delivery. Traditional assessments and
+V7 remain separately accessible. Retain prior publications and settlement as recorded. Track Sweet
+Spot, roughie wins, individual wins and explicitly requested exotics separately. SRM remains research-only.

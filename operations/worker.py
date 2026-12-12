@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from monty_operations import command, utcnow
+from operations.day_board import BRISBANE, strategy_active
 from operations import issue_delivery, transport
 from operations.failure import failed
 from operations.timing import forward_runner_timings, timed
@@ -282,9 +283,10 @@ def owned_by_single_lane(number, req, now):
 
 
 def work_items(mode, issue, now, run_tag):
-    day = now.date().isoformat()
+    day = now.astimezone(BRISBANE).date().isoformat()
+    morning = 'RMA' if strategy_active(day) else 'RM6'
     if mode != 'queue':
-        yield None, command(os.environ.get('OPERATIONS_COMMAND') or 'RM6',
+        yield None, command(os.environ.get('OPERATIONS_COMMAND') or morning,
                             os.environ.get('OPERATIONS_DATE') or day)
         return
 
@@ -319,7 +321,7 @@ def work_items(mode, issue, now, run_tag):
                          key=lambda item: (number is not None and item[0] != number,
                                            not item[1].get('meeting'), item[0]))
     if not issue and daily_due(now, read(f'daily/{day}/latest.json')):
-        yield None, command('RM6', day)
+        yield None, command(morning, day)
     yield from backlog[:9 if primary is not None else 10]
 
 

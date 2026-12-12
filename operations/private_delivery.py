@@ -212,7 +212,7 @@ def day_board(forecast, files, index, sink, now):
         runs = board_mod.gather(sink, day, (index['run_id'], receipt, pool, forecast.get('races', [])), branch=BRANCH)
         boards = {v: board_mod.board(runs, now, v, current_run=index['run_id']) for v in board_mod.ENGINES}
         merged = board_mod.combined(boards)
-        view = board_mod.view(day, merged)
+        view = board_mod.daily_view(day, merged, boards)
         files[prefix + 'day-board.json'] = encoded(dict(schema='monty.day-board.v2', runs=[r['run_id'] for r in runs],
                                                         engines=boards, combined=merged))
         files[prefix + 'day-board-audit.txt'] = board_mod.audit(boards).encode()
@@ -226,7 +226,14 @@ def day_board(forecast, files, index, sink, now):
         index['tickets'].update({name: prefix + name for name in ('day-board.txt', 'day-board.png', 'day-board-audit.txt',
                                                                   'sweet-spot.txt', 'sweet-spot.png',
                                                                   'day-board-plus-sweet.txt', 'day-board-plus-sweet.png')})
-        index['day_board'] = dict(runs=len(runs), best_bets=len(merged['best_bets']), roughies=len(merged['roughies']),
+        if board_mod.strategy_active(day):
+            receipt['published_strategy'] = 'sweet_spot_roughies.v1'
+            for name in ('day-board.txt', 'day-board.png', 'day-board.json', 'sweet-spot.txt', 'sweet-spot.png'):
+                receipt['files'][name] = sha(files[prefix + name])
+            files[index['receipt_path']] = encoded(receipt)
+            index['receipt_sha256'] = sha(files[index['receipt_path']])
+        index['day_board'] = dict(runs=len(runs), best_bets=0 if board_mod.strategy_active(day) else len(merged['best_bets']), roughies=len(view['daily_ruffies']),
+                                  strategy=board_mod.strategy_active(day),
                                   sweet_spot=len(boards['V6'].get('sweet_spot', [])),
                                   earlier_prices=merged['earlier_prices'],
                                   v6=dict(best_bets=len(boards['V6']['best_bets']), roughies=len(boards['V6']['roughies']),

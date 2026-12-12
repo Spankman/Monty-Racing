@@ -151,9 +151,17 @@ def result_body(request, forecast, receipt, index):
                   'Private receipt SHA-256: `'+private['receipt_sha256']+'`']
         tickets = private.get('tickets', {})
         stem = 'research-slip' if request.get('meeting') and request['version'] == 'V7' else 'combined-assessments'
+        if request.get('consolidated'):
+            from operations.day_board import strategy_active
+            if strategy_active(request.get('date')):
+                stem = 'sweet-spot' if request.get('ticket') == 'sweet-spot' else 'day-board'
         png = tickets.get(stem + '.png')
         expiry = private.get('png_valid_until')
-        if png and expiry and private.get('commit') and utcnow() < timestamp(expiry):
+        if png and private.get('commit') and stem in ('day-board', 'sweet-spot'):
+            raw = 'https://github.com/'+private['repository']+'/raw/'+private['commit']+'/'
+            lines.append(f"**Sweet Spot{' & Roughies' if stem == 'day-board' else ''}**: "
+                         f"[PNG]({raw + png}) · [Copyable text]({raw + tickets[stem + '.txt']}) · prices as captured.")
+        elif png and expiry and private.get('commit') and utcnow() < timestamp(expiry):
             url = 'https://github.com/'+private['repository']+'/raw/'+private['commit']+'/'+png
             text = tickets[stem + '.txt']
             text_url = 'https://github.com/'+private['repository']+'/raw/'+private['commit']+'/'+text
@@ -165,7 +173,7 @@ def result_body(request, forecast, receipt, index):
             lines.append(f"V7 research slip (not official): [PNG]({raw + research})"
                          + (f" · [Copyable text]({raw + tickets['research-slip.txt']})" if tickets.get('research-slip.txt') else ''))
         board = private.get('day_board') or {}
-        if tickets.get('day-board.png') and private.get('commit') and board.get('best_bets') is not None:
+        if not board.get('strategy') and tickets.get('day-board.png') and private.get('commit') and board.get('best_bets') is not None:
             raw = 'https://github.com/'+private['repository']+'/raw/'+private['commit']+'/'
             lines.append(f"**Day board** (all of today's runs, reranked: {board['best_bets']} best bets, {board['roughies']} roughies"
                          + (f"; {board['earlier_prices']} at earlier prices — recheck" if board['earlier_prices'] else '')

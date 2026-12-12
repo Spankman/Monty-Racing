@@ -6,6 +6,7 @@ with the current code, reranks nationally, and publishes a new day board plus th
 No provider calls; no credits.
 """
 import json
+from hashlib import sha256
 from datetime import timezone
 
 
@@ -29,16 +30,18 @@ def rebuild(day, *, sink=None, now=None, branch=None):
         if receipt.get('daily_selection_rule') != 'best_bet_race_precedence.v1':
             continue                                   # single-race runs are not part of the day board
         forecast_raw = sink.read(f'runs/{day}/{run_id}/forecast.json')
-        if not forecast_raw:
+        if not forecast_raw or sha256(forecast_raw).hexdigest() != receipt.get('forecast_sha256'):
             continue
         forecast = json.loads(forecast_raw)
+        if forecast.get('date') != day or str(forecast.get('run_id')) != str(run_id):
+            continue
         runs.append(dict(run_id=run_id, captured_at=receipt.get('captured_at'), receipt=receipt,
                          pool=board_mod.pool_document(forecast, now), starts={}))
     if not runs:
         return None
     boards = {v: board_mod.board(runs, now, v) for v in board_mod.ENGINES}
     merged = board_mod.combined(boards)
-    view = board_mod.view(day, merged)
+    view = board_mod.daily_view(day, merged, boards)
     stamp = now.astimezone(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     prefix = f'runs/{day}/rebuild-{stamp}/'
     doc = dict(schema='monty.day-board.v2', rebuilt_from_retained_forecasts=True, rebuilt_at=now.isoformat(),
@@ -53,7 +56,8 @@ def rebuild(day, *, sink=None, now=None, branch=None):
     ledger = board_mod.sweet_ledger(day, boards, f'rebuild-{stamp}', now, sink.read(f'sweet-spot/{day}.json'))
     if ledger:
         files[f'sweet-spot/{day}.json'] = encoded(ledger)
-    summary = dict(runs=len(runs), best_bets=len(merged['best_bets']), roughies=len(merged['roughies']),
+    summary = dict(runs=len(runs), best_bets=0 if board_mod.strategy_active(day) else len(merged['best_bets']), roughies=len(view['daily_ruffies']),
+                                  strategy=board_mod.strategy_active(day),
                    sweet_spot=len(boards['V6'].get('sweet_spot', [])),
                    earlier_prices=merged['earlier_prices'], rebuilt_at=now.isoformat(), path=prefix,
                    latest_capture=max(r['captured_at'] or '' for r in runs),
@@ -87,6 +91,11 @@ TICKET_FILES = {'sweet-spot': ('SWEET SPOT ($4–$10 win)', 'sweet-spot'),
 def links(summary, branch=None, ticket=None):
     from operations.private_delivery import BRANCH
     base = f"https://github.com/Spankman/Monty-Private-Archive/blob/{branch or BRANCH}/{summary['path']}"
+    if summary.get('strategy'):
+        stem = 'sweet-spot' if ticket == 'sweet-spot' else 'day-board'
+        label = 'Sweet Spot' if stem == 'sweet-spot' else 'Sweet Spot & Roughies'
+        return (f'**{label}** · rebuilt from retained forecasts: '
+                f'[PNG]({base}{stem}.png) · [Copyable text]({base}{stem}.txt). No credits spent.')
     if ticket in TICKET_FILES:
         label, stem = TICKET_FILES[ticket]
         return (f"**{label} — rebuilt now from today's retained forecasts with the current rules** "

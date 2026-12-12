@@ -56,11 +56,16 @@ def command(text, date=None, country=None):
     text = re.sub(r'^(?:please\s+)?run\s+monty\s+(?:for\s+)?', '', text, flags=re.I)
     text = re.sub(r'\s+please[.!]?$', '', text, flags=re.I)
     text = re.sub(r'^RMV([67])PS(?=\s|$)', r'RM\1PS', text, flags=re.I)
+    exotics_requested = bool(re.match(r'^EXOTICS\s+', text, re.I))
+    if exotics_requested:
+        text = text.split(' ', 1)[1]
     race_suffix = r'\s+(?:race\s+|R\s*)?([1-9]|[1-4][0-9]|50)'
     track_name = r"([A-Za-z][A-Za-z .\x27-]{0,59}?)"
     if re.fullmatch(track_name + race_suffix, text, re.I):
         text='RM6 '+text
     match = re.fullmatch(r'(RM[67](?:PS)?)(?:\s+' + track_name + race_suffix + r')?', text, re.I)
+    if exotics_requested and (not match or not match.group(2)):
+        raise ValueError('Use EXOTICS track race or EXOTICS RM6 track race')
     if text.strip().upper() == 'C':
         return dict(command='C', view='status')
     sweet = {'SS': 'sweet-spot', 'SWEET SPOT': 'sweet-spot', 'SWEETSPOT': 'sweet-spot',
@@ -104,7 +109,9 @@ def command(text, date=None, country=None):
     if country not in (None, 'AU', 'NZ'):
         raise ValueError('country must be AU or NZ')
     canonical = model.upper() + (f' {track.upper()} {race}' if track else '')
-    return dict(command=canonical, version=model[:3].upper().replace('RM','V'),
+    if exotics_requested:
+        canonical = 'EXOTICS ' + canonical
+    return dict(command=canonical, exotics_requested=exotics_requested, version=model[:3].upper().replace('RM','V'),
                 view='provisional' if model.upper().endswith('PS') or track else 'shadow' if model.upper() == 'RM7' else 'official',
                 date=day, meeting=track, race=race, country=country,
                 provisional_requested=model.upper().endswith('PS'))
@@ -198,6 +205,17 @@ def refresh_view(view, now=None):
     ])
 
 
+def win_only_result(result):
+    out = dict(result)
+    if out.get('progression_bet_type') in ('BB', 'WIN', 'Q', 'T', 'FF', 'BOXED QUINELLA',
+                                           'BOXED TRIFECTA', 'BOXED FIRST FOUR',
+                                           'QUINELLA BOXED', 'TRIFECTA BOXED', 'FIRST FOUR BOXED'):
+        out.update(progression_bet_type='WIN', ordered_selections=out.get('ordered_selections', [])[:1])
+    if out.get('diagnostic_assessment'):
+        out['diagnostic_assessment'] = win_only_result(out['diagnostic_assessment'])
+    return out
+
+
 def projection(forecast, request, now=None):
     """Explicit official/provisional view; never turn a stale price into a current tip."""
     if request.get('view') == 'status':
@@ -217,6 +235,12 @@ def projection(forecast, request, now=None):
         item=dict(race)
         result = current_result(race, race['models'][request['version']], request['view'], now,
                                 allow_older=bool(request.get('allow_older')))
+        from operations.day_board import strategy_active
+        scope = forecast.get('request_scope') or {}
+        scoped = request.get('meeting') or scope.get('meeting') or race.get('single_race_assessment')
+        if (strategy_active(forecast.get('date')) and scoped
+                and not (request.get('exotics_requested') or scope.get('exotics_requested'))):
+            result = win_only_result(result)
         item['result']=result
         item.pop('models')
         selected.append(item)
@@ -426,7 +450,7 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
     public=output/'public';public.mkdir()
     v7_root=Path(v7_root).resolve()
     started=utcnow();request=request or command('RM6',day)
-    request_scope={k:request.get(k) for k in ('command','meeting','race') if request.get(k)}
+    request_scope={k:request.get(k) for k in ('command','meeting','race','exotics_requested','ticket') if request.get(k)}
     result=dict(schema=SCHEMA,date=day,timezone='Australia/Brisbane',run_id=str(run_id),request_scope=request_scope,
                 generated_at=started.isoformat(),receipt=f'runs/{day}/{run_id}/receipt.json',source_mode='SIMULATED FIXTURE' if fixture else 'LIVE',
                 status='FAILED',models={},races=[],blockers=[],coverage={},qualifying_forecasts=0)

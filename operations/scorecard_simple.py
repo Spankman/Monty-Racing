@@ -62,7 +62,7 @@ def summarise(rows):
     out = dict(daily={}, individual={}, sweet_spot={}, consolidated={})
     for model in sorted({r['model'] for r in rows if r.get('model') in ('V6', 'V7')}):
         mine = [r for r in rows if r.get('model') == model]
-        daily = [r for r in mine if r['source'] == 'overlay']
+        daily = [r for r in mine if r['source'] in ('overlay', 'strategy_roughie')]
         individual = [r for r in mine if r['source'] == 'individual']
         out['daily'][model] = _card(daily)
         out['individual'][model] = _card(individual)

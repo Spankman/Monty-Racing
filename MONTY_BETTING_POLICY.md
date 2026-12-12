@@ -53,3 +53,18 @@ A $10+ runner may still be a leg in an exotic alongside the best bet. That does 
 In the remaining eligible races, require fixed-win odds of at least $10 and at most one daily roughie per race. Keep the highest-ranked standard qualifier per race and retain additional standard-qualified races. Where fewer than three qualify, progressively fill remaining places with the next highest genuine-score valid relaxed candidates; the next selected score defines the relaxed cutoff. Never relax the best-bet race exclusion, odds floor, freshness, field, named-book or other data-integrity gates. Return fewer than three if the remaining pool is insufficient. Rank the resulting list globally by unchanged score and expected-value tiebreaker, label relaxed entries lower confidence and keep all daily roughies standalone WIN assessments, separately from qualified wagers. New private receipt tracking uses best_bet_race_precedence.v1; never rewrite earlier frozen records to apply this policy retrospectively.
 
 For settled profitability use `python -m operations.audit.daily_roughie_roi PRIVATE_RECEIPT VERIFIED_SETTLEMENTS`. Verify the private receipt and each standalone win settlement before supplying the file. Unsettled or unverified outcomes do not contribute to ROI.
+
+
+### Owner decision effective 13 December 2026
+
+[RMA and the scheduled daily Smart Tipping Slip](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7660958989)
+publish **Sweet Spot & Roughies**, standalone WIN assessments. Sweet Spot ranks each eligible race’s
+frozen V6 top-rated runner nationally by win probability at $4–$10 inclusive, taking complete tied
+groups through the three-selection target. SS requests Sweet Spot alone. Roughies retain every standard
+qualifier, one per race and at $10 or higher, and use the highest-ranked relaxed candidates to fill
+to three when valid candidates exist. Sweet Spot races take precedence.
+
+Scoped race requests default to WIN. Use `EXOTICS <meeting> <race>` for the existing explicit exotic
+assessment. The automatic $4 ladder is suspended for default delivery. Traditional assessments and
+V7 remain separately accessible. Retain prior publications and settlement as recorded. Track Sweet
+Spot, roughie wins, individual wins and explicitly requested exotics separately. SRM remains research-only.

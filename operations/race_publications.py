@@ -54,6 +54,10 @@ def individual_picks(run_dir, forecast, hashes=None):
                 continue
             bet = str(m.get('progression_bet_type') or '').upper()
             bet = ALIASES.get(bet, bet)
+            from operations.day_board import strategy_active
+            if (bet in LEGS and strategy_active(forecast.get('date'))
+                    and not (forecast.get('request_scope') or {}).get('exotics_requested')):
+                bet = 'WIN'
             legs = m.get('ordered_selections') or []
             if bet in LEGS and len(legs) >= LEGS[bet]:
                 chosen = legs[:LEGS[bet]]

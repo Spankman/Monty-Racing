@@ -81,3 +81,18 @@ Native race issue titles are parsed by `monty_operations.command()`. SC is an au
 | COMBINE, SBT, IMAGE, PNG | Partly | Each completed run already delivers the private text slip and the PNG (`operations/private_delivery`, `ticket_png`). The day board combines and de-duplicates. There are no separate native commands. |
 | **PS** | Naming clash | "PS" alone means "produce the slip". The suffix "PS" in RM6PS/RM7PS means **provisional selections**. Context decides: a bare "PS" is a presentation request, never a run. |
 | P, PA, R, I, Co, CM, FM | Conversational | Agent instructions, not GitHub commands. |
+
+
+### Owner decision effective 13 December 2026
+
+[RMA and the scheduled daily Smart Tipping Slip](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7660958989)
+publish **Sweet Spot & Roughies**, standalone WIN assessments. Sweet Spot ranks each eligible race’s
+frozen V6 top-rated runner nationally by win probability at $4–$10 inclusive, taking complete tied
+groups through the three-selection target. SS requests Sweet Spot alone. Roughies retain every standard
+qualifier, one per race and at $10 or higher, and use the highest-ranked relaxed candidates to fill
+to three when valid candidates exist. Sweet Spot races take precedence.
+
+Scoped race requests default to WIN. Use `EXOTICS <meeting> <race>` for the existing explicit exotic
+assessment. The automatic $4 ladder is suspended for default delivery. Traditional assessments and
+V7 remain separately accessible. Retain prior publications and settlement as recorded. Track Sweet
+Spot, roughie wins, individual wins and explicitly requested exotics separately. SRM remains research-only.

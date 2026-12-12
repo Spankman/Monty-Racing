@@ -44,7 +44,8 @@ def slip(view, now, *, historical=False):
         result = race['result']
         assessment = result.get('diagnostic_assessment') or result
         runners = assessment.get('ordered_selections', [])
-        bet_type = BET_TYPES.get(assessment.get('progression_bet_type'))
+        bet_type = ('WIN' if assessment.get('progression_bet_type') == 'SS_WIN'
+                    else BET_TYPES.get(assessment.get('progression_bet_type')))
         note = race.get('note') or ''
         if not historical and race.get('single_race_assessment') and freshness(race, now) != 'FRESH AT CHECK TIME':
             seen_at = race.get('price_observed_at') or race.get('captured_at')
@@ -71,6 +72,8 @@ def slip(view, now, *, historical=False):
         roughies.append((f"R{row['race']}  R  {row['meeting']}{row.get('note') or ''}", [row]))
 
     sections = [(meeting, [row for _, row in group]) for meeting, group in groupby(races, key=lambda x: x[0])]
+    if view.get('headline') == 'SWEET SPOT & ROUGHIES' and sections:
+        sections.insert(0, ('SWEET SPOT · $4–$10 · WIN', []))
     if roughies:
         sections.append(('RUFFIES · LONGSHOTS · NO PROVEN EDGE', roughies))
     sweet = [(f"R{row['race']}  WIN  {row['meeting']}{row.get('note') or ''}", row['selections'][:1])
@@ -102,6 +105,7 @@ def runner_text(runner):
 
 
 def render_text(view, now, *, historical=False, headline=HEADLINE):
+    headline = view.get('headline', headline)
     racing_date, status, sections = slip(view, now, historical=historical)
     lines = [TITLE, SUBTITLE, headline, racing_date, status]
     for meeting, races in sections:
@@ -130,6 +134,7 @@ def wrap(text, font, bound):
 
 
 def render_png(view, now, *, historical=False, headline=HEADLINE):
+    headline = view.get('headline', headline)
     from PIL import Image, ImageDraw, ImageFont, PngImagePlugin
 
     racing_date, status, sections = slip(view, now, historical=historical)

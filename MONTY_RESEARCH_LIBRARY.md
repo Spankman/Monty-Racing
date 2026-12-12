@@ -335,3 +335,18 @@ Favourites are efficiently priced at BSP, except small fields (4–6 runners), w
 
 ## 9 Dec 2026: PuntersEdge tier audit (Claude)
 The missing V6 inputs are mainly a **Hobby credit cap and ingestion gaps**, not data access. Standard adds credits and post-Aug-2026 price history only. Plus adds horse-form backfill (Racing Australia-sourced; depth, fields and retention unpublished) and exotic dividends. Recommendation: stay on Hobby; do a per-feature trace plus weight/age fixes; get PuntersEdge's written answers on backfill depth and retention; then consider one month of Plus from 1 Jan 2027 (about A$40 extra). Record: `research/PUNTERSEDGE_TIER_AUDIT_20261209.md`.
+
+
+### Owner decision effective 13 December 2026
+
+[RMA and the scheduled daily Smart Tipping Slip](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7660958989)
+publish **Sweet Spot & Roughies**, standalone WIN assessments. Sweet Spot ranks each eligible race’s
+frozen V6 top-rated runner nationally by win probability at $4–$10 inclusive, taking complete tied
+groups through the three-selection target. SS requests Sweet Spot alone. Roughies retain every standard
+qualifier, one per race and at $10 or higher, and use the highest-ranked relaxed candidates to fill
+to three when valid candidates exist. Sweet Spot races take precedence.
+
+Scoped race requests default to WIN. Use `EXOTICS <meeting> <race>` for the existing explicit exotic
+assessment. The automatic $4 ladder is suspended for default delivery. Traditional assessments and
+V7 remain separately accessible. Retain prior publications and settlement as recorded. Track Sweet
+Spot, roughie wins, individual wins and explicitly requested exotics separately. SRM remains research-only.

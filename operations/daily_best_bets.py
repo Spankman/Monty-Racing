@@ -27,11 +27,11 @@ def tie_score(score):
     return round(score, TIE_DECIMALS)
 
 
-def tied_groups(ranked, score):
+def tied_groups(ranked, score, *, minimum=MINIMUM):
     """Owner 12 Dec national selection rule: take whole equal-rating groups from the top, in order, and stop as soon
     as at least MINIMUM are selected. `ranked` is already ordered best first; `score(row)` gives the rating."""
     chosen, i = [], 0
-    while i < len(ranked) and len(chosen) < MINIMUM:
+    while i < len(ranked) and len(chosen) < minimum:
         level = tie_score(score(ranked[i]))
         while i < len(ranked) and tie_score(score(ranked[i])) == level:
             chosen.append(ranked[i])
@@ -110,6 +110,11 @@ def candidate_pool(forecast, version, now, *, intelligence=True):
                          scheduled_start=race.get('scheduled_start'),
                          price_observed_at=race.get('price_observed_at') or race.get('captured_at'),
                          actual_wager=False)
+        top = ranked[0]
+        candidate['frozen_top'] = dict(
+            primary_number=str(top['number']), odds=top['odds'], probability=top['probability'],
+            selections=price_ladder(ranked, short_price=4.0)['selections'][:1],
+            qualification='STANDARD' if str(top['number']) in standard else 'RELAXED')
         if overlay:
             candidate['provisional_intelligence'] = dict(
                 stamp(config), baseline_primary_number=baseline_primary,

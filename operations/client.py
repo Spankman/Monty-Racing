@@ -354,8 +354,21 @@ def retrieve_combined_private(result, *, reader=read_private_bytes, clock=utcnow
             research = request.get('version') == 'V7'
             view = projection(source, dict(version='V7' if research else 'V6',
                                            view='shadow' if research else 'provisional',
+                                           exotics_requested=request.get('exotics_requested'),
                                            allow_older=bool(result.get('price_fallback'))), now)
         else:
+            from operations.day_board import strategy_active
+            if strategy_active(day) and (request.get('consolidated') or request.get('command') == 'C'):
+                name = 'sweet-spot.txt' if request.get('ticket') == 'sweet-spot' else 'day-board.txt'
+                expected = receipt['files'].get(name)
+                if not expected:
+                    raise ValueError('No signed strategy slip at this run')
+                slip_raw = reader(prefix + name, commit)
+                if hashlib.sha256(slip_raw).hexdigest() != expected:
+                    raise ValueError('Private strategy slip hash mismatch')
+                # The immutable publication may include races that have since jumped.
+                return dict(result, combined_ticket=slip_raw.decode(), combined_retrieved_at=now.isoformat(),
+                            publication_snapshot=True, freshness='AT PUBLICATION — RECHECK CURRENT PRICES')
             view = combined(source, now, private_daily_ruffies=True)
         if not races:
             return dict(result, freshness='EXPIRED', delivery_status='PRIVATE_RESULTS_EXPIRED',
