@@ -71,7 +71,8 @@ def slip(view, now, *, historical=False):
             continue
         ranked_races.add(key)
         kind = 'WIN' if view.get('win_strategy') else 'R'
-        qualification = (' · relaxed' if row.get('qualification') == 'RELAXED' else ' · standard') if view.get('win_strategy') else ''
+        qualification = (' · LOWER CONFIDENCE'
+                         if view.get('win_strategy') and row.get('qualification') == 'RELAXED' else '')
         roughies.append((f"R{row['race']}  {kind}  {row['meeting']}{qualification}{row.get('note') or ''}", [row]))
 
     sections = [(meeting, [row for _, row in group]) for meeting, group in groupby(races, key=lambda x: x[0])]

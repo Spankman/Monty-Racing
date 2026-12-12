@@ -9,7 +9,7 @@ from monty_operations import command, projection
 from operations import day_board, private_delivery
 from operations.day_board_rebuild import rebuild
 from operations.scorecard import score
-from operations.scorecard_simple import build
+from operations.scorecard_simple import build, render
 from test_day_board import ro
 from test_day_board_rebuild import FakeSink
 import test_private_delivery
@@ -70,6 +70,38 @@ class WinStrategy(unittest.TestCase):
         self.assertEqual([r['race'] for r in board['sweet_spot']], ['2','3','4','5'])
         self.assertTrue(all(r['primary_number'] == '1' for r in board['sweet_spot']))
 
+    def test_only_relaxed_roughie_is_labelled_in_copy_and_png(self):
+        from unittest.mock import patch
+        from PIL import Image, ImageDraw
+        from operations.ticket_png import render_png, render_text
+
+        standard = ro('East', 1, .6, q='STANDARD')
+        relaxed = ro('West', 2, .3, q='RELAXED')
+        view = dict(date='2026-12-13', races=[], daily_ruffies=[standard, relaxed], win_strategy=True)
+        now = sample().now
+        copy = render_text(view, now, historical=True)
+        self.assertIn('R1  WIN  East\n', copy)
+        self.assertIn('R2  WIN  West · LOWER CONFIDENCE\n', copy)
+        self.assertEqual(copy.count('LOWER CONFIDENCE'), 1)
+        self.assertNotIn('· standard', copy)
+        self.assertNotIn('· relaxed', copy)
+        draw_text = ImageDraw.ImageDraw.text
+        labels = []
+
+        def record(canvas, xy, text, *args, **kwargs):
+            labels.append(text)
+            return draw_text(canvas, xy, text, *args, **kwargs)
+
+        with patch.object(ImageDraw.ImageDraw, 'text', record):
+            png = render_png(view, now, historical=True)
+        self.assertIn('R1  WIN  East', labels)
+        self.assertIn('R2  WIN  West · LOWER CONFIDENCE', labels)
+        with Image.open(BytesIO(png)) as image:
+            self.assertEqual(image.format, 'PNG')
+            self.assertEqual(image.width, 960)
+            self.assertEqual(image.info['Monty-master-sha256'],
+                             '869edf57280ab071c42b7abee44c8fc9267ab71f793b9722787ead1a60076125')
+
     def test_rebuild_and_readback_files_use_same_win_only_board(self):
         from PIL import Image
         fixture = sample()
@@ -95,6 +127,14 @@ class WinStrategy(unittest.TestCase):
         self.assertIn(b'SWEET SPOT & ROUGHIES', sink.files[summary['path'] + 'day-board.txt'])
         self.assertIn(b'BEST BETS',
                       sink.files[summary['path'] + 'traditional-best-bets.txt'])
+
+        pointer = f'daily/{day}/latest.json'
+        original = sink.files[pointer]
+        commits = list(sink.commits)
+        sink.files[index['forecast_path']] += b' '
+        self.assertIsNone(rebuild(day, sink=sink, now=fixture.now))
+        self.assertEqual(sink.files[pointer], original)
+        self.assertEqual(sink.commits, commits)
 
     def test_deferred_rma_retrieval_checks_pinned_copy_hash(self):
         from operations.client import retrieve, retrieve_combined_private
@@ -173,3 +213,31 @@ class WinStrategy(unittest.TestCase):
         cards = build({'2026-12-13': {'rows': rows}})
         for span in ('daily/2026-12-13','weekly/2026-W50','monthly/2026-12','yearly/2026','lifetime'):
             self.assertTrue(cards['periods'][span]['explicit_exotic']['V6'])
+
+    def test_roughie_scorecard_split_starts_at_cutover_and_preserves_settlement(self):
+        standard = dict(model='V6', source='daily_roughie_win', kind='roughie', bet='WIN',
+                        outcome='WIN', qualification='STANDARD', stake=1, hypothetical_return=12)
+        relaxed = dict(standard, outcome='LOSE', qualification='RELAXED', hypothetical_return=0)
+        unknown = dict(relaxed, qualification='')
+        legacy = dict(relaxed, source='overlay')
+        dates = {'2026-12-12': {'rows': [legacy, relaxed]},
+                 '2026-12-13': {'rows': [standard, relaxed, unknown]}}
+        original = json.dumps(dates, sort_keys=True)
+        simple = build(dates)
+        before = simple['periods']['daily/2026-12-12']
+        self.assertFalse(before['daily_roughie_relaxed'])
+        self.assertFalse(before['daily_roughie_standard'])
+        self.assertEqual(before['daily']['V6']['rows']['roughies']['settled'], 1)
+        for period in ('daily/2026-12-13', 'weekly/2026-W50', 'monthly/2026-12', 'yearly/2026', 'lifetime'):
+            with self.subTest(period=period):
+                cards = simple['periods'][period]
+                for key, winners, roi in (('standard', 1, 11), ('relaxed', 0, -1)):
+                    card = cards[f'daily_roughie_{key}']['V6']
+                    roughies = card['rows']['roughies']
+                    self.assertEqual((roughies['selections'], roughies['settled'], roughies['winners']),
+                                     (1, 1, winners))
+                    self.assertEqual(card['win']['roi'], roi)
+        self.assertEqual(simple['periods']['daily/2026-12-13']['daily_roughie_win']['V6']['rows']['roughies']['selections'], 1)
+        self.assertIn('Daily roughies · Standard-qualified', render(simple))
+        self.assertIn('Daily roughies · Lower confidence', render(simple))
+        self.assertEqual(json.dumps(dates, sort_keys=True), original)
