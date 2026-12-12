@@ -146,7 +146,7 @@ def result_body(request, forecast, receipt, index):
     if forecast.get('delivery_visibility') not in ('PRIVATE_EVIDENCE_ONLY','PRIVATE_RESULTS_AVAILABLE') and request.get('meeting') and not any(r['result'].get('ordered_selections') for r in view['races']):
         lines.append('No current Monty model selections for this race. See the model status and blockers above.')
     if forecast.get('private_delivery'):
-        private=forecast['private_delivery']
+        private=index.get('private_publication') or forecast['private_delivery']
         lines += ['Private results: https://github.com/'+private['repository']+'/blob/'+private['ref']+'/'+private['receipt_path'],
                   'Private receipt SHA-256: `'+private['receipt_sha256']+'`']
         from operations.win_strategy import active
@@ -177,7 +177,7 @@ def result_body(request, forecast, receipt, index):
                 raw = 'https://github.com/'+private['repository']+'/raw/'+private['commit']+'/'
                 lines.append(f"**{label}** · [PNG]({raw + tickets[stem + '.png']}) · "
                              f"[Copyable text]({raw + tickets[stem + '.txt']})")
-            else:
+            elif not index.get('private_rebuilt_board'):
                 lines.append(f'**{label} delivery unavailable.** A current-policy private board is required.')
         elif tickets.get('day-board.png') and private.get('commit') and board.get('best_bets') is not None:
             raw = 'https://github.com/'+private['repository']+'/raw/'+private['commit']+'/'

@@ -177,6 +177,7 @@ def bundle(forecast,now=None):
         daily_roughie_tracking=tracking, daily_best_bet_tracking=best_bet_tracking, baseline_selection_tracking=baseline_tracking,
         provisional_intelligence=_intelligence_stamp(), png_delivery_status=png_status, files={name:sha(raw) for name,raw in files.items()})
     if active(day):
+        receipt['publication_at'] = now.isoformat()
         receipt['publication_policy'] = 'sweet_spot_roughies_win.v1'
     if not scoped:
         receipt['daily_selection_rule'] = 'best_bet_race_precedence.v1'
@@ -255,7 +256,7 @@ def day_board(forecast, files, index, sink, now):
         index['day_board'] = dict(status='UNAVAILABLE', reason=type(error).__name__)
 
 
-def publish(forecast,*,sink=None,now=None):
+def publish(forecast, *, sink=None, now=None, advance_latest=True):
     from operations.evidence.store import no_secrets
     no_secrets(forecast)
     files,index=bundle(forecast,now);sink=sink or Sink()
@@ -265,9 +266,58 @@ def publish(forecast,*,sink=None,now=None):
         except ValueError:raise PrivateDeliveryError('private_forecast_conflict') from None
         if saved.get('forecast_sha256')!=index['forecast_sha256']:raise PrivateDeliveryError('private_forecast_conflict')
         index['receipt_sha256']=sha(old)  # Preserve the original timestamped previews.
+        if not advance_latest:
+            index['commit'] = sink.api(f'git/ref/heads/{BRANCH}')['object']['sha']
         return index
     day_board(forecast, files, index, sink, now)
     # Private derived records remain immutable; only the latest pointer advances.
-    files['daily/'+forecast['date']+'/latest.json']=encoded(index)
+    if advance_latest:
+        files['daily/'+forecast['date']+'/latest.json']=encoded(index)
     commit=sink.commit(files)
     return dict(index,commit=commit)
+
+
+def publish_reused_race(pointer, request, number, now, *, sink=None):
+    """Materialize a request-specific slip from verified private scores without acquiring data."""
+    from monty_operations import freshness
+    from operations.meeting_names import normal
+
+    sink = sink or Sink()
+    day, run, ref = pointer['date'], pointer['run_id'], pointer['commit']
+    if (day != request['date'] or pointer['repository'] != REPO or not isinstance(number, int)
+            or not re.fullmatch(r'[A-Za-z0-9_-]{1,100}', run) or not re.fullmatch(r'[a-f0-9]{40}', ref)):
+        raise PrivateDeliveryError('invalid_reused_private_scope')
+    prefix = f'runs/{day}/{run}/'
+    blobs = {}
+    for filename in ('receipt', 'forecast'):
+        path = prefix + filename + '.json'
+        if pointer[filename + '_path'] != path:
+            raise PrivateDeliveryError('invalid_reused_private_path')
+        item = sink.api(f'contents/{path}?ref={ref}')
+        if not item.get('content'):
+            item = sink.api('git/blobs/' + item['sha'])
+        raw = base64.b64decode(item['content'])
+        if sha(raw) != pointer[filename + '_sha256']:
+            raise PrivateDeliveryError('invalid_reused_private_digest')
+        blobs[filename] = json.loads(raw)
+
+    receipt, forecast = blobs['receipt'], blobs['forecast']
+    if (not receipt.get('personal_owner_only') or forecast.get('source_mode') != 'LIVE'
+            or receipt.get('forecast_sha256') != pointer['forecast_sha256']
+            or any((x.get('date'), x.get('run_id')) != (day, run) for x in (receipt, forecast))):
+        raise PrivateDeliveryError('invalid_reused_private_identity')
+    races = [r for r in forecast['races']
+             if (normal(r['meeting']), str(r['race'])) == (normal(request['meeting']), str(request['race']))
+             and request.get('country') in (None, r['country'])]
+    if len(races) != 1 or freshness(races[0], now) != 'FRESH AT CHECK TIME':
+        raise PrivateDeliveryError('reused_private_race_unavailable')
+    scope = {key: request[key] for key in ('command', 'meeting', 'race', 'exotics_requested') if key in request}
+    scope.update(reused_from_run=run, reused_forecast_sha256=pointer['forecast_sha256'])
+    publication = dict(forecast, run_id=f'{run}-reuse-{number}', generated_at=now.isoformat(),
+                       request_scope=scope, races=[dict(races[0], single_race_assessment=True)])
+    # The same request may be retried after delivery fails. Preserve its first materialized bytes.
+    publication_prefix = f"runs/{day}/{publication['run_id']}/"
+    original = sink.read(publication_prefix + 'forecast.json')
+    if original:
+        publication = json.loads(original)
+    return publish(publication, sink=sink, now=now, advance_latest=False)

@@ -27,6 +27,19 @@ def sample():
 
 
 class WinStrategy(unittest.TestCase):
+    def test_scheduled_default_is_rma_from_cutover_day(self):
+        from unittest.mock import patch
+        from zoneinfo import ZoneInfo
+        from operations.worker import work_items
+
+        brisbane = ZoneInfo('Australia/Brisbane')
+        with patch.dict('os.environ', {'OPERATIONS_COMMAND': '', 'OPERATIONS_DATE': ''}):
+            for day, expected in ((12, 'RM6'), (13, 'RMA')):
+                clock = datetime(2026, 12, day, 8, 10, tzinfo=brisbane)
+                [(issue, request)] = list(work_items('daily', None, clock, 'test'))
+                self.assertIsNone(issue)
+                self.assertEqual(request['command'], expected)
+
     def test_roughie_minimum_not_a_cap(self):
         for count in (0, 1, 2, 3, 5, 10, 20):
             with self.subTest(standard=count):
@@ -107,6 +120,43 @@ class WinStrategy(unittest.TestCase):
             view = projection(f, req, fixture.now)
             self.assertEqual(view['races'][0]['result']['progression_bet_type'], bet)
             self.assertEqual(len(view['races'][0]['result']['ordered_selections']), legs)
+
+    def test_reused_forecast_gets_explicit_slip_without_new_capture_or_daily_pointer(self):
+        import base64
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from operations.race_publications import individual_picks
+
+        class ReuseSink(FakeSink):
+            def api(self, path, optional=False):
+                if path.startswith('contents/') and '?ref=' in path:
+                    key = path.removeprefix('contents/').split('?', 1)[0]
+                    return {'content': base64.b64encode(self.files[key]).decode()}
+                return super().api(path, optional)
+
+        fixture = sample()
+        race = fixture.complete_best_bet_race(2, 'North', [.5,.3,.15,.05], [2,3,3.5,7])
+        race['single_race_assessment'] = True
+        f = dict(fixture.f, races=[race], request_scope={'command': 'RM6 NORTH 2', 'meeting': 'North', 'race': '2'})
+        files, pointer = private_delivery.bundle(f, fixture.now)
+        pointer['commit'] = 'a' * 40
+        sink = ReuseSink(files)
+        requested = command('EXOTICS North 2', f['date'])
+        published = private_delivery.publish_reused_race(pointer, requested, 123, fixture.now, sink=sink)
+        self.assertEqual(published['run_id'], f['run_id'] + '-reuse-123')
+        self.assertNotIn(f"daily/{f['date']}/latest.json", sink.files)
+        copy = sink.files[published['tickets']['combined-assessments.txt']]
+        self.assertIn(b'REQUESTED EXOTICS', copy)
+        self.assertIn(b'R2  FF', copy)
+        with TemporaryDirectory() as folder:
+            path = Path(folder)
+            (path / 'combined-assessments.txt').write_bytes(copy)
+            receipt = json.loads(sink.files[published['receipt_path']])
+            forecast = json.loads(sink.files[published['forecast_path']])
+            picks = list(individual_picks(path, forecast, receipt['files'], publication_at=receipt['publication_at']))
+        self.assertEqual(len(picks), 1)
+        self.assertEqual(picks[0][2]['_scorecard_source'], 'explicit_exotic')
+        self.assertEqual(picks[0][2]['assessment_type'], 'FIRST FOUR BOXED')
 
     def test_scorecard_preserves_history_and_separates_first_publications(self):
         first = dict(meeting='North', race='1', primary_number='1', _scorecard_source='individual_win',

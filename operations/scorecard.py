@@ -354,7 +354,8 @@ def main(argv=None):
             individual.extend((run, model, kind, pick) for model, kind, pick in
                               individual_picks(receipt_path.parent,
                                                forecasts[run] if entry.get('publication_policy') else
-                                               dict(forecasts[run], date=None), entry.get('files') or {}))
+                                               dict(forecasts[run], date=None), entry.get('files') or {},
+                                               publication_at=entry.get('publication_at')))
         if not receipts:
             continue
         snapshot_hash = None

@@ -37,7 +37,7 @@ def _shows(text, numbers):
     return all(str(n) in shown for n in numbers)
 
 
-def individual_picks(run_dir, forecast, hashes=None):
+def individual_picks(run_dir, forecast, hashes=None, *, publication_at=None):
     """Yield (model, kind, pick) for every published individual-race selection in one run.
 
     hashes: the receipt's {file name: sha256}; when given, each slip must match it.
@@ -48,10 +48,18 @@ def individual_picks(run_dir, forecast, hashes=None):
     scope = forecast.get('request_scope') or {}
     new_strategy = active(forecast.get('date'))
     explicit = bool(scope.get('exotics_requested'))
+    published = publication_at or forecast.get('generated_at')
     requested_model = (str(scope.get('command') or '').removeprefix('EXOTICS '))[:3]
     for race in (forecast or {}).get('races') or []:
         if race.get('single_race_assessment') is not True:
             continue
+        if new_strategy:
+            from monty_operations import timestamp
+            try:
+                if timestamp(published) >= timestamp(race['scheduled_start']):
+                    continue
+            except (TypeError, ValueError, KeyError):
+                continue
         for model in ('V6', 'V7'):
             if new_strategy and requested_model in ('RM6', 'RM7') and model != 'V' + requested_model[-1]:
                 continue
@@ -79,7 +87,7 @@ def individual_picks(run_dir, forecast, hashes=None):
                                     selections=[dict(number=n) for n in numbers])
                     if new_strategy:
                         pick['_scorecard_source'] = 'explicit_exotic' if explicit else 'individual_win'
-                        pick['_published_at'] = forecast.get('published_at') or forecast.get('generated_at')
+                        pick['_published_at'] = published
                     yield model, 'best', pick
             for roughie in ([] if new_strategy else m.get('roughies') or []):
                 ruffies = text[text.find('RUFFIES'):] if 'RUFFIES' in text else ''
