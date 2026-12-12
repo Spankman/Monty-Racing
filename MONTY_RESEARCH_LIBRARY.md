@@ -335,3 +335,7 @@ Favourites are efficiently priced at BSP, except small fields (4–6 runners), w
 
 ## 9 Dec 2026: PuntersEdge tier audit (Claude)
 The missing V6 inputs are mainly a **Hobby credit cap and ingestion gaps**, not data access. Standard adds credits and post-Aug-2026 price history only. Plus adds horse-form backfill (Racing Australia-sourced; depth, fields and retention unpublished) and exotic dividends. Recommendation: stay on Hobby; do a per-feature trace plus weight/age fixes; get PuntersEdge's written answers on backfill depth and retention; then consider one month of Plus from 1 Jan 2027 (about A$40 extra). Record: `research/PUNTERSEDGE_TIER_AUDIT_20261209.md`.
+
+## 13 December 2026 — SRM finishing-position audit
+
+[Matched SRM report](research/SRM_FINISHING_POSITION_AUDIT_20261213.md), with aggregate tables and scoring code, scans seven hash-verified official finishing-order snapshots and confirms exact pre-jump issue publication for its primary subset. Consolidated both-top-four 18/33 versus matched quinellas 4/33. All-three-top-five 17/23 versus matched trifectas 10/23. Remaining work is chronological receipt and authoritative result recovery for older dates, 7–12 December and Sweet Spot. Keep conditions unchanged. No odds, payouts, spend or production change. Coordination #260 and #560. Evidence commit `9d1a0757cb57a97d045faf412afb1c549e834d66`.
