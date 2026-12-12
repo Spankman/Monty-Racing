@@ -14,6 +14,9 @@ A selection from an earlier capture keeps its earlier price, labelled with that 
 Runs from before candidate pools existed fall back to their receipt's shortlists.
 """
 from datetime import datetime, timedelta, timezone
+from hashlib import sha256
+
+from operations import win_strategy
 
 BRISBANE = timezone(timedelta(hours=10))
 FREEZE = timedelta(0)   # no pre-jump freeze; the board drops races at their advertised start
@@ -34,7 +37,7 @@ def pool_document(forecast, now):
     from operations.ruffies import roughie_pool
     races = forecast.get('races', [])
     out = dict(schema='monty.candidate-pool.v1', run_id=forecast.get('run_id'), captured_at=forecast.get('captured_at'),
-               engines={})
+               provider=forecast.get('provider'), engines={})
     for version in ENGINES:
         scored = [dict(country=r['country'], meeting=r['meeting'], race=str(r['race']), scheduled_start=r.get('scheduled_start'),
                        race_class=r.get('provider_race_class'),
@@ -45,6 +48,9 @@ def pool_document(forecast, now):
             assessed_races=scored,
             best_bets=list(candidate_pool(forecast, version, now).values()),
             roughies=[_slim(r) for r in roughie_pool(races, version, now).values()])
+        if version == 'V6' and win_strategy.active(forecast.get('date')):
+            out['engines'][version]['sweet_candidates'] = list(
+                candidate_pool(forecast, version, now, intelligence=False, top_rated=True).values())
     return out
 
 
@@ -73,6 +79,31 @@ def _legacy(receipt, version, starts):
     return dict(assessed_races=list(assessed.values()), best_bets=best, roughies=rough)
 
 
+def strategy_roughies(rows, sweet_spot):
+    from operations.daily_best_bets import tied_groups
+    from operations.ruffies import roughie_rank
+
+    used = {_key(row) for row in sweet_spot}
+    def genuine_rank(row):
+        return roughie_rank(dict(row, provisional_intelligence={}))
+
+    ranked = sorted((row for row in rows if row['odds'] >= 10), key=genuine_rank)
+    standard = []
+    for row in ranked:
+        if _key(row) not in used and row.get('qualification') == 'STANDARD':
+            standard.append(row)
+            used.add(_key(row))
+    if len(standard) >= 3:
+        return standard
+    relaxed = []
+    for row in ranked:
+        if _key(row) not in used and row.get('qualification') == 'RELAXED':
+            relaxed.append(row)
+            used.add(_key(row))
+    return sorted(standard + tied_groups(relaxed, lambda row: row['ruffy_score'],
+                                         minimum=3 - len(standard)), key=genuine_rank)
+
+
 def board(runs, now, version='V6', current_run=None):
     """runs: [dict(run_id, captured_at, pool | receipt (+starts))]. Returns ranked best bets and roughies."""
     from operations.daily_best_bets import pick_best_bets, pick_sweet_spot
@@ -92,17 +123,19 @@ def board(runs, now, version='V6', current_run=None):
     def open_(start):
         return bool(start) and _ts(start) > now + FREEZE
 
-    best, rough = [], []
+    best, rough, sweet_candidates = [], [], []
     for key, (captured, run_id, pool, start) in latest.items():
         if not open_(start):
             continue
         tag = dict(assessed_at=captured, run_id=run_id, engine=version)
         best += [dict(r, **tag) for r in pool['best_bets'] if _key(r) == key]
+        sweet_candidates += [dict(r, **tag) for r in pool.get('sweet_candidates', pool['best_bets']) if _key(r) == key]
         rough += [dict(r, **tag) for r in pool['roughies'] if _key(r) == key and (r.get('odds') or 0) >= 10]
     best_rows = pick_best_bets(best)
     taken = {_key(r) for r in best_rows}
     rough_rows = pick_roughies([r for r in rough if _key(r) not in taken])
-    sweet_rows = pick_sweet_spot(best)
+    sweet_rows = pick_sweet_spot(sweet_candidates)
+    default_roughies = strategy_roughies(rough, sweet_rows) if version == 'V6' else []
 
     def note(row, valid_until):
         current = row['run_id'] == current_run and valid_until and now < _ts(valid_until)
@@ -111,14 +144,14 @@ def board(runs, now, version='V6', current_run=None):
 
     for row in best_rows:
         row['note'] = note(row, row.get('capture_valid_until') or _valid(row))
-    for row in rough_rows:
+    for row in rough_rows + default_roughies:
         row['note'] = note(row, row.get('price_valid_until'))
     for row in sweet_rows:
         row['note'] = note(row, row.get('capture_valid_until') or _valid(row))
-    for row in best_rows + rough_rows + sweet_rows:
+    for row in {id(r): r for r in best_rows + rough_rows + sweet_rows + default_roughies}.values():
         for tag in race_tags(*classes.get(_key(row), (None, None))):
             row['note'] = row['note'] + f'  · {tag}'
-    return dict(best_bets=best_rows, roughies=rough_rows, sweet_spot=sweet_rows, races_considered=len(latest),
+    return dict(best_bets=best_rows, roughies=rough_rows, sweet_spot=sweet_rows, default_roughies=default_roughies, races_considered=len(latest),
                 earlier_prices=sum(bool(r['note']) for r in best_rows + rough_rows))
 
 
@@ -142,6 +175,32 @@ def combined(boards, v7_display_limit=3):
     return dict(best_bets=v6['best_bets'] + extra_best, roughies=v6['roughies'] + extra_rough,
                 earlier_prices=sum(bool(r['note'].split('  · V7')[0]) for r in
                                    v6['best_bets'] + v6['roughies'] + extra_best + extra_rough))
+
+
+def publication(day, boards, runs):
+    """Use one strategy for fresh publication and provider-free archive rebuild."""
+    if not win_strategy.active(day):
+        merged = combined(boards)
+        return merged, view(day, merged), {}
+    v6 = boards['V6']
+    sweet, roughies = v6['sweet_spot'], v6['default_roughies']
+    merged = dict(best_bets=[], roughies=roughies, sweet_spot=sweet,
+                  earlier_prices=sum(' price)' in row['note'] for row in sweet + roughies))
+    latest = max((r['captured_at'] for r in runs if r['captured_at']), default=None)
+    published = view(day, merged)
+    published.update(sweet_spot=sweet, win_strategy=True)
+    status = 'Official V6 engine · provisional assessments'
+    providers = sorted({r['pool']['provider'] for r in runs if (r.get('pool') or {}).get('provider')})
+    if providers:
+        status += ' · ' + ', '.join(providers)
+    if latest:
+        status += ' · latest capture ' + _ts(latest).astimezone(BRISBANE).strftime('%H:%M:%S AEST')
+    if merged['earlier_prices']:
+        status += ' · bracketed times show older prices'
+    if not sweet and not roughies:
+        status += ' · No eligible selections at publication'
+    published['status_text'] = status
+    return merged, published, dict(headline=win_strategy.HEADLINE)
 
 
 def audit(boards):
@@ -196,6 +255,14 @@ def tickets(day, merged, boards, now, render_png, render_text):
     """Sweet Spot and merged (best bets, roughies + Sweet Spot) ticket files, keyed by file name."""
     sweet = sweet_view(day, boards)
     plus = plus_sweet_view(day, merged, boards)
+    best = view(day, dict(best_bets=[dict(row, selections=row['selections'][:1], assessment_type='WIN')
+                                     for row in boards['V6']['best_bets']],
+                          earlier_prices=boards['V6']['earlier_prices'], roughies=[]))
+    if win_strategy.active(day):
+        return {'sweet-spot.txt': render_text(sweet, now, historical=True, headline='SWEET SPOT').encode(),
+                'sweet-spot.png': render_png(sweet, now, historical=True, headline='SWEET SPOT'),
+                'traditional-best-bets.txt': render_text(best, now, historical=True, headline='BEST BETS').encode(),
+                'traditional-best-bets.png': render_png(best, now, historical=True, headline='BEST BETS')}
     return {'sweet-spot.txt': render_text(sweet, now, historical=True, headline='SWEET SPOT').encode(),
             'sweet-spot.png': render_png(sweet, now, historical=True, headline='SWEET SPOT'),
             'day-board-plus-sweet.txt': render_text(plus, now, historical=True,
@@ -217,7 +284,15 @@ def sweet_ledger(day, boards, run_id, now, existing):
                 run_id=run_id, rule='SWEET_SPOT_4_10_TIED_GROUPS', picks=picks)
 
 
-def gather(sink, day, current, *, branch):
+def roughie_ledger(day, merged, run_id, now, existing):
+    """Record only the first published daily roughie set under the new policy."""
+    if not win_strategy.active(day) or existing or not merged['roughies']:
+        return None
+    return dict(schema='monty.daily-roughies-ledger.v1', date=day, first_published_at=now.isoformat(),
+                run_id=run_id, picks=merged['roughies'])
+
+
+def gather(sink, day, current, *, branch, now=None):
     """Today's whole-day runs from the private archive plus the current one; current = (run_id, receipt, pool, races)."""
     import json
     runs = []
@@ -232,8 +307,21 @@ def gather(sink, day, current, *, branch):
         if receipt.get('daily_selection_rule') != 'best_bet_race_precedence.v1':
             continue  # single-race runs are not part of the day board
         pool_raw = sink.read(f'runs/{day}/{run_id}/candidate-pool.json')
+        use_new_strategy = win_strategy.active(day)
+        if use_new_strategy and (receipt.get('date'), receipt.get('run_id')) != (day, run_id):
+            continue
+        if use_new_strategy and pool_raw and sha256(pool_raw).hexdigest() != (receipt.get('files') or {}).get('candidate-pool.json'):
+            pool_raw = None
         run = dict(run_id=run_id, captured_at=receipt.get('captured_at'), receipt=receipt,
                    pool=json.loads(pool_raw) if pool_raw else None, starts={})
+        if use_new_strategy and 'sweet_candidates' not in ((run['pool'] or {}).get('engines') or {}).get('V6', {}):
+            forecast = sink.read(f'runs/{day}/{run_id}/forecast.json')
+            if not forecast or sha256(forecast).hexdigest() != receipt.get('forecast_sha256'):
+                continue
+            kept = json.loads(forecast)
+            if (kept.get('date'), kept.get('run_id')) != (day, run_id):
+                continue
+            run['pool'] = pool_document(kept, now or _ts(receipt['captured_at']))
         if not run['pool'] and any(not r.get('scheduled_start') for r in
                                    (receipt.get('daily_best_bet_tracking') or {}).get('V6') or []):
             forecast = sink.read(f'runs/{day}/{run_id}/forecast.json')

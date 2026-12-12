@@ -1,5 +1,9 @@
 # Monty master handover
 
+## 13 December 2026 · Sweet Spot & Roughies cutover
+
+[Owner directive, 13 December 2026](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7660958989). Fresh publication and retained-forecast rebuild share the V6 WIN-only policy. Separate first-publication Sweet Spot and roughie ledgers feed the scorecard. Individual WIN and requested exotics have separate streams. Cody owns engineering, Claude reviews private delivery and Work audits settlement streams. Track acceptance in #260. Morning trigger reliability remains with #667.
+
 > **⚠️ READ FIRST (all agents): [catch-up for 3–4 December 2026](operations/governance/READ_FIRST_CATCH_UP_2026-12-04.md).** Claude made 45 merged changes while Work and Codex were inactive (V6 inputs, Provisional Intelligence, credit controls, private datasets, research results). Read it and acknowledge on the pinned READ FIRST issue before any assignment.
 
 Permanent shared entry point; reconciled with Work’s canonical #234 master at `1184da7350fee5a9aec3a48336f5b79caa274654` · Version 1.1 · 26 November 2026, Brisbane.

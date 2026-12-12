@@ -44,16 +44,27 @@ def individual_picks(run_dir, forecast, hashes=None):
     """
     if Path(run_dir).name in STAGING_RUNS:
         return
+    from operations.win_strategy import active
+    scope = forecast.get('request_scope') or {}
+    new_strategy = active(forecast.get('date'))
+    explicit = bool(scope.get('exotics_requested'))
+    requested_model = (str(scope.get('command') or '').removeprefix('EXOTICS '))[:3]
     for race in (forecast or {}).get('races') or []:
         if race.get('single_race_assessment') is not True:
             continue
         for model in ('V6', 'V7'):
+            if new_strategy and requested_model in ('RM6', 'RM7') and model != 'V' + requested_model[-1]:
+                continue
             m = (race.get('models') or {}).get(model) or {}
             text = _slip(run_dir, model, hashes)
             if m.get('status') != 'SCORED' or not text or any(s in text for s in NOTHING_PUBLISHED):
                 continue
             bet = str(m.get('progression_bet_type') or '').upper()
             bet = ALIASES.get(bet, bet)
+            if new_strategy and not explicit:
+                bet = 'WIN'
+            if new_strategy and explicit and bet not in LEGS.keys() - {'WIN'}:
+                continue
             legs = m.get('ordered_selections') or []
             if bet in LEGS and len(legs) >= LEGS[bet]:
                 chosen = legs[:LEGS[bet]]
@@ -66,8 +77,11 @@ def individual_picks(run_dir, forecast, hashes=None):
                     else:
                         pick.update(assessment_type=bet, primary_number=numbers[0],
                                     selections=[dict(number=n) for n in numbers])
+                    if new_strategy:
+                        pick['_scorecard_source'] = 'explicit_exotic' if explicit else 'individual_win'
+                        pick['_published_at'] = forecast.get('published_at') or forecast.get('generated_at')
                     yield model, 'best', pick
-            for roughie in m.get('roughies') or []:
+            for roughie in ([] if new_strategy else m.get('roughies') or []):
                 ruffies = text[text.find('RUFFIES'):] if 'RUFFIES' in text else ''
                 if roughie.get('number') is not None and _shows(ruffies, [roughie['number']]):
                     yield model, 'roughie', dict(meeting=race['meeting'], race=str(race['race']),

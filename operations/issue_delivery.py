@@ -149,23 +149,37 @@ def result_body(request, forecast, receipt, index):
         private=forecast['private_delivery']
         lines += ['Private results: https://github.com/'+private['repository']+'/blob/'+private['ref']+'/'+private['receipt_path'],
                   'Private receipt SHA-256: `'+private['receipt_sha256']+'`']
+        from operations.win_strategy import active
+        new_strategy = active(request.get('date') or forecast.get('date'))
+        default_day = new_strategy and (request.get('recovery') or request.get('consolidated'))
         tickets = private.get('tickets', {})
         stem = 'research-slip' if request.get('meeting') and request['version'] == 'V7' else 'combined-assessments'
         png = tickets.get(stem + '.png')
         expiry = private.get('png_valid_until')
-        if png and expiry and private.get('commit') and utcnow() < timestamp(expiry):
+        same_intent = bool(request.get('exotics_requested')) == bool(private.get('exotics_requested'))
+        if png and not default_day and (not new_strategy or same_intent) and expiry and private.get('commit') and utcnow() < timestamp(expiry):
             url = 'https://github.com/'+private['repository']+'/raw/'+private['commit']+'/'+png
             text = tickets[stem + '.txt']
             text_url = 'https://github.com/'+private['repository']+'/raw/'+private['commit']+'/'+text
             lines.append(f'[Download private Monty Racing Smart Tipping Slip PNG]({url}) · [Copyable text]({text_url}) · expires {expiry}.')
         research = tickets.get('research-slip.png')
-        if (request.get('meeting') and stem != 'research-slip' and research and expiry and private.get('commit')
+        if (request.get('meeting') and (not new_strategy or same_intent) and stem != 'research-slip' and research and expiry and private.get('commit')
                 and utcnow() < timestamp(expiry)):
             raw = 'https://github.com/'+private['repository']+'/raw/'+private['commit']+'/'
             lines.append(f"V7 research slip (not official): [PNG]({raw + research})"
                          + (f" · [Copyable text]({raw + tickets['research-slip.txt']})" if tickets.get('research-slip.txt') else ''))
         board = private.get('day_board') or {}
-        if tickets.get('day-board.png') and private.get('commit') and board.get('best_bets') is not None:
+        if default_day and private.get('commit'):
+            requested = {'sweet-spot': ('sweet-spot', 'Sweet Spot'),
+                         'traditional-best-bets': ('traditional-best-bets', 'Traditional Best Bets')}
+            stem, label = requested.get(request.get('ticket'), ('day-board', 'Sweet Spot & Roughies'))
+            if (private.get('board_sha256') or {}).get(stem + '.txt') and tickets.get(stem + '.png'):
+                raw = 'https://github.com/'+private['repository']+'/raw/'+private['commit']+'/'
+                lines.append(f"**{label}** · [PNG]({raw + tickets[stem + '.png']}) · "
+                             f"[Copyable text]({raw + tickets[stem + '.txt']})")
+            else:
+                lines.append(f'**{label} delivery unavailable.** A current-policy private board is required.')
+        elif tickets.get('day-board.png') and private.get('commit') and board.get('best_bets') is not None:
             raw = 'https://github.com/'+private['repository']+'/raw/'+private['commit']+'/'
             lines.append(f"**Day board** (all of today's runs, reranked: {board['best_bets']} best bets, {board['roughies']} roughies"
                          + (f"; {board['earlier_prices']} at earlier prices — recheck" if board['earlier_prices'] else '')

@@ -19,7 +19,10 @@ SETTLED = ('WIN', 'LOSE', 'HIT', 'MISS')
 PENDING = ('UNSETTLED', 'UNSUPPORTED')
 NO_DIVIDEND = 'HIT_NO_DIVIDEND'
 CHANNELS = (('daily', 'overlay', 'Daily best bets & roughies'), ('individual', 'individual', 'Individual races'),
-            ('sweet_spot', 'sweet_spot', 'Sweet Spot ($4–$10 win)'))   # owner 12 Dec: separate scorecard
+            ('sweet_spot', 'sweet_spot', 'Sweet Spot ($4–$10 win)'),
+            ('daily_roughie_win', 'daily_roughie_win', 'Daily roughie wins'),
+            ('individual_win', 'individual_win', 'Individual race wins'),
+            ('explicit_exotic', 'explicit_exotic', 'Requested exotics'))   # owner 12 Dec: separate scorecard
 ROWS = (('best_bets', 'Best bets', lambda r: r['kind'] == 'best'),
         ('roughies', 'Roughies', lambda r: r['kind'] == 'roughie'),
         ('quinellas', 'Quinellas', lambda r: r['kind'] == 'best' and r['bet'].startswith('QUINELLA')),
@@ -59,16 +62,18 @@ def _card(rows):
 
 def summarise(rows):
     """Both scorecards for every engine, plus a consolidated total without double counting."""
-    out = dict(daily={}, individual={}, sweet_spot={}, consolidated={})
+    out = {name: {} for name, _, _ in CHANNELS}
+    out['consolidated'] = {}
     for model in sorted({r['model'] for r in rows if r.get('model') in ('V6', 'V7')}):
         mine = [r for r in rows if r.get('model') == model]
         daily = [r for r in mine if r['source'] == 'overlay']
         individual = [r for r in mine if r['source'] == 'individual']
         out['daily'][model] = _card(daily)
         out['individual'][model] = _card(individual)
-        sweet = [r for r in mine if r['source'] == 'sweet_spot']
-        if sweet:
-            out['sweet_spot'][model] = _card(sweet)      # separate; never part of the consolidated total
+        for channel, source, _ in CHANNELS[2:]:
+            picks = [r for r in mine if r['source'] == source]
+            if picks:
+                out[channel][model] = _card(picks)
         # A race pick in both lists keeps its place in each table but is counted once here.
         seen, combined = set(), []
         for r in daily + individual:
@@ -96,7 +101,7 @@ def build(cards):
         missing = [d for d in _days(with_rows[0], with_rows[-1]) if d not in cards]
         if missing:
             notes.append('No scorecard yet for ' + ', '.join(missing) + '.')
-    lifetime = [card for scope in ('daily', 'individual')
+    lifetime = [card for scope, _, _ in CHANNELS
                 for card in summarise(rows_by_period['lifetime'])[scope].values()]
     pending = sum(card['pending'] for card in lifetime)
     unpaid = sum(card['dividend_pending'] for card in lifetime)
@@ -151,9 +156,11 @@ def render(simple, period='lifetime', notes=()):
                 lines.append(' · '.join(extra))
             lines.append('')
         both = data['consolidated'].get(model)
-        if both and both['shared_selections'] is not None and data['individual'].get(model, {}).get('rows'):
+        if both and both['shared_selections']:
             lines += [f"{label} all selections: {_units(both['total'])}"
                       + (f" ({both['shared_selections']} shared counted once)" if both['shared_selections'] else ''),
                       '']
-    lines += ['Winners/settled · $1 level stakes, not real bets.'] + [f'⚠ {note}' for note in notes]
+    lines += ['Winners/settled · hypothetical $1 level stakes.',
+              'Strategy change · 13 December 2026 · records retain their publication policy.',
+              'Same Race Multi strike rates are tracked separately as research.'] + [f'⚠ {note}' for note in notes]
     return '\n'.join(lines).rstrip() + '\n'

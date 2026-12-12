@@ -62,6 +62,8 @@ def retrieve(index, request_id=None, req=None, now=None):
     if state in transport.PENDING:
         return result
     result['semantic_outcome'] = index['status']
+    if index.get('private_rebuilt_board'):
+        result.update(private_rebuilt_board=index['private_rebuilt_board'], requested_view=req or index.get('request'))
     if not index.get('receipt_path') or not index.get('forecast_path'):
         return with_form_handoff(result, req) if state == 'FAILED' else result
     try:
@@ -293,6 +295,11 @@ def read_private_bytes(path, commit):
     return response.stdout
 
 
+def _board_text_name(request):
+    return {'sweet-spot': 'sweet-spot.txt', 'traditional-best-bets': 'traditional-best-bets.txt'}.get(
+        request.get('ticket'), 'day-board.txt')
+
+
 def retrieve_combined_private(result, *, reader=read_private_bytes, clock=utcnow):
     """Materialize a combined ticket from verified private bytes at read time."""
     from operations.private_delivery import REPO
@@ -300,7 +307,26 @@ def retrieve_combined_private(result, *, reader=read_private_bytes, clock=utcnow
     from operations.ticket_png import render_text
 
     pointer = result.get('private_delivery')
-    if not pointer or result.get('request_status') != 'COMPLETED' or not result.get('selections_available'):
+    request = result.get('requested_view') or {}
+    from operations.win_strategy import active
+    rebuilt = result.get('private_rebuilt_board')
+    if rebuilt and result.get('request_status') == 'COMPLETED' and active(request.get('date')):
+        try:
+            day = request['date']
+            prefix, commit = rebuilt['path'], rebuilt['commit']
+            if (not re.fullmatch(rf'runs/{re.escape(day)}/rebuild-\d{{8}}T\d{{6}}Z/', prefix)
+                    or not re.fullmatch(r'[0-9a-f]{40}', commit)):
+                raise ValueError('Invalid rebuilt board locator')
+            name = _board_text_name(request)
+            raw = reader(prefix + name, commit)
+            if hashlib.sha256(raw).hexdigest() != rebuilt['ticket_sha256'][name]:
+                raise ValueError('Invalid rebuilt board hash')
+            return dict(result, combined_ticket=raw.decode('utf-8'), selections_available=False,
+                        delivery_status='PRIVATE_PUBLISHED_BOARD_RETRIEVED', combined_retrieved_at=clock().isoformat())
+        except (OSError, RuntimeError, ValueError, TypeError, KeyError, subprocess.SubprocessError):
+            return dict(result, delivery_status='PRIVATE_COMBINED_READ_FAILED', selections_available=False)
+    default_board = bool(pointer and active(pointer.get('date')) and (request.get('consolidated') or request.get('recovery')))
+    if not pointer or result.get('request_status') != 'COMPLETED' or not (result.get('selections_available') or default_board or (active(pointer.get('date')) and request.get('meeting'))):
         return result
     try:
         run, day, commit = pointer['run_id'], pointer['date'], pointer['commit']
@@ -329,7 +355,17 @@ def retrieve_combined_private(result, *, reader=read_private_bytes, clock=utcnow
         if not receipt.get('personal_owner_only') or forecast['source_mode'] != 'LIVE':
             raise ValueError('Invalid private delivery scope')
         now = clock()
-        request = result.get('requested_view') or {}
+        if default_board:
+            name = _board_text_name(request)
+            if ((pointer.get('tickets') or {}).get(name) != prefix + name
+                    or not (pointer.get('board_sha256') or {}).get(name)):
+                raise ValueError('Current-policy private ticket unavailable')
+            raw = reader(prefix + name, commit)
+            if hashlib.sha256(raw).hexdigest() != pointer['board_sha256'][name]:
+                raise ValueError('Invalid private board hash')
+            return dict(result, combined_ticket=raw.decode('utf-8'),
+                        combined_retrieved_at=now.isoformat(), selections_available=False,
+                        delivery_status='PRIVATE_PUBLISHED_BOARD_RETRIEVED')
         single = bool(request.get('meeting')) or any(r.get('single_race_assessment') for r in forecast['races'])
         # Owner 11 Dec: a single-race request needs the latest prices (5-minute rule kept); the daily best bets
         # and roughies use whatever is known when asked.
@@ -352,7 +388,8 @@ def retrieve_combined_private(result, *, reader=read_private_bytes, clock=utcnow
         source = dict(forecast, races=races)
         if scoped:
             research = request.get('version') == 'V7'
-            view = projection(source, dict(version='V7' if research else 'V6',
+            view = projection(source, dict(exotics_requested=bool(request.get('exotics_requested')),
+                                           version='V7' if research else 'V6',
                                            view='shadow' if research else 'provisional',
                                            allow_older=bool(result.get('price_fallback'))), now)
         else:
@@ -363,7 +400,12 @@ def retrieve_combined_private(result, *, reader=read_private_bytes, clock=utcnow
         if not view['races'] and not view.get('daily_ruffies'):
             return dict(result, delivery_status='PRIVATE_NO_CURRENT_ASSESSMENTS',
                         selections_available=False, fresh_race_assessments=0)
-        return dict(result, combined_ticket=render_text(view, now),
+        options = {}
+        if scoped and active(day):
+            options['headline'] = 'REQUESTED EXOTICS' if request.get('exotics_requested') else 'SINGLE RACE SELECTION'
+        return dict(result, combined_ticket=render_text(view, now, **options),
+                    delivery_status='PRIVATE_OLDER_ASSESSMENT_RETRIEVED' if result.get('price_fallback')
+                    else result.get('delivery_status', 'PRIVATE_RESULTS_AVAILABLE'),
                     fresh_race_assessments=len(races), displayed_best_bet_races=len(view['races']),
                     combined_retrieved_at=now.isoformat())
     except (RuntimeError, OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError):

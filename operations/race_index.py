@@ -42,11 +42,15 @@ def entries(forecast, run_id, files=()):
     links = {name: base + name for name in ('combined-assessments.png', 'combined-assessments.txt',
                                             'day-board.png', 'day-board.txt') if not files or name in files}
     scope = 'single_race' if (forecast.get('request_scope') or {}).get('meeting') else 'whole_day'
+    from operations import win_strategy
+    named_exotics = (forecast.get('request_scope') or {}).get('exotics_requested')
     out = []
     for race in forecast.get('races') or []:
         for model, result in (race.get('models') or {}).items():
             if not isinstance(result, dict):
                 continue
+            if win_strategy.active(day) and not named_exotics:
+                result = win_strategy.win_only(result)
             observed = race.get('price_observed_at') or forecast.get('captured_at')
             out.append(dict(
                 meeting=race.get('meeting'), race=str(race.get('race')), scheduled_start=race.get('scheduled_start'),

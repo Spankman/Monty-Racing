@@ -55,6 +55,9 @@ def recovery_decision(req, now):
 def current_day_board(day, sink=None):
     """RMA without a new capture: point to the day board of today's latest run (no provider calls)."""
     from operations.private_delivery import BRANCH, Sink
+    from operations.win_strategy import active
+    if active(day):
+        return 'No verified Sweet Spot & Roughies board is available from the retained captures.'
     try:
         sink = sink or Sink()
         register = json.loads(sink.read(f'coverage/{day}.json') or b'{}')
@@ -171,6 +174,9 @@ def deliver_recovery_deferral(req, number, run_id, workflow_url, decision):
         try:
             from operations.day_board_rebuild import rebuild, links
             summary = rebuild(req['date'])
+            if summary:
+                index['private_rebuilt_board'] = {key: summary[key] for key in ('path', 'commit', 'ticket_sha256')}
+                transport.retry(lambda: record_request(index), conflicts=True)
             body += '\n\n' + (links(summary, ticket=req.get('ticket')) if summary else current_day_board(req['date']))
         except Exception as exc:
             print(json.dumps(dict(stage='day_board_rebuild', error=type(exc).__name__)), file=sys.stderr)
@@ -459,7 +465,8 @@ def main():
             # Owner 8 Dec (Newcastle R5): every run updates the authoritative daily race index.
             from operations import race_index
             race_index.update(req['date'], run_id)
-            if not req.get('meeting'):
+            from operations.win_strategy import active
+            if not req.get('meeting') and not active(req['date']):
                 from operations import early_board     # 9 Dec two-stage: whole-card early form board
                 doc = early_board.publish(req['date'], run_id)
                 if doc and issue_delivery.enabled():

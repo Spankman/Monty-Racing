@@ -1,5 +1,9 @@
 # MONTY BETTING POLICY — OWNER DIRECTIVE (18 November 2026)
 
+## Default betting strategy · 13 December 2026
+
+[Owner directive, 13 December 2026](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7660958989). RMA and scheduled daily slips publish only V6 Sweet Spot and best roughies as standalone WIN assessments. Keep verification and confidence disclosures. Suspend automatic $4 progression on daily and individual slips. Retain exotic calculation for explicit requests and research. Historical records retain their original publication rules. V7 stays research-only.
+
 **GOLDEN RULE: Bet like Monty is staking his own money.** This is a mandatory decision policy for future versions and human-facing recommendations, not evidence that a model is already profitable.
 
 ## Selection discipline

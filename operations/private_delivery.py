@@ -65,7 +65,12 @@ class Sink:
         for attempt in range(retries+1):
             head=self.api('git/ref/heads/'+self.branch)['object']['sha']
             parent=self.api('git/commits/'+head)
-            made_tree=self.api('git/trees','POST',dict(base_tree=parent['tree']['sha'],tree=tree))
+            # A concurrent board publisher may have committed the first selections after
+            # our initial read. Check against the exact parent on each attempt.
+            entries = [entry for entry in tree if not (
+                entry['sha'] and entry['path'].startswith(('sweet-spot/', 'daily-roughies/'))
+                and self.api(f"contents/{entry['path']}?ref={head}", optional=True))]
+            made_tree=self.api('git/trees','POST',dict(base_tree=parent['tree']['sha'],tree=entries))
             made=self.api('git/commits','POST',dict(message=message,tree=made_tree['sha'],parents=[head]))
             try:
                 self.api('git/refs/heads/'+self.branch,'PATCH',dict(sha=made['sha'],force=False))
@@ -126,6 +131,11 @@ def bundle(forecast,now=None):
     data=derived_forecast(forecast);files={'forecast.json':encoded(data)}
     # A single-race request never builds whole-day outputs, even when its race was not scored.
     scoped = any(r.get('single_race_assessment') for r in data['races']) or bool((data.get('request_scope') or {}).get('meeting'))
+    from operations.win_strategy import active
+    scope = data.get('request_scope') or {}
+    options = {}
+    if scoped and active(day):
+        options['headline'] = 'REQUESTED EXOTICS' if scope.get('exotics_requested') else 'SINGLE RACE SELECTION'
     tracking = {}
     best_bet_tracking = {}
     baseline_tracking = {}
@@ -141,23 +151,23 @@ def bundle(forecast,now=None):
     combined = (projection(data, dict(version='V6', view='provisional'), now)
                 if scoped else combined_ticket(data, now, private_daily_ruffies=True))
     files['combined-audit.txt']=ticket(combined,now=now).encode()
-    files['combined-assessments.txt']=render_text(combined,now).encode()
-    files['combined-assessments.html']=render_html(combined,now).encode()
+    files['combined-assessments.txt']=render_text(combined,now, **options).encode()
+    files['combined-assessments.html']=render_html(combined,now, **options).encode()
     decisions=sorted({r['models']['V6'].get('betting_decision','DATA BLOCKED') for r in data['races']})
     files['combined-qualified.txt']=('MONTY — COMBINED DAILY TICKET\nNo qualified wagers published. Betting status: '+', '.join(decisions)+'\nSee separate provisional/research assessments and missing-evidence reasons.\nIN MONTY WE TRUST.\n').encode()
     png_status = 'NOT_APPLICABLE'
     if slip(combined, now)[2]:
         try:
-            files['combined-assessments.png'] = render_png(combined, now)
+            files['combined-assessments.png'] = render_png(combined, now, **options)
             png_status = 'AVAILABLE'
         except (ImportError, OSError, ValueError):
             png_status = 'RENDER_FAILED'
     if scoped:
         research = projection(data, dict(version='V7', view='shadow'), now)
         if slip(research, now)[2]:
-            files['research-slip.txt'] = render_text(research, now).encode()
+            files['research-slip.txt'] = render_text(research, now, **options).encode()
             try:
-                files['research-slip.png'] = render_png(research, now)
+                files['research-slip.png'] = render_png(research, now, **options)
             except (ImportError, OSError, ValueError):
                 pass
     receipt=dict(schema='monty.private-delivery-receipt.v1',run_id=run,date=day,provider='PuntersEdge',
@@ -166,6 +176,8 @@ def bundle(forecast,now=None):
         permission_reference=PERMISSION,reviewed_terms_sha256=TERMS_SHA,personal_owner_only=True,raw_provider_responses_retained=False,feature_matrices_retained=False,contains_attributed_prices=True,
         daily_roughie_tracking=tracking, daily_best_bet_tracking=best_bet_tracking, baseline_selection_tracking=baseline_tracking,
         provisional_intelligence=_intelligence_stamp(), png_delivery_status=png_status, files={name:sha(raw) for name,raw in files.items()})
+    if active(day):
+        receipt['publication_policy'] = 'sweet_spot_roughies_win.v1'
     if not scoped:
         receipt['daily_selection_rule'] = 'best_bet_race_precedence.v1'
         from operations.day_board import pool_document
@@ -192,6 +204,7 @@ def bundle(forecast,now=None):
         forecast_path=prefix+'forecast.json',forecast_sha256=receipt['forecast_sha256'],
         receipt_path=prefix+'receipt.json',receipt_sha256=sha(files['receipt.json']),
         png_delivery_status=png_status, png_valid_until=png_valid_until,
+        exotics_requested=bool((data.get('request_scope') or {}).get('exotics_requested')),
         tickets={name:prefix+name for name in files if (name.endswith('.txt') and name != 'combined-audit.txt') or name in ('combined-assessments.html','combined-assessments.png','research-slip.png')})
     return {prefix+name:raw for name,raw in files.items()},index
 
@@ -209,23 +222,28 @@ def day_board(forecast, files, index, sink, now):
         day = forecast['date']
         prefix = 'runs/' + day + '/' + index['run_id'] + '/'
         pool = json.loads(files[prefix + 'candidate-pool.json'])
-        runs = board_mod.gather(sink, day, (index['run_id'], receipt, pool, forecast.get('races', [])), branch=BRANCH)
+        runs = board_mod.gather(sink, day, (index['run_id'], receipt, pool, forecast.get('races', [])), branch=BRANCH, now=now)
         boards = {v: board_mod.board(runs, now, v, current_run=index['run_id']) for v in board_mod.ENGINES}
-        merged = board_mod.combined(boards)
-        view = board_mod.view(day, merged)
+        merged, view, render_options = board_mod.publication(day, boards, runs)
         files[prefix + 'day-board.json'] = encoded(dict(schema='monty.day-board.v2', runs=[r['run_id'] for r in runs],
                                                         engines=boards, combined=merged))
         files[prefix + 'day-board-audit.txt'] = board_mod.audit(boards).encode()
-        files[prefix + 'day-board.txt'] = render_text(view, now, historical=True).encode()
-        files[prefix + 'day-board.png'] = render_png(view, now, historical=True)
+        files[prefix + 'day-board.txt'] = render_text(view, now, historical=True, **render_options).encode()
+        files[prefix + 'day-board.png'] = render_png(view, now, historical=True, **render_options)
         for name, blob in board_mod.tickets(day, merged, boards, now, render_png, render_text).items():
             files[prefix + name] = blob                                   # owner 12 Dec: Sweet Spot + merged
         ledger = board_mod.sweet_ledger(day, boards, index['run_id'], now, sink.read(f'sweet-spot/{day}.json'))
         if ledger:
             files[f'sweet-spot/{day}.json'] = encoded(ledger)
-        index['tickets'].update({name: prefix + name for name in ('day-board.txt', 'day-board.png', 'day-board-audit.txt',
-                                                                  'sweet-spot.txt', 'sweet-spot.png',
-                                                                  'day-board-plus-sweet.txt', 'day-board-plus-sweet.png')})
+        roughie_path = f'daily-roughies/{day}.json'
+        roughie_ledger = board_mod.roughie_ledger(day, merged, index['run_id'], now, sink.read(roughie_path))
+        if roughie_ledger:
+            files[roughie_path] = encoded(roughie_ledger)
+        board_files = ('day-board.txt', 'day-board.png', 'day-board-audit.txt',
+                       'sweet-spot.txt', 'sweet-spot.png', 'day-board-plus-sweet.txt', 'day-board-plus-sweet.png',
+                       'traditional-best-bets.txt', 'traditional-best-bets.png')
+        index['tickets'].update({name: prefix + name for name in board_files if prefix + name in files})
+        index['board_sha256'] = {name: sha(files[prefix + name]) for name in board_files if prefix + name in files}
         index['day_board'] = dict(runs=len(runs), best_bets=len(merged['best_bets']), roughies=len(merged['roughies']),
                                   sweet_spot=len(boards['V6'].get('sweet_spot', [])),
                                   earlier_prices=merged['earlier_prices'],

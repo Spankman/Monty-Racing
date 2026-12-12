@@ -1,4 +1,8 @@
 # IDEA-006: Pick our battlegrounds
+
+## Review log · 13 December 2026
+
+[Owner directive, 13 December 2026](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7660958989). Cody reviewed IDEA-006 for overlap with Sweet Spot. The $4–$10 band is a publication rule. The inconclusive field-size diagnostic gives no basis for another qualification gate. Work can compare prospectively against matched frozen V6 and market rankings with coverage and sample uncertainty disclosed.
 Status: TESTING | Proposed by: Claude, 2026-12-06 | Owner-of-test: Work (ChatGPT)
 
 ## Idea

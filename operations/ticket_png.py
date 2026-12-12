@@ -45,6 +45,8 @@ def slip(view, now, *, historical=False):
         assessment = result.get('diagnostic_assessment') or result
         runners = assessment.get('ordered_selections', [])
         bet_type = BET_TYPES.get(assessment.get('progression_bet_type'))
+        if assessment.get('progression_bet_type') == 'WIN' and (view.get('win_strategy') or race.get('single_race_assessment')):
+            bet_type = 'WIN'
         note = race.get('note') or ''
         if not historical and race.get('single_race_assessment') and freshness(race, now) != 'FRESH AT CHECK TIME':
             seen_at = race.get('price_observed_at') or race.get('captured_at')
@@ -68,15 +70,21 @@ def slip(view, now, *, historical=False):
             expired = True
             continue
         ranked_races.add(key)
-        roughies.append((f"R{row['race']}  R  {row['meeting']}{row.get('note') or ''}", [row]))
+        kind = 'WIN' if view.get('win_strategy') else 'R'
+        qualification = (' · relaxed' if row.get('qualification') == 'RELAXED' else ' · standard') if view.get('win_strategy') else ''
+        roughies.append((f"R{row['race']}  {kind}  {row['meeting']}{qualification}{row.get('note') or ''}", [row]))
 
     sections = [(meeting, [row for _, row in group]) for meeting, group in groupby(races, key=lambda x: x[0])]
-    if roughies:
+    if roughies and not view.get('win_strategy'):
         sections.append(('RUFFIES · LONGSHOTS · NO PROVEN EDGE', roughies))
-    sweet = [(f"R{row['race']}  WIN  {row['meeting']}{row.get('note') or ''}", row['selections'][:1])
+    sweet = [(f"R{row['race']}  WIN  {row['meeting']}"
+              + (' · relaxed' if view.get('win_strategy') and row.get('qualification') == 'RELAXED' else '')
+              + (row.get('note') or ''), row['selections'][:1])
              for row in view.get('sweet_spot', []) if row.get('selections')]
-    if sweet:                                      # owner 12 Dec: Sweet Spot merged onto the main slip
+    if sweet:
         sections.append(('SWEET SPOT · $4–$10 · WIN', sweet))
+    if roughies and view.get('win_strategy'):
+        sections.append(('ROUGHIES · $10+ · WIN', roughies))
     if historical:
         status = 'Historical provisional selections — expired prices'
     elif sections:
@@ -88,7 +96,7 @@ def slip(view, now, *, historical=False):
         status = 'Prices expired — no current selections'
     else:
         status = 'No current selections'
-    if view.get('status_text') and sections:
+    if view.get('status_text') and (sections or view.get('win_strategy')):
         status = view['status_text']
     if sections:
         status = f'{TAGLINE} · {status}'
@@ -112,8 +120,8 @@ def render_text(view, now, *, historical=False, headline=HEADLINE):
     return '\n'.join([*lines, '', FOOTER, ''])
 
 
-def render_html(view, now):
-    text = escape(render_text(view, now))
+def render_html(view, now, *, headline=HEADLINE):
+    text = escape(render_text(view, now, headline=headline))
     return '<!doctype html><html lang="en"><meta charset="utf-8"><title>Monty Racing Smart Tipping Slip</title><pre>' + text + '</pre></html>'
 
 
