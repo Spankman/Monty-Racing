@@ -200,14 +200,15 @@ def render_table_png(view, now, *, historical=False, headline=HEADLINE):
     canvas = Image.new('RGB', (width, 4000), 'white')
     draw = ImageDraw.Draw(canvas)
     centre = width // 2
-    canvas.paste(logo, (centre - logo.width // 2, 36))
-    y = 36 + logo.height + 22
-    for text, f, fill, gap in ((TITLE, f_title, ink, 58), (SUBTITLE, f_sub, ink, 48), (headline, f_sub, gold, 50)):
-        draw.text((centre, y), text, font=f, fill=fill, anchor='ma')
+    # Owner 13 Dec 09:42: logo beside the heading, not above it.
+    canvas.paste(logo, (margin, 40))
+    x, y = margin + logo.width + 34, 38
+    for text, f, fill, gap in ((TITLE, f_title, ink, 56), (SUBTITLE, f_sub, ink, 44), (headline, f_sub, gold, 46)):
+        draw.text((x, y), text, font=f, fill=fill)
         y += gap
     weekday = date.fromisoformat(view['date']).strftime('%A')
-    draw.text((centre, y), f"{weekday} {racing_date} · {view.get('version', 'V6')} Official", font=f_date, fill=grey, anchor='ma')
-    y += 50
+    draw.text((x, y), f"{weekday} {racing_date} · {view.get('version', 'V6')} Official", font=f_date, fill=grey)
+    y = max(y + 46, 40 + logo.height + 24)
     draw.line((margin, y, width - margin, y), fill=rule, width=2)
     y += 34
     for title, rows in sections:
