@@ -101,10 +101,11 @@ class WinStrategy(unittest.TestCase):
 
         with patch.object(ImageDraw.ImageDraw, 'text', record):
             png = render_png(view, now, historical=True)
-        for label in (*expected, CONFIDENCE_LEGEND):
+        # Owner 13 Dec 09:40: table slip; each arrow is drawn on its own and the legend sits in the footer.
+        for label in ('East R1', 'West R2', 'South R3', 'Central R4', '↑', '→', '↓'):
             self.assertIn(label, labels)
-        for label, arrows in ((expected[0], '↑'), (expected[1], '→'), (expected[2], '↓'),
-                              (CONFIDENCE_LEGEND, '↑→↓')):
+        legend = next(text for text in labels if text.startswith(CONFIDENCE_LEGEND))
+        for label, arrows in (('↑', '↑'), ('→', '→'), ('↓', '↓'), (legend, '↑→↓')):
             font = labels[label]
             missing = bytes(font.getmask('\U0010ffff'))
             for arrow in arrows:

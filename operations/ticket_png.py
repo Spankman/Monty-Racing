@@ -148,7 +148,119 @@ def wrap(text, font, bound):
     return lines + ([line] if line else []) or ['']
 
 
+def win_rows(view, now, *, historical=False):
+    """Structured Sweet Spot and roughie rows for the table slip (same selection and expiry rules as slip())."""
+    current = (lambda row: True)
+    if not historical:
+        from monty_operations import selectable
+        current = (lambda row: selectable(row, now))
+
+    def entry(row, runner, kind):
+        note = ' · '.join(part.strip(' ()·') for part in (row.get('note') or '').split('  ') if part.strip(' ()·'))
+        return dict(meeting=f"{row['meeting']} R{row['race']}", note=note,
+                    selection=f"{runner['number']}. {runner['horse']}",
+                    odds=f"${runner['odds']:.2f}" if runner.get('odds') is not None else '—',
+                    arrow=confidence_arrow(kind, row))
+
+    sweet = [entry(row, row['selections'][0], 'sweet_spot') for row in view.get('sweet_spot', []) if row.get('selections')]
+    roughies, seen = [], set()
+    for row in view.get('daily_ruffies', []):
+        key = row['meeting'].casefold(), str(row['race'])
+        if key in seen or (row.get('odds') or 0) < 10 or not current(row):
+            continue
+        seen.add(key)
+        roughies.append(entry(row, row, 'roughie'))
+    return [(title, rows) for title, rows in (('SWEET SPOT · $4–$10', sweet), ('BEST ROUGHIES · $10+', roughies)) if rows]
+
+
+def render_table_png(view, now, *, historical=False, headline=HEADLINE):
+    """Owner 13 Dec 09:40: the clean table layout (Meeting · Selection · Odds) with the logo and confidence arrows."""
+    from PIL import Image, ImageDraw, ImageFont, PngImagePlugin
+
+    racing_date, status, _ = slip(view, now, historical=historical)
+    sections = win_rows(view, now, historical=historical)
+    source = Path(__file__).parent / 'assets' / 'Monty-Vision-Official-Master.jpeg'
+    raw = source.read_bytes()
+    if sha256(raw).hexdigest() != MASTER_SHA256:
+        raise ValueError('Approved master artwork hash mismatch')
+    with Image.open(BytesIO(raw)) as original:
+        logo = original.convert('RGB')
+        logo.thumbnail((150, 150), Image.Resampling.LANCZOS)
+
+    width, margin = 960, 48
+    ink, grey, rule, gold = '#101010', '#6B6B6B', '#D9D9D9', '#A8862C'
+    font = lambda name, size: ImageFont.truetype(name, size)
+    regular, bold = 'DejaVuSans.ttf', 'DejaVuSans-Bold.ttf'
+    f_title, f_sub, f_head = font(bold, 46), font(bold, 34), font(bold, 40)
+    f_date, f_col, f_cell, f_cell_b, f_note = font(regular, 26), font(bold, 28), font(regular, 30), font(bold, 30), font(regular, 22)
+    f_arrow, f_small, f_foot = font(bold, 34), font(regular, 23), font(bold, 30)
+    col_meeting, col_select, col_odds, col_arrow = margin, 370, width - margin - 58, width - margin - 18
+    w_meeting, w_select = col_select - col_meeting - 20, col_odds - col_select - 150
+
+    canvas = Image.new('RGB', (width, 4000), 'white')
+    draw = ImageDraw.Draw(canvas)
+    centre = width // 2
+    # Owner 13 Dec 09:42: logo beside the heading, not above it.
+    canvas.paste(logo, (margin, 40))
+    x, y = margin + logo.width + 34, 38
+    for text, f, fill, gap in ((TITLE, f_title, ink, 56), (SUBTITLE, f_sub, ink, 44), (headline, f_sub, gold, 46)):
+        draw.text((x, y), text, font=f, fill=fill)
+        y += gap
+    weekday = date.fromisoformat(view['date']).strftime('%A')
+    draw.text((x, y), f"{weekday} {racing_date} · {view.get('version', 'V6')} Official", font=f_date, fill=grey)
+    y = max(y + 46, 40 + logo.height + 24)
+    draw.line((margin, y, width - margin, y), fill=rule, width=2)
+    y += 34
+    for title, rows in sections:
+        draw.text((margin, y), title, font=f_head, fill=gold)
+        y += 66
+        draw.text((col_meeting, y), 'Meeting', font=f_col, fill=ink)
+        draw.text((col_select, y), 'Selection', font=f_col, fill=ink)
+        draw.text((col_odds, y), 'Odds', font=f_col, fill=ink, anchor='ra')
+        y += 46
+        draw.line((margin, y, width - margin, y), fill=rule, width=2)
+        for i, row in enumerate(rows):
+            y += 18
+            top = y
+            meeting = wrap(row['meeting'], f_cell, w_meeting)
+            for j, line in enumerate(meeting):
+                draw.text((col_meeting, top + 38 * j), line, font=f_cell, fill=ink)
+            left = top + 38 * len(meeting)
+            if row['note']:
+                for line in wrap(row['note'], f_note, w_meeting):
+                    draw.text((col_meeting, left + 2), line, font=f_note, fill=grey)
+                    left += 30
+            selection = wrap(row['selection'], f_cell_b, w_select)
+            for j, line in enumerate(selection):
+                draw.text((col_select, top + 38 * j), line, font=f_cell_b, fill=ink)
+            draw.text((col_odds, top), row['odds'], font=f_cell, fill=ink, anchor='ra')
+            if row['arrow']:
+                draw.text((col_arrow, top - 2), row['arrow'], font=f_arrow, fill=gold, anchor='ma')
+            y = max(left, top + 38 * len(selection)) + 16
+            if i < len(rows) - 1:
+                draw.line((margin, y, width - margin, y), fill=rule, width=1)
+        y += 40
+    if not sections:
+        draw.text((centre, y), 'No eligible selections', font=f_cell, fill=grey, anchor='ma')
+        y += 70
+    draw.line((margin, y, width - margin, y), fill=rule, width=2)
+    y += 24
+    for line in wrap(status, f_small, width - 2 * margin) + ['All selections WIN only. No automatic exotics.']:
+        draw.text((margin, y), line, font=f_small, fill=grey)
+        y += 34
+    y += 24
+    draw.text((centre, y), FOOTER, font=f_foot, fill=ink, anchor='ma')
+    canvas = canvas.crop((0, 0, width, y + 70))
+    info = PngImagePlugin.PngInfo()
+    info.add_text('Monty-master-sha256', MASTER_SHA256)
+    output = BytesIO()
+    canvas.save(output, format='PNG', pnginfo=info)
+    return output.getvalue()
+
+
 def render_png(view, now, *, historical=False, headline=HEADLINE):
+    if view.get('win_strategy'):
+        return render_table_png(view, now, historical=historical, headline=headline)
     from PIL import Image, ImageDraw, ImageFont, PngImagePlugin
 
     racing_date, status, sections = slip(view, now, historical=historical)
