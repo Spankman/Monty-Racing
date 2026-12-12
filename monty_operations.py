@@ -63,6 +63,16 @@ def command(text, date=None, country=None):
     match = re.fullmatch(r'(RM[67](?:PS)?)(?:\s+' + track_name + race_suffix + r')?', text, re.I)
     if text.strip().upper() == 'C':
         return dict(command='C', view='status')
+    sweet = {'SS': 'sweet-spot', 'SWEET SPOT': 'sweet-spot', 'SWEETSPOT': 'sweet-spot',
+             'RMA SS': 'plus-sweet', 'RMA+SS': 'plus-sweet', 'RMA + SS': 'plus-sweet', 'RMASS': 'plus-sweet',
+             'RMA SWEET SPOT': 'plus-sweet', 'ALL SS': 'plus-sweet'}.get(text.strip().upper())
+    if sweet:
+        # Owner 12 Dec: SS = the Sweet Spot ticket ($4-$10 best bets); RMA SS = best bets, roughies + Sweet Spot on one
+        # slip. Same flow as RMA (capture only when policy allows, else a free rebuild); only the delivered ticket differs.
+        day = date or utcnow().astimezone(TZ).date().isoformat()
+        return dict(command='RMA', version='V6', view='provisional', date=day, meeting=None, race=None,
+                    country=country, provisional_requested=True, recovery=True, consolidated=True, automatic=False,
+                    ticket=sweet)
     if text.strip().upper() in ('RMA', 'ALL RM', 'RUN MONTY ALL', 'ALL'):
         # RMA (Run Monty All, 7 Dec 2026): one daily command. Every capture already scores V6 and V7 in all
         # four views and rebuilds the day board across all of today's runs. The first RMA of the day captures;

@@ -48,9 +48,8 @@ def rebuild(day, *, sink=None, now=None, branch=None):
              prefix + 'day-board-audit.txt': board_mod.audit(boards).encode(),
              prefix + 'day-board.txt': render_text(view, now, historical=True).encode(),
              prefix + 'day-board.png': render_png(view, now, historical=True)}
-    sweet = board_mod.sweet_view(day, boards)                                    # owner 12 Dec: Sweet Spot ticket
-    files[prefix + 'sweet-spot.txt'] = render_text(sweet, now, historical=True, headline='SWEET SPOT').encode()
-    files[prefix + 'sweet-spot.png'] = render_png(sweet, now, historical=True, headline='SWEET SPOT')
+    for name, blob in board_mod.tickets(day, merged, boards, now, render_png, render_text).items():
+        files[prefix + name] = blob                                              # owner 12 Dec: Sweet Spot + merged
     summary = dict(runs=len(runs), best_bets=len(merged['best_bets']), roughies=len(merged['roughies']),
                    sweet_spot=len(boards['V6'].get('sweet_spot', [])),
                    earlier_prices=merged['earlier_prices'], rebuilt_at=now.isoformat(), path=prefix,
@@ -64,20 +63,38 @@ def rebuild(day, *, sink=None, now=None, branch=None):
     if latest:
         latest.setdefault('tickets', {}).update(
             {name: prefix + name for name in ('day-board.txt', 'day-board.png', 'day-board-audit.txt',
-                                              'sweet-spot.txt', 'sweet-spot.png')})
+                                              'sweet-spot.txt', 'sweet-spot.png',
+                                              'day-board-plus-sweet.txt', 'day-board-plus-sweet.png')})
         latest['day_board'] = dict(summary, status='REBUILT_FROM_RETAINED_FORECASTS')
         files[latest_path] = encoded(latest)
     files[f'daily/{day}/day-board-latest.json'] = encoded(dict(summary, png=prefix + 'day-board.png',
                                                                txt=prefix + 'day-board.txt',
                                                                sweet_spot_png=prefix + 'sweet-spot.png',
-                                                               sweet_spot_txt=prefix + 'sweet-spot.txt'))
+                                                               sweet_spot_txt=prefix + 'sweet-spot.txt',
+                                                               plus_sweet_png=prefix + 'day-board-plus-sweet.png',
+                                                               plus_sweet_txt=prefix + 'day-board-plus-sweet.txt'))
     summary['commit'] = sink.commit(files)
     return summary
 
 
-def links(summary, branch=None):
+TICKET_FILES = {'sweet-spot': ('SWEET SPOT ($4–$10 win)', 'sweet-spot'),
+                'plus-sweet': ('BEST BETS · ROUGHIES · SWEET SPOT', 'day-board-plus-sweet')}
+
+
+def links(summary, branch=None, ticket=None):
     from operations.private_delivery import BRANCH
     base = f"https://github.com/Spankman/Monty-Private-Archive/blob/{branch or BRANCH}/{summary['path']}"
+    if ticket in TICKET_FILES:
+        label, stem = TICKET_FILES[ticket]
+        return (f"**{label} — rebuilt now from today's retained forecasts with the current rules** "
+                f"({summary['v6']['races']} races considered; Sweet Spot {summary.get('sweet_spot', 0)}, best bets "
+                f"{summary['best_bets']}, roughies {summary['roughies']}): [PNG]({base}{stem}.png) · "
+                f"[Copyable text]({base}{stem}.txt). Prices are from each race's latest capture; recheck before betting. "
+                "No credits spent.")
+    return _links(summary, base)
+
+
+def _links(summary, base):
     return (f"**Current day board — rebuilt now from today's retained forecasts with the current rules** "
             f"({summary['v6']['races']} races considered; {summary['best_bets']} best bets, {summary['roughies']} roughies; "
             f"latest capture {summary['latest_capture'][11:16]} UTC): [PNG]({base}day-board.png) · "

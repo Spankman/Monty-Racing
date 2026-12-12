@@ -92,3 +92,26 @@ class SweetSpot(unittest.TestCase):
     def test_fewer_than_three_in_band(self):
         from operations.daily_best_bets import pick_sweet_spot
         self.assertEqual(len(pick_sweet_spot([self.row(1, .5, 2.0), self.row(2, .3, 5.0)])), 1)
+
+
+class SweetSpotCommands(unittest.TestCase):
+    def test_ss_and_merged_commands(self):
+        from monty_operations import command
+        for text, ticket in (('SS', 'sweet-spot'), ('sweet spot', 'sweet-spot'), ('RMA SS', 'plus-sweet'),
+                             ('rma + ss', 'plus-sweet')):
+            req = command(text, date='2026-12-12')
+            self.assertEqual((req['command'], req['consolidated'], req['ticket']), ('RMA', True, ticket), text)
+        self.assertNotIn('ticket', command('RMA', date='2026-12-12'))
+
+    def test_ss_issue_is_addressed_to_monty(self):
+        from operations.transport import addressed_to_monty
+        for title in ('SS', 'Sweet Spot', 'Monty command: SS', 'RMA SS'):
+            self.assertTrue(addressed_to_monty(dict(title=title, user=dict(login='Spankman'))), title)
+
+    def test_merged_slip_has_sweet_spot_section(self):
+        from operations.ticket_png import render_text
+        view = dict(date='2026-12-12', version='V6', races=[], daily_ruffies=[],
+                    sweet_spot=[dict(meeting='Albury', race='8', note='', selections=[dict(number='14', horse='Angling For Info', odds=4.0)])])
+        text = render_text(view, None, historical=True, headline='BEST BETS · ROUGHIES · SWEET SPOT')
+        self.assertIn('SWEET SPOT · $4–$10 · WIN', text)
+        self.assertIn('Angling For Info', text)

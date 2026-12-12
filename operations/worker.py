@@ -70,7 +70,7 @@ def current_day_board(day, sink=None):
     return 'No day board is available yet today.'
 
 
-DAILY_TITLES = ('RMA', 'ALL RM', 'RM6', 'RM7', 'RM6PS', 'RM7PS', 'RMV6PS', 'RMV7PS', 'RMR')
+DAILY_TITLES = ('RMA', 'SS', 'SWEET SPOT', 'RMA SS', 'ALL RM', 'RM6', 'RM7', 'RM6PS', 'RM7PS', 'RMV6PS', 'RMV7PS', 'RMR')
 
 
 def day_request_issue(day, api=None):
@@ -171,7 +171,7 @@ def deliver_recovery_deferral(req, number, run_id, workflow_url, decision):
         try:
             from operations.day_board_rebuild import rebuild, links
             summary = rebuild(req['date'])
-            body += '\n\n' + (links(summary) if summary else current_day_board(req['date']))
+            body += '\n\n' + (links(summary, ticket=req.get('ticket')) if summary else current_day_board(req['date']))
         except Exception as exc:
             print(json.dumps(dict(stage='day_board_rebuild', error=type(exc).__name__)), file=sys.stderr)
             body += '\n\n' + current_day_board(req['date'])

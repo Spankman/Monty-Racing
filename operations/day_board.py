@@ -185,6 +185,24 @@ def sweet_view(day, boards):
     return dict(date=day, version='V6', races=races, daily_ruffies=[], status_text=status)
 
 
+def plus_sweet_view(day, merged, boards):
+    """Owner 12 Dec: the main slip with the Sweet Spot section added (V6 official)."""
+    v = view(day, merged)
+    v['sweet_spot'] = boards['V6'].get('sweet_spot', [])
+    return v
+
+
+def tickets(day, merged, boards, now, render_png, render_text):
+    """Sweet Spot and merged (best bets, roughies + Sweet Spot) ticket files, keyed by file name."""
+    sweet = sweet_view(day, boards)
+    plus = plus_sweet_view(day, merged, boards)
+    return {'sweet-spot.txt': render_text(sweet, now, historical=True, headline='SWEET SPOT').encode(),
+            'sweet-spot.png': render_png(sweet, now, historical=True, headline='SWEET SPOT'),
+            'day-board-plus-sweet.txt': render_text(plus, now, historical=True,
+                                                    headline='BEST BETS · ROUGHIES · SWEET SPOT').encode(),
+            'day-board-plus-sweet.png': render_png(plus, now, historical=True, headline='BEST BETS · ROUGHIES · SWEET SPOT')}
+
+
 def gather(sink, day, current, *, branch):
     """Today's whole-day runs from the private archive plus the current one; current = (run_id, receipt, pool, races)."""
     import json

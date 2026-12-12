@@ -23,6 +23,8 @@ Owner directives, 7–8 December 2026. [Latest approval](https://github.com/Span
 | RMR | In conversation, assess the available genuine Monty roughies. Native RMR remains coverage recovery under its existing policy. |
 | RM8 | V8 experimental baseline. **Currently parked.** |
 | RMA / ALL RM | Run the consolidated daily workflow and combine best bets and roughies, with existing exotic rules and private Smart Tipping Slip delivery. V7 remains research-only. |
+| SS / SWEET SPOT | Owner 12 Dec 2026: the Sweet Spot ticket — today's best bets whose top-rated runner pays $4 to $10 (win), ranked by win probability with the tied-group rule (minimum three). Runs exactly like RMA (capture only when the recovery policy allows, otherwise a free rebuild from today's retained forecasts) and replies with the Sweet Spot PNG and text. GitHub issue title `SS` or `Monty command: SS`. |
+| RMA SS / RMA + SS | Owner 12 Dec 2026: one merged slip — best bets, roughies and the Sweet Spot section. Same flow as RMA. Issue title `Monty command: RMA SS`. |
 
 ## Single-race assessments
 | Shortcut | Meaning |
@@ -71,6 +73,7 @@ Native race issue titles are parsed by `monty_operations.command()`. SC is an au
 | Track + race / RMx + track + race | Yes | A bare "Track N" becomes `RM6 Track N` (provisional view). |
 | C | Yes | Checks completed runs; does not start a capture. |
 | RMA and ALL RM | Yes | Also `RUN MONTY ALL` and `ALL`. Shared acquisition and configured recovery gates apply. |
+| SS, SWEET SPOT, RMA SS | Yes | Issue title `SS` / `Sweet Spot` / `Monty command: SS` / `Monty command: RMA SS`. Files: `sweet-spot.{png,txt}`, `day-board-plus-sweet.{png,txt}`; pointer `daily/<date>/day-board-latest.json`. ChatGPT and other agents run it by opening that issue and read the files from the pointer; never recompute selections. |
 | SC | No issue | Read via `python -m operations.client SC` with authenticated private GitHub access after #617 acceptance, or inspect the pinned cumulative private archive directly. |
 | **RM8** | **No** | Parked; correctly unavailable. |
 | **LE** | **No** | Conversational only. Existing relaxed-fill rules (best-bet and roughie top-ups) already apply automatically and never relax integrity gates. No native command lowers thresholds further. |
