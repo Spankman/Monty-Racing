@@ -1,0 +1,33 @@
+name: Monty day board rebuild (retained forecasts, current rules, no provider calls)
+# Owner 12 Dec: regenerate today's slip without a paid capture. Same code a deferred RMA now runs.
+on:
+  workflow_dispatch:
+    inputs:
+      date: {description: 'Brisbane date (blank = today)', required: false, default: ''}
+permissions:
+  contents: read
+concurrency: {group: monty-day-board-rebuild, cancel-in-progress: false}
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install -r requirements-runner.txt
+      - env:
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          DAY: ${{ inputs.date }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          from operations.day_board_rebuild import rebuild, links
+          day = os.environ.get('DAY') or datetime.now(ZoneInfo('Australia/Brisbane')).date().isoformat()
+          s = rebuild(day)
+          print(json.dumps(s, indent=1))
+          if s and os.environ.get('GITHUB_STEP_SUMMARY'):
+              open(os.environ['GITHUB_STEP_SUMMARY'], 'a').write(links(s) + '\n')
+          PY
