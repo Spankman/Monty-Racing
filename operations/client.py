@@ -354,7 +354,8 @@ def retrieve_combined_private(result, *, reader=read_private_bytes, clock=utcnow
             research = request.get('version') == 'V7'
             view = projection(source, dict(version='V7' if research else 'V6',
                                            view='shadow' if research else 'provisional',
-                                           exotics_requested=request.get('exotics_requested'),
+                                           exotics_requested=request.get('exotics_requested',
+                                                                         (forecast.get('request_scope') or {}).get('exotics_requested')),
                                            allow_older=bool(result.get('price_fallback'))), now)
         else:
             from operations.day_board import strategy_active

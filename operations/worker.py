@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from monty_operations import command, utcnow
-from operations.day_board import BRISBANE, strategy_active
+from operations.day_board import BRISBANE, STRATEGY_ID, strategy_active
 from operations import issue_delivery, transport
 from operations.failure import failed
 from operations.timing import forward_runner_timings, timed
@@ -61,6 +61,10 @@ def current_day_board(day, sink=None):
         register = json.loads(sink.read(f'coverage/{day}.json') or b'{}')
         for attempt in reversed(register.get('attempts', [])):
             prefix = f"runs/{day}/{attempt.get('run')}/"
+            if strategy_active(day):
+                board = json.loads(sink.read(prefix + 'day-board.json') or b'{}')
+                if board.get('selection_rule') != STRATEGY_ID:
+                    continue
             if attempt.get('run') and sink.read(prefix + 'day-board.png'):
                 base = f'https://github.com/Spankman/Monty-Private-Archive/blob/{BRANCH}/{prefix}'
                 return (f"**Current day board** (all of today's runs, unchanged since run `{attempt['run']}`): "
@@ -464,7 +468,7 @@ def main():
             if not req.get('meeting'):
                 from operations import early_board     # 9 Dec two-stage: whole-card early form board
                 doc = early_board.publish(req['date'], run_id)
-                if doc and issue_delivery.enabled():
+                if doc and issue_delivery.enabled() and not strategy_active(req['date']):
                     deliver_early_board(req['date'], run_id, doc, number)
             if number is None and req.get('automatic') and issue_delivery.enabled():
                 deliver_automatic_update(req['date'], run_id)

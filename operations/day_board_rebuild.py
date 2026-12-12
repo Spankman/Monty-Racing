@@ -45,7 +45,7 @@ def rebuild(day, *, sink=None, now=None, branch=None):
     stamp = now.astimezone(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     prefix = f'runs/{day}/rebuild-{stamp}/'
     doc = dict(schema='monty.day-board.v2', rebuilt_from_retained_forecasts=True, rebuilt_at=now.isoformat(),
-               selection_rule='national_tied_groups.v1', runs=[r['run_id'] for r in runs], engines=boards,
+               selection_rule=(board_mod.STRATEGY_ID if board_mod.strategy_active(day) else 'national_tied_groups.v1'), runs=[r['run_id'] for r in runs], engines=boards,
                combined=merged)
     files = {prefix + 'day-board.json': encoded(doc),
              prefix + 'day-board-audit.txt': board_mod.audit(boards).encode(),

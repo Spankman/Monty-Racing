@@ -239,7 +239,7 @@ def projection(forecast, request, now=None):
         scope = forecast.get('request_scope') or {}
         scoped = request.get('meeting') or scope.get('meeting') or race.get('single_race_assessment')
         if (strategy_active(forecast.get('date')) and scoped
-                and not (request.get('exotics_requested') or scope.get('exotics_requested'))):
+                and not request.get('exotics_requested', scope.get('exotics_requested'))):
             result = win_only_result(result)
         item['result']=result
         item.pop('models')

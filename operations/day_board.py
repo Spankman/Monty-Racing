@@ -20,6 +20,7 @@ FREEZE = timedelta(0)   # no pre-jump freeze; the board drops races at their adv
 ENGINES = ('V6', 'V7')
 STRATEGY_START = '2026-12-13'
 STRATEGY_HEADLINE = 'SWEET SPOT & ROUGHIES'
+STRATEGY_ID = 'sweet_spot_roughies.v1'
 
 
 def strategy_active(day):

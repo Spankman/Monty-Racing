@@ -155,7 +155,10 @@ def result_body(request, forecast, receipt, index):
             from operations.day_board import strategy_active
             if strategy_active(request.get('date')):
                 stem = 'sweet-spot' if request.get('ticket') == 'sweet-spot' else 'day-board'
-        png = tickets.get(stem + '.png')
+        scope = forecast.get('request_scope') or {}
+        incompatible_scoped_slip = (bool(request.get('meeting')) and request.get('date', '') >= '2026-12-13'
+                                    and bool(request.get('exotics_requested')) != bool(scope.get('exotics_requested')))
+        png = None if incompatible_scoped_slip else tickets.get(stem + '.png')
         expiry = private.get('png_valid_until')
         if png and private.get('commit') and stem in ('day-board', 'sweet-spot'):
             raw = 'https://github.com/'+private['repository']+'/raw/'+private['commit']+'/'
@@ -167,7 +170,7 @@ def result_body(request, forecast, receipt, index):
             text_url = 'https://github.com/'+private['repository']+'/raw/'+private['commit']+'/'+text
             lines.append(f'[Download private Monty Racing Smart Tipping Slip PNG]({url}) · [Copyable text]({text_url}) · expires {expiry}.')
         research = tickets.get('research-slip.png')
-        if (request.get('meeting') and stem != 'research-slip' and research and expiry and private.get('commit')
+        if (request.get('meeting') and not incompatible_scoped_slip and stem != 'research-slip' and research and expiry and private.get('commit')
                 and utcnow() < timestamp(expiry)):
             raw = 'https://github.com/'+private['repository']+'/raw/'+private['commit']+'/'
             lines.append(f"V7 research slip (not official): [PNG]({raw + research})"

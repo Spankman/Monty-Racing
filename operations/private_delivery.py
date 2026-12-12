@@ -214,7 +214,9 @@ def day_board(forecast, files, index, sink, now):
         merged = board_mod.combined(boards)
         view = board_mod.daily_view(day, merged, boards)
         files[prefix + 'day-board.json'] = encoded(dict(schema='monty.day-board.v2', runs=[r['run_id'] for r in runs],
-                                                        engines=boards, combined=merged))
+                                                        engines=boards, combined=merged,
+                                                        selection_rule=(board_mod.STRATEGY_ID if board_mod.strategy_active(day)
+                                                                        else 'national_tied_groups.v1')))
         files[prefix + 'day-board-audit.txt'] = board_mod.audit(boards).encode()
         files[prefix + 'day-board.txt'] = render_text(view, now, historical=True).encode()
         files[prefix + 'day-board.png'] = render_png(view, now, historical=True)
@@ -227,7 +229,7 @@ def day_board(forecast, files, index, sink, now):
                                                                   'sweet-spot.txt', 'sweet-spot.png',
                                                                   'day-board-plus-sweet.txt', 'day-board-plus-sweet.png')})
         if board_mod.strategy_active(day):
-            receipt['published_strategy'] = 'sweet_spot_roughies.v1'
+            receipt['published_strategy'] = board_mod.STRATEGY_ID
             for name in ('day-board.txt', 'day-board.png', 'day-board.json', 'sweet-spot.txt', 'sweet-spot.png'):
                 receipt['files'][name] = sha(files[prefix + name])
             files[index['receipt_path']] = encoded(receipt)
