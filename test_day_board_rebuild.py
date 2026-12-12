@@ -1,4 +1,5 @@
 """Owner 12 Dec: a deferred RMA rebuilds the day board from retained forecasts with the current rules."""
+import hashlib
 import json
 import unittest
 
@@ -29,9 +30,12 @@ class Rebuild(unittest.TestCase):
         f = dict(t.f, races=[t.complete_best_bet_race(n, m, (.5, .3, .2), (2.5, 4.0, 6.0))
                              for n, m in ((1, 'Alpha'), (2, 'Bravo'), (3, 'Charlie'))])
         day = f['date']
-        receipt = dict(daily_selection_rule='best_bet_race_precedence.v1', captured_at=f['captured_at'])
+        f['run_id'] = 'run1'
+        forecast_raw = json.dumps(f).encode()
+        receipt = dict(daily_selection_rule='best_bet_race_precedence.v1', captured_at=f['captured_at'],
+                       forecast_sha256=hashlib.sha256(forecast_raw).hexdigest())
         sink = FakeSink({f'runs/{day}/run1/receipt.json': json.dumps(receipt).encode(),
-                         f'runs/{day}/run1/forecast.json': json.dumps(f).encode(),
+                         f'runs/{day}/run1/forecast.json': forecast_raw,
                          f'runs/{day}/single/receipt.json': json.dumps({}).encode(),
                          f'daily/{day}/latest.json': json.dumps(dict(run_id='run1', tickets={})).encode()})
         s = rebuild(day, sink=sink, now=t.now)
@@ -46,6 +50,9 @@ class Rebuild(unittest.TestCase):
         self.assertIn('rebuilt now', links(s))
         self.assertIn(s['path'] + 'sweet-spot.png', sink.files)
         self.assertIn(b'SWEET SPOT', sink.files[s['path'] + 'sweet-spot.txt'])
+        sink.files[f'runs/{day}/run1/forecast.json'] += b' '
+        self.assertIsNone(rebuild(day, sink=sink, now=t.now))
+        self.assertEqual(len(sink.commits), 1)
 
 
 if __name__ == '__main__':
