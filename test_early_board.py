@@ -17,12 +17,17 @@ def race(meeting, n, runners, best=(), early=True):
 FIELD = [(1, 2.0, .45), (2, 4.0, .22), (3, 8.0, .12), (4, 15.0, .09), (5, 30.0, .04)]   # #4: advantage>0, EV>0
 
 
+def field(i):
+    """FIELD with distinct ratings per race (owner 12 Dec rule takes whole tied groups, so identical races all tie)."""
+    return [(1, 2.0, .45 - .01 * i), (2, 4.0, .22), (3, 8.0, .12), (4, 15.0, .09 + .001 * i), (5, 30.0, .04)]
+
+
 class Roughies(unittest.TestCase):
     def doc(self, races):
         return eb.document(dict(date='2026-12-09', races=races))
 
     def test_best_bet_races_never_hold_roughies_and_target_three(self):
-        races = [race(f'M{i}', 1, FIELD) for i in range(6)]
+        races = [race(f'M{i}', 1, field(i)) for i in range(6)]
         d = self.doc(races)
         self.assertEqual(len(d['best_bets']), 3)
         bet_races = {(b['meeting'], b['race']) for b in d['best_bets']}
@@ -31,18 +36,20 @@ class Roughies(unittest.TestCase):
         self.assertTrue(all(r['odds'] >= 10 for r in d['roughies']))
 
     def test_one_per_race_and_standard_vs_relaxed_labels(self):
-        d = self.doc([race(f'M{i}', 1, FIELD) for i in range(4)])
+        d = self.doc([race(f'M{i}', 1, field(i)) for i in range(4)])
         self.assertEqual(len({(r['meeting'], r['race']) for r in d['roughies']}), len(d['roughies']))
         self.assertEqual({r['qualification'] for r in d['roughies']}, {'STANDARD'})
         neg = [(1, 2.0, .40), (2, 3.0, .40), (3, 15.0, .02), (4, 40.0, .01)]          # all $10+ have negative EV
-        d = self.doc([race(f'M{i}', 1, FIELD) for i in range(3)] + [race('N', 1, neg)])
+        d = self.doc([race(f'M{i}', 1, field(i)) for i in range(3)] + [race('N', 1, neg)])
         self.assertEqual([r['qualification'] for r in d['roughies']], ['RELAXED'])
         self.assertLess(d['roughies'][0]['expected_value'], 0)                       # never shown as positive
         self.assertIn('relaxed, negative EV', eb.text(d))
 
-    def test_more_than_three_standard_all_kept(self):
-        d = self.doc([race(f'M{i}', 1, FIELD) for i in range(8)])
-        self.assertEqual(len(d['roughies']), 5)                                      # all standard kept
+    def test_tied_groups_then_stop(self):
+        d = self.doc([race(f'M{i}', 1, field(i)) for i in range(8)])
+        self.assertEqual(len(d['roughies']), 3)                  # owner 12 Dec: 5 standard candidates, top 3 groups
+        d = self.doc([race(f'M{i}', 1, FIELD) for i in range(5)])
+        self.assertEqual(len(d['best_bets']), 5)                 # five equally rated first: all five, then stop
 
     def test_shortfall_reason_when_too_few_races(self):
         d = self.doc([race(f'M{i}', 1, FIELD) for i in range(3)])                    # all three are best bets

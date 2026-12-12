@@ -37,6 +37,10 @@ A $10+ runner may still be a leg in an exotic alongside the best bet. That does 
 
 In the remaining eligible races, require fixed-win odds of at least $10 and at most one daily roughie per race. Keep the highest-ranked standard qualifier per race and retain additional standard-qualified races. Where fewer than three qualify, progressively fill remaining places with the next highest genuine-score valid relaxed candidates; the next selected score defines the relaxed cutoff. Never relax the best-bet race exclusion, odds floor, freshness, field, named-book or other data-integrity gates. Return fewer than three if the remaining pool is insufficient. Rank the resulting list globally by unchanged score and expected-value tiebreaker, label relaxed entries lower confidence and keep all daily roughies standalone WIN assessments, separately from qualified wagers. New private receipt tracking uses best_bet_race_precedence.v1; never rewrite earlier frozen records to apply this policy retrospectively.
 
+## National selection rule · owner 12 December 2026 (supersedes "keep every standard qualifier")
+
+Daily best bets (ranked by estimated winning probability) and daily roughies (ranked by genuine Ruffy Score, one per race, $10+, never in a best-bet race) are each selected nationally by whole equal-rating groups from the top: include every horse at the highest rating; if fewer than three, add the whole next group; stop as soon as at least three are selected. Ratings are equal at four decimal places (`daily_best_bets.TIE_DECIMALS`). Standard/relaxed is a label only and no longer forces inclusion. Example: 95×2, 92×3, 89×4 → five selections.
+
 ## Selective daily best-bet ticket · 1 December 2026
 
 Owner 12 Dec 2026: non-TAB meetings are not looked at. A meeting with no race on the priced (TAB) board is recorded under `non_tab_meetings` in the coverage register and left out of coverage counts and recovery.

@@ -71,7 +71,7 @@ class DailyRaceExclusion(unittest.TestCase):
         for version in ('V6','V7'):
             choices = select(self.forecast(races), version, self.now)
             rows = daily_shortlist(races, version, self.now, excluded_races=choices)
-            self.assertEqual({r['race'] for r in rows}, {'4','5','6','7'})
+            self.assertEqual({r['race'] for r in rows}, {'4','5','6'})   # owner 12 Dec: top tied groups to >= 3, then stop
             self.assertEqual(len({race_key(r) for r in rows}),len(rows))
             self.assertTrue(all(r['qualification']=='STANDARD' for r in rows))
 

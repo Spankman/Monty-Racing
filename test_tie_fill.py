@@ -24,7 +24,7 @@ class TieFill(unittest.TestCase):
         self.assertEqual(len(pick_best_bets([bb(i, .5 - i / 100) for i in range(6)])), 3)
 
     def test_standards_above_three_add_no_relaxed(self):
-        self.assertEqual(len(pick_best_bets([bb(i, .5, 'STANDARD') for i in range(4)] + [bb(9, .5)])), 4)
+        self.assertEqual(len(pick_best_bets([bb(i, .5, 'STANDARD') for i in range(4)] + [bb(9, .5)])), 5)   # owner 12 Dec: one tied group
 
     def test_roughie_ties_one_per_race(self):
         picked = pick_roughies([rr(1, 1, .9), rr(1, 2, .8), rr(2, 1, .7), rr(3, 1, .6), rr(4, 1, .6), rr(5, 1, .5)])
@@ -35,20 +35,41 @@ if __name__ == '__main__':
     unittest.main()
 
 
-class ThreeIsTheMinimumNotTheMaximum(unittest.TestCase):
-    """Owner 12 Dec: every standard qualifier is kept; relaxed fill only tops up to three."""
+class NationalTiedGroupRule(unittest.TestCase):
+    """Owner 12 Dec: whole equal-rating groups from the top until at least three, then stop."""
 
-    def test_best_bets_keep_every_standard(self):
-        for n in (0, 1, 2, 3, 5, 10, 20):
-            rows = [bb(i, .6 - i / 100, 'STANDARD') for i in range(n)] + [bb(100 + i, .3 - i / 100) for i in range(10)]
-            picked = pick_best_bets(rows)
-            self.assertEqual(sum(r['qualification'] == 'STANDARD' for r in picked), n, n)
-            self.assertEqual(len(picked), max(3, n), n)
-            self.assertEqual(sum(r['qualification'] == 'RELAXED' for r in picked), max(0, 3 - n), n)
+    def probs(self, scores):
+        return [r['probability'] for r in pick_best_bets([bb(i, p) for i, p in enumerate(scores)])]
 
-    def test_roughies_keep_every_standard(self):
-        for n in (0, 1, 2, 3, 5, 10, 20):
-            rows = [rr(i, 1, .9 - i / 100, 'STANDARD') for i in range(n)] + [rr(100 + i, 1, .2 - i / 100) for i in range(10)]
-            picked = pick_roughies(rows)
-            self.assertEqual(sum(r['qualification'] == 'STANDARD' for r in picked), n, n)
-            self.assertEqual(len(picked), max(3, n), n)
+    def test_owner_example_95_92_89(self):
+        self.assertEqual(self.probs([.95, .95, .92, .92, .92, .89, .89, .89, .89]), [.95, .95, .92, .92, .92])
+
+    def test_three_individually_ranked(self):
+        self.assertEqual(self.probs([.5, .4, .3, .2, .1]), [.5, .4, .3])
+
+    def test_seven_equal_first(self):
+        self.assertEqual(len(self.probs([.6] * 7 + [.5, .4])), 7)
+
+    def test_ties_at_second_and_third_levels(self):
+        self.assertEqual(self.probs([.6, .5, .5, .4, .4]), [.6, .5, .5])
+        self.assertEqual(self.probs([.6, .5, .4, .4, .3]), [.6, .5, .4, .4])
+
+    def test_fewer_than_three(self):
+        self.assertEqual(self.probs([.6, .5]), [.6, .5])
+        self.assertEqual(self.probs([]), [])
+
+    def test_standards_no_longer_force_inclusion(self):
+        rows = [bb(i, .5 - i / 100, 'STANDARD') for i in range(5)] + [bb(9, .9)]
+        picked = pick_best_bets(rows)
+        self.assertEqual([r['probability'] for r in picked], [.9, .5, .49])
+
+    def test_precision_is_four_decimals(self):
+        self.assertEqual(len(self.probs([.7, .6, .51231, .51234, .4])), 4)   # equal to 4 dp: one group at third place
+        self.assertEqual(len(self.probs([.7, .6, .5123, .5124, .4])), 3)
+
+    def test_large_roughie_pool_one_per_race(self):
+        rows = [rr(i, n, .3 - i / 1000 - n / 10000) for i in range(22) for n in (1, 2)]
+        picked = pick_roughies(rows)
+        self.assertEqual(len(picked), 3)
+        self.assertEqual(len({r['race'] for r in picked}), 3)
+        self.assertEqual({r['number'] for r in picked}, {1})

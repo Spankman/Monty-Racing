@@ -61,8 +61,8 @@ class Ruffies(unittest.TestCase):
         from unittest.mock import patch
         with patch.dict(os.environ, {'MONTY_PROVISIONAL_INTELLIGENCE': 'off'}):
             selected = daily_shortlist(races, 'V6', self.now, excluded_races=())
-        self.assertEqual(len(selected), 4)
-        self.assertEqual({r['race'] for r in selected}, {'1', '2', '3', '4'})
+        self.assertEqual(len(selected), 3)                 # owner 12 Dec: top Ruffy Score groups to >= 3, then stop
+        self.assertEqual({r['race'] for r in selected}, {'1', '2', '4'})
         self.assertEqual(next(row['number'] for row in selected if row['race'] == '4'), '4')
         self.assertTrue(all(r['qualification'] == 'STANDARD' for r in selected))
         self.assertEqual([r['ruffy_score'] for r in selected],

@@ -50,9 +50,8 @@ class PrivateDeliveryTests(unittest.TestCase):
         for race in races[:4]:
             race['models']['V6']['best_bets'] = [race['models']['V6']['ranked_runners'][0]]
         choices = list(select(self.f,'V6',self.now).values())
-        self.assertEqual(len(choices),4)
+        self.assertEqual(len(choices),3)        # owner 12 Dec: standards no longer all included; top tied groups to >= 3
         self.assertTrue(all(row['qualification']=='STANDARD' for row in choices))
-        self.assertEqual(choices[-1]['assessment_type'],'FIRST FOUR BOXED')
         # Owner 11 Dec: older prices stay selectable (time shown) until the race starts.
         self.assertTrue(select(self.f,'V6',self.now+timedelta(seconds=300)))
         after_start = max(datetime.fromisoformat(r['scheduled_start']) for r in races) + timedelta(minutes=1)

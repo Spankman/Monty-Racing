@@ -18,21 +18,32 @@ def best_bet_rank(row):
     return (-score, row['country'], row['meeting'].casefold(), int(row['race']))
 
 
+TIE_DECIMALS = 4      # documented rating precision: probability / Ruffy Score equal to 4 decimal places is a tie
+MINIMUM = 3
+
+
 def tie_score(score):
-    """Scores equal to four decimal places are a tie for the last fill place."""
-    return round(score, 4)
+    """Ratings equal to TIE_DECIMALS decimal places are equal (no other rounding is applied to scores)."""
+    return round(score, TIE_DECIMALS)
+
+
+def tied_groups(ranked, score):
+    """Owner 12 Dec national selection rule: take whole equal-rating groups from the top, in order, and stop as soon
+    as at least MINIMUM are selected. `ranked` is already ordered best first; `score(row)` gives the rating."""
+    chosen, i = [], 0
+    while i < len(ranked) and len(chosen) < MINIMUM:
+        level = tie_score(score(ranked[i]))
+        while i < len(ranked) and tie_score(score(ranked[i])) == level:
+            chosen.append(ranked[i])
+            i += 1
+    return chosen
 
 
 def pick_best_bets(rows):
-    """All standard qualifiers, relaxed fill to three, ranked by the unchanged score; daily_rank set."""
+    """Owner 12 Dec: rank nationally by estimated winning probability; whole tied groups until at least three.
+    Standard/relaxed classification is kept as a label only (it no longer decides inclusion)."""
     ranked = sorted(rows, key=best_bet_rank)
-    standards = [row for row in ranked if row['qualification'] == 'STANDARD']
-    relaxed = [row for row in ranked if row['qualification'] == 'RELAXED']
-    fill = relaxed[:max(0, 3 - len(standards))]
-    if fill:   # owner 10 Dec: runners scored the same as the last fill place also count (minimum 3, can be more)
-        cut = tie_score(best_bet_rank(fill[-1])[0])
-        fill += [row for row in relaxed[len(fill):] if tie_score(best_bet_rank(row)[0]) == cut]
-    selected = sorted(standards + fill, key=best_bet_rank)
+    selected = tied_groups(ranked, lambda row: -best_bet_rank(row)[0])
     return [dict(row, daily_rank=i) for i, row in enumerate(selected, 1)]
 
 
