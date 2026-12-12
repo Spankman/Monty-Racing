@@ -1,6 +1,6 @@
 # Monty Racing — permanent shortcut command register
 
-Owner directives, 7–8 December 2026. [Latest approval](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7501007559). All Monty agents must recognise these shortcuts consistently and keep this register across sessions and handovers. Commands are case-insensitive. **A shortcut is never permission to bypass governance, security, deployment or financial approval.** If a shortcut has no native GitHub command, interpret it by its defined purpose and do not invent execution capabilities.
+[Owner directive, 13 December 2026](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7660958989). All Monty agents must recognise these shortcuts consistently and keep this register across sessions and handovers. Commands are case-insensitive. **A shortcut is never permission to bypass governance, security, deployment or financial approval.** If a shortcut has no native GitHub command, interpret it by its defined purpose and do not invent execution capabilities.
 
 ## Project management (conversational)
 | Shortcut | Meaning |
@@ -22,22 +22,24 @@ Owner directives, 7–8 December 2026. [Latest approval](https://github.com/Span
 | RM7PS | Run the V7 provisional research selections. |
 | RMR | In conversation, assess the available genuine Monty roughies. Native RMR remains coverage recovery under its existing policy. |
 | RM8 | V8 experimental baseline. **Currently parked.** |
-| RMA / ALL RM | Run the consolidated daily workflow and combine best bets and roughies, with existing exotic rules and private Smart Tipping Slip delivery. V7 remains research-only. |
+| RMA / ALL RM | Publish the private Sweet Spot & Roughies Smart Tipping Slip. All selections are standalone WIN. |
 | SS / SWEET SPOT | Owner 12 Dec 2026: the Sweet Spot ticket — today's best bets whose top-rated runner pays $4 to $10 (win), ranked by win probability with the tied-group rule (minimum three). Runs exactly like RMA (capture only when the recovery policy allows, otherwise a free rebuild from today's retained forecasts) and replies with the Sweet Spot PNG and text. GitHub issue title `SS` or `Monty command: SS`. |
-| RMA SS / RMA + SS | Owner 12 Dec 2026: one merged slip — best bets, roughies and the Sweet Spot section. Same flow as RMA. Issue title `Monty command: RMA SS`. |
+| BEST BETS | Explicit V6 traditional best bets as standalone WIN. Uses the existing daily board. |
+| RMA SS / RMA + SS | Alias of RMA from 13 December. Same WIN-only Sweet Spot & Roughies slip. Issue title `Monty command: RMA SS`. |
 
 ## Single-race assessments
 | Shortcut | Meaning |
 |---|---|
-| Track + race number | Default V6 single-race assessment (e.g. "Rockhampton 5"). |
+| Track + race number | Default V6 single-race WIN assessment (e.g. "Rockhampton 5"). |
 | RM6 / RM7 / RM6PS / RM7PS + track + race | Explicit engine and view. |
+| EXOTICS + track + race | Explicit model-ranked exotic assessment, for example EXOTICS Rockhampton 5. EXOTICS RM7 Rockhampton 5 requests research-only V7. The existing progression determines whether an exotic applies. |
 | LE | Lower selection expectations while preserving mandatory data integrity. |
 | O / OR | Request an override within permitted operating rules. Never bypass mandatory integrity requirements. |
 
 ## Results and presentation
 | Shortcut | Meaning |
 |---|---|
-| SC | Read the latest verified private cumulative scorecard and show the two simple tables first (lifetime, V6 official then V7 research; Scorecard 1 daily bundle, Scorecard 2 individual races), with period, last update, pending results and coverage gaps; detail after. Never enqueue, rescore or fetch provider data. |
+| SC | Read the latest verified private cumulative scorecard and show separate Sweet Spot, daily roughie, individual WIN and requested exotic streams. V6 official and V7 research stay separate, with period, last update, pending results and coverage gaps; detail after. Never enqueue, rescore or fetch provider data. |
 | C | Check outstanding Monty runs and retrieve genuine completed results. Never automatically start another paid capture. |
 | COMBINE | Combine verified selections into one tipping slip, removing duplicates. |
 | PS | Retrieve or produce the approved Smart Tipping Slip using existing verified selections. |

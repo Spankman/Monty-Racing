@@ -1,5 +1,9 @@
 # Monty Racing — agent instructions
 
+## Default publication from 13 December 2026
+
+[Owner directive, 13 December 2026](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7660958989). Default RMA and scheduled private slips publish V6 Sweet Spot and roughies, standalone WIN. Single-race tickets default to WIN. Explicit exotics and traditional best bets remain available. The [betting policy](MONTY_BETTING_POLICY.md) and [command register](operations/governance/SHORTCUT_COMMANDS.md) supersede older default-slip rules below. Preserve engines and historical financial records.
+
 Applies to all repository development sessions, including Codex, ChatGPT Work and other agents. Owner instructions and existing safety policies take precedence.
 
 ## Mandatory startup

@@ -77,7 +77,9 @@ def read(path):
 
 def enqueue(req):
     params = {key: req[key] for key in ('date', 'country') if req.get(key)}
-    issue = api('issues', 'POST', dict(title=PREFIX+req['command'], body=json.dumps(params)))
+    title = {'sweet-spot': 'SS', 'plus-sweet': 'RMA SS', 'traditional-best-bets': 'BEST BETS'}.get(
+        req.get('ticket'), req['command'])
+    issue = api('issues', 'POST', dict(title=PREFIX+title, body=json.dumps(params)))
     return issue['number']
 
 
@@ -95,7 +97,7 @@ def addressed_to_monty(issue):
     if 'pull_request' in issue or (issue.get('user') or {}).get('login') != 'Spankman':
         return False
     title = (issue.get('title') or '').strip()
-    if re.match(r'^(?:monty command\s*:|RM(?:V)?\d|RMR\b|RMA\b|SS$|SWEET\s*SPOT$|ALL\s+RM\b|(?:please\s+)?run\s+monty\b)', title, re.I):
+    if re.match(r'^(?:monty command\s*:|RM(?:V)?\d|RMR\b|RMA\b|SS$|BEST BETS$|EXOTICS\b|SWEET\s*SPOT$|ALL\s+RM\b|(?:please\s+)?run\s+monty\b)', title, re.I):
         return True
     try:
         return command(title).get('meeting') is not None
@@ -130,7 +132,7 @@ def validated_request(issue):
         except ValueError:
             # The title owns the command. Ordinary body notes are inert.
             return req
-        if redundant['command'] != req['command']:
+        if (redundant['command'], redundant.get('ticket')) != (req['command'], req.get('ticket')):
             raise ValueError('Title and body specify different commands. Put the request in the title.')
     return req
 

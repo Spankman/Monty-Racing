@@ -175,7 +175,7 @@ def favourites(forecast):
     return out
 
 
-def score(receipts, results, forecasts=None, individual=None, sweet=None):
+def score(receipts, results, forecasts=None, individual=None, sweet=None, roughies=None):
     """receipts: [(run, receipt)]; forecasts: optional {run: forecast} for the favourite benchmark;
     individual: [(run, model, kind, pick)] owner-requested single-race publications."""
     races = index_results(results)
@@ -188,10 +188,13 @@ def score(receipts, results, forecasts=None, individual=None, sweet=None):
                 starts.setdefault(race_key(race['meeting'], race['race']), race['scheduled_start'])
     rows, seen = [], set()
     daily = ((run, model, source, kind, pick) for run, receipt in receipts
-             for model, source, kind, pick in selections(receipt))
-    requested = ((run, model, 'individual', kind, pick) for run, model, kind, pick in individual or [])
+             for model, source, kind, pick in selections(receipt)
+             if source != 'overlay' or receipt.get('publication_policy') != 'sweet_spot_roughies_win.v1')
+    requested = ((run, model, pick.get('_scorecard_source', 'individual'), kind, pick)
+                 for run, model, kind, pick in sorted(individual or [], key=lambda row: row[3].get('_published_at') or ''))
     sweet_spot = ((run, pick.get('model', 'V6'), 'sweet_spot', 'best', pick) for run, pick in sweet or [])
-    for run, model, source, kind, pick in itertools.chain(daily, requested, sweet_spot):
+    daily_roughies = ((run, 'V6', 'daily_roughie_win', 'roughie', pick) for run, pick in roughies or [])
+    for run, model, source, kind, pick in itertools.chain(daily, requested, sweet_spot, daily_roughies):
         key = race_key(pick['meeting'], pick['race'])
         if kind == 'best':
             bet = str(pick.get('assessment_type') or 'WIN').upper()
@@ -202,6 +205,8 @@ def score(receipts, results, forecasts=None, individual=None, sweet=None):
             bet, numbers = 'WIN', [int(pick['number'])]
         # The same pick on several slips in a day counts once.
         ident = (model, source, kind, key, bet, tuple(sorted(numbers)))
+        if source in ('individual_win', 'explicit_exotic'):
+            ident = (model, source, key)
         if ident in seen:
             continue
         seen.add(ident)
@@ -213,7 +218,7 @@ def score(receipts, results, forecasts=None, individual=None, sweet=None):
                          scheduled_start=starts.get(key)))
         # Market benchmark: $1 win on the favourite in the same race, once per model/type/race.
         bench = (model, 'benchmark', kind, key)
-        if source not in ('individual', 'sweet_spot') and key in favs and bench not in seen:
+        if source not in ('individual', 'sweet_spot', 'individual_win', 'explicit_exotic', 'daily_roughie_win') and key in favs and bench not in seen:
             seen.add(bench)
             outcome, stake, ret = settle_bet(races.get(key), 'WIN', [favs[key]])
             rows.append(dict(run=run, model=model, source='market_favourite', kind=kind, meeting=pick['meeting'],
@@ -318,6 +323,13 @@ def main(argv=None):
             if ledger.get('date') == str(day):
                 sweet = [(ledger.get('run_id') or 'sweet-spot', pick) for pick in ledger.get('picks', [])]
             receipt_hashes['sweet-spot-ledger'] = hashlib.sha256(sweet_path.read_bytes()).hexdigest()
+        roughie_path = root / 'daily-roughies' / f'{day}.json'
+        roughies = []
+        if roughie_path.is_file():
+            ledger = json.loads(roughie_path.read_text())
+            if ledger.get('date') == str(day) and ledger.get('schema') == 'monty.daily-roughies-ledger.v1':
+                roughies = [(ledger['run_id'], pick) for pick in ledger.get('picks', [])]
+            receipt_hashes['daily-roughies-ledger'] = hashlib.sha256(roughie_path.read_bytes()).hexdigest()
         # A new or changed cached settlement snapshot can correct a settled card
         # (scratchings, abandonments, dead heats); an unchanged one is skipped below.
         new_snapshot = bool(args.cached_results and (args.cached_results / f'{day}.json').is_file())
@@ -340,7 +352,10 @@ def main(argv=None):
             receipts.append((run, entry))
             forecasts[run] = json.loads(raw)
             individual.extend((run, model, kind, pick) for model, kind, pick in
-                              individual_picks(receipt_path.parent, forecasts[run], entry.get('files') or {}))
+                              individual_picks(receipt_path.parent,
+                                               forecasts[run] if entry.get('publication_policy') else
+                                               dict(forecasts[run], date=None), entry.get('files') or {},
+                                               publication_at=entry.get('publication_at')))
         if not receipts:
             continue
         snapshot_hash = None
@@ -361,7 +376,7 @@ def main(argv=None):
             results, truncated = snapshot['results'], snapshot.get('truncated', True)
         else:
             results, truncated = fetch_results(day)
-        rows, groups = score(receipts, results, forecasts, individual, sweet)
+        rows, groups = score(receipts, results, forecasts, individual, sweet, roughies)
         payload = dict(schema='monty.scorecard.v1', scorer=SCORER_VERSION, date=str(day), results_races=len(results),
                        results_truncated=truncated, hypothetical=True, groups=groups, rows=rows,
                        verified_receipt_links=len(receipts), unverified_receipt_links=unverified,

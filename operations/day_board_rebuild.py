@@ -7,11 +7,12 @@ No provider calls; no credits.
 """
 import json
 from datetime import timezone
+from hashlib import sha256
 
 
 def rebuild(day, *, sink=None, now=None, branch=None):
     from monty_operations import utcnow
-    from operations import day_board as board_mod
+    from operations import day_board as board_mod, win_strategy
     from operations.private_delivery import BRANCH, Sink, encoded
     from operations.ticket_png import render_png, render_text
     sink = sink or Sink()
@@ -32,27 +33,35 @@ def rebuild(day, *, sink=None, now=None, branch=None):
         if not forecast_raw:
             continue
         forecast = json.loads(forecast_raw)
+        if win_strategy.active(day) and (
+                sha256(forecast_raw).hexdigest() != receipt.get('forecast_sha256')
+                or any((record.get('date'), record.get('run_id')) != (day, run_id)
+                       for record in (receipt, forecast))):
+            continue
         runs.append(dict(run_id=run_id, captured_at=receipt.get('captured_at'), receipt=receipt,
                          pool=board_mod.pool_document(forecast, now), starts={}))
     if not runs:
         return None
     boards = {v: board_mod.board(runs, now, v) for v in board_mod.ENGINES}
-    merged = board_mod.combined(boards)
-    view = board_mod.view(day, merged)
+    merged, view, render_options = board_mod.publication(day, boards, runs)
     stamp = now.astimezone(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     prefix = f'runs/{day}/rebuild-{stamp}/'
     doc = dict(schema='monty.day-board.v2', rebuilt_from_retained_forecasts=True, rebuilt_at=now.isoformat(),
-               selection_rule='national_tied_groups.v1', runs=[r['run_id'] for r in runs], engines=boards,
+               selection_rule='sweet_spot_roughies_win.v1' if render_options else 'national_tied_groups.v1', runs=[r['run_id'] for r in runs], engines=boards,
                combined=merged)
     files = {prefix + 'day-board.json': encoded(doc),
              prefix + 'day-board-audit.txt': board_mod.audit(boards).encode(),
-             prefix + 'day-board.txt': render_text(view, now, historical=True).encode(),
-             prefix + 'day-board.png': render_png(view, now, historical=True)}
+             prefix + 'day-board.txt': render_text(view, now, historical=True, **render_options).encode(),
+             prefix + 'day-board.png': render_png(view, now, historical=True, **render_options)}
     for name, blob in board_mod.tickets(day, merged, boards, now, render_png, render_text).items():
         files[prefix + name] = blob                                              # owner 12 Dec: Sweet Spot + merged
     ledger = board_mod.sweet_ledger(day, boards, f'rebuild-{stamp}', now, sink.read(f'sweet-spot/{day}.json'))
     if ledger:
         files[f'sweet-spot/{day}.json'] = encoded(ledger)
+    roughie_path = f'daily-roughies/{day}.json'
+    roughie_ledger = board_mod.roughie_ledger(day, merged, f'rebuild-{stamp}', now, sink.read(roughie_path))
+    if roughie_ledger:
+        files[roughie_path] = encoded(roughie_ledger)
     summary = dict(runs=len(runs), best_bets=len(merged['best_bets']), roughies=len(merged['roughies']),
                    sweet_spot=len(boards['V6'].get('sweet_spot', [])),
                    earlier_prices=merged['earlier_prices'], rebuilt_at=now.isoformat(), path=prefix,
@@ -64,29 +73,37 @@ def rebuild(day, *, sink=None, now=None, branch=None):
     latest_path = f'daily/{day}/latest.json'
     latest = json.loads(sink.read(latest_path) or b'{}')
     if latest:
-        latest.setdefault('tickets', {}).update(
-            {name: prefix + name for name in ('day-board.txt', 'day-board.png', 'day-board-audit.txt',
-                                              'sweet-spot.txt', 'sweet-spot.png',
-                                              'day-board-plus-sweet.txt', 'day-board-plus-sweet.png')})
+        board_files = {path.removeprefix(prefix): path for path in files
+                       if path.startswith(prefix) and path.endswith(('.png', '.txt'))}
+        latest.setdefault('tickets', {}).update(board_files)
+        latest['board_sha256'] = {name: sha256(files[path]).hexdigest() for name, path in board_files.items()}
         latest['day_board'] = dict(summary, status='REBUILT_FROM_RETAINED_FORECASTS')
         files[latest_path] = encoded(latest)
     files[f'daily/{day}/day-board-latest.json'] = encoded(dict(summary, png=prefix + 'day-board.png',
                                                                txt=prefix + 'day-board.txt',
                                                                sweet_spot_png=prefix + 'sweet-spot.png',
                                                                sweet_spot_txt=prefix + 'sweet-spot.txt',
-                                                               plus_sweet_png=prefix + 'day-board-plus-sweet.png',
-                                                               plus_sweet_txt=prefix + 'day-board-plus-sweet.txt'))
+                                                               plus_sweet_png=prefix + ('day-board.png' if render_options else 'day-board-plus-sweet.png'),
+                                                               plus_sweet_txt=prefix + ('day-board.txt' if render_options else 'day-board-plus-sweet.txt')))
     summary['commit'] = sink.commit(files)
+    summary['ticket_sha256'] = {name: sha256(raw).hexdigest() for path, raw in files.items()
+                                if path.startswith(prefix) and (name := path.removeprefix(prefix)).endswith('.txt')}
     return summary
 
 
-TICKET_FILES = {'sweet-spot': ('SWEET SPOT ($4–$10 win)', 'sweet-spot'),
+TICKET_FILES = {'traditional-best-bets': ('TRADITIONAL BEST BETS', 'traditional-best-bets'),
+                'sweet-spot': ('SWEET SPOT ($4–$10 win)', 'sweet-spot'),
                 'plus-sweet': ('BEST BETS · ROUGHIES · SWEET SPOT', 'day-board-plus-sweet')}
 
 
 def links(summary, branch=None, ticket=None):
     from operations.private_delivery import BRANCH
     base = f"https://github.com/Spankman/Monty-Private-Archive/blob/{branch or BRANCH}/{summary['path']}"
+    from operations.win_strategy import active
+    current_strategy = active(summary['path'].split('/')[1])
+    if current_strategy and ticket in (None, 'plus-sweet'):
+        return (f"**Sweet Spot & Roughies** · {summary['sweet_spot']} Sweet Spot, {summary['roughies']} roughies · "
+                f"[PNG]({base}day-board.png) · [Copyable text]({base}day-board.txt). No credits spent.")
     if ticket in TICKET_FILES:
         label, stem = TICKET_FILES[ticket]
         return (f"**{label} — rebuilt now from today's retained forecasts with the current rules** "

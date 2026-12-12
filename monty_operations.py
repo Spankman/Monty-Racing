@@ -56,17 +56,26 @@ def command(text, date=None, country=None):
     text = re.sub(r'^(?:please\s+)?run\s+monty\s+(?:for\s+)?', '', text, flags=re.I)
     text = re.sub(r'\s+please[.!]?$', '', text, flags=re.I)
     text = re.sub(r'^RMV([67])PS(?=\s|$)', r'RM\1PS', text, flags=re.I)
+    exotics = bool(re.match(r'^EXOTICS\s+', text, re.I))
+    if exotics:
+        text = re.sub(r'^EXOTICS\s+', '', text, flags=re.I)
     race_suffix = r'\s+(?:race\s+|R\s*)?([1-9]|[1-4][0-9]|50)'
     track_name = r"([A-Za-z][A-Za-z .\x27-]{0,59}?)"
     if re.fullmatch(track_name + race_suffix, text, re.I):
         text='RM6 '+text
     match = re.fullmatch(r'(RM[67](?:PS)?)(?:\s+' + track_name + race_suffix + r')?', text, re.I)
+    if exotics and (not match or not match.group(2)):
+        raise ValueError('Use EXOTICS track race or EXOTICS RM7 track race')
     if text.strip().upper() == 'C':
         return dict(command='C', view='status')
-    sweet = {'SS': 'sweet-spot', 'SWEET SPOT': 'sweet-spot', 'SWEETSPOT': 'sweet-spot',
+    sweet = {'BEST BETS': 'traditional-best-bets', 'SS': 'sweet-spot', 'SWEET SPOT': 'sweet-spot', 'SWEETSPOT': 'sweet-spot',
              'RMA SS': 'plus-sweet', 'RMA+SS': 'plus-sweet', 'RMA + SS': 'plus-sweet', 'RMASS': 'plus-sweet',
              'RMA SWEET SPOT': 'plus-sweet', 'ALL SS': 'plus-sweet'}.get(text.strip().upper())
     if sweet:
+        from operations.win_strategy import active
+        ticket_day = date or utcnow().astimezone(TZ).date().isoformat()
+        if sweet == 'traditional-best-bets' and not active(ticket_day):
+            raise ValueError('Use RM6 for traditional best bets before 13 December 2026')
         # Owner 12 Dec: SS = the Sweet Spot ticket ($4-$10 best bets); RMA SS = best bets, roughies + Sweet Spot on one
         # slip. Same flow as RMA (capture only when policy allows, else a free rebuild); only the delivered ticket differs.
         day = date or utcnow().astimezone(TZ).date().isoformat()
@@ -104,7 +113,7 @@ def command(text, date=None, country=None):
     if country not in (None, 'AU', 'NZ'):
         raise ValueError('country must be AU or NZ')
     canonical = model.upper() + (f' {track.upper()} {race}' if track else '')
-    return dict(command=canonical, version=model[:3].upper().replace('RM','V'),
+    return dict(command=('EXOTICS ' if exotics else '') + canonical, exotics_requested=exotics, version=model[:3].upper().replace('RM','V'),
                 view='provisional' if model.upper().endswith('PS') or track else 'shadow' if model.upper() == 'RM7' else 'official',
                 date=day, meeting=track, race=race, country=country,
                 provisional_requested=model.upper().endswith('PS'))
@@ -217,6 +226,11 @@ def projection(forecast, request, now=None):
         item=dict(race)
         result = current_result(race, race['models'][request['version']], request['view'], now,
                                 allow_older=bool(request.get('allow_older')))
+        from operations import win_strategy
+        scope = forecast.get('request_scope') or {}
+        if (win_strategy.active(forecast['date']) and (request.get('meeting') or scope.get('meeting')
+                or race.get('single_race_assessment')) and not win_strategy.exotics_requested(request, scope)):
+            result = win_strategy.win_only(result)
         item['result']=result
         item.pop('models')
         selected.append(item)
@@ -426,7 +440,7 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
     public=output/'public';public.mkdir()
     v7_root=Path(v7_root).resolve()
     started=utcnow();request=request or command('RM6',day)
-    request_scope={k:request.get(k) for k in ('command','meeting','race') if request.get(k)}
+    request_scope={k:request.get(k) for k in ('command','meeting','race','exotics_requested') if request.get(k)}
     result=dict(schema=SCHEMA,date=day,timezone='Australia/Brisbane',run_id=str(run_id),request_scope=request_scope,
                 generated_at=started.isoformat(),receipt=f'runs/{day}/{run_id}/receipt.json',source_mode='SIMULATED FIXTURE' if fixture else 'LIVE',
                 status='FAILED',models={},races=[],blockers=[],coverage={},qualifying_forecasts=0)

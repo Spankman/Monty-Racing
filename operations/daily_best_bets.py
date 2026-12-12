@@ -27,11 +27,11 @@ def tie_score(score):
     return round(score, TIE_DECIMALS)
 
 
-def tied_groups(ranked, score):
+def tied_groups(ranked, score, *, minimum=MINIMUM):
     """Owner 12 Dec national selection rule: take whole equal-rating groups from the top, in order, and stop as soon
     as at least MINIMUM are selected. `ranked` is already ordered best first; `score(row)` gives the rating."""
     chosen, i = [], 0
-    while i < len(ranked) and len(chosen) < MINIMUM:
+    while i < len(ranked) and len(chosen) < minimum:
         level = tie_score(score(ranked[i]))
         while i < len(ranked) and tie_score(score(ranked[i])) == level:
             chosen.append(ranked[i])
@@ -61,7 +61,7 @@ def pick_best_bets(rows):
     return [dict(row, daily_rank=i) for i, row in enumerate(selected, 1)]
 
 
-def candidate_pool(forecast, version, now, *, intelligence=True):
+def candidate_pool(forecast, version, now, *, intelligence=True, top_rated=False):
     """Every eligible daily best-bet candidate (one per race, before selection), keyed by race."""
     from monty_operations import selectable
     from operations.provisional_intelligence import active_config, adjust, stamp
@@ -90,13 +90,14 @@ def candidate_pool(forecast, version, now, *, intelligence=True):
             continue
         standard = {str(row['number']) for row in model.get('best_bets', [])}
         ranked = sorted(ranked, key=lambda row: -row['probability'])
-        primary = next((row for row in ranked if str(row['number']) in standard), ranked[0])
+        primary = ranked[0] if top_rated else next((row for row in ranked if str(row['number']) in standard), ranked[0])
         overlay = adjust(race, ranked, config) if config else None
         baseline_primary = str(primary['number'])
         if overlay and str(primary['number']) not in standard:
             # Standard qualifiers are never displaced; relaxed leaders may be.
             primary = max(ranked, key=lambda row: (overlay[str(row['number'])]['pi_probability'], row['probability']))
-        ladder = price_ladder([primary] + [row for row in ranked if row is not primary], short_price=4.0)
+        ladder = (dict(bet_type='WIN', selections=[primary]) if top_rated else
+                  price_ladder([primary] + [row for row in ranked if row is not primary], short_price=4.0))
         kind = 'WIN' if ladder['bet_type'] == 'BB' else ladder['bet_type']
         favourite = min(ranked, key=lambda row: row['odds'])
         candidate = dict(country=race['country'], meeting=race['meeting'], race=str(race['race']),

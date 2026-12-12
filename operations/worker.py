@@ -55,8 +55,20 @@ def recovery_decision(req, now):
 def current_day_board(day, sink=None):
     """RMA without a new capture: point to the day board of today's latest run (no provider calls)."""
     from operations.private_delivery import BRANCH, Sink
+    from operations.win_strategy import active
     try:
         sink = sink or Sink()
+        if active(day):
+            from operations.private_delivery import sha
+            index = json.loads(sink.read(f'daily/{day}/latest.json') or b'{}')
+            tickets, hashes = index.get('tickets', {}), index.get('board_sha256', {})
+            txt, png = tickets.get('day-board.txt'), tickets.get('day-board.png')
+            if (txt and png and txt.startswith(f'runs/{day}/') and png == txt.removesuffix('.txt') + '.png'
+                    and hashes.get('day-board.txt') and hashes.get('day-board.png')
+                    and sha(sink.read(txt) or b'') == hashes['day-board.txt']):
+                base = f'https://github.com/Spankman/Monty-Private-Archive/blob/{BRANCH}/'
+                return f"**Sweet Spot & Roughies** · [PNG]({base + png}) · [Copyable text]({base + txt})."
+            return 'No verified Sweet Spot & Roughies board is available from the retained captures.'
         register = json.loads(sink.read(f'coverage/{day}.json') or b'{}')
         for attempt in reversed(register.get('attempts', [])):
             prefix = f"runs/{day}/{attempt.get('run')}/"
@@ -87,7 +99,7 @@ def day_request_issue(day, api=None):
     return None
 
 
-def deliver_automatic_update(day, run_id, sink=None, api=None, report=None):
+def deliver_automatic_update(day, run_id, sink=None, api=None, report=None, *, morning=False):
     """Owner P0 8 Dec: when automatic recovery assesses new races, post the reranked day board (private
     links only) on today's daily-request issue. One comment per run; nothing when nothing new."""
     from operations.private_delivery import Sink
@@ -95,16 +107,19 @@ def deliver_automatic_update(day, run_id, sink=None, api=None, report=None):
         sink = sink or Sink()
         register = json.loads(sink.read(f'coverage/{day}.json') or b'{}')
         attempt = next((a for a in reversed(register.get('attempts', [])) if a.get('run') in (run_id, run_id + '-auto')), None)
-        if not attempt or not attempt.get('newly_assessed'):
+        if not morning and (not attempt or not attempt.get('newly_assessed')):
             return None
         races = register.get('races', {}).values()
         assessed = sum(r.get('status') == 'assessed' for r in races)
         issue = day_request_issue(day, api)
         if issue is None:
             return None
-        body = (f"**Monty UPDATED — automatic recovery** · +{attempt['newly_assessed']} races assessed "
-                f"({assessed} of {len(register.get('races', {}))} today). "
-                + current_day_board(day, sink).replace('unchanged since run', 'updated by run'))
+        board = current_day_board(day, sink).replace('unchanged since run', 'updated by run')
+        if morning:
+            body = f'**Monty morning publication** · {board}'
+        else:
+            body = (f"**Monty UPDATED — automatic recovery** · +{attempt['newly_assessed']} races assessed "
+                    f"({assessed} of {len(register.get('races', {}))} today). " + board)
         return (report or issue_delivery.report)(issue, f'auto-{run_id}', body)
     except Exception as exc:   # delivery never fails the capture
         print(json.dumps(dict(stage='automatic_update_delivery', error=type(exc).__name__)), file=sys.stderr)
@@ -153,6 +168,16 @@ def deliver_single_race_update(req, run_id, sink=None, api=None, report=None):
         return None
 
 
+def attach_rebuilt_board(req, index):
+    from operations.day_board_rebuild import rebuild, links
+
+    summary = rebuild(req['date'])
+    if not summary:
+        return current_day_board(req['date'])
+    index['private_rebuilt_board'] = {key: summary[key] for key in ('path', 'commit', 'ticket_sha256')}
+    return links(summary, ticket=req.get('ticket'))
+
+
 def deliver_recovery_deferral(req, number, run_id, workflow_url, decision):
     from operations.recovery_policy import plain
     index = dict(schema='monty.operations.index.v1', date=req['date'], request_id=number, run_id=run_id,
@@ -169,9 +194,9 @@ def deliver_recovery_deferral(req, number, run_id, workflow_url, decision):
         # Owner 12 Dec: a deferred RMA rebuilds the day board from retained forecasts with the current rules
         # (free) instead of returning a slip built under older rules.
         try:
-            from operations.day_board_rebuild import rebuild, links
-            summary = rebuild(req['date'])
-            body += '\n\n' + (links(summary, ticket=req.get('ticket')) if summary else current_day_board(req['date']))
+            body += '\n\n' + attach_rebuilt_board(req, index)
+            if index.get('private_rebuilt_board'):
+                transport.retry(lambda: record_request(index), conflicts=True)
         except Exception as exc:
             print(json.dumps(dict(stage='day_board_rebuild', error=type(exc).__name__)), file=sys.stderr)
             body += '\n\n' + current_day_board(req['date'])
@@ -284,8 +309,10 @@ def owned_by_single_lane(number, req, now):
 def work_items(mode, issue, now, run_tag):
     day = now.date().isoformat()
     if mode != 'queue':
-        yield None, command(os.environ.get('OPERATIONS_COMMAND') or 'RM6',
-                            os.environ.get('OPERATIONS_DATE') or day)
+        from operations.win_strategy import active
+        requested_day = os.environ.get('OPERATIONS_DATE') or day
+        default_command = 'RMA' if active(requested_day) else 'RM6'
+        yield None, command(os.environ.get('OPERATIONS_COMMAND') or default_command, requested_day)
         return
 
     number = int(issue) if issue else None
@@ -319,7 +346,8 @@ def work_items(mode, issue, now, run_tag):
                          key=lambda item: (number is not None and item[0] != number,
                                            not item[1].get('meeting'), item[0]))
     if not issue and daily_due(now, read(f'daily/{day}/latest.json')):
-        yield None, command('RM6', day)
+        from operations.win_strategy import active
+        yield None, command('RMA' if active(day) else 'RM6', day)
     yield from backlog[:9 if primary is not None else 10]
 
 
@@ -344,6 +372,18 @@ def main():
         run_id = f'{run_tag}-{number if number is not None else "daily"}'
         out = Path('operations_output') / run_id
         try:
+            if number is None and req['command'] == 'RMA':
+                latest = transport.retry(lambda: read(f"daily/{req['date']}/latest.json"))
+                decision = recovery_decision(req, utcnow())
+                if ((latest and transport.reusable(latest, req, utcnow()))
+                        or (decision is not None and not decision['worthwhile'])):
+                    from operations.day_board_rebuild import rebuild
+                    rebuilt = rebuild(req['date'])
+                    if rebuilt and issue_delivery.enabled():
+                        deliver_automatic_update(req['date'], run_id, morning=True)
+                    print(json.dumps(dict(stage='morning_retained_reuse', run_id=run_id,
+                                          board_rebuilt=bool(rebuilt), new_provider_calls=0)))
+                    continue
             if number is not None:
                 issue_output = issue_delivery.enabled()
                 try:
@@ -442,7 +482,30 @@ def main():
                 if cached.get('source_mode') == 'LIVE' and cached.get('provider') == os.getenv('MONTY_PRICE_PROVIDER','PuntersEdge') and ('view' in cached or cached.get('private_delivery') and cached.get('freshness')=='FRESH'):
                     reused = dict(source, request_id=number, request=req, reused_from_request=source.get('request_id'))
                     if issue_output:
+                        from operations.win_strategy import active
+                        private = cached.get('private_delivery') or {}
+                        if active(req['date']) and req.get('meeting') and private.get('commit'):
+                            from operations.private_delivery import publish_reused_race
+                            try:
+                                reused['private_publication'] = publish_reused_race(private, req, number, utcnow())
+                            except (RuntimeError, ValueError, OSError, KeyError, subprocess.SubprocessError) as exc:
+                                print(json.dumps(dict(request_id=number, stage='scoped_reuse_publication_failed',
+                                                      error=type(exc).__name__)), file=sys.stderr)
+                                if not issue_delivery.report(number, 'terminal',
+                                        '**Monty DELIVERY FAILED** · A verified capture was reused. '
+                                        'The requested private slip could not be published. No new capture was requested.'):
+                                    raise RuntimeError('issue_result_delivery_failed') from exc
+                                continue
+                        rebuilt = None
+                        if active(req['date']) and req.get('consolidated') and private and not private.get('board_sha256'):
+                            try:
+                                rebuilt = attach_rebuilt_board(req, reused)
+                            except (RuntimeError, ValueError, OSError, KeyError, subprocess.SubprocessError) as exc:
+                                print(json.dumps(dict(request_id=number, stage='day_board_rebuild_failed',
+                                                      error=type(exc).__name__)), file=sys.stderr)
                         body = issue_delivery.archived_result(req, reused)
+                        if rebuilt:
+                            body += '\n\n' + rebuilt
                         try:
                             transport.retry(lambda: record_request(reused), conflicts=True)
                         except issue_delivery.DELIVERY_ERRORS as exc:
@@ -459,13 +522,16 @@ def main():
             # Owner 8 Dec (Newcastle R5): every run updates the authoritative daily race index.
             from operations import race_index
             race_index.update(req['date'], run_id)
-            if not req.get('meeting'):
+            from operations.win_strategy import active
+            if not req.get('meeting') and not active(req['date']):
                 from operations import early_board     # 9 Dec two-stage: whole-card early form board
                 doc = early_board.publish(req['date'], run_id)
                 if doc and issue_delivery.enabled():
                     deliver_early_board(req['date'], run_id, doc, number)
             if number is None and req.get('automatic') and issue_delivery.enabled():
                 deliver_automatic_update(req['date'], run_id)
+            elif number is None and req['command'] == 'RMA' and active(req['date']) and issue_delivery.enabled():
+                deliver_automatic_update(req['date'], run_id, morning=True)
             elif number is None and req.get('meeting') and issue_delivery.enabled():
                 deliver_single_race_update(req, run_id)
             print(json.dumps(result))
