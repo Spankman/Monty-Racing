@@ -28,6 +28,7 @@ from pathlib import Path
 
 import rq_form
 from operations.race_publications import individual_picks
+from operations.win_strategy import active, confidence_arrow
 
 EXOTIC = {'QUINELLA': ('QN', 2, False), 'TRIFECTA': ('TF', 3, True), 'FIRST FOUR': ('FF', 4, True),
           'FIRST 4': ('FF', 4, True)}
@@ -175,7 +176,7 @@ def favourites(forecast):
     return out
 
 
-def score(receipts, results, forecasts=None, individual=None, sweet=None, roughies=None):
+def score(receipts, results, forecasts=None, individual=None, sweet=None, roughies=None, *, day=None):
     """receipts: [(run, receipt)]; forecasts: optional {run: forecast} for the favourite benchmark;
     individual: [(run, model, kind, pick)] owner-requested single-race publications."""
     races = index_results(results)
@@ -216,6 +217,8 @@ def score(receipts, results, forecasts=None, individual=None, sweet=None, roughi
                          race=str(pick['race']), bet=bet, numbers=numbers, qualification=qualification,
                          odds=pick.get('odds'), outcome=outcome, stake=stake, hypothetical_return=round(ret, 2),
                          scheduled_start=starts.get(key)))
+        if active(day) and source in ('sweet_spot', 'daily_roughie_win'):
+            rows[-1]['confidence_arrow'] = confidence_arrow('sweet_spot' if source == 'sweet_spot' else kind, pick)
         # Market benchmark: $1 win on the favourite in the same race, once per model/type/race.
         bench = (model, 'benchmark', kind, key)
         if source not in ('individual', 'sweet_spot', 'individual_win', 'explicit_exotic', 'daily_roughie_win') and key in favs and bench not in seen:
@@ -278,6 +281,37 @@ def fetch_results(day):
     return races, True
 
 
+def confidence_rollup_cards(cards, root):
+    """Join already-settled cutover roughies to their verified first-publication EV in memory."""
+    output = dict(cards)
+    for day, card in cards.items():
+        if not active(day):
+            continue
+        missing = [row for row in card['rows'] if row['source'] == 'daily_roughie_win'
+                   and row.get('qualification') == 'RELAXED' and 'confidence_arrow' not in row]
+        digest = (card.get('receipt_hashes') or {}).get('daily-roughies-ledger')
+        path = root / 'daily-roughies' / f'{day}.json'
+        if not missing or not digest or not path.is_file():
+            continue
+        raw = path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != digest:
+            continue
+        ledger = json.loads(raw)
+        if ledger.get('schema') != 'monty.daily-roughies-ledger.v1' or ledger.get('date') != day:
+            continue
+        picks = {(race_key(pick['meeting'], pick['race']), str(pick['number'])): pick
+                 for pick in ledger.get('picks', []) if pick.get('qualification') == 'RELAXED'}
+        matched = {}
+        for row in missing:
+            if row.get('model') == 'V6' and row['run'] == ledger.get('run_id') and len(row['numbers']) == 1:
+                pick = picks.get((race_key(row['meeting'], row['race']), str(row['numbers'][0])))
+                if pick:
+                    matched[id(row)] = dict(row, confidence_arrow=confidence_arrow('roughie', pick))
+        if matched:
+            output[day] = dict(card, rows=[matched.get(id(row), row) for row in card['rows']])
+    return output
+
+
 def main(argv=None):
     """Read archived cards or reconcile one eligible private results day."""
     import argparse
@@ -299,7 +333,7 @@ def main(argv=None):
     if args.archived_report:
         for card in cards.values():
             attribute_legacy(card, root)
-        report = rollup(cards)
+        report = rollup(confidence_rollup_cards(cards, root))
         print(mobile(report, str(today)) if args.archived_report == 'markdown'
               else json.dumps(report, indent=1))
         return 0
@@ -376,7 +410,7 @@ def main(argv=None):
             results, truncated = snapshot['results'], snapshot.get('truncated', True)
         else:
             results, truncated = fetch_results(day)
-        rows, groups = score(receipts, results, forecasts, individual, sweet, roughies)
+        rows, groups = score(receipts, results, forecasts, individual, sweet, roughies, day=str(day))
         payload = dict(schema='monty.scorecard.v1', scorer=SCORER_VERSION, date=str(day), results_races=len(results),
                        results_truncated=truncated, hypothetical=True, groups=groups, rows=rows,
                        verified_receipt_links=len(receipts), unverified_receipt_links=unverified,
@@ -407,7 +441,7 @@ def main(argv=None):
         cards[str(day)] = payload
         for card in cards.values():
             attribute_legacy(card, root)
-        cumulative = rollup(cards)
+        cumulative = rollup(confidence_rollup_cards(cards, root))
         from operations.private_delivery import Sink
         Sink().commit({'scorecards/cumulative.json': json.dumps(cumulative, indent=1).encode(),
                      'scorecards/latest.md': mobile(cumulative, str(today)).encode(),

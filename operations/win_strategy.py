@@ -1,10 +1,39 @@
 """Owner-approved default publication policy, effective by Queensland racing date."""
+from math import isfinite
+
 EFFECTIVE_DATE = '2026-12-13'
 HEADLINE = 'SWEET SPOT & ROUGHIES'
 
 
 def active(day):
     return bool(day and day >= EFFECTIVE_DATE)
+
+
+CONFIDENCE_LEGEND = '↑ stronger · → standard · ↓ weaker'
+CONFIDENCE_LEVELS = (('↑', 'stronger'), ('→', 'standard'), ('↓', 'weaker'))
+
+
+def confidence_arrow(kind, row):
+    qualification = row.get('qualification')
+    if qualification == 'STANDARD':
+        return '↑'
+    if qualification == 'RELAXED':
+        if kind == 'sweet_spot':
+            return '→'
+        ev = row.get('numerical_expected_value')
+        if type(ev) in (int, float) and isfinite(ev):
+            if ev > 0:
+                return '→'
+            if ev < 0:
+                return '↓'
+    return ''
+
+
+def board_coverage(summary):
+    count = ((summary or {}).get('v6') or {}).get('races')
+    if type(count) is int and count >= 0:
+        return f'{count} races assessed by V6 for this slip'
+    return ''
 
 
 def win_only(result):

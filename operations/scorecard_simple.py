@@ -15,18 +15,19 @@ dividend arrives (dividend_pending), so net is never padded or guessed.
 from collections import defaultdict
 from datetime import date
 
-from operations.win_strategy import active
+from operations.win_strategy import CONFIDENCE_LEVELS, active, confidence_arrow
 
 SETTLED = ('WIN', 'LOSE', 'HIT', 'MISS')
 PENDING = ('UNSETTLED', 'UNSUPPORTED')
 NO_DIVIDEND = 'HIT_NO_DIVIDEND'
 CHANNELS = (('daily', 'overlay', 'Daily best bets & roughies'), ('individual', 'individual', 'Individual races'),
             ('sweet_spot', 'sweet_spot', 'Sweet Spot ($4–$10 win)'),
-            ('daily_roughie_standard', 'daily_roughie_standard', 'Daily roughies · Standard-qualified'),
-            ('daily_roughie_relaxed', 'daily_roughie_relaxed', 'Daily roughies · Lower confidence'),
             ('daily_roughie_win', 'daily_roughie_win', 'Daily roughie wins'),
             ('individual_win', 'individual_win', 'Individual race wins'),
-            ('explicit_exotic', 'explicit_exotic', 'Requested exotics'))   # owner 12 Dec: separate scorecard
+            ('explicit_exotic', 'explicit_exotic', 'Requested exotics')) + tuple(
+                (f'{source}_{level}', f'{source}_{level}', f'{label} · {arrow} {level}')
+                for source, label in (('sweet_spot', 'Sweet Spot'), ('daily_roughie_win', 'Daily roughies'))
+                for arrow, level in CONFIDENCE_LEVELS)
 ROWS = (('best_bets', 'Best bets', lambda r: r['kind'] == 'best'),
         ('roughies', 'Roughies', lambda r: r['kind'] == 'roughie'),
         ('quinellas', 'Quinellas', lambda r: r['kind'] == 'best' and r['bet'].startswith('QUINELLA')),
@@ -96,10 +97,12 @@ def build(cards):
         iso = date.fromisoformat(day).isocalendar()
         for row in card['rows']:
             # Roll up first-publication qualification without changing settled daily records.
-            if active(day) and row['source'] == 'daily_roughie_win':
-                qualification = row.get('qualification')
-                if qualification in ('STANDARD', 'RELAXED'):
-                    row = dict(row, source='daily_roughie_' + qualification.lower())
+            if active(day) and row['source'] in ('sweet_spot', 'daily_roughie_win'):
+                kind = 'sweet_spot' if row['source'] == 'sweet_spot' else 'roughie'
+                arrow = row.get('confidence_arrow') or confidence_arrow(kind, row)
+                level = dict(CONFIDENCE_LEVELS).get(arrow)
+                if level:
+                    row = dict(row, source=f"{row['source']}_{level}")
             for period in ('lifetime', 'yearly/' + day[:4], 'monthly/' + day[:7],
                            f'weekly/{iso.year}-W{iso.week:02}', 'daily/' + day):
                 rows_by_period[period].append(row)

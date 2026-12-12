@@ -55,7 +55,7 @@ def recovery_decision(req, now):
 def current_day_board(day, sink=None):
     """RMA without a new capture: point to the day board of today's latest run (no provider calls)."""
     from operations.private_delivery import BRANCH, Sink
-    from operations.win_strategy import active
+    from operations.win_strategy import active, board_coverage
     try:
         sink = sink or Sink()
         if active(day):
@@ -67,7 +67,9 @@ def current_day_board(day, sink=None):
                     and hashes.get('day-board.txt') and hashes.get('day-board.png')
                     and sha(sink.read(txt) or b'') == hashes['day-board.txt']):
                 base = f'https://github.com/Spankman/Monty-Private-Archive/blob/{BRANCH}/'
-                return f"**Sweet Spot & Roughies** · [PNG]({base + png}) · [Copyable text]({base + txt})."
+                coverage = board_coverage(index.get('day_board'))
+                detail = f'{coverage} · ' if coverage else ''
+                return f"**Sweet Spot & Roughies** · {detail}[PNG]({base + png}) · [Copyable text]({base + txt})."
             return 'No verified Sweet Spot & Roughies board is available from the retained captures.'
         register = json.loads(sink.read(f'coverage/{day}.json') or b'{}')
         for attempt in reversed(register.get('attempts', [])):

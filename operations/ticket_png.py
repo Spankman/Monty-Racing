@@ -6,6 +6,8 @@ from io import BytesIO
 from itertools import groupby
 from pathlib import Path
 
+from operations.win_strategy import CONFIDENCE_LEGEND, confidence_arrow
+
 MASTER_SHA256 = '869edf57280ab071c42b7abee44c8fc9267ab71f793b9722787ead1a60076125'
 TITLE = 'MONTY RACING'
 SUBTITLE = 'SMART TIPPING SLIP'
@@ -71,15 +73,15 @@ def slip(view, now, *, historical=False):
             continue
         ranked_races.add(key)
         kind = 'WIN' if view.get('win_strategy') else 'R'
-        qualification = (' · LOWER CONFIDENCE'
-                         if view.get('win_strategy') and row.get('qualification') == 'RELAXED' else '')
+        arrow = confidence_arrow('roughie', row) if view.get('win_strategy') else ''
+        qualification = f' {arrow}' if arrow else ''
         roughies.append((f"R{row['race']}  {kind}  {row['meeting']}{qualification}{row.get('note') or ''}", [row]))
 
     sections = [(meeting, [row for _, row in group]) for meeting, group in groupby(races, key=lambda x: x[0])]
     if roughies and not view.get('win_strategy'):
         sections.append(('RUFFIES · LONGSHOTS · NO PROVEN EDGE', roughies))
     sweet = [(f"R{row['race']}  WIN  {row['meeting']}"
-              + (' · relaxed' if view.get('win_strategy') and row.get('qualification') == 'RELAXED' else '')
+              + (f' {confidence_arrow("sweet_spot", row)}'.rstrip() if view.get('win_strategy') else '')
               + (row.get('note') or ''), row['selections'][:1])
              for row in view.get('sweet_spot', []) if row.get('selections')]
     if sweet:
@@ -113,6 +115,8 @@ def runner_text(runner):
 def render_text(view, now, *, historical=False, headline=HEADLINE):
     racing_date, status, sections = slip(view, now, historical=historical)
     lines = [TITLE, SUBTITLE, headline, racing_date, status]
+    if view.get('win_strategy'):
+        lines.append(CONFIDENCE_LEGEND)
     for meeting, races in sections:
         lines.extend(('', meeting.upper()))
         for label, runners in races:
@@ -154,7 +158,9 @@ def render_png(view, now, *, historical=False, headline=HEADLINE):
     gold, ink, gold_ink = '#D4AF37', '#101010', '#735716'
     small = ImageFont.truetype('DejaVuSans.ttf', 25)
     status_lines = wrap(status, small, width - 2 * margin)
-    extra = 30 * (len(status_lines) - 1) + 34   # +34: the BEST BETS & ROUGHIES heading line
+    if view.get('win_strategy'):
+        status_lines.append(CONFIDENCE_LEGEND)
+    extra = 30 * (len(status_lines) - 1) + 34
     canvas = Image.new('RGB', (width, extra + 266 + sum(
         66 + sum(48 + 42 * len(runners) for _, runners in races) for _, races in sections)), 'white')
     draw = ImageDraw.Draw(canvas)

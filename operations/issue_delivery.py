@@ -139,7 +139,10 @@ def result_body(request, forecast, receipt, index):
         from operations.credit_ledger import plain as ledger_plain
         if (line := ledger_plain(forecast['credit_ledger'])):
             lines.append(line)
-    if forecast.get('coverage_register'):
+    from operations.win_strategy import active, board_coverage
+    new_strategy = active(request.get('date') or forecast.get('date'))
+    default_day = new_strategy and (request.get('recovery') or request.get('consolidated'))
+    if forecast.get('coverage_register') and not default_day:
         from operations.coverage import plain as coverage_plain
         if (line := coverage_plain(forecast['coverage_register'])):
             lines.append(line)
@@ -149,9 +152,6 @@ def result_body(request, forecast, receipt, index):
         private=index.get('private_publication') or forecast['private_delivery']
         lines += ['Private results: https://github.com/'+private['repository']+'/blob/'+private['ref']+'/'+private['receipt_path'],
                   'Private receipt SHA-256: `'+private['receipt_sha256']+'`']
-        from operations.win_strategy import active
-        new_strategy = active(request.get('date') or forecast.get('date'))
-        default_day = new_strategy and (request.get('recovery') or request.get('consolidated'))
         tickets = private.get('tickets', {})
         stem = 'research-slip' if request.get('meeting') and request['version'] == 'V7' else 'combined-assessments'
         png = tickets.get(stem + '.png')
@@ -175,6 +175,9 @@ def result_body(request, forecast, receipt, index):
             stem, label = requested.get(request.get('ticket'), ('day-board', 'Sweet Spot & Roughies'))
             if (private.get('board_sha256') or {}).get(stem + '.txt') and tickets.get(stem + '.png'):
                 raw = 'https://github.com/'+private['repository']+'/raw/'+private['commit']+'/'
+                coverage = board_coverage(board)
+                if coverage:
+                    lines.append(coverage + '.')
                 lines.append(f"**{label}** · [PNG]({raw + tickets[stem + '.png']}) · "
                              f"[Copyable text]({raw + tickets[stem + '.txt']})")
             elif not index.get('private_rebuilt_board'):
