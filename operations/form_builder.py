@@ -264,6 +264,7 @@ def load_betfair(bf_dir, months):
                 index.setdefault(key, []).append(dict(
                     market_id=row['WIN_MARKET_ID'], selection_id=row['SELECTION_ID'],
                     number=str(row['TAB_NUMBER']).split('.')[0], scheduled=row['SCHEDULED_RACE_TIME'],
+                    name=hashlib.sha256(fold(str(row.get('SELECTION_NAME') or '').split('. ', 1)[-1]).encode()).hexdigest()[:16],
                     back=num(row.get('BEST_AVAIL_BACK_AT_SCHEDULED_OFF'))))
     return index
 
@@ -278,10 +279,18 @@ def attach_betfair(races, index):
             continue
         roster = [r for r in rows if r['back'] and r['back'] > 1]
         total = sum(1 / r['back'] for r in roster)
+        # 12 Dec: PE backfill rows carry no TAB number, so match within this one Betfair market by the runner's
+        # name (hashed, race-scoped -- never a longitudinal name join); the TAB number and selection id then come
+        # from Betfair. Each match records its method for Work's identity review.
+        by_name = {o['runner']: o for o in race['runners']}
         ours = {o['number']: o for o in race['runners'] if o.get('number')}
-        for r in roster:
-            if r['number'] in ours:
-                ours[r['number']]['selection_id'] = r['selection_id']
+        for r in rows:
+            o = ours.get(r['number']) or by_name.get(r['name'])
+            if o is None:
+                continue
+            o.setdefault('match_method', 'tab_number' if o.get('number') else 'race_scoped_name')
+            o['number'], o['selection_id'] = r['number'], r['selection_id']
+            ours[r['number']] = o
         race['betfair'] = dict(
             market_id=rows[0]['market_id'], scheduled_off=rows[0]['scheduled'], roster_size=len(roster),
             roster_matched=sum(r['number'] in ours for r in roster),

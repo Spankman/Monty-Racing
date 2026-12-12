@@ -92,6 +92,23 @@ class BetfairRoster(unittest.TestCase):
         self.assertEqual({o['selection_id'] for o in races[0]['runners']}, {'101', '102', '103'})
         self.assertEqual(fb.betfair_summary(races)['2025-06']['roster_complete'], 1)
 
+    def test_race_scoped_name_match_when_pe_has_no_tab_number(self):
+        import csv, gzip, os, tempfile
+        d = tempfile.mkdtemp()
+        cols = ['LOCAL_MEETING_DATE', 'TRACK', 'RACE_NO', 'WIN_MARKET_ID', 'SELECTION_ID', 'TAB_NUMBER', 'SELECTION_NAME',
+                'SCHEDULED_RACE_TIME', 'BEST_AVAIL_BACK_AT_SCHEDULED_OFF']
+        with gzip.open(os.path.join(d, 'ANZ_Thoroughbreds_2025_06.csv.gz'), 'wt', newline='') as fh:
+            w = csv.writer(fh); w.writerow(cols)
+            for n, h, b in ((1, 'Alpha', '2.0'), (2, 'Bravo', '3.0')):
+                w.writerow(['2025-06-07', 'Eagle Farm', '4', 'M1', str(100 + n), str(n), f'{n}. {h}', '13:00:00', b])
+        rows_pe = [dict(input=h, available=True, form=dict(runs=[run('2025-06-07', 'Eagle Farm', 4, 1, 2)]))
+                   for h in ('Alpha', 'Bravo')]
+        races, _ = fb.build(rows_pe, '2025-06-01', '2025-06-30')
+        fb.attach_betfair(races, fb.load_betfair(d, ['2025-06']))
+        self.assertTrue(races[0]['betfair']['roster_complete'])
+        self.assertEqual({(o['number'], o['match_method']) for o in races[0]['runners']},
+                         {('1', 'race_scoped_name'), ('2', 'race_scoped_name')})
+
 
 if __name__ == '__main__':
     unittest.main()
