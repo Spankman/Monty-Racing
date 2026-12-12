@@ -97,9 +97,9 @@ def runner_text(runner):
     return f"#{runner['number']} {runner['horse']}", f'${odds:.2f}' if odds is not None else '—'
 
 
-def render_text(view, now, *, historical=False):
+def render_text(view, now, *, historical=False, headline=HEADLINE):
     racing_date, status, sections = slip(view, now, historical=historical)
-    lines = [TITLE, SUBTITLE, HEADLINE, racing_date, status]
+    lines = [TITLE, SUBTITLE, headline, racing_date, status]
     for meeting, races in sections:
         lines.extend(('', meeting.upper()))
         for label, runners in races:
@@ -125,7 +125,7 @@ def wrap(text, font, bound):
     return lines + ([line] if line else []) or ['']
 
 
-def render_png(view, now, *, historical=False):
+def render_png(view, now, *, historical=False, headline=HEADLINE):
     from PIL import Image, ImageDraw, ImageFont, PngImagePlugin
 
     racing_date, status, sections = slip(view, now, historical=historical)
@@ -158,7 +158,7 @@ def render_png(view, now, *, historical=False):
     heading_x = margin + 220
     draw.text((heading_x, 38), TITLE, font=title, fill=ink)
     draw.text((heading_x, 101), SUBTITLE, font=bold, fill=ink)
-    draw.text((heading_x, 141), HEADLINE, font=bold, fill=gold_ink)
+    draw.text((heading_x, 141), headline, font=bold, fill=gold_ink)
     draw.text((heading_x, 182), racing_date, font=small, fill=ink)
     for i, line in enumerate(status_lines):          # long day-board status lines wrap instead of running off the page
         draw.text((margin, 229 + 30 * i), line, font=small, fill=ink)

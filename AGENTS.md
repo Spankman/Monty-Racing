@@ -41,6 +41,10 @@ In the remaining eligible races, require fixed-win odds of at least $10 and at m
 
 Daily best bets (ranked by estimated winning probability) and daily roughies (ranked by genuine Ruffy Score, one per race, $10+, never in a best-bet race) are each selected nationally by whole equal-rating groups from the top: include every horse at the highest rating; if fewer than three, add the whole next group; stop as soon as at least three are selected. Ratings are equal at four decimal places (`daily_best_bets.TIE_DECIMALS`). Standard/relaxed is a label only and no longer forces inclusion. Example: 95×2, 92×3, 89×4 → five selections.
 
+## Sweet Spot ticket · owner 12 December 2026
+
+A separate daily ticket headed SWEET SPOT: best-bet candidates (each race's top-rated V6 runner) whose fixed win price is $4 to $10 inclusive, ranked nationally by estimated winning probability with the same tied-group rule (whole equal groups until at least three, then stop). Each is a standalone WIN assessment. Published with every day board and rebuild as `sweet-spot.png` / `sweet-spot.txt`; V6 official only.
+
 ## Selective daily best-bet ticket · 1 December 2026
 
 Owner 12 Dec 2026: non-TAB meetings are not looked at. A meeting with no race on the priced (TAB) board is recorded under `non_tab_meetings` in the coverage register and left out of coverage counts and recovery.

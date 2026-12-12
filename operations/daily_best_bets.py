@@ -39,6 +39,20 @@ def tied_groups(ranked, score):
     return chosen
 
 
+SWEET_SPOT = (4.0, 10.0)    # owner 12 Dec: Sweet Spot ticket, best bets whose top-rated runner pays $4 to $10 inclusive
+
+
+def pick_sweet_spot(rows):
+    """Owner 12 Dec Sweet Spot ticket: best-bet candidates (each race's top-rated runner) priced $4-$10 inclusive,
+    ranked nationally by estimated winning probability; whole tied groups until at least three, then stop.
+    A standalone WIN assessment; independent of the main best bets and roughies."""
+    low, high = SWEET_SPOT
+    eligible = [row for row in rows if isinstance(row.get('odds'), (int, float)) and low <= row['odds'] <= high]
+    ranked = sorted(eligible, key=best_bet_rank)
+    return [dict(row, daily_rank=i, sweet_spot=True) for i, row in
+            enumerate(tied_groups(ranked, lambda row: -best_bet_rank(row)[0]), 1)]
+
+
 def pick_best_bets(rows):
     """Owner 12 Dec: rank nationally by estimated winning probability; whole tied groups until at least three.
     Standard/relaxed classification is kept as a label only (it no longer decides inclusion)."""

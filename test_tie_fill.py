@@ -73,3 +73,22 @@ class NationalTiedGroupRule(unittest.TestCase):
         self.assertEqual(len(picked), 3)
         self.assertEqual(len({r['race'] for r in picked}), 3)
         self.assertEqual({r['number'] for r in picked}, {1})
+
+
+class SweetSpot(unittest.TestCase):
+    """Owner 12 Dec: Sweet Spot ticket = best bets paying $4-$10, tied-group rule, minimum three."""
+
+    def row(self, race, p, odds):
+        return dict(bb(race, p), odds=odds, selections=[dict(number='1')])
+
+    def test_price_band_inclusive_and_tied_groups(self):
+        from operations.daily_best_bets import pick_sweet_spot
+        rows = [self.row(1, .7, 1.8), self.row(2, .3, 4.0), self.row(3, .28, 10.0), self.row(4, .25, 10.5),
+                self.row(5, .25, 6.0), self.row(6, .25, 7.0), self.row(7, .2, 5.0)]
+        picked = pick_sweet_spot(rows)
+        self.assertEqual([r['race'] for r in picked], [2, 3, 5, 6])      # $4 and $10 included; tie at .25 kept
+        self.assertTrue(all(r['sweet_spot'] for r in picked))
+
+    def test_fewer_than_three_in_band(self):
+        from operations.daily_best_bets import pick_sweet_spot
+        self.assertEqual(len(pick_sweet_spot([self.row(1, .5, 2.0), self.row(2, .3, 5.0)])), 1)
