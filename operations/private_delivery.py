@@ -218,8 +218,13 @@ def day_board(forecast, files, index, sink, now):
         files[prefix + 'day-board-audit.txt'] = board_mod.audit(boards).encode()
         files[prefix + 'day-board.txt'] = render_text(view, now, historical=True).encode()
         files[prefix + 'day-board.png'] = render_png(view, now, historical=True)
-        index['tickets'].update({name: prefix + name for name in ('day-board.txt', 'day-board.png', 'day-board-audit.txt')})
+        sweet = board_mod.sweet_view(day, boards)                        # owner 12 Dec: Sweet Spot ticket
+        files[prefix + 'sweet-spot.txt'] = render_text(sweet, now, historical=True, headline='SWEET SPOT').encode()
+        files[prefix + 'sweet-spot.png'] = render_png(sweet, now, historical=True, headline='SWEET SPOT')
+        index['tickets'].update({name: prefix + name for name in ('day-board.txt', 'day-board.png', 'day-board-audit.txt',
+                                                                  'sweet-spot.txt', 'sweet-spot.png')})
         index['day_board'] = dict(runs=len(runs), best_bets=len(merged['best_bets']), roughies=len(merged['roughies']),
+                                  sweet_spot=len(boards['V6'].get('sweet_spot', [])),
                                   earlier_prices=merged['earlier_prices'],
                                   v6=dict(best_bets=len(boards['V6']['best_bets']), roughies=len(boards['V6']['roughies']),
                                           races=boards['V6']['races_considered']),

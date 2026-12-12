@@ -75,7 +75,7 @@ def _legacy(receipt, version, starts):
 
 def board(runs, now, version='V6', current_run=None):
     """runs: [dict(run_id, captured_at, pool | receipt (+starts))]. Returns ranked best bets and roughies."""
-    from operations.daily_best_bets import pick_best_bets
+    from operations.daily_best_bets import pick_best_bets, pick_sweet_spot
     from operations.ruffies import pick_roughies
     from operations.meeting_names import race_tags
     latest = {}                      # race -> (captured_at, run_id, engine pool)
@@ -102,6 +102,7 @@ def board(runs, now, version='V6', current_run=None):
     best_rows = pick_best_bets(best)
     taken = {_key(r) for r in best_rows}
     rough_rows = pick_roughies([r for r in rough if _key(r) not in taken])
+    sweet_rows = pick_sweet_spot(best)
 
     def note(row, valid_until):
         current = row['run_id'] == current_run and valid_until and now < _ts(valid_until)
@@ -112,10 +113,12 @@ def board(runs, now, version='V6', current_run=None):
         row['note'] = note(row, row.get('capture_valid_until') or _valid(row))
     for row in rough_rows:
         row['note'] = note(row, row.get('price_valid_until'))
-    for row in best_rows + rough_rows:
+    for row in sweet_rows:
+        row['note'] = note(row, row.get('capture_valid_until') or _valid(row))
+    for row in best_rows + rough_rows + sweet_rows:
         for tag in race_tags(*classes.get(_key(row), (None, None))):
             row['note'] = row['note'] + f'  · {tag}'
-    return dict(best_bets=best_rows, roughies=rough_rows, races_considered=len(latest),
+    return dict(best_bets=best_rows, roughies=rough_rows, sweet_spot=sweet_rows, races_considered=len(latest),
                 earlier_prices=sum(bool(r['note']) for r in best_rows + rough_rows))
 
 
@@ -168,6 +171,18 @@ def view(day, merged):
     if merged['earlier_prices']:
         status += ' · bracketed times are earlier prices, recheck before betting'
     return dict(date=day, version='V6', races=races, daily_ruffies=merged['roughies'], status_text=status)
+
+
+def sweet_view(day, boards):
+    """Owner 12 Dec Sweet Spot ticket: V6 official only, each a standalone WIN on the top-rated runner."""
+    races = [dict(country=r.get('country', 'AU'), meeting=r['meeting'], race=str(r['race']),
+                  scheduled_start=r['scheduled_start'], captured_at=r['assessed_at'], note=r['note'],
+                  result=dict(ordered_selections=r['selections'][:1], progression_bet_type='WIN'))
+             for r in boards['V6'].get('sweet_spot', [])]
+    status = 'Sweet Spot — best bets paying $4 to $10 · provisional, no approved wagers'
+    if any(r['note'] for r in boards['V6'].get('sweet_spot', [])):
+        status += ' · bracketed times are earlier prices, recheck before betting'
+    return dict(date=day, version='V6', races=races, daily_ruffies=[], status_text=status)
 
 
 def gather(sink, day, current, *, branch):

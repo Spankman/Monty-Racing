@@ -44,6 +44,8 @@ class Rebuild(unittest.TestCase):
         board = json.loads(sink.files[s['path'] + 'day-board.json'])
         self.assertEqual(board['selection_rule'], 'national_tied_groups.v1')
         self.assertIn('rebuilt now', links(s))
+        self.assertIn(s['path'] + 'sweet-spot.png', sink.files)
+        self.assertIn(b'SWEET SPOT', sink.files[s['path'] + 'sweet-spot.txt'])
 
 
 if __name__ == '__main__':
