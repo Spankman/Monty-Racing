@@ -50,6 +50,9 @@ def rebuild(day, *, sink=None, now=None, branch=None):
              prefix + 'day-board.png': render_png(view, now, historical=True)}
     for name, blob in board_mod.tickets(day, merged, boards, now, render_png, render_text).items():
         files[prefix + name] = blob                                              # owner 12 Dec: Sweet Spot + merged
+    ledger = board_mod.sweet_ledger(day, boards, f'rebuild-{stamp}', now, sink.read(f'sweet-spot/{day}.json'))
+    if ledger:
+        files[f'sweet-spot/{day}.json'] = encoded(ledger)
     summary = dict(runs=len(runs), best_bets=len(merged['best_bets']), roughies=len(merged['roughies']),
                    sweet_spot=len(boards['V6'].get('sweet_spot', [])),
                    earlier_prices=merged['earlier_prices'], rebuilt_at=now.isoformat(), path=prefix,

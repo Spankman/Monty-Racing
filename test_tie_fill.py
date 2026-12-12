@@ -115,3 +115,31 @@ class SweetSpotCommands(unittest.TestCase):
         text = render_text(view, None, historical=True, headline='BEST BETS · ROUGHIES · SWEET SPOT')
         self.assertIn('SWEET SPOT · $4–$10 · WIN', text)
         self.assertIn('Angling For Info', text)
+
+
+class SweetSpotScorecard(unittest.TestCase):
+    """Owner 12 Dec: Sweet Spot picks keep their own scorecard, separate from daily and individual."""
+
+    def test_first_publication_only(self):
+        from datetime import datetime, timezone
+        from operations.day_board import sweet_ledger
+        boards = dict(V6=dict(sweet_spot=[dict(meeting='Albury', race='8', primary_number='14', odds=4.0, probability=.3,
+                                                 qualification='RELAXED', selections=[dict(number='14')])]))
+        now = datetime(2026, 12, 12, 1, tzinfo=timezone.utc)
+        ledger = sweet_ledger('2026-12-12', boards, 'run1', now, None)
+        self.assertEqual(ledger['picks'][0]['primary_number'], '14')
+        self.assertIsNone(sweet_ledger('2026-12-12', boards, 'run2', now, b'{}'))   # never overwritten
+
+    def test_scored_separately(self):
+        from operations.scorecard import score
+        from operations.scorecard_simple import summarise, render, build
+        pick = dict(model='V6', meeting='Albury', race='8', primary_number='14', odds=4.0, assessment_type='WIN')
+        results = [dict(meeting='Albury', race_number=8, runners=[dict(number=14, position=1, win_price=4.2),
+                                                                   dict(number=3, position=2)])]
+        rows, _ = score([], results, {}, [], [('run1', pick)])
+        self.assertEqual([(r['source'], r['bet'], r['numbers']) for r in rows], [('sweet_spot', 'WIN', [14])])
+        s = summarise(rows)
+        self.assertIn('V6', s['sweet_spot'])
+        self.assertNotIn('V6', s['daily'] if s['daily'].get('V6', {}).get('rows', {}).get('best_bets', {}).get('selections') else {})
+        text = render(build({'2026-12-12': dict(rows=rows, created_at='2026-12-12T10:00:00')}))
+        self.assertIn('Sweet Spot', text)
