@@ -203,6 +203,20 @@ def tickets(day, merged, boards, now, render_png, render_text):
             'day-board-plus-sweet.png': render_png(plus, now, historical=True, headline='BEST BETS · ROUGHIES · SWEET SPOT')}
 
 
+def sweet_ledger(day, boards, run_id, now, existing):
+    """Owner 12 Dec: Sweet Spot scorecard. The FIRST published Sweet Spot ticket of the day is the one scored
+    (later revisions are research only), so the ledger is written once and never overwritten."""
+    if existing:
+        return None
+    picks = [dict(model='V6', meeting=r['meeting'], race=str(r['race']), primary_number=str(r['primary_number']),
+                  odds=r.get('odds'), probability=r.get('probability'), qualification=r.get('qualification'),
+                  assessment_type='WIN', selections=r.get('selections', [])[:1]) for r in boards['V6'].get('sweet_spot', [])]
+    if not picks:
+        return None
+    return dict(schema='monty.sweet-spot-ledger.v1', date=day, first_published_at=now.isoformat(),
+                run_id=run_id, rule='SWEET_SPOT_4_10_TIED_GROUPS', picks=picks)
+
+
 def gather(sink, day, current, *, branch):
     """Today's whole-day runs from the private archive plus the current one; current = (run_id, receipt, pool, races)."""
     import json

@@ -175,7 +175,7 @@ def favourites(forecast):
     return out
 
 
-def score(receipts, results, forecasts=None, individual=None):
+def score(receipts, results, forecasts=None, individual=None, sweet=None):
     """receipts: [(run, receipt)]; forecasts: optional {run: forecast} for the favourite benchmark;
     individual: [(run, model, kind, pick)] owner-requested single-race publications."""
     races = index_results(results)
@@ -190,7 +190,8 @@ def score(receipts, results, forecasts=None, individual=None):
     daily = ((run, model, source, kind, pick) for run, receipt in receipts
              for model, source, kind, pick in selections(receipt))
     requested = ((run, model, 'individual', kind, pick) for run, model, kind, pick in individual or [])
-    for run, model, source, kind, pick in itertools.chain(daily, requested):
+    sweet_spot = ((run, pick.get('model', 'V6'), 'sweet_spot', 'best', pick) for run, pick in sweet or [])
+    for run, model, source, kind, pick in itertools.chain(daily, requested, sweet_spot):
         key = race_key(pick['meeting'], pick['race'])
         if kind == 'best':
             bet = str(pick.get('assessment_type') or 'WIN').upper()
@@ -212,7 +213,7 @@ def score(receipts, results, forecasts=None, individual=None):
                          scheduled_start=starts.get(key)))
         # Market benchmark: $1 win on the favourite in the same race, once per model/type/race.
         bench = (model, 'benchmark', kind, key)
-        if source != 'individual' and key in favs and bench not in seen:
+        if source not in ('individual', 'sweet_spot') and key in favs and bench not in seen:
             seen.add(bench)
             outcome, stake, ret = settle_bet(races.get(key), 'WIN', [favs[key]])
             rows.append(dict(run=run, model=model, source='market_favourite', kind=kind, meeting=pick['meeting'],
@@ -309,6 +310,14 @@ def main(argv=None):
         if not runs:
             continue
         receipt_hashes = {p.parent.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in runs}
+        # Owner 12 Dec: the first published Sweet Spot ticket of the day is scored separately.
+        sweet_path = root / 'sweet-spot' / f'{day}.json'
+        sweet = []
+        if sweet_path.is_file():
+            ledger = json.loads(sweet_path.read_text())
+            if ledger.get('date') == str(day):
+                sweet = [(ledger.get('run_id') or 'sweet-spot', pick) for pick in ledger.get('picks', [])]
+            receipt_hashes['sweet-spot-ledger'] = hashlib.sha256(sweet_path.read_bytes()).hexdigest()
         # A new or changed cached settlement snapshot can correct a settled card
         # (scratchings, abandonments, dead heats); an unchanged one is skipped below.
         new_snapshot = bool(args.cached_results and (args.cached_results / f'{day}.json').is_file())
@@ -352,7 +361,7 @@ def main(argv=None):
             results, truncated = snapshot['results'], snapshot.get('truncated', True)
         else:
             results, truncated = fetch_results(day)
-        rows, groups = score(receipts, results, forecasts, individual)
+        rows, groups = score(receipts, results, forecasts, individual, sweet)
         payload = dict(schema='monty.scorecard.v1', scorer=SCORER_VERSION, date=str(day), results_races=len(results),
                        results_truncated=truncated, hypothetical=True, groups=groups, rows=rows,
                        verified_receipt_links=len(receipts), unverified_receipt_links=unverified,

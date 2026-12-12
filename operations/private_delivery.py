@@ -220,6 +220,9 @@ def day_board(forecast, files, index, sink, now):
         files[prefix + 'day-board.png'] = render_png(view, now, historical=True)
         for name, blob in board_mod.tickets(day, merged, boards, now, render_png, render_text).items():
             files[prefix + name] = blob                                   # owner 12 Dec: Sweet Spot + merged
+        ledger = board_mod.sweet_ledger(day, boards, index['run_id'], now, sink.read(f'sweet-spot/{day}.json'))
+        if ledger:
+            files[f'sweet-spot/{day}.json'] = encoded(ledger)
         index['tickets'].update({name: prefix + name for name in ('day-board.txt', 'day-board.png', 'day-board-audit.txt',
                                                                   'sweet-spot.txt', 'sweet-spot.png',
                                                                   'day-board-plus-sweet.txt', 'day-board-plus-sweet.png')})

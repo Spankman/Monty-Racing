@@ -18,7 +18,8 @@ from datetime import date
 SETTLED = ('WIN', 'LOSE', 'HIT', 'MISS')
 PENDING = ('UNSETTLED', 'UNSUPPORTED')
 NO_DIVIDEND = 'HIT_NO_DIVIDEND'
-CHANNELS = (('daily', 'overlay', 'Daily best bets & roughies'), ('individual', 'individual', 'Individual races'))
+CHANNELS = (('daily', 'overlay', 'Daily best bets & roughies'), ('individual', 'individual', 'Individual races'),
+            ('sweet_spot', 'sweet_spot', 'Sweet Spot ($4–$10 win)'))   # owner 12 Dec: separate scorecard
 ROWS = (('best_bets', 'Best bets', lambda r: r['kind'] == 'best'),
         ('roughies', 'Roughies', lambda r: r['kind'] == 'roughie'),
         ('quinellas', 'Quinellas', lambda r: r['kind'] == 'best' and r['bet'].startswith('QUINELLA')),
@@ -58,13 +59,16 @@ def _card(rows):
 
 def summarise(rows):
     """Both scorecards for every engine, plus a consolidated total without double counting."""
-    out = dict(daily={}, individual={}, consolidated={})
+    out = dict(daily={}, individual={}, sweet_spot={}, consolidated={})
     for model in sorted({r['model'] for r in rows if r.get('model') in ('V6', 'V7')}):
         mine = [r for r in rows if r.get('model') == model]
         daily = [r for r in mine if r['source'] == 'overlay']
         individual = [r for r in mine if r['source'] == 'individual']
         out['daily'][model] = _card(daily)
         out['individual'][model] = _card(individual)
+        sweet = [r for r in mine if r['source'] == 'sweet_spot']
+        if sweet:
+            out['sweet_spot'][model] = _card(sweet)      # separate; never part of the consolidated total
         # A race pick in both lists keeps its place in each table but is counted once here.
         seen, combined = set(), []
         for r in daily + individual:
@@ -131,7 +135,7 @@ def render(simple, period='lifetime', notes=()):
         return '\n'.join(lines + ['No published selections in this period.'])
     for model, label in (('V6', 'V6 OFFICIAL'), ('V7', 'V7 RESEARCH')):
         for channel, _, heading in CHANNELS:
-            card = data[channel].get(model)
+            card = (data.get(channel) or {}).get(model)
             if not card or not any(card['rows'][k]['selections'] for k in ('best_bets', 'roughies')):
                 continue
             lines += [f'{label} · {heading}', '```']

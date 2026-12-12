@@ -35,6 +35,7 @@ jobs:
             runs
             scorecards
             scorecard-inputs
+            sweet-spot
       - name: Reconcile one eligible day and refresh private rollups
         env:
           PUNTERSEDGE_API_KEY: ${{ secrets.PUNTERSEDGE_API_KEY }}
