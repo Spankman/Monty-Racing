@@ -145,7 +145,11 @@ class WinStrategy(unittest.TestCase):
         private_delivery.day_board(f, files, index, sink, fixture.now)
         raw = files[prefix + 'day-board.txt']
         self.assertIn(b'SWEET SPOT & ROUGHIES', raw)
-        self.assertIn(b'4 races assessed by V6 for this slip', raw)
+        # Owner 13 Dec 09:13: no preamble on the slip; legend and capture time only (coverage stays in the reply).
+        self.assertIn('↑ stronger · → standard · ↓ weaker · prices '.encode(), raw)
+        self.assertNotIn(b'Market-led', raw)
+        self.assertNotIn(b'races assessed by V6', raw)
+        self.assertEqual(raw.count('↑ stronger'.encode()), 1)
         self.assertEqual(raw.count(b'#1 Synthetic 1'), 4)
         self.assertNotIn(b'BEST BET', raw)
         self.assertNotIn(b'QUINELLA', raw)

@@ -101,7 +101,15 @@ def slip(view, now, *, historical=False):
         status = 'No current selections'
     if view.get('status_text') and (sections or view.get('win_strategy')):
         status = view['status_text']
-    if sections:
+    if view.get('win_strategy'):
+        # Owner 13 Dec 09:13: no preamble on the Sweet Spot & Roughies slip; only the arrow legend and the
+        # capture time remain (the full status stays in the issue reply and private receipt).
+        import re
+        capture = re.search(r'latest capture (\d\d:\d\d)', view.get('status_text') or '')
+        status = CONFIDENCE_LEGEND + (f' · prices {capture.group(1)}' if capture else '')
+        if not sections:
+            status += ' · No eligible selections'
+    elif sections:
         status = f'{TAGLINE} · {status}'
     racing_date = date.fromisoformat(view['date'])
     return f"{racing_date.day} {racing_date:%B %Y}", status, sections
@@ -115,8 +123,6 @@ def runner_text(runner):
 def render_text(view, now, *, historical=False, headline=HEADLINE):
     racing_date, status, sections = slip(view, now, historical=historical)
     lines = [TITLE, SUBTITLE, headline, racing_date, status]
-    if view.get('win_strategy'):
-        lines.append(CONFIDENCE_LEGEND)
     for meeting, races in sections:
         lines.extend(('', meeting.upper()))
         for label, runners in races:
@@ -158,8 +164,6 @@ def render_png(view, now, *, historical=False, headline=HEADLINE):
     gold, ink, gold_ink = '#D4AF37', '#101010', '#735716'
     small = ImageFont.truetype('DejaVuSans.ttf', 25)
     status_lines = wrap(status, small, width - 2 * margin)
-    if view.get('win_strategy'):
-        status_lines.append(CONFIDENCE_LEGEND)
     extra = 30 * (len(status_lines) - 1) + 34
     canvas = Image.new('RGB', (width, extra + 266 + sum(
         66 + sum(48 + 42 * len(runners) for _, runners in races) for _, races in sections)), 'white')
