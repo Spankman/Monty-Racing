@@ -1,0 +1,57 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-12",
+  "run_id": "48944383948-1-715",
+  "status": "COMPLETED_ASSESSMENTS",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-12/48944383948-1-715/receipt.json",
+  "forecast_path": "runs/2026-12-12/48944383948-1-715/forecast.json",
+  "forecast_sha256": "34f0c88e5ae3b2e6f994dbe5c31bd1c349d84a4e71f9fb2fce9535f7e692c766",
+  "generated_at": "2026-12-12T06:58:54.001031+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/48944383948",
+  "captured_at": "2026-12-12T06:58:52.004711+00:00",
+  "valid_until": "2026-12-12T07:03:52.004711+00:00",
+  "models": {
+    "V6": {
+      "commit": "22ee1db91e1bba92d93aca7ca9fadf42a6525c5f",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "forecast_integrity_verified": true,
+  "blocker_codes": [],
+  "receipt_sha256": "fe0231b3f9f4b92478d3dd8c0d07fabbf1d9a175df6f9af3b7fb22817304b457",
+  "delivery_manifest_path": "runs/2026-12-12/48944383948-1-715/delivery-manifest.json",
+  "delivery_manifest_sha256": "d500ca409738536d5ea1d3acef9ed1ed59d9a4e351ef13be26fb74adf2d05bdf",
+  "request": {
+    "command": "RM6 ASCOT 6",
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-12",
+    "meeting": "Ascot",
+    "race": "6",
+    "country": "AU",
+    "provisional_requested": false,
+    "requested_at": "2026-12-12T06:58:03Z"
+  },
+  "request_id": 715,
+  "request_status": "COMPLETED"
+}
