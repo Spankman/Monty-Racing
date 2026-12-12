@@ -7,8 +7,8 @@ on:
   workflow_dispatch:
     inputs:
       command:
-        description: RM6 / RM7 / RM6PS / RM7PS / RM6 track race / RM7 track race
-        default: RM6
+        description: RMA / SS / RM6 / RM7 / RM6PS / RM7PS / RM6 track race / EXOTICS track race
+        default: RMA
         type: string
       date:
         description: Brisbane date (empty means today)

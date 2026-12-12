@@ -1,9 +1,12 @@
 import unittest
+from io import BytesIO
+
+from PIL import Image
 from datetime import datetime, timezone
 
 from monty_operations import command, win_only_result
 from operations.day_board import daily_view, strategy_picks, sweet_ledger
-from operations.ticket_png import render_text
+from operations.ticket_png import render_png, render_text
 
 
 DAY = '2026-12-13'
@@ -54,6 +57,13 @@ class StrategyTest(unittest.TestCase):
         ledger = sweet_ledger(DAY, boards, 'run', NOW, None)
         self.assertEqual(ledger['roughies'][0]['ruffy_score'], .4)
         self.assertIsNone(sweet_ledger(DAY, boards, 'later', NOW, ledger))
+
+    def test_png_uses_approved_master(self):
+        sweet, ruffies = strategy_picks([best(1, 4, .4)], [rough(2, .4)])
+        view = daily_view(DAY, {}, {'V6': dict(sweet_spot=sweet, strategy_roughies=ruffies)})
+        with Image.open(BytesIO(render_png(view, NOW, historical=True))) as image:
+            self.assertEqual(image.format, 'PNG')
+            self.assertEqual(image.width, 960)
 
     def test_explicit_exotics_and_win_projection(self):
         self.assertTrue(command('exotics Randwick 2', DAY)['exotics_requested'])

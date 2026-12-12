@@ -31,20 +31,24 @@ def strategy_picks(best, rough):
     from operations.ruffies import roughie_rank
 
     tops = [dict({k: v for k, v in row.items() if k != 'provisional_intelligence'},
-                 **row['frozen_top']) for row in best if row.get('frozen_top')]
+                 **row['frozen_top']) for row in best if row.get('frozen_top') and row.get('country') == 'AU']
     sweet = pick_sweet_spot(tops)
     occupied = {_key(row) for row in sweet}
     unique = {}
-    ranked = sorted((row for row in rough if row['odds'] >= 10 and _key(row) not in occupied),
+    ranked = sorted((row for row in rough if row['country'] == 'AU' and row['odds'] >= 10 and _key(row) not in occupied),
                     key=lambda row: roughie_rank(dict(row, provisional_intelligence={})))
     for row in ranked:
-        unique.setdefault(_key(row), row)
-    standard = [row for row in unique.values() if row['qualification'] == 'STANDARD']
-    relaxed = [row for row in unique.values() if row['qualification'] == 'RELAXED']
+        key = _key(row)
+        current = unique.get(key)
+        if current is None or (row['qualification'] == 'STANDARD' and current['qualification'] != 'STANDARD'):
+            unique[key] = row
+    ranked = [row for row in ranked if unique[_key(row)] is row]
+    standard = [row for row in ranked if row['qualification'] == 'STANDARD']
+    relaxed = [row for row in ranked if row['qualification'] == 'RELAXED']
     if len(standard) < 3:
         standard += tied_groups(relaxed, lambda row: row['ruffy_score'], minimum=3 - len(standard))
     selected = {_key(row) for row in standard}
-    return sweet, [dict(row) for row in unique.values() if _key(row) in selected]
+    return sweet, [dict(row) for row in ranked if _key(row) in selected]
 
 
 def _ts(value):
@@ -225,7 +229,8 @@ def daily_view(day, merged, boards):
     for race in result['races']:
         race['result']['progression_bet_type'] = 'SS_WIN'
     for race, row in zip(result['races'], boards['V6']['sweet_spot']):
-        race['note'] = f"  (capture {_ts(row['assessed_at']).astimezone(BRISBANE):%H:%M:%S} AEST)" + race['note']
+        label = ' · relaxed' if row['qualification'] == 'RELAXED' else ''
+        race['note'] = f"  (capture {_ts(row['assessed_at']).astimezone(BRISBANE):%H:%M:%S} AEST)" + race['note'] + label
     for row in result['daily_ruffies']:
         row['note'] = f"  (capture {_ts(row['assessed_at']).astimezone(BRISBANE):%H:%M:%S} AEST)" + row['note']
     return result
