@@ -4,7 +4,7 @@
 
 [Owner directive, 13 December 2026](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7660958989). Validate fresh and retained RMA, SS, traditional best bets, individual WIN and explicit exotics. Check PNG/text parity, original price times, private read-back and first-publication settlement without duplicate acquisition. SRM finishing position, Sweet Spot performance, Ruffy Score, place and independent form research continue separately.
 
-From 13 December 2026, relaxed daily roughies carry **LOWER CONFIDENCE** on the PNG and copyable slip. Standard-qualified roughies have no label. The running scorecard reports both groups separately using their original publication qualification. Historical results retain their original reporting. [Owner addendum](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7661006702).
+On the default slip, Sweet Spot uses ↑ for an engine standard best bet and → for any other top-rated runner. Roughies use ↑ for standard qualifiers, → for relaxed picks with positive point EV and ↓ for relaxed picks with negative point EV. Zero or unavailable point EV does not support a directional label for a relaxed roughie. The scorecard groups results by confidence from 13 December 2026 and preserves historical settlement records. [Owner addendum 2](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7661573208).
 Owner direction, 25 November 2026. Read before planning Work or Codex sessions. Supplements existing betting and integrity policies; does not override them.
 
 ## Owner directive — 7 December 2026: selection quality and market edge first

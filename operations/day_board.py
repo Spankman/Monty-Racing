@@ -189,7 +189,7 @@ def publication(day, boards, runs):
     latest = max((r['captured_at'] for r in runs if r['captured_at']), default=None)
     published = view(day, merged)
     published.update(sweet_spot=sweet, win_strategy=True)
-    status = 'Official V6 engine · provisional assessments'
+    status = 'Official V6 engine · provisional assessments · ' + win_strategy.board_coverage({'v6': {'races': v6['races_considered']}})
     providers = sorted({r['pool']['provider'] for r in runs if (r.get('pool') or {}).get('provider')})
     if providers:
         status += ' · ' + ', '.join(providers)

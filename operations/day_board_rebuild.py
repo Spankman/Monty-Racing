@@ -99,10 +99,11 @@ TICKET_FILES = {'traditional-best-bets': ('TRADITIONAL BEST BETS', 'traditional-
 def links(summary, branch=None, ticket=None):
     from operations.private_delivery import BRANCH
     base = f"https://github.com/Spankman/Monty-Private-Archive/blob/{branch or BRANCH}/{summary['path']}"
-    from operations.win_strategy import active
+    from operations.win_strategy import active, board_coverage
     current_strategy = active(summary['path'].split('/')[1])
     if current_strategy and ticket in (None, 'plus-sweet'):
-        return (f"**Sweet Spot & Roughies** · {summary['sweet_spot']} Sweet Spot, {summary['roughies']} roughies · "
+        coverage = board_coverage(summary)
+        return (f"**Sweet Spot & Roughies** · {coverage} · {summary['sweet_spot']} Sweet Spot, {summary['roughies']} roughies · "
                 f"[PNG]({base}day-board.png) · [Copyable text]({base}day-board.txt). No credits spent.")
     if ticket in TICKET_FILES:
         label, stem = TICKET_FILES[ticket]
