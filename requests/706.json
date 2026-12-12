@@ -1,0 +1,49 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-12",
+  "run_id": "48931796195-1-706",
+  "status": "DATA_BLOCKED",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-12/48931796195-1-706/receipt.json",
+  "forecast_path": "runs/2026-12-12/48931796195-1-706/forecast.json",
+  "forecast_sha256": "ff2c1dcf2288fdac5a475934e51eaaef62aae9227636968b4f242cf6cd85c7e5",
+  "generated_at": "2026-12-12T04:39:24.694894+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/48931796195",
+  "captured_at": "2026-12-12T04:39:21.099475+00:00",
+  "valid_until": "2026-12-12T04:44:21.099475+00:00",
+  "models": {
+    "V6": {
+      "commit": "22ee1db91e1bba92d93aca7ca9fadf42a6525c5f",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "NOT_RUN",
+      "research_only": false
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "NOT_RUN",
+      "research_only": true
+    }
+  },
+  "forecast_integrity_verified": true,
+  "blocker_codes": [
+    "meeting_absent_from_provider_snapshot"
+  ],
+  "receipt_sha256": "8c096364cb0fa13bf71d6cc9e309ffa2cfa56280e26a1d7b7758d9a90b33e38d",
+  "delivery_manifest_path": "runs/2026-12-12/48931796195-1-706/delivery-manifest.json",
+  "delivery_manifest_sha256": "7b1e581bd53744125f2b2df6f838fbef2a3b1ca6e10a5ef5b3a3603b3af2dd58",
+  "request": {
+    "command": "RM6 WARWICK FARM 5",
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-12",
+    "meeting": "Warwick Farm",
+    "race": "5",
+    "country": "AU",
+    "provisional_requested": false,
+    "requested_at": "2026-12-12T04:38:01Z"
+  },
+  "request_id": 706,
+  "request_status": "COMPLETED"
+}
