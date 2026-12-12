@@ -1,0 +1,49 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-12",
+  "run_id": "48931611041-1-704",
+  "status": "DATA_BLOCKED",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-12/48931611041-1-704/receipt.json",
+  "forecast_path": "runs/2026-12-12/48931611041-1-704/forecast.json",
+  "forecast_sha256": "6cd3b34fdc57b0ff1c689a85bee242f5a88c338856a7c01c1fb84279daa1ab41",
+  "generated_at": "2026-12-12T04:36:49.713510+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/48931611041",
+  "captured_at": "2026-12-12T04:36:41.124481+00:00",
+  "valid_until": "2026-12-12T04:41:41.124481+00:00",
+  "models": {
+    "V6": {
+      "commit": "22ee1db91e1bba92d93aca7ca9fadf42a6525c5f",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "NOT_RUN",
+      "research_only": false
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "NOT_RUN",
+      "research_only": true
+    }
+  },
+  "forecast_integrity_verified": true,
+  "blocker_codes": [
+    "provider_dated_race_unpriced"
+  ],
+  "receipt_sha256": "bfef93da0741558cb9b9fcfb65d2647da50ac0ca9185ef95b1eda18381598a58",
+  "delivery_manifest_path": "runs/2026-12-12/48931611041-1-704/delivery-manifest.json",
+  "delivery_manifest_sha256": "ecca05ff8c0748742ff68ea9f8820250da1ccbda9555c8ab32f95ba6b933cb0f",
+  "request": {
+    "command": "RM6 EAGLE FARM 4",
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-12",
+    "meeting": "Eagle Farm",
+    "race": "4",
+    "country": "AU",
+    "provisional_requested": false,
+    "requested_at": "2026-12-12T04:35:56Z"
+  },
+  "request_id": 704,
+  "request_status": "COMPLETED"
+}

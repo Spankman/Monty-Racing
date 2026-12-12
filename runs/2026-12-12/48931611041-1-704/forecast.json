@@ -1,0 +1,1344 @@
+{
+  "schema": "monty.operations.v1",
+  "date": "2026-12-12",
+  "timezone": "Australia/Brisbane",
+  "run_id": "48931611041-1-704",
+  "generated_at": "2026-12-12T04:36:49.713510+00:00",
+  "receipt": "runs/2026-12-12/48931611041-1-704/receipt.json",
+  "source_mode": "LIVE",
+  "status": "DATA_BLOCKED",
+  "models": {
+    "V6": {
+      "commit": "22ee1db91e1bba92d93aca7ca9fadf42a6525c5f",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "NOT_RUN",
+      "research_only": false
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "NOT_RUN",
+      "research_only": true
+    }
+  },
+  "blockers": [
+    "FIELD UNAVAILABLE — provider_dated_race_unpriced"
+  ],
+  "provider": "PuntersEdge",
+  "provider_fallback": {
+    "primary": "PuntersEdge",
+    "primary_reason": "provider_dated_race_unpriced",
+    "label": "Krok fallback · Data provided by Krok Odds",
+    "attempted_at": "2026-12-12T04:36:42.146157+00:00",
+    "outcome": "KROK_BLOCKED",
+    "reason": "provider_race_status"
+  },
+  "coverage": {},
+  "provider_acquisition_diagnostics": {
+    "board_scope": "AU rolling board; discovery horizon24h; independent TAB national completeness unverified",
+    "board_races": 94,
+    "board_at_limit": false,
+    "discovered_races": [
+      {
+        "race_id": "996a9e13-d8e2-4522-8d19-5841652f122d",
+        "meeting": "Eagle Farm",
+        "race": 5,
+        "scheduled_start": "2026-12-12T04:37:00Z"
+      },
+      {
+        "race_id": "52f3cd8d-4aa5-4dc2-8549-0602f02bc308",
+        "meeting": "Albury",
+        "race": 5,
+        "scheduled_start": "2026-12-12T04:40:00Z"
+      },
+      {
+        "race_id": "28411f91-03b3-4e6a-87f3-354f12eab46e",
+        "meeting": "Pakenham",
+        "race": 7,
+        "scheduled_start": "2026-12-12T04:45:00Z"
+      },
+      {
+        "race_id": "e1bd908a-533b-48d1-9ac9-5013bace1aa1",
+        "meeting": "Mackay",
+        "race": 3,
+        "scheduled_start": "2026-12-12T04:47:00Z"
+      },
+      {
+        "race_id": "14ccbf5c-60c2-4bfa-bd8c-d59511ccf03c",
+        "meeting": "Newcastle",
+        "race": 4,
+        "scheduled_start": "2026-12-12T04:50:00Z"
+      },
+      {
+        "race_id": "5e56d24a-7f44-4679-958f-1dd01102ddb8",
+        "meeting": "Tab Park Gold Coast",
+        "race": 4,
+        "scheduled_start": "2026-12-12T04:55:00Z"
+      },
+      {
+        "race_id": "d6de1d0d-8483-49e7-80a3-10823ca99088",
+        "meeting": "Gawler",
+        "race": 5,
+        "scheduled_start": "2026-12-12T04:57:00Z"
+      },
+      {
+        "race_id": "28fcc589-30de-4524-a402-d9235746d56f",
+        "meeting": "Stawell",
+        "race": 6,
+        "scheduled_start": "2026-12-12T05:00:00Z"
+      },
+      {
+        "race_id": "4916bfad-cc85-43b4-a501-4145aaf12679",
+        "meeting": "Randwick",
+        "race": 7,
+        "scheduled_start": "2026-12-12T05:05:00Z"
+      },
+      {
+        "race_id": "399f4d7c-8197-4d16-bfee-3163a452f25c",
+        "meeting": "Ascot",
+        "race": 3,
+        "scheduled_start": "2026-12-12T05:09:00Z"
+      },
+      {
+        "race_id": "3327e320-caf2-4903-b154-6021283c764e",
+        "meeting": "Nanango",
+        "race": 4,
+        "scheduled_start": "2026-12-12T05:11:00Z"
+      },
+      {
+        "race_id": "6148aec6-426f-4d01-92a1-c7991aff9bbd",
+        "meeting": "Coffs Harbour",
+        "race": 5,
+        "scheduled_start": "2026-12-12T05:13:00Z"
+      },
+      {
+        "race_id": "6fe709f8-180f-45f1-aa0e-beec07f80f72",
+        "meeting": "Eagle Farm",
+        "race": 6,
+        "scheduled_start": "2026-12-12T05:17:00Z"
+      },
+      {
+        "race_id": "c7b5d7a6-80ec-45ca-a170-5a2df82cb36a",
+        "meeting": "Albury",
+        "race": 6,
+        "scheduled_start": "2026-12-12T05:20:00Z"
+      },
+      {
+        "race_id": "ef669662-ac04-4223-8129-11ebd8684cd8",
+        "meeting": "Darwin",
+        "race": 1,
+        "scheduled_start": "2026-12-12T05:23:00Z"
+      },
+      {
+        "race_id": "5d254ad2-4f0f-40a1-b7ee-4943f6e12515",
+        "meeting": "Pakenham",
+        "race": 8,
+        "scheduled_start": "2026-12-12T05:25:00Z"
+      },
+      {
+        "race_id": "0f203bf0-51dd-4714-83e8-7848c2f3f899",
+        "meeting": "Mackay",
+        "race": 4,
+        "scheduled_start": "2026-12-12T05:27:00Z"
+      },
+      {
+        "race_id": "ad4f5470-b30f-42f0-aa20-2396b8b8cbfe",
+        "meeting": "Newcastle",
+        "race": 5,
+        "scheduled_start": "2026-12-12T05:30:00Z"
+      },
+      {
+        "race_id": "a96068f7-3ac2-4622-83db-25d5e1736113",
+        "meeting": "Esperance",
+        "race": 1,
+        "scheduled_start": "2026-12-12T05:32:00Z"
+      },
+      {
+        "race_id": "ade3873d-b671-4e48-b2f5-955551f1bb8a",
+        "meeting": "Tab Park Gold Coast",
+        "race": 5,
+        "scheduled_start": "2026-12-12T05:35:00Z"
+      },
+      {
+        "race_id": "0a6884bb-a8af-4ff6-99aa-519c2123f537",
+        "meeting": "Gawler",
+        "race": 6,
+        "scheduled_start": "2026-12-12T05:37:00Z"
+      },
+      {
+        "race_id": "9aca208c-c574-4b8b-ac30-0dd2b8c0b3a5",
+        "meeting": "Stawell",
+        "race": 7,
+        "scheduled_start": "2026-12-12T05:40:00Z"
+      },
+      {
+        "race_id": "bf7e3618-9f93-4d54-a0e4-79f36aba596b",
+        "meeting": "Randwick",
+        "race": 8,
+        "scheduled_start": "2026-12-12T05:45:00Z"
+      },
+      {
+        "race_id": "0e4c604f-f005-46c4-88df-1539dd2f5eb2",
+        "meeting": "Nanango",
+        "race": 5,
+        "scheduled_start": "2026-12-12T05:47:00Z"
+      },
+      {
+        "race_id": "85c73eb3-4e82-4a81-90f1-6b7c2776f16b",
+        "meeting": "Ascot",
+        "race": 4,
+        "scheduled_start": "2026-12-12T05:49:00Z"
+      },
+      {
+        "race_id": "8f1e3bfd-2a68-49b5-81b9-fc1d26bb5daa",
+        "meeting": "Coffs Harbour",
+        "race": 6,
+        "scheduled_start": "2026-12-12T05:53:00Z"
+      },
+      {
+        "race_id": "5927d3e0-7aa3-4ffc-a5fe-04957bcf7143",
+        "meeting": "Darwin",
+        "race": 2,
+        "scheduled_start": "2026-12-12T05:55:00Z"
+      },
+      {
+        "race_id": "626300e5-eb0c-44ec-9785-fd7bd6a0ff7e",
+        "meeting": "Eagle Farm",
+        "race": 7,
+        "scheduled_start": "2026-12-12T05:57:00Z"
+      },
+      {
+        "race_id": "b5e9c475-81dd-4acd-8054-65b574e06183",
+        "meeting": "Albury",
+        "race": 7,
+        "scheduled_start": "2026-12-12T06:00:00Z"
+      },
+      {
+        "race_id": "4c0495d5-4680-4e1d-b91d-d6f338b58c3d",
+        "meeting": "Pakenham",
+        "race": 9,
+        "scheduled_start": "2026-12-12T06:05:00Z"
+      },
+      {
+        "race_id": "7c20c179-2882-414a-be5a-37ee07096ad3",
+        "meeting": "Mackay",
+        "race": 5,
+        "scheduled_start": "2026-12-12T06:07:00Z"
+      },
+      {
+        "race_id": "7284c1fe-b56e-4788-8c21-43405fd52a06",
+        "meeting": "Newcastle",
+        "race": 6,
+        "scheduled_start": "2026-12-12T06:10:00Z"
+      },
+      {
+        "race_id": "f3eb94f7-4d7b-4ce9-90ec-c4b81efc6196",
+        "meeting": "Esperance",
+        "race": 2,
+        "scheduled_start": "2026-12-12T06:11:00Z"
+      },
+      {
+        "race_id": "30067e6f-37b5-442c-8f1b-bcc0b2d86f5c",
+        "meeting": "Tab Park Gold Coast",
+        "race": 6,
+        "scheduled_start": "2026-12-12T06:15:00Z"
+      },
+      {
+        "race_id": "58d6a5ec-a2c0-4567-892a-ce07a1e522b4",
+        "meeting": "Gawler",
+        "race": 7,
+        "scheduled_start": "2026-12-12T06:16:00Z"
+      },
+      {
+        "race_id": "02521cfd-1779-4d8e-bc66-7f5e43bfd3fd",
+        "meeting": "Randwick",
+        "race": 9,
+        "scheduled_start": "2026-12-12T06:20:00Z"
+      },
+      {
+        "race_id": "48cdd5e5-31f5-4a05-89b2-e534117d71b9",
+        "meeting": "Ascot",
+        "race": 5,
+        "scheduled_start": "2026-12-12T06:26:00Z"
+      },
+      {
+        "race_id": "653e8fdf-c745-45a9-9110-1618f89bc730",
+        "meeting": "Darwin",
+        "race": 3,
+        "scheduled_start": "2026-12-12T06:29:00Z"
+      },
+      {
+        "race_id": "101d035b-d973-4a85-8467-4b98e049edbd",
+        "meeting": "Eagle Farm",
+        "race": 8,
+        "scheduled_start": "2026-12-12T06:32:00Z"
+      },
+      {
+        "race_id": "2cf51826-f427-4112-903d-87f50a25e9ea",
+        "meeting": "Pakenham",
+        "race": 10,
+        "scheduled_start": "2026-12-12T06:40:00Z"
+      },
+      {
+        "race_id": "426a97fe-0b2c-42bc-990e-7f8c7dd1d7ad",
+        "meeting": "Mackay",
+        "race": 6,
+        "scheduled_start": "2026-12-12T06:42:00Z"
+      },
+      {
+        "race_id": "e699763c-fd7f-477d-8a0c-f68cc9c1507a",
+        "meeting": "Albury",
+        "race": 8,
+        "scheduled_start": "2026-12-12T06:45:00Z"
+      },
+      {
+        "race_id": "8563b696-b503-4043-b893-f9406f44eed7",
+        "meeting": "Esperance",
+        "race": 3,
+        "scheduled_start": "2026-12-12T06:47:00Z"
+      },
+      {
+        "race_id": "027a009f-cda9-4e72-aba1-6835b5304013",
+        "meeting": "Tab Park Gold Coast",
+        "race": 7,
+        "scheduled_start": "2026-12-12T06:50:00Z"
+      },
+      {
+        "race_id": "1e891a70-58b0-487e-b972-a3822e7f36f0",
+        "meeting": "Randwick",
+        "race": 10,
+        "scheduled_start": "2026-12-12T06:55:00Z"
+      },
+      {
+        "race_id": "fb025459-9ede-4dd0-9421-458dd76e96ff",
+        "meeting": "Darwin",
+        "race": 4,
+        "scheduled_start": "2026-12-12T07:00:00Z"
+      },
+      {
+        "race_id": "c92c61d8-73e5-4ff2-a96d-d173b65d8677",
+        "meeting": "Gawler",
+        "race": 8,
+        "scheduled_start": "2026-12-12T07:00:00Z"
+      },
+      {
+        "race_id": "7530293a-391c-4f7e-92b1-9bac3245fbd6",
+        "meeting": "Ascot",
+        "race": 6,
+        "scheduled_start": "2026-12-12T07:05:00Z"
+      },
+      {
+        "race_id": "62fe0936-92cc-408a-8775-e7a6a3e0e436",
+        "meeting": "Eagle Farm",
+        "race": 9,
+        "scheduled_start": "2026-12-12T07:10:00Z"
+      },
+      {
+        "race_id": "5c36158c-be86-4270-aca3-6160934c2bfc",
+        "meeting": "Toowoomba",
+        "race": 1,
+        "scheduled_start": "2026-12-12T07:19:00Z"
+      },
+      {
+        "race_id": "b3bd3842-304a-4ed8-8e68-e7b03de29c95",
+        "meeting": "Esperance",
+        "race": 4,
+        "scheduled_start": "2026-12-12T07:23:00Z"
+      },
+      {
+        "race_id": "abe2eddb-62ee-4eed-8b8c-b04a1ee9e31d",
+        "meeting": "Tab Park Gold Coast",
+        "race": 8,
+        "scheduled_start": "2026-12-12T07:28:00Z"
+      },
+      {
+        "race_id": "c434e59f-ec2f-4652-b36a-8096fe19d500",
+        "meeting": "Darwin",
+        "race": 5,
+        "scheduled_start": "2026-12-12T07:35:00Z"
+      },
+      {
+        "race_id": "445176df-545d-4596-ac18-8119c81e82b0",
+        "meeting": "Ascot",
+        "race": 7,
+        "scheduled_start": "2026-12-12T07:41:00Z"
+      },
+      {
+        "race_id": "73b4e0fb-dbe6-4b47-a696-9c9352517307",
+        "meeting": "Eagle Farm",
+        "race": 10,
+        "scheduled_start": "2026-12-12T07:50:00Z"
+      },
+      {
+        "race_id": "106e7fb7-899b-463f-acea-c746084167d1",
+        "meeting": "Esperance",
+        "race": 5,
+        "scheduled_start": "2026-12-12T07:56:00Z"
+      },
+      {
+        "race_id": "f44af9ef-dfaf-4e65-9f5d-51ab69a8b0cb",
+        "meeting": "Toowoomba",
+        "race": 2,
+        "scheduled_start": "2026-12-12T08:02:00Z"
+      },
+      {
+        "race_id": "eb67b6a5-71d9-4b63-832b-0a2076ad6260",
+        "meeting": "Darwin",
+        "race": 6,
+        "scheduled_start": "2026-12-12T08:07:00Z"
+      },
+      {
+        "race_id": "97b6ee4b-c49c-4d35-ae61-ca7098f39c30",
+        "meeting": "Ascot",
+        "race": 8,
+        "scheduled_start": "2026-12-12T08:19:00Z"
+      },
+      {
+        "race_id": "132990c9-4901-4547-9cb2-bde45ce79a36",
+        "meeting": "Esperance",
+        "race": 6,
+        "scheduled_start": "2026-12-12T08:32:00Z"
+      },
+      {
+        "race_id": "f52e79fe-ef38-45f4-a661-c3e4eb04a091",
+        "meeting": "Toowoomba",
+        "race": 3,
+        "scheduled_start": "2026-12-12T08:39:00Z"
+      },
+      {
+        "race_id": "4f54868d-f2e0-48cb-ad61-5d9414d48343",
+        "meeting": "Ascot",
+        "race": 9,
+        "scheduled_start": "2026-12-12T09:00:00Z"
+      },
+      {
+        "race_id": "03e5cfbf-6929-418e-b681-858ab4b5c86f",
+        "meeting": "Esperance",
+        "race": 7,
+        "scheduled_start": "2026-12-12T09:12:00Z"
+      },
+      {
+        "race_id": "ba91d82c-c6a3-4530-8b0d-6e68abed0380",
+        "meeting": "Toowoomba",
+        "race": 4,
+        "scheduled_start": "2026-12-12T09:16:00Z"
+      },
+      {
+        "race_id": "d70985f8-9bac-44a5-ab9b-fe6bc683e20b",
+        "meeting": "Ascot",
+        "race": 10,
+        "scheduled_start": "2026-12-12T09:41:00Z"
+      },
+      {
+        "race_id": "478638c3-be44-412e-bbe4-4afa22278f1b",
+        "meeting": "Toowoomba",
+        "race": 5,
+        "scheduled_start": "2026-12-12T09:54:00Z"
+      },
+      {
+        "race_id": "ce3c59c0-1a10-430d-9e9d-ed59a54dfac6",
+        "meeting": "Toowoomba",
+        "race": 6,
+        "scheduled_start": "2026-12-12T10:24:00Z"
+      },
+      {
+        "race_id": "e55d36e7-32b7-438b-86d1-13822b9d21e2",
+        "meeting": "Toowoomba",
+        "race": 7,
+        "scheduled_start": "2026-12-12T11:00:00Z"
+      },
+      {
+        "race_id": "213dc1eb-9f56-4c58-88fd-63f30902edac",
+        "meeting": "Toowoomba",
+        "race": 8,
+        "scheduled_start": "2026-12-12T11:35:00Z"
+      }
+    ],
+    "dated_meeting_count": 20,
+    "dated_race_count": 142,
+    "dated_priced_count": 69,
+    "dated_acceptances_error": null,
+    "sponsored_meeting_aliases": [
+      {
+        "sponsored": "Beaumont Newcastle",
+        "canonical": "newcastle",
+        "race": "1",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Beaumont Newcastle",
+        "canonical": "newcastle",
+        "race": "2",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Beaumont Newcastle",
+        "canonical": "newcastle",
+        "race": "3",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Bet365 Stawell",
+        "canonical": "stawell",
+        "race": "1",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Bet365 Stawell",
+        "canonical": "stawell",
+        "race": "2",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Bet365 Stawell",
+        "canonical": "stawell",
+        "race": "3",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Bet365 Stawell",
+        "canonical": "stawell",
+        "race": "4",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Bet365 Stawell",
+        "canonical": "stawell",
+        "race": "5",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Palmerbet Mackay",
+        "canonical": "mackay",
+        "race": "1",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Palmerbet Mackay",
+        "canonical": "mackay",
+        "race": "2",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Royal Randwick",
+        "canonical": "randwick",
+        "race": "1",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Royal Randwick",
+        "canonical": "randwick",
+        "race": "2",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Royal Randwick",
+        "canonical": "randwick",
+        "race": "3",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Royal Randwick",
+        "canonical": "randwick",
+        "race": "4",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Royal Randwick",
+        "canonical": "randwick",
+        "race": "5",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Royal Randwick",
+        "canonical": "randwick",
+        "race": "6",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Southside Pakenham",
+        "canonical": "pakenham",
+        "race": "1",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Southside Pakenham",
+        "canonical": "pakenham",
+        "race": "2",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Southside Pakenham",
+        "canonical": "pakenham",
+        "race": "3",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Southside Pakenham",
+        "canonical": "pakenham",
+        "race": "4",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Southside Pakenham",
+        "canonical": "pakenham",
+        "race": "5",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Southside Pakenham",
+        "canonical": "pakenham",
+        "race": "6",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Sportsbet Nanango",
+        "canonical": "nanango",
+        "race": "1",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Sportsbet Nanango",
+        "canonical": "nanango",
+        "race": "2",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Sportsbet Nanango",
+        "canonical": "nanango",
+        "race": "3",
+        "verified": false,
+        "reason": "no board race with that number"
+      }
+    ],
+    "account_usage": {
+      "plan": "plus",
+      "credits_used": 48787,
+      "credits_limit": 140000,
+      "credits_remaining": 91213,
+      "period_start": "2026-12-01T00:00:15.832435",
+      "next_reset_at": "2027-01-01T00:00:00",
+      "reset_at": "2026-12-01T00:00:15.832435"
+    },
+    "provider_duplicates_merged": [],
+    "tab_clock_counts": {
+      "live/cached/fresh": 49,
+      "mixed-or-unreported/cached/fresh": 4,
+      "card/cached/expired": 16
+    },
+    "duplicate_board_races": 0,
+    "non_thoroughbred_exclusions": [],
+    "discovery_error": null,
+    "omissions": [
+      {
+        "race_id": "f0dec450-7494-474a-bbcf-c71b15e46453",
+        "meeting": "Hobart",
+        "race": 1,
+        "reason": "Another day's race on the rolling board (not today's card)"
+      },
+      {
+        "race_id": "1ec03570-bee9-4dc8-92ac-e067f5aa1309",
+        "meeting": "Nowra",
+        "race": 1,
+        "reason": "Another day's race on the rolling board (not today's card)"
+      },
+      {
+        "race_id": "cf2d11cc-531a-4863-bf9c-ad315c375c02",
+        "meeting": "Bendigo",
+        "race": 1,
+        "reason": "Another day's race on the rolling board (not today's card)"
+      },
+      {
+        "race_id": "abd768b5-539e-4d2b-a58f-e1ab8a9219c6",
+        "meeting": "Hobart",
+        "race": 2,
+        "reason": "Another day's race on the rolling board (not today's card)"
+      },
+      {
+        "race_id": "7868fca7-e4f5-48c4-866e-93bd2af35576",
+        "meeting": "Illawarra Grange",
+        "race": 1,
+        "reason": "Another day's race on the rolling board (not today's card)"
+      },
+      {
+        "race_id": "306f571d-8630-4197-8aea-3ea15df806d8",
+        "meeting": "Moe",
+        "race": 1,
+        "reason": "Another day's race on the rolling board (not today's card)"
+      },
+      {
+        "race_id": "5b1831e0-ca2f-43b5-a160-5dd253980db0",
+        "meeting": "Nowra",
+        "race": 2,
+        "reason": "Another day's race on the rolling board (not today's card)"
+      },
+      {
+        "race_id": "f848d5f5-ac25-4420-a0d0-4a46eb1956f8",
+        "meeting": "Bendigo",
+        "race": 2,
+        "reason": "Another day's race on the rolling board (not today's card)"
+      },
+      {
+        "race_id": "b10938e8-6cb3-431d-b31b-3f5c675147fb",
+        "meeting": "Sunshine Coast",
+        "race": 1,
+        "reason": "Another day's race on the rolling board (not today's card)"
+      },
+      {
+        "race_id": "ee9cbe77-9254-4f7a-8145-3bcd81ab56c1",
+        "meeting": "Hobart",
+        "race": 3,
+        "reason": "Another day's race on the rolling board (not today's card)"
+      },
+      {
+        "race_id": "7a408c6d-199c-4017-9bd8-bdb43fed2b3e",
+        "meeting": "Illawarra Grange",
+        "race": 2,
+        "reason": "Another day's race on the rolling board (not today's card)"
+      },
+      {
+        "race_id": "c0c0757e-4304-47da-a477-bbc08f71a6f5",
+        "meeting": "Moe",
+        "race": 2,
+        "reason": "Another day's race on the rolling board (not today's card)"
+      },
+      {
+        "race_id": "05b03672-3a61-4a74-95dc-44379bcd261e",
+        "meeting": "Nowra",
+        "race": 3,
+        "reason": "Another day's race on the rolling board (not today's card)"
+      },
+      {
+        "race_id": "c78129c0-6257-4acf-aa5e-a4e961f7f4af",
+        "meeting": "Bendigo",
+        "race": 3,
+        "reason": "Another day's race on the rolling board (not today's card)"
+      },
+      {
+        "race_id": "058509a0-a758-413f-9ee8-bc303f0a0050",
+        "meeting": "Sunshine Coast",
+        "race": 2,
+        "reason": "Another day's race on the rolling board (not today's card)"
+      },
+      {
+        "race_id": "bb3cf4a2-5cd6-498e-9998-4b96b4d5f0b2",
+        "meeting": "Hobart",
+        "race": 4,
+        "reason": "Another day's race on the rolling board (not today's card)"
+      },
+      {
+        "race_id": "3d49dbdb-df85-415d-b143-8d66ed3eb8bb",
+        "meeting": "Illawarra Grange",
+        "race": 3,
+        "reason": "Another day's race on the rolling board (not today's card)"
+      },
+      {
+        "race_id": "2f2ac835-c78e-4863-b6fc-ffcfbf6cc9c9",
+        "meeting": "Moe",
+        "race": 3,
+        "reason": "Another day's race on the rolling board (not today's card)"
+      },
+      {
+        "race_id": "7ae733f6-ddc5-41aa-8b8c-0942aaff8237",
+        "meeting": "Nowra",
+        "race": 4,
+        "reason": "Another day's race on the rolling board (not today's card)"
+      },
+      {
+        "race_id": "23c0c1f6-b685-45fe-88f9-e97be0e35c92",
+        "meeting": "Bendigo",
+        "race": 4,
+        "reason": "Another day's race on the rolling board (not today's card)"
+      },
+      {
+        "race_id": "c22aa2b7-8746-4048-b726-0cd1b554c75f",
+        "meeting": "Sunshine Coast",
+        "race": 3,
+        "reason": "Another day's race on the rolling board (not today's card)"
+      },
+      {
+        "race_id": "0b8be93c-f4f3-4f06-be5f-96cf1a408f4f",
+        "meeting": "Hobart",
+        "race": 5,
+        "reason": "Another day's race on the rolling board (not today's card)"
+      },
+      {
+        "race_id": "f4d854f9-e75f-4402-88f9-31b688f72415",
+        "meeting": "Moe",
+        "race": 4,
+        "reason": "Another day's race on the rolling board (not today's card)"
+      },
+      {
+        "race_id": "bc3df3e0-51cf-443c-aa21-c716a486afee",
+        "meeting": "Illawarra Grange",
+        "race": 4,
+        "reason": "Another day's race on the rolling board (not today's card)"
+      },
+      {
+        "race_id": "8d9b6dad-98eb-4f59-9e87-a537f9719b88",
+        "meeting": "Nowra",
+        "race": 5,
+        "reason": "Another day's race on the rolling board (not today's card)"
+      },
+      {
+        "race_id": "beee40e2-7e37-4756-aa6b-9595205c3aa0",
+        "meeting": "Albury",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "02b1a79d-2667-4ad4-8211-b4971e04fe45",
+        "meeting": "Albury",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "2a317d5f-ea08-4596-836a-e102b4385e56",
+        "meeting": "Albury",
+        "race": 3,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "337e6fbc-7f51-41ef-b90f-57380a0d0929",
+        "meeting": "Albury",
+        "race": 4,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Ascot",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Ascot",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Atherton",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Atherton",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Atherton",
+        "race": 3,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Atherton",
+        "race": 4,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Atherton",
+        "race": 5,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "701b8a80-4c34-41ce-adf5-c3551a85dfcc",
+        "meeting": "Beaumont Newcastle",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "a4c3570a-4763-40e4-aa1e-c250162e3350",
+        "meeting": "Beaumont Newcastle",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "8f483afd-0fea-4124-93aa-5398bcae3f86",
+        "meeting": "Beaumont Newcastle",
+        "race": 3,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "c8941d4c-700f-4955-a190-f9f83e12f226",
+        "meeting": "Bet365 Stawell",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "4144bee5-e033-4ef5-ab2b-2e086f5967bd",
+        "meeting": "Bet365 Stawell",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "c305d3ef-8251-4354-9e20-39bdf8777a2e",
+        "meeting": "Bet365 Stawell",
+        "race": 3,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "1fc141b4-b21a-41b3-b0c7-eeae1a6785a9",
+        "meeting": "Bet365 Stawell",
+        "race": 4,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "7aa37b97-5a09-4476-bfd6-faf7691f7ae8",
+        "meeting": "Bet365 Stawell",
+        "race": 5,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "31fa6c7b-f653-4e56-8aa6-5e32e33c7ff6",
+        "meeting": "Coffs Harbour",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "591c62b5-c436-482c-9b93-e9cef50fab4e",
+        "meeting": "Coffs Harbour",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "45f3e987-db55-4a5c-b63c-09b7bddfea91",
+        "meeting": "Coffs Harbour",
+        "race": 3,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "d4418161-e69b-4fca-9cd4-ca326a6b3c61",
+        "meeting": "Coffs Harbour",
+        "race": 4,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "25706f85-3f42-4813-9e78-0eb5220edca2",
+        "meeting": "Eagle Farm",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "3bf3dee6-388e-472e-9cb3-7848465726da",
+        "meeting": "Eagle Farm",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "51b8cde8-729b-4fa4-9b41-0c5b8512036c",
+        "meeting": "Eagle Farm",
+        "race": 3,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "87366381-46ee-48b7-9900-6d7dd04f5ee9",
+        "meeting": "Eagle Farm",
+        "race": 4,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "9654ad3b-9f07-4212-83f6-69a260f890ac",
+        "meeting": "Gawler",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "cbe13455-c45c-45d1-8e4c-ee2ecd97f16e",
+        "meeting": "Gawler",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "4d955e7a-6e03-431e-97f6-a1ed81906143",
+        "meeting": "Gawler",
+        "race": 3,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "b3793f9b-f06e-4315-9506-26a7ba781362",
+        "meeting": "Gawler",
+        "race": 4,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Healesville,Picnic",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Healesville,Picnic",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Healesville,Picnic",
+        "race": 3,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Healesville,Picnic",
+        "race": 4,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Healesville,Picnic",
+        "race": 5,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Healesville,Picnic",
+        "race": 6,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Moulamein",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Moulamein",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Moulamein",
+        "race": 3,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Moulamein",
+        "race": 4,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Moulamein",
+        "race": 5,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Moulamein",
+        "race": 6,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "93715420-fa72-43ca-845b-b570df7f725b",
+        "meeting": "Palmerbet Mackay",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "ef20eb07-55db-42ed-970d-b331acab6f98",
+        "meeting": "Palmerbet Mackay",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "80b1bf74-0564-4516-86d1-49dab5f60691",
+        "meeting": "Royal Randwick",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "f2952cec-5f4c-47f8-a99c-f50113176444",
+        "meeting": "Royal Randwick",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "382ef015-3c31-4824-a6fa-678081bd77f2",
+        "meeting": "Royal Randwick",
+        "race": 3,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "a0d81c64-c1c5-4f29-a92d-622364322a40",
+        "meeting": "Royal Randwick",
+        "race": 4,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "def52354-1429-4543-82ba-5fe09622c437",
+        "meeting": "Royal Randwick",
+        "race": 5,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "20234a5f-f17f-4709-bb87-8f8e91123948",
+        "meeting": "Royal Randwick",
+        "race": 6,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "a5421333-8d51-4832-a93f-12d1c590a369",
+        "meeting": "Southside Pakenham",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "d99feb6d-d833-4635-a58b-414e839e5adf",
+        "meeting": "Southside Pakenham",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "e94b13dd-8066-47bc-8cc6-9a255cf86943",
+        "meeting": "Southside Pakenham",
+        "race": 3,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "0d601677-80b4-4c19-8ffe-14424e1e6d5b",
+        "meeting": "Southside Pakenham",
+        "race": 4,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "8cb3b9f1-5e80-4c79-8c0d-d1dbfddb0fa8",
+        "meeting": "Southside Pakenham",
+        "race": 5,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "a1c63089-0f37-42b1-a4c1-87d988598476",
+        "meeting": "Southside Pakenham",
+        "race": 6,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Sportsbet Gladstone",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Sportsbet Gladstone",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Sportsbet Gladstone",
+        "race": 3,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Sportsbet Gladstone",
+        "race": 4,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Sportsbet Gladstone",
+        "race": 5,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "8b56c483-b3fb-4adb-9420-4df70a525e38",
+        "meeting": "Sportsbet Nanango",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "d1316861-f7b5-48e4-bc78-195e97891949",
+        "meeting": "Sportsbet Nanango",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "880dfa7b-b12f-4bda-bb38-c608b1e2434a",
+        "meeting": "Sportsbet Nanango",
+        "race": 3,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "7c0fc639-b1ce-4552-a77f-b2bd5ceca466",
+        "meeting": "Tab Park Gold Coast",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "94693fce-814b-482e-9bfe-2a08d2a9fd88",
+        "meeting": "Tab Park Gold Coast",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "26f324fa-42d9-4c9e-96ce-675245792736",
+        "meeting": "Tab Park Gold Coast",
+        "race": 3,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Texas",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Texas",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Texas",
+        "race": 3,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Texas",
+        "race": 4,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Texas",
+        "race": 5,
+        "reason": "Dated acceptance absent from priced rolling board"
+      }
+    ],
+    "complete_national_coverage_verified": false,
+    "usage_summary": {
+      "attempts": 4,
+      "measured_credits": 7,
+      "unknown_cost_attempts": 0,
+      "total_credits": 7,
+      "remaining_balance_is_not_monty_usage": true
+    }
+  },
+  "captured_at": "2026-12-12T04:36:41.124481+00:00",
+  "valid_until": "2026-12-12T04:41:41.124481+00:00",
+  "provider_snapshot_sha256": "8bd8d98b3c9b69551ff19bf7a9808dab7a1618185872c7f680d9725520be343c",
+  "operational_outcome": "FIELD UNAVAILABLE",
+  "operational_reason": "provider_dated_race_unpriced",
+  "qualifying_forecasts": 0,
+  "credit_ledger": {
+    "plan_used_month": 48787,
+    "plan_used_today_between_snapshots": 470,
+    "untracked_today": 20,
+    "today": 457,
+    "today_by_category": {
+      "routine": 7,
+      "recovery": 98,
+      "single_race": 0,
+      "historical_form": 345,
+      "research": 0,
+      "failed": 7,
+      "unmeasured": 0
+    },
+    "last_7_days": 1672,
+    "month_to_date": 1962,
+    "projected_month": 6152,
+    "allowance": 140000,
+    "allowance_verified": true,
+    "balance": 91213,
+    "balance_reset": "2027-01-01T00:00:00",
+    "soft_limit_today": 300,
+    "warnings": [
+      "today 457 credits ≥ soft limit 300",
+      "20 credits used today outside Monty's ledger"
+    ]
+  },
+  "races": [],
+  "evidence": {
+    "schema": "monty.evidence-index.v1",
+    "source": "PuntersEdge",
+    "status": "SEALED",
+    "complete": true,
+    "raw_http_pages": 3,
+    "errors": [],
+    "encrypted_checkpoints": 4,
+    "checkpoint_errors": [],
+    "cipher_sha256": "cd345cff0117639af69f1424fc73d71089bd9e8c2200706abbf19fc4fd747372",
+    "manifest_sha256": "87a31f7937b584641a8c1978b4ac5b619d1f65bc3cea73d5d6c5f7499af91113",
+    "prediction_sha256": "585e78045fefc7508e70d5542b9c86e810e6dece1f20cd9c8643ef95cdabfe56",
+    "policy_sha256": "cb7f6290ac49df5f2a8df01ad7bb6a9859f316f9350a69917a9efba001b58f4b",
+    "recipient_certificate_sha256": "1537670b6c016cfe1ed86ddbb46450d45b0d864265ca7cb14c3ace39e09b3468",
+    "source_code_commit": "22ee1db91e1bba92d93aca7ca9fadf42a6525c5f",
+    "source_checkout_clean": true,
+    "expires_at": "2026-12-19T04:36:30.116412+00:00",
+    "retention_days": 7,
+    "private_files": 11,
+    "model_diagnostics": [],
+    "original_capture": "RAW_HTTP_PAGES_AND_CANONICAL_SNAPSHOT",
+    "artifact_name": "monty-inference-evidence-48931611041-1",
+    "artifact_file": "evidence.cms"
+  },
+  "private_assessment_count": 0,
+  "delivery_visibility": "PRIVATE_RESULTS_AVAILABLE",
+  "privacy_notice": "Owner-private detailed forecasts available in the authenticated private repository; public price display remains disabled.",
+  "private_delivery": {
+    "race_validity": [],
+    "schema": "monty.private-result-index.v1",
+    "repository": "Spankman/Monty-Private-Archive",
+    "ref": "monty-operational-private-results",
+    "run_id": "48931611041-1-704",
+    "date": "2026-12-12",
+    "status": "DATA_BLOCKED",
+    "provider": "PuntersEdge",
+    "captured_at": "2026-12-12T04:36:41.124481+00:00",
+    "valid_until": "2026-12-12T04:41:41.124481+00:00",
+    "forecast_path": "runs/2026-12-12/48931611041-1-704/forecast.json",
+    "forecast_sha256": "8415c407ed2f6bdcf9fee39a3d3daf3224bd6f0e1ae36164ce37b134bacd8ff6",
+    "receipt_path": "runs/2026-12-12/48931611041-1-704/receipt.json",
+    "receipt_sha256": "950624bb21e8d46cadcec18cfb0bd75b9224fb235259b0d3f9d20d82269b1adf",
+    "png_delivery_status": "NOT_APPLICABLE",
+    "png_valid_until": null,
+    "tickets": {
+      "v6-official.txt": "runs/2026-12-12/48931611041-1-704/v6-official.txt",
+      "v6-provisional.txt": "runs/2026-12-12/48931611041-1-704/v6-provisional.txt",
+      "v7-shadow.txt": "runs/2026-12-12/48931611041-1-704/v7-shadow.txt",
+      "v7-provisional.txt": "runs/2026-12-12/48931611041-1-704/v7-provisional.txt",
+      "combined-assessments.txt": "runs/2026-12-12/48931611041-1-704/combined-assessments.txt",
+      "combined-assessments.html": "runs/2026-12-12/48931611041-1-704/combined-assessments.html",
+      "combined-qualified.txt": "runs/2026-12-12/48931611041-1-704/combined-qualified.txt"
+    },
+    "commit": "2f3b27c6fcd232ce799f1b66e1ec4747d6b111f0"
+  }
+}
