@@ -21,6 +21,11 @@ def reconcile(predictions, market):
         markets.setdefault(row['WIN_MARKET_ID'], []).append(row)
     result = Counter(v6_markets=len({m for m, _ in v6}), v6_unique_runner_keys=len(v6),
                      duplicate_v6_runner_keys=duplicate)
+    result['v6_has_canonical_selection_id_column'] = any('SELECTION_ID' in row for row in v6.values())
+    result['market_has_canonical_selection_id_column'] = any(
+        'SELECTION_ID' in rows[0] or 'WIN_SELECTION_ID' in rows[0] for rows in markets.values())
+    result['v6_has_decision_timestamp_column'] = any(
+        {'decision_at', 'price_observed_at', 'captured_at'} & row.keys() for row in v6.values())
     expected = {}
     for m, tab in v6:
         expected.setdefault(m, set()).add(tab)
@@ -31,18 +36,27 @@ def reconcile(predictions, market):
             result['v6_lost_runner_keys'] += len(tabs)
             continue
         priced = []
+        quote_count = scope_count = 0
         for row in raw:
             try:
                 price = float(row['BEST_AVAIL_BACK_AT_SCHEDULED_OFF'])
             except (ValueError, TypeError):
                 continue
-            if (price > 1 and row['STATE_CODE'] != 'NZ' and row['RACE_TYPE'] not in ('Hrd', 'Stpl')
-                    and row['WIN_RESULT'] in ('WINNER', 'LOSER')):
+            if not price > 1:
+                continue
+            quote_count += 1
+            if row['STATE_CODE'] == 'NZ' or row['RACE_TYPE'] in ('Hrd', 'Stpl'):
+                continue
+            scope_count += 1
+            if row['WIN_RESULT'] in ('WINNER', 'LOSER'):
                 priced.append(row)
         if not priced:
-            reason = 'market_present_no_eligible_quotes_or_status'
-        elif sum(row['WIN_RESULT'] == 'WINNER' for row in priced) != 1:
-            reason = 'market_present_non_single_winner_after_filter'
+            result['market_present_no_eligible_quotes_or_status'] += 1
+            reason = ('no_valid_scheduled_off_quote' if not quote_count else
+                      'quoted_rows_out_of_scope' if not scope_count else 'no_eligible_result_status')
+        elif (winners := sum(row['WIN_RESULT'] == 'WINNER' for row in priced)) != 1:
+            result['market_present_non_single_winner_after_filter'] += 1
+            reason = 'no_winner_after_filter' if winners == 0 else 'multiple_winners_after_filter'
         else:
             keys = {r['TAB_NUMBER'] for r in priced if r['TAB_NUMBER']}
             overlap = (tabs & keys) - {''}
@@ -58,6 +72,7 @@ def reconcile(predictions, market):
                 continue
             reason = 'eligible_market_no_matching_tab'
         result[reason] += 1
+        result[reason + '_v6_runner_keys'] += len(tabs)
         result['v6_lost_runner_keys'] += len(tabs)
     return dict(result)
 
