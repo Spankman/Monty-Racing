@@ -1,5 +1,9 @@
 # Monty master handover
 
+## 14 December 2026 · Predictive research handover
+
+Work #560 owns statistical analysis. Cody #561 owns point-in-time data and matched baselines. [Sweet Spot matched comparison](research/SWEET_SPOT_MATCHED_EVIDENCE_20261214.md) identifies the immediate replay/admission gap. Use #260 for decisions and avoid duplicating #727. Preserve published Monty PNG and text and the frozen live strategy.
+
 ## 13 December 2026 · Sweet Spot & Roughies cutover
 
 [Owner directive, 13 December 2026](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7660958989). Fresh publication and retained-forecast rebuild share the V6 WIN-only policy. Separate first-publication Sweet Spot and roughie ledgers feed the scorecard. Individual WIN and requested exotics have separate streams. Cody owns engineering, Claude reviews private delivery and Work audits settlement streams. Track acceptance in #260. Morning trigger reliability remains with #667.

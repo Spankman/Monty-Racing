@@ -1,5 +1,9 @@
 # Monty Racing — Living Development Plan
 
+## 14 December 2026 · Predictive priority (Work and Cody)
+
+Work leads Sweet Spot, roughie, form, class and Kash research. Cody owns complete-roster, common-clock benchmark admission and reproducibility. Continue from #727 and the frozen Plan B protocol. [Sweet Spot matched comparison](research/SWEET_SPOT_MATCHED_EVIDENCE_20261214.md) records the unequal $4–$10 denominators and the zero-cost admission checks. Preserve sealed windows and published ticket output. Coordinate through #260, #560 and #561. No new provider calls.
+
 ## 13 December 2026 · Approved default strategy
 
 [Owner directive, 13 December 2026](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7660958989). Validate fresh and retained RMA, SS, traditional best bets, individual WIN and explicit exotics. Check PNG/text parity, original price times, private read-back and first-publication settlement without duplicate acquisition. SRM finishing position, Sweet Spot performance, Ruffy Score, place and independent form research continue separately.

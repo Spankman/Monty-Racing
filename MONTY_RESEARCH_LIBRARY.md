@@ -1,5 +1,9 @@
 # Monty research library — initial evidence register
 
+## 14 December 2026 · Sweet Spot benchmark evidence
+
+[Sweet Spot matched comparison](research/SWEET_SPOT_MATCHED_EVIDENCE_20261214.md). Existing #727 aggregates were independently reconciled. Both top-ranked arms picked 616/1,772 winners; the separately filtered price-band rows are not a paired contrast. Keep scheduled-off replay separate from published morning execution. No new model fit or holdout access.
+
 ## 13 December 2026 · Sweet Spot and SRM
 
 [Owner directive, 13 December 2026](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7660958989). Track Sweet Spot, roughie and individual wins, and requested exotics separately from SRM finishing positions. Preserve historical records under their original policy. The [SRM finishing-position audit](https://github.com/Spankman/Monty-Racing/blob/ab52ed528997d50b5d114e7ac04cf86e3d0c869c/research/SRM_FINISHING_POSITION_AUDIT_20261213.md) remains research-only. Work continues the chronological Sweet Spot, roughie, place and independent-form studies.
