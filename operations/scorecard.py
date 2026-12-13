@@ -454,12 +454,21 @@ def main(argv=None):
             # same pick; keeping both would count one published selection twice.
             attributed = {(r['source'], r['kind'], race_key(r['meeting'], r['race']), r['bet'],
                            tuple(sorted(r['numbers']))) for r in rows}
+            # Ledger picks (Sweet Spot, daily roughies) are re-issued under a new run id when the owner makes a later
+            # manual run (13 Dec: 1R+2R). The same pick under an old run id is the same selection: carry its known
+            # result across, never count it twice.
+            ledger_sources = ('sweet_spot', 'daily_roughie_win')
+            pick = lambda r: (r['source'], r['kind'], race_key(r['meeting'], r['race']), r['bet'],
+                              tuple(sorted(r['numbers'])))
+            for previous in [p for p in old.values() if p['source'] in ledger_sources]:
+                for row in rows:
+                    if (pick(row) == pick(previous) and row['outcome'] in ('UNSETTLED', 'HIT_NO_DIVIDEND')
+                            and previous['outcome'] in ('WIN', 'LOSE', 'HIT', 'MISS', 'VOID')):
+                        row.update({k: previous[k] for k in ('outcome', 'stake', 'hypothetical_return') if k in previous})
             rows.extend(dict(previous, model=previous.get('model') or 'ENGINE_UNVERIFIED')
                         for previous in old.values()
-                        if previous.get('model') or (previous['source'], previous['kind'],
-                                                     race_key(previous['meeting'], previous['race']),
-                                                     previous['bet'], tuple(sorted(previous['numbers'])))
-                        not in attributed)
+                        if (pick(previous) not in attributed if previous['source'] in ledger_sources
+                            else previous.get('model') or pick(previous) not in attributed))
         payload['groups'] = groups = group_rows(rows)
         cards[str(day)] = payload
         for card in cards.values():

@@ -65,6 +65,19 @@ class ResultsTicket(unittest.TestCase):
         self.assertEqual(len(doc['sections']), 1)     # owner 11:38: no single-race selections on the ticket
 
 
+class TicketFixes(unittest.TestCase):
+    def test_duplicate_publications_show_once_and_short_placings_still_pay_three(self):
+        top3 = dict(country='AU', venue='Hobart', race_number=8, status='final', non_finishers=[],
+                    placings=[dict(number=4, position=1), dict(number=2, position=2), dict(number=6, position=3)],
+                    dividends={})
+        rows = [dict(row('sweet_spot', 'Hobart', 8, 6, 'UNSETTLED'), run='old'),
+                dict(row('sweet_spot', 'Hobart', 8, 6, 'LOSE'), run='new')]
+        doc = results_ticket.build('2026-12-13', rows, [top3])
+        picks = doc['sections'][0][1]
+        self.assertEqual(len(picks), 1)
+        self.assertEqual(picks[0]['result'], '3rd')
+
+
 class ResultsCommand(unittest.TestCase):
     def test_rs_parses_and_is_addressed_to_monty(self):
         from monty_operations import command
