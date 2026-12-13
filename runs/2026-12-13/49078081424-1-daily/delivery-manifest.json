@@ -1,0 +1,46 @@
+{
+  "schema": "monty.delivery.v1",
+  "run_id": "49078081424-1-daily",
+  "date": "2026-12-13",
+  "forecast_sha256": "12efc70e5b48ac69675aede782b6138d6988c5ac637f1f47ecd9fca5940a0f8b",
+  "captured_at": "2026-12-13T06:45:17.093761+00:00",
+  "valid_until": "2026-12-13T06:50:17.093761+00:00",
+  "previews": [
+    {
+      "path": "compact-v6-official.json",
+      "sha256": "faeb7dbfaa248df31d33bf8f869bdd5f491b0c3fa4d30f9ac6e424dd626d90c8",
+      "bytes": 858,
+      "version": "V6",
+      "view": "official"
+    },
+    {
+      "path": "compact-v6-provisional.json",
+      "sha256": "575b279efc343d194c51b74c44d90af51ae5c25808a90c36b3805b2092718a65",
+      "bytes": 861,
+      "version": "V6",
+      "view": "provisional"
+    },
+    {
+      "path": "compact-v7-official.json",
+      "sha256": "5f7f03c7cb0d9e2ca7605d391532443db45b4821c0a1b83430b8658d493cbb0f",
+      "bytes": 858,
+      "version": "V7",
+      "view": "official"
+    },
+    {
+      "path": "compact-v7-provisional.json",
+      "sha256": "8bc81887ab6a730a4ebda71d1359ffc3e94af8016ff949617b9d972d14a12e0a",
+      "bytes": 861,
+      "version": "V7",
+      "view": "provisional"
+    },
+    {
+      "path": "compact-v7-shadow.json",
+      "sha256": "872619dc925a039a368210604e0f7c7ac47596290a35d64151e4e232fef31e9c",
+      "bytes": 856,
+      "version": "V7",
+      "view": "shadow"
+    }
+  ],
+  "instruction": "Verify receipt and preview hashes, then enforce capture expiry and each scheduled jump before displaying selections"
+}
