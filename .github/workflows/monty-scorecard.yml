@@ -49,6 +49,7 @@ jobs:
       - name: Reconcile one eligible day and refresh private rollups
         env:
           PUNTERSEDGE_API_KEY: ${{ secrets.PUNTERSEDGE_API_KEY }}
+          KROK_API_KEY: ${{ secrets.KROK_API_KEY }}   # results fallback for races PuntersEdge misses
           MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
           RESCORE: ${{ inputs.rescore }}
           RESULTS_ISSUE: ${{ inputs.results_issue }}
