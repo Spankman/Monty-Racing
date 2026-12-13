@@ -120,7 +120,11 @@ def krok_results(day, get=None, key=None):
         return []
 
 
-def formfav_results(day, have, key, client=None, limit=150):
+def slug(venue):
+    return '-'.join(''.join(c if c.isalnum() else ' ' for c in str(venue).lower()).split())
+
+
+def formfav_results(day, have, key, client=None, limit=150, wanted=()):
     """FormFav Pro per-race results (owner 13 Dec 21:40; plan runs to 24 Dec) for AU gallops races not in `have`
     (race keys already settled by another source). About one request per missing race, well inside the Pro quota.
     Only races marked final and not abandoned, with a winner, are used. Never raises into the scorecard."""
@@ -149,6 +153,31 @@ def formfav_results(day, have, key, client=None, limit=150):
                 parsed = _race(dict(result, race_number=number), venue, 'AU')
                 if parsed:
                     races.append(dict(parsed, source='formfav'))
+        # Owner 13 Dec 21:45: on the night itself FormFav's meeting list has dropped finished races, so ask
+        # directly for each published pick's race that no source has settled yet (slug from the venue name).
+        for venue, number in wanted:
+            number = _int(number)
+            if number is None or key(venue, number) in have or calls >= limit:
+                continue
+            if any(key(r['venue'], r['race_number']) == key(venue, number) for r in races):
+                continue
+            calls += 1
+            try:
+                result = client.get('/results', dict(query, track=slug(venue), race=number, country='au'))
+            except Exception as exc:
+                print(json.dumps(dict(stage='formfav_direct', race=f'{venue} R{number}', error=type(exc).__name__)),
+                      file=sys.stderr)
+                continue
+            if result.get('resultStatus') != 'final' or result.get('abandoned'):
+                print(json.dumps(dict(stage='formfav_direct', race=f'{venue} R{number}',
+                                      status=result.get('resultStatus'), keys=sorted(result)[:20])), file=sys.stderr)
+                continue
+            parsed = _race(dict(result, race_number=number), venue, 'AU')
+            if parsed:
+                races.append(dict(parsed, source='formfav'))
+            else:
+                print(json.dumps(dict(stage='formfav_direct', race=f'{venue} R{number}', unread=shape(result))),
+                      file=sys.stderr)
         print(json.dumps(dict(stage='formfav_results', calls=calls, races=len(races))), file=sys.stderr)
     except Exception as exc:
         print(json.dumps(dict(stage='formfav_results', error=type(exc).__name__, detail=str(exc)[:80])), file=sys.stderr)
