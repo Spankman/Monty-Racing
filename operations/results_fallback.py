@@ -184,8 +184,17 @@ def formfav_results(day, have, key, client=None, limit=150, wanted=()):
     return races
 
 
+def settled_keys(results, key):
+    """Race keys that already have a usable result. A race PuntersEdge returns as interim/unfinished does NOT count
+    (13 Dec: Bendigo R6, Nowra R8, Moe R1, Geraldton R8 came back non-final, so every fallback skipped them)."""
+    return {key(r.get('venue_canonical') or r['venue'], r['race_number']) for r in results
+            if r.get('status') in ('final', 'abandoned')}
+
+
 def fill_missing(results, extra, key):
-    """PuntersEdge results plus Krok races PuntersEdge did not return (same race key)."""
-    have = {key(r['venue'], r['race_number']) for r in results}
+    """Existing results plus fallback races for keys with no final result; a non-final row for that race is replaced."""
+    have = settled_keys(results, key)
     added = [r for r in extra if key(r['venue'], r['race_number']) not in have]
-    return results + added, len(added)
+    replaced = {key(r['venue'], r['race_number']) for r in added}
+    kept = [r for r in results if key(r.get('venue_canonical') or r['venue'], r['race_number']) not in replaced]
+    return kept + added, len(added)
