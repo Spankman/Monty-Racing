@@ -87,6 +87,22 @@ def current_day_board(day, sink=None):
 DAILY_TITLES = ('RMA', 'SS', 'SWEET SPOT', 'RMA SS', 'ALL RM', 'RM6', 'RM7', 'RM6PS', 'RM7PS', 'RMV6PS', 'RMV7PS', 'RMR')
 
 
+def deliver_results_request(req, number, api=None, report=None):
+    """RS (owner 13 Dec 11:48): start the scorecard for the day; it posts the results ticket on this issue."""
+    api = api or transport.api
+    report = report or issue_delivery.report
+    try:
+        if issue_delivery.find(number, 'terminal'):
+            return None
+        api('actions/workflows/monty-scorecard.yml/dispatches', 'POST',
+            dict(ref='main', inputs=dict(rescore=req['date'], results_issue=str(number))))
+        return report(number, 'terminal', f"**Monty RESULTS** · building the results ticket for {req['date']}. "
+                                          'The link appears here in about 2 minutes (one results call, ~2 credits).')
+    except issue_delivery.DELIVERY_ERRORS + (subprocess.SubprocessError,) as exc:
+        print(json.dumps(dict(request_id=number, stage='results_request', error=type(exc).__name__)), file=sys.stderr)
+        return report(number, 'terminal', '**Monty RESULTS FAILED** · the results ticket could not be started. Try RS again.')
+
+
 def day_request_issue(day, api=None):
     """Today's latest owner daily-request issue (RMA/RM6/...): where an automatic update is delivered."""
     from datetime import date as _date
@@ -370,6 +386,10 @@ def main():
         if monotonic() - started > RUNNER_TIMEOUT:
             break
         if req['view'] == 'status':
+            continue
+        if req['view'] == 'results':
+            if number is not None and issue_delivery.enabled():
+                deliver_results_request(req, number)
             continue
         run_id = f'{run_tag}-{number if number is not None else "daily"}'
         out = Path('operations_output') / run_id

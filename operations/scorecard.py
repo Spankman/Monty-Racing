@@ -312,20 +312,23 @@ def confidence_rollup_cards(cards, root):
     return output
 
 
-def deliver_results_ticket(day, sink):
-    """Post the settled results ticket (private links only) once on the day's request issue; never fails scoring."""
+def deliver_results_ticket(day, sink, issue=None, settled=True):
+    """Post the results ticket (private links only) once per issue; never fails scoring. Automatic delivery goes on the
+    day's request issue when every pick is settled; an RS request gets it on its own issue, settled or not."""
     try:
         from operations import issue_delivery
         if not issue_delivery.enabled():
             return None
         from operations.private_delivery import BRANCH
-        from operations.worker import day_request_issue
-        issue = day_request_issue(day)
+        if issue is None:
+            from operations.worker import day_request_issue
+            issue = day_request_issue(day)
         if issue is None:
             return None
         base = f'https://github.com/Spankman/Monty-Private-Archive/blob/{BRANCH}/results/{day}'
+        state = 'all races settled' if settled else 'some races still to run or settle'
         return issue_delivery.report(issue, f'results-{day}',
-                                     f'**Monty results ticket** · all races settled · [PNG]({base}.png) · [Text]({base}.txt)')
+                                     f'**Monty results ticket** · {day} · {state} · [PNG]({base}.png) · [Text]({base}.txt)')
     except Exception as exc:
         print(json.dumps(dict(stage='results_ticket_delivery', error=type(exc).__name__)), file=sys.stderr)
         return None
@@ -340,6 +343,7 @@ def main(argv=None):
     parser.add_argument('--rescore', action='append', default=[], help='date to settle again (replaces its scorecard)')
     parser.add_argument('--archived-report', choices=('json', 'markdown'),
                         help='read-only rollup; uses no results endpoint or private writer')
+    parser.add_argument('--results-issue', type=int, help='RS request issue: post the results ticket there, settled or not')
     parser.add_argument('--cached-results', type=Path,
                         help='read dated result snapshots only; never call the provider')
     args = parser.parse_args(argv)
@@ -476,12 +480,24 @@ def main(argv=None):
             files[f'results/{day}.png'] = results_ticket.png(ticket)
         sink = Sink()
         sink.commit(files, message=f'Monty scorecard {day} [skip ci]')
-        if ticket and ticket['settled']:
+        if ticket and args.results_issue:
+            deliver_results_ticket(str(day), sink, issue=args.results_issue, settled=ticket['settled'])
+            args.results_issue = None
+        elif ticket and ticket['settled']:
             deliver_results_ticket(str(day), sink)
         done.append(str(day))
         print(json.dumps(dict(date=str(day), picks=len(rows), races=len(results))))
         if not args.cached_results:
             break  # At most one provider results date per invocation; cached snapshots cost nothing.
+    if args.results_issue:
+        # RS asked for a day with no published Sweet Spot & Roughies (or nothing new to settle).
+        try:
+            from operations import issue_delivery
+            if issue_delivery.enabled():
+                issue_delivery.report(args.results_issue, f'results-{args.rescore[0] if args.rescore else today}',
+                                      '**Monty results ticket** · no published Sweet Spot & Roughies to settle for that day.')
+        except Exception as exc:
+            print(json.dumps(dict(stage='results_ticket_delivery', error=type(exc).__name__)), file=sys.stderr)
     print(json.dumps(dict(scored=done)))
     return 0
 
