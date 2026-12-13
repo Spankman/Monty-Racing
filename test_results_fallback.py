@@ -65,5 +65,13 @@ class FormFavFallback(unittest.TestCase):
         self.assertEqual([(r['venue'], r['race_number']) for r in races], [('Nowra', 8), ('Sunshine Coast', 7)])
 
 
+    def test_non_final_puntersedge_race_is_filled_and_replaced(self):
+        pe = [dict(country='AU', venue='Nowra', race_number=8, status='interim', placings=[])]
+        ff = [dict(country='AU', venue='Nowra', race_number=8, status='final', placings=[dict(number=3, position=1)])]
+        self.assertEqual(results_fallback.settled_keys(pe, race_key), set())
+        merged, added = results_fallback.fill_missing(pe, ff, race_key)
+        self.assertEqual((added, len(merged), merged[0]['status']), (1, 1, 'final'))
+
+
 if __name__ == '__main__':
     unittest.main()

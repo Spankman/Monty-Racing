@@ -436,12 +436,13 @@ def main(argv=None):
             # Owner 13 Dec 21:31: PuntersEdge returns only part of each day; Krok fills the races it missed.
             from operations import results_fallback
             results, added = results_fallback.fill_missing(results, results_fallback.krok_results(day), race_key)
-            have = {race_key(r.get('venue_canonical') or r.get('venue'), r['race_number']) for r in results}
+            have = results_fallback.settled_keys(results, race_key)
             results, added_ff = results_fallback.fill_missing(
                 results, results_fallback.formfav_results(
                     day, have, race_key, wanted=[(p['meeting'], p['race']) for _, p in sweet + roughies]), race_key)
-            print(json.dumps(dict(stage='results_sources', puntersedge=len(results) - added - added_ff,
-                                  krok_added=added, formfav_added=added_ff)))
+            print(json.dumps(dict(stage='results_sources', races=len(results), krok_added=added,
+                                  formfav_added=added_ff,
+                                  not_final=sum(r.get('status') not in ('final', 'abandoned') for r in results))))
         rows, groups = score(receipts, results, forecasts, individual, sweet, roughies, day=str(day))
         payload = dict(schema='monty.scorecard.v1', scorer=SCORER_VERSION, date=str(day), results_races=len(results),
                        results_truncated=truncated, hypothetical=True, groups=groups, rows=rows,
