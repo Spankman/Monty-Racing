@@ -5,11 +5,12 @@ Same look as the Smart Tipping Slip (logo beside the heading, Meeting · Selecti
 arrows). Built from the scorecard's settled rows for the first published Sweet Spot and daily roughie ledgers, plus
 the official results already fetched for the scorecard: no extra provider calls, nothing invented.
 
+  NO RESULT YET  not run yet, or neither PuntersEdge nor Krok has the result
   WON     paid = the TAB fixed win price on the published slip (owner 11:39: one bookmaker, TAB preferred),
           falling back to the official fixed win price only if the slip price is missing
   2nd/3rd paid = place dividend when the provider supplies one, otherwise '—' (no TAB place price is captured)
   LOST    finishing position when known
-  SCR     scratched (void)        PENDING  no official result yet
+  SCR     scratched (void)
 The summary line is a hypothetical $1-per-pick WIN return at those TAB slip prices: amount bet, amount back, profit.
 """
 from datetime import date
@@ -50,7 +51,7 @@ def settle(row, race):
     if row['outcome'] == 'VOID':
         return 'SCR', '—'
     if race is None or row['outcome'] == 'UNSETTLED':
-        return 'PENDING', '—'
+        return 'NO RESULT YET', '—'     # owner 13 Dec: not run yet, or no provider has the result
     position = placings(race).get(number)
     if position == 1:
         price = row.get('odds') if isinstance(row.get('odds'), (int, float)) else win_price(race, number)
@@ -82,8 +83,8 @@ def build(day, rows, results, *, horses=None):
                 continue
             key = race_key(row['meeting'], row['race'])
             result, paid = settle(row, races.get(key))
-            settled = settled and result != 'PENDING'
-            if result not in ('SCR', 'PENDING'):
+            settled = settled and result != 'NO RESULT YET'
+            if result not in ('SCR', 'NO RESULT YET'):
                 stake += 1.0
                 if result == 'WON' and paid != '—':
                     returned += float(paid.lstrip('$'))

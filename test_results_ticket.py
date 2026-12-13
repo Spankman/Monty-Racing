@@ -39,7 +39,7 @@ class ResultsTicket(unittest.TestCase):
         rough = dict(doc['sections'])['BEST ROUGHIES · $10+']
         self.assertEqual([(p['result'], p['paid']) for p in sweet], [('WON', '$5.00'), ('2nd', '$1.80'), ('SCR', '—')])
         self.assertEqual(sweet[0]['selection'], '6. Accusaient')
-        self.assertEqual([(p['result'], p['paid']) for p in rough], [('LOST (6th)', '—'), ('PENDING', '—')])
+        self.assertEqual([(p['result'], p['paid']) for p in rough], [('LOST (6th)', '—'), ('NO RESULT YET', '—')])
         self.assertFalse(doc['settled'])
         self.assertIn('1 won · 1 placed · from 4', doc['summary'])
         self.assertIn('$3 bet · $5.00 back · +$2.00', doc['summary'])      # 3 settled at $1 (pending and SCR excluded); Hobart won at TAB $5.00

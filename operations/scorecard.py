@@ -433,6 +433,10 @@ def main(argv=None):
             results, truncated = snapshot['results'], snapshot.get('truncated', True)
         else:
             results, truncated = fetch_results(day)
+            # Owner 13 Dec 21:31: PuntersEdge returns only part of each day; Krok fills the races it missed.
+            from operations import results_fallback
+            results, added = results_fallback.fill_missing(results, results_fallback.krok_results(day), race_key)
+            print(json.dumps(dict(stage='results_sources', puntersedge=len(results) - added, krok_added=added)))
         rows, groups = score(receipts, results, forecasts, individual, sweet, roughies, day=str(day))
         payload = dict(schema='monty.scorecard.v1', scorer=SCORER_VERSION, date=str(day), results_races=len(results),
                        results_truncated=truncated, hypothetical=True, groups=groups, rows=rows,
