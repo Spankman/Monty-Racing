@@ -475,9 +475,14 @@ def main(argv=None):
             # Owner 13 Dec 11:37: results ticket for the published Sweet Spot & Roughies, same look as the slip.
             from operations import results_ticket
             ledgers = [json.loads(p.read_text()) for p in (sweet_path, roughie_path) if p.is_file()]
-            ticket = results_ticket.build(day, rows, results, horses=results_ticket.horse_names(ledgers))
-            files[f'results/{day}.txt'] = results_ticket.text(ticket).encode()
-            files[f'results/{day}.png'] = results_ticket.png(ticket)
+            try:     # the results ticket must never stop the scorecard itself
+                ticket = results_ticket.build(day, rows, results, horses=results_ticket.horse_names(ledgers))
+                files[f'results/{day}.txt'] = results_ticket.text(ticket).encode()
+                files[f'results/{day}.png'] = results_ticket.png(ticket)
+            except Exception as exc:
+                ticket = None
+                files.pop(f'results/{day}.txt', None)
+                print(json.dumps(dict(stage='results_ticket', error=type(exc).__name__)), file=sys.stderr)
         sink = Sink()
         sink.commit(files, message=f'Monty scorecard {day} [skip ci]')
         if ticket and args.results_issue:
