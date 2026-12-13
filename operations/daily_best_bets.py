@@ -53,6 +53,34 @@ def pick_sweet_spot(rows):
             enumerate(tied_groups(ranked, lambda row: -best_bet_rank(row)[0]), 1)]
 
 
+SWEET_SPOT_MINIMUM_THREE_DATE = '2026-12-14'
+
+
+def pick_sweet_spot_minimum_three(rows):
+    """Owner #748. Admit whole price levels until the pool can fill three."""
+    low, high = SWEET_SPOT
+    eligible = [row for row in rows if type(row.get('odds')) in (int, float)
+                and math.isfinite(row['odds']) and 1 < row['odds'] <= high]
+    standard = [r for r in eligible if r['odds'] >= low]
+    lower = [r for r in eligible if r['odds'] < low]
+    missing = max(0, MINIMUM - len(standard))
+    threshold = low
+    relaxed = []
+    if missing and lower:
+        prices = sorted((r['odds'] for r in lower), reverse=True)
+        threshold = prices[min(missing, len(prices)) - 1]
+        admitted = sorted((r for r in lower if r['odds'] >= threshold), key=_frozen_sweet_rank)
+        relaxed = tied_groups(admitted, lambda r: r['probability'], minimum=missing)
+    marked = [dict(r, sweet_spot_tier=tier, sweet_spot_minimum_odds=threshold)
+              for tier, group in (('STANDARD', standard), ('RELAXED', relaxed)) for r in group]
+    return [dict(r, daily_rank=i, sweet_spot=True) for i, r in
+            enumerate(sorted(marked, key=_frozen_sweet_rank), 1)]
+
+
+def _frozen_sweet_rank(row):
+    return (-row['probability'], row['country'], row['meeting'].casefold(), int(row['race']))
+
+
 def pick_best_bets(rows):
     """Owner 12 Dec: rank nationally by estimated winning probability; whole tied groups until at least three.
     Standard/relaxed classification is kept as a label only (it no longer decides inclusion)."""

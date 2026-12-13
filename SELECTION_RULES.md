@@ -1,5 +1,9 @@
 # Monty selection and presentation rules
 
+## Sweet Spot minimum three · 14 December 2026
+
+[Owner approval #748](https://github.com/Spankman/Monty-Racing/issues/748). Use only frozen V6 rank-one runners. Retain every standard $4–$10 Sweet Spot qualifier. If fewer than three qualify, admit the highest remaining sub-$4 price levels until three are available, keeping ties at the rating cutoff and ranking the selected runners nationally by the original V6 probability. Label the lowered floor and split standard and relaxed settlement. Preserve original publications and roughie rules.
+
 ## Default national publication · 13 December 2026
 
 [Owner directive, 13 December 2026](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7660958989). Select the genuine frozen V6 top-rated runner in each eligible race at $4–$10 inclusive. Rank nationally by frozen win probability and retain whole groups tied at four decimals until at least three are selected, where available. Rank roughies on genuine Ruffy Score, require $10 or higher, at most one per race, and exclude Sweet Spot races. Keep all standard-qualified roughie races. Fill from eligible relaxed candidates only if fewer than three qualify, retaining cutoff ties. Keep original price times and confidence labels. Default daily and single-race selections are standalone WIN. Earlier rules below describe historical or explicitly requested outputs.

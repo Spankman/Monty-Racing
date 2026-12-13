@@ -1,5 +1,9 @@
 # Monty master handover
 
+## Sweet Spot minimum three · 14 December 2026
+
+[Owner approval #748](https://github.com/Spankman/Monty-Racing/issues/748). Use only frozen V6 rank-one runners. Retain every standard $4–$10 Sweet Spot qualifier. If fewer than three qualify, admit the highest remaining sub-$4 price levels until three are available, keeping ties at the rating cutoff and ranking the selected runners nationally by the original V6 probability. Label the lowered floor and split standard and relaxed settlement. Preserve original publications and roughie rules.
+
 ## 13 December 2026 · Sweet Spot & Roughies cutover
 
 [Owner directive, 13 December 2026](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7660958989). Fresh publication and retained-forecast rebuild share the V6 WIN-only policy. Separate first-publication Sweet Spot and roughie ledgers feed the scorecard. Individual WIN and requested exotics have separate streams. Cody owns engineering, Claude reviews private delivery and Work audits settlement streams. Track acceptance in #260. Morning trigger reliability remains with #667.

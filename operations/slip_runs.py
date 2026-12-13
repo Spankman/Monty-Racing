@@ -78,6 +78,8 @@ def view(day, ledger):
         try:
             stamp = datetime.fromisoformat(latest.replace('Z', '+00:00')).astimezone(ZoneInfo('Australia/Brisbane'))
             status = f'latest capture {stamp:%H:%M:%S} AEST'
+            if any(' price)' in (row.get('note') or '') for row in sweet + roughies):
+                status += ' · earlier prices shown'
         except ValueError:
             pass
     return dict(date=day, version='V6', races=[], daily_ruffies=[tag(r) for r in roughies],
@@ -95,7 +97,8 @@ def scored_ledgers(day, ledger, now):
                      picks=[dict(model='V6', meeting=r['meeting'], race=str(r['race']),
                                  primary_number=str(r['primary_number']), odds=r.get('odds'),
                                  probability=r.get('probability'), qualification=r.get('qualification'),
-                                 assessment_type='WIN', selections=(r.get('selections') or [])[:1], run_no=r['run_no'])
+                                 assessment_type='WIN', selections=(r.get('selections') or [])[:1], run_no=r['run_no'],
+                                 **{key: r[key] for key in ('sweet_spot_tier', 'sweet_spot_minimum_odds') if key in r})
                             for r in sweet])
     rough_doc = dict(schema='monty.daily-roughies-ledger.v1', date=day, first_published_at=first['published_at'],
                      run_id=f"slip-runs-{len(ledger['runs'])}R", cumulative_manual_runs=len(ledger['runs']),

@@ -1,5 +1,9 @@
 # MONTY BETTING POLICY — OWNER DIRECTIVE (18 November 2026)
 
+## Sweet Spot minimum three · 14 December 2026
+
+[Owner approval #748](https://github.com/Spankman/Monty-Racing/issues/748). Use only frozen V6 rank-one runners. Retain every standard $4–$10 Sweet Spot qualifier. If fewer than three qualify, admit the highest remaining sub-$4 price levels until three are available, keeping ties at the rating cutoff and ranking the selected runners nationally by the original V6 probability. Label the lowered floor and split standard and relaxed settlement. Preserve original publications and roughie rules.
+
 ## Default betting strategy · 13 December 2026
 
 [Owner directive, 13 December 2026](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7660958989). RMA and scheduled daily slips publish only V6 Sweet Spot and best roughies as standalone WIN assessments. Keep verification and confidence disclosures. Suspend automatic $4 progression on daily and individual slips. Retain exotic calculation for explicit requests and research. Historical records retain their original publication rules. V7 stays research-only.

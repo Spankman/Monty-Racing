@@ -21,7 +21,9 @@ SETTLED = ('WIN', 'LOSE', 'HIT', 'MISS')
 PENDING = ('UNSETTLED', 'UNSUPPORTED')
 NO_DIVIDEND = 'HIT_NO_DIVIDEND'
 CHANNELS = (('daily', 'overlay', 'Daily best bets & roughies'), ('individual', 'individual', 'Individual races'),
-            ('sweet_spot', 'sweet_spot', 'Sweet Spot ($4–$10 win)'),
+            ('sweet_spot', 'sweet_spot', 'Sweet Spot wins'),
+            ('sweet_spot_standard_odds', 'sweet_spot_standard_odds', 'Sweet Spot standard odds'),
+            ('sweet_spot_relaxed_odds', 'sweet_spot_relaxed_odds', 'Sweet Spot lower expectations'),
             ('daily_roughie_win', 'daily_roughie_win', 'Daily roughie wins'),
             ('individual_win', 'individual_win', 'Individual race wins'),
             ('explicit_exotic', 'explicit_exotic', 'Requested exotics')) + tuple(
@@ -96,6 +98,7 @@ def build(cards):
     for day, card in sorted(cards.items()):
         iso = date.fromisoformat(day).isocalendar()
         for row in card['rows']:
+            original = row
             # Roll up first-publication qualification without changing settled daily records.
             if active(day) and row['source'] in ('sweet_spot', 'daily_roughie_win'):
                 kind = 'sweet_spot' if row['source'] == 'sweet_spot' else 'roughie'
@@ -106,6 +109,9 @@ def build(cards):
             for period in ('lifetime', 'yearly/' + day[:4], 'monthly/' + day[:7],
                            f'weekly/{iso.year}-W{iso.week:02}', 'daily/' + day):
                 rows_by_period[period].append(row)
+                if original['source'] == 'sweet_spot' and original.get('sweet_spot_tier') in ('STANDARD', 'RELAXED'):
+                    tier = original['sweet_spot_tier'].lower()
+                    rows_by_period[period].append(dict(original, source=f'sweet_spot_{tier}_odds'))
     with_rows = sorted(day for day, card in cards.items() if card['rows'])
     updated = max((card.get('created_at') or '' for card in cards.values()), default='') or None
     notes = ['Records start 27 Nov 2026; earlier selections were never archived and are not counted as zero.']

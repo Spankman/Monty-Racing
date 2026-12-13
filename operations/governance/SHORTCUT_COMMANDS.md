@@ -23,7 +23,7 @@
 | RMR | In conversation, assess the available genuine Monty roughies. Native RMR remains coverage recovery under its existing policy. |
 | RM8 | V8 experimental baseline. **Currently parked.** |
 | RMA / ALL RM | Publish the private Sweet Spot & Roughies Smart Tipping Slip. All selections are standalone WIN. |
-| SS / SWEET SPOT | Owner 12 Dec 2026: the Sweet Spot ticket — today's best bets whose top-rated runner pays $4 to $10 (win), ranked by win probability with the tied-group rule (minimum three). Runs exactly like RMA (capture only when the recovery policy allows, otherwise a free rebuild from today's retained forecasts) and replies with the Sweet Spot PNG and text. GitHub issue title `SS` or `Monty command: SS`. |
+| SS / SWEET SPOT | Sweet Spot WIN from frozen V6 top-rated runners. Keep all standard $4–$10 selections. If fewer than three qualify, use the highest remaining prices below $4 until three can be selected, retaining ties and showing the lower floor. Ranked nationally by original V6 probability. Runs exactly like RMA (capture only when the recovery policy allows, otherwise a free rebuild from today's retained forecasts) and replies with the Sweet Spot PNG and text. GitHub issue title `SS` or `Monty command: SS`. |
 | BEST BETS | Explicit V6 traditional best bets as standalone WIN. Uses the existing daily board. |
 | RMA SS / RMA + SS | Alias of RMA from 13 December. Same WIN-only Sweet Spot & Roughies slip. Issue title `Monty command: RMA SS`. |
 
