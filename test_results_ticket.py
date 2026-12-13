@@ -42,7 +42,7 @@ class ResultsTicket(unittest.TestCase):
         self.assertEqual([(p['result'], p['paid']) for p in rough], [('LOST (6th)', '—'), ('PENDING', '—')])
         self.assertFalse(doc['settled'])
         self.assertIn('1 won · 1 placed · from 4', doc['summary'])
-        self.assertIn('+$2.00', doc['summary'])      # 3 settled at $1 (pending and SCR excluded); Hobart won at TAB $5.00
+        self.assertIn('single-unit bets: +2.00 units', doc['summary'])      # 3 settled at $1 (pending and SCR excluded); Hobart won at TAB $5.00
 
     def test_text_and_png(self):
         doc = results_ticket.build('2026-12-13', self.rows[:2], self.results[:2])
