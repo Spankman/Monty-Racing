@@ -13,12 +13,14 @@ on:
         default: false
   schedule:
     - cron: '0 9 * * *'
+    - cron: '35 11 * * *'   # 9:35 pm Brisbane: settles late WA races so the results ticket can go out (~2 credits)
     - cron: '0 13 * * *'
 concurrency:
   group: monty-private-scorecard
   cancel-in-progress: false
 permissions:
   contents: read
+  issues: write   # results ticket link on the day's request issue (private links only)
 jobs:
   score:
     runs-on: ubuntu-latest
@@ -37,11 +39,14 @@ jobs:
             scorecard-inputs
             sweet-spot
             daily-roughies
+            results
       - name: Reconcile one eligible day and refresh private rollups
         env:
           PUNTERSEDGE_API_KEY: ${{ secrets.PUNTERSEDGE_API_KEY }}
           MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
           RESCORE: ${{ inputs.rescore }}
+          GH_TOKEN: ${{ github.token }}
+          OPERATIONS_ISSUE_COMMENTS: ${{ github.ref_name == github.event.repository.default_branch && '1' || '0' }}
           CACHED_ONLY: ${{ github.event.schedule == '0 13 * * *' || inputs.cached == true }}
         run: |
           if [ "$CACHED_ONLY" = true ]; then

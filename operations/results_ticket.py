@@ -1,0 +1,201 @@
+"""Results ticket (owner 13 Dec 2026 11:37): the day's published Sweet Spot & Roughies, settled.
+Full race-day selections only (owner 11:38); single-race requests are not included.
+
+Same look as the Smart Tipping Slip (logo beside the heading, Meeting · Selection · Result · Paid table, confidence
+arrows). Built from the scorecard's settled rows for the first published Sweet Spot and daily roughie ledgers, plus
+the official results already fetched for the scorecard: no extra provider calls, nothing invented.
+
+  WON     paid = the TAB fixed win price on the published slip (owner 11:39: one bookmaker, TAB preferred),
+          falling back to the official fixed win price only if the slip price is missing
+  2nd/3rd paid = place dividend when the provider supplies one, otherwise '—' (no TAB place price is captured)
+  LOST    finishing position when known
+  SCR     scratched (void)        PENDING  no official result yet
+The summary line is a hypothetical $1 level-stakes WIN return at those TAB slip prices.
+"""
+from datetime import date
+from hashlib import sha256
+from io import BytesIO
+from pathlib import Path
+
+from operations.scorecard import index_results, placings, race_key, win_price
+from operations.ticket_png import MASTER_SHA256, SUBTITLE, TITLE, FOOTER, wrap
+from operations.win_strategy import CONFIDENCE_LEGEND
+
+HEADLINE = 'RESULTS · SWEET SPOT & ROUGHIES'
+SOURCES = (('sweet_spot', 'SWEET SPOT · $4–$10'), ('daily_roughie_win', 'BEST ROUGHIES · $10+'))
+
+
+def ordinal(n):
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
+def place_price(race, number):
+    for d in (race.get('dividends') or {}).get('straight') or []:
+        if str(d.get('market', '')).upper() in ('PLACE', 'PLC') and int(d.get('number', 0)) == number:
+            return float(d['amount'])
+    return None
+
+
+def places_paid(race):
+    starters = len(placings(race)) + len(race.get('non_finishers') or [])
+    return 3 if starters >= 8 or not starters else 2
+
+
+def settle(row, race):
+    number = row['numbers'][0]
+    if row['outcome'] == 'VOID':
+        return 'SCR', '—'
+    if race is None or row['outcome'] == 'UNSETTLED':
+        return 'PENDING', '—'
+    position = placings(race).get(number)
+    if position == 1:
+        price = row.get('odds') if isinstance(row.get('odds'), (int, float)) else win_price(race, number)
+        return 'WON', f'${price:.2f}' if price else '—'
+    if position and position <= places_paid(race):
+        price = place_price(race, number)
+        return ('2nd' if position == 2 else '3rd'), (f'${price:.2f}' if price else '—')
+    if number in {int(n) for n in race.get('non_finishers') or []}:
+        return 'LOST (DNF)', '—'
+    return (f'LOST ({ordinal(position)})' if position else 'LOST'), '—'
+
+
+def build(day, rows, results, *, horses=None):
+    """rows: scorecard rows for the day; horses: {(meeting key, race, number): name} from the published ledgers."""
+    races = index_results(results)
+    horses = horses or {}
+    sections, stake, returned, settled = [], 0.0, 0.0, True
+    for source, title in SOURCES:
+        picks = []
+        for row in rows:
+            if row['source'] != source or row['bet'] != 'WIN':
+                continue
+            key = race_key(row['meeting'], row['race'])
+            result, paid = settle(row, races.get(key))
+            settled = settled and result != 'PENDING'
+            if result not in ('SCR', 'PENDING'):
+                stake += 1.0
+                if result == 'WON' and paid != '—':
+                    returned += float(paid.lstrip('$'))
+            number = row['numbers'][0]
+            name = horses.get((key, number))
+            picks.append(dict(meeting=f"{row['meeting']} R{row['race']}", selection=f"{number}. {name}" if name else f'#{number}',
+                              odds=row.get('odds'), result=result, paid=paid, arrow=row.get('confidence_arrow') or ''))
+        if picks:
+            sections.append((title, picks))
+    winners = sum(p['result'] == 'WON' for _, picks in sections for p in picks)
+    placed = sum(p['result'] in ('2nd', '3rd') for _, picks in sections for p in picks)
+    total = sum(p['result'] not in ('SCR',) for _, picks in sections for p in picks)
+    profit = returned - stake
+    summary = (f'{winners} won · {placed} placed · from {total} · $1 win bets: '
+               f"{'+' if profit >= 0 else '−'}${abs(profit):.2f}")
+    return dict(date=str(day), sections=sections, summary=summary, settled=settled)
+
+
+def text(doc):
+    d = date.fromisoformat(doc['date'])
+    lines = [TITLE, 'RESULTS TICKET', 'SWEET SPOT & ROUGHIES', f"{d:%A} {d.day} {d:%B %Y}", '']
+    for title, picks in doc['sections']:
+        lines.append(title)
+        for p in picks:
+            odds = f" ${p['odds']:.2f}" if isinstance(p['odds'], (int, float)) else ''
+            paid = f" · paid {p['paid']}" if p['paid'] != '—' else ''
+            lines.append(f"{p['meeting']} {p['arrow']}".rstrip() + f" — {p['selection']}{odds} · {p['result']}{paid}")
+        lines.append('')
+    lines += [doc['summary'] + ('' if doc['settled'] else ' · some results pending'), '', FOOTER, '']
+    return '\n'.join(lines)
+
+
+def png(doc):
+    from PIL import Image, ImageDraw, ImageFont, PngImagePlugin
+
+    source = Path(__file__).parent / 'assets' / 'Monty-Vision-Official-Master.jpeg'
+    raw = source.read_bytes()
+    if sha256(raw).hexdigest() != MASTER_SHA256:
+        raise ValueError('Approved master artwork hash mismatch')
+    with Image.open(BytesIO(raw)) as original:
+        logo = original.convert('RGB')
+        logo.thumbnail((150, 150), Image.Resampling.LANCZOS)
+    width, margin = 960, 48
+    ink, grey, rule, gold, green, red = '#101010', '#6B6B6B', '#D9D9D9', '#A8862C', '#2E7D32', '#B23A3A'
+    font = ImageFont.truetype
+    regular, bold = 'DejaVuSans.ttf', 'DejaVuSans-Bold.ttf'
+    f_title, f_sub, f_head = font(bold, 46), font(bold, 34), font(bold, 38)
+    f_date, f_col, f_cell, f_cell_b = font(regular, 26), font(bold, 26), font(regular, 28), font(bold, 28)
+    f_note, f_arrow, f_small, f_foot = font(regular, 22), font(bold, 30), font(regular, 23), font(bold, 30)
+    c_meet, c_sel, c_res, c_paid = margin, 320, 590, width - margin - 44
+    canvas = Image.new('RGB', (width, 4000), 'white')
+    draw = ImageDraw.Draw(canvas)
+    canvas.paste(logo, (margin, 40))
+    x, y = margin + logo.width + 34, 38
+    d = date.fromisoformat(doc['date'])
+    for line, f, fill, gap in ((TITLE, f_title, ink, 56), ('RESULTS TICKET', f_sub, ink, 44),
+                               ('SWEET SPOT & ROUGHIES', f_sub, gold, 46)):
+        draw.text((x, y), line, font=f, fill=fill)
+        y += gap
+    draw.text((x, y), f"{d:%A} {d.day} {d:%B %Y} · V6 Official", font=f_date, fill=grey)
+    y = max(y + 46, 40 + logo.height + 24)
+    draw.line((margin, y, width - margin, y), fill=rule, width=2)
+    y += 34
+    for title, picks in doc['sections']:
+        draw.text((margin, y), title, font=f_head, fill=gold)
+        y += 62
+        for label, col, anchor in (('Meeting', c_meet, 'la'), ('Selection', c_sel, 'la'),
+                                   ('Result', c_res, 'la'), ('TAB', c_paid, 'ra')):
+            draw.text((col, y), label, font=f_col, fill=ink, anchor=anchor)
+        y += 44
+        draw.line((margin, y, width - margin, y), fill=rule, width=2)
+        for i, p in enumerate(picks):
+            y += 18
+            top = y
+            meet = wrap(p['meeting'], f_cell, c_sel - c_meet - 16)
+            for j, line in enumerate(meet):
+                draw.text((c_meet, top + 36 * j), line, font=f_cell, fill=ink)
+            left = top + 36 * len(meet)
+            if isinstance(p['odds'], (int, float)):
+                draw.text((c_meet, left + 2), f"tipped ${p['odds']:.2f}", font=f_note, fill=grey)
+                left += 30
+            sel = wrap(p['selection'], f_cell_b, c_res - c_sel - 16)
+            for j, line in enumerate(sel):
+                draw.text((c_sel, top + 36 * j), line, font=f_cell_b, fill=ink)
+            colour = green if p['result'] == 'WON' else gold if p['result'] in ('2nd', '3rd') else \
+                red if p['result'].startswith('LOST') else grey
+            draw.text((c_res, top), p['result'], font=f_cell_b, fill=colour)
+            draw.text((c_paid, top), p['paid'], font=f_cell, fill=ink, anchor='ra')
+            if p['arrow']:
+                draw.text((width - margin - 16, top - 2), p['arrow'], font=f_arrow, fill=gold, anchor='ma')
+            y = max(left, top + 36 * len(sel)) + 16
+            if i < len(picks) - 1:
+                draw.line((margin, y, width - margin, y), fill=rule, width=1)
+        y += 40
+    if not doc['sections']:
+        draw.text((width // 2, y), 'No published selections to settle', font=f_cell, fill=grey, anchor='ma')
+        y += 70
+    draw.line((margin, y, width - margin, y), fill=rule, width=2)
+    y += 22
+    summary = doc['summary'] + ('' if doc['settled'] else ' · some results pending')
+    for line in wrap(summary, f_cell_b, width - 2 * margin):
+        draw.text((margin, y), line, font=f_cell_b, fill=ink)
+        y += 38
+    draw.text((margin, y + 4), CONFIDENCE_LEGEND, font=f_small, fill=grey)
+    y += 64
+    draw.text((width // 2, y), FOOTER, font=f_foot, fill=ink, anchor='ma')
+    canvas = canvas.crop((0, 0, width, y + 70))
+    info = PngImagePlugin.PngInfo()
+    info.add_text('Monty-master-sha256', MASTER_SHA256)
+    out = BytesIO()
+    canvas.save(out, format='PNG', pnginfo=info)
+    return out.getvalue()
+
+
+def horse_names(ledgers):
+    """{(race key, number): horse} from the day's published Sweet Spot and roughie ledgers."""
+    names = {}
+    for ledger in ledgers:
+        for pick in (ledger or {}).get('picks', []):
+            key = race_key(pick['meeting'], pick['race'])
+            sel = (pick.get('selections') or [{}])[0]
+            number = pick.get('primary_number') or pick.get('number') or sel.get('number')
+            horse = pick.get('horse') or sel.get('horse')
+            if number is not None and horse:
+                names[(key, int(number))] = horse
+    return names
