@@ -37,8 +37,12 @@ def place_price(race, number):
 
 
 def places_paid(race):
-    starters = len(placings(race)) + len(race.get('non_finishers') or [])
-    return 3 if starters >= 8 or not starters else 2
+    """Three places unless the race is known to have had seven or fewer starters. Providers often list only the
+    first few placings, so a short placings list is NOT evidence of a small field (13 Dec: 3rds showed as LOST)."""
+    field = race.get('starters') or race.get('field_size')
+    if not field and len(placings(race)) >= 5:
+        field = len(placings(race)) + len(race.get('non_finishers') or [])
+    return 2 if field and int(field) <= 7 else 3
 
 
 def settle(row, race):
@@ -63,6 +67,13 @@ def build(day, rows, results, *, horses=None):
     """rows: scorecard rows for the day; horses: {(meeting key, race, number): name} from the published ledgers."""
     races = index_results(results)
     horses = horses or {}
+    # One line per pick: the scorecard keeps rows from earlier publications of the same pick (13 Dec: every pick
+    # showed twice). Prefer the settled row.
+    rank = {'WIN': 0, 'LOSE': 0, 'VOID': 1, 'UNSETTLED': 2}
+    unique = {}
+    for row in sorted(rows, key=lambda r: rank.get(r['outcome'], 3)):
+        unique.setdefault((row['source'], race_key(row['meeting'], row['race']), tuple(row['numbers'])), row)
+    rows = list(unique.values())
     sections, stake, returned, settled = [], 0.0, 0.0, True
     for source, title in SOURCES:
         picks = []
