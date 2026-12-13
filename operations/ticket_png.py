@@ -122,7 +122,7 @@ def runner_text(runner):
 
 def render_text(view, now, *, historical=False, headline=HEADLINE):
     racing_date, status, sections = slip(view, now, historical=historical)
-    lines = [TITLE, SUBTITLE, headline, racing_date, status]
+    lines = [TITLE, SUBTITLE, headline, racing_date + (f" · {view['run_label']}" if view.get('run_label') else ''), status]
     for meeting, races in sections:
         lines.extend(('', meeting.upper()))
         for label, runners in races:
@@ -207,7 +207,8 @@ def render_table_png(view, now, *, historical=False, headline=HEADLINE):
         draw.text((x, y), text, font=f, fill=fill)
         y += gap
     weekday = date.fromisoformat(view['date']).strftime('%A')
-    draw.text((x, y), f"{weekday} {racing_date} · {view.get('version', 'V6')} Official", font=f_date, fill=grey)
+    run = f" · {view['run_label']}" if view.get('run_label') else ''       # owner 13 Dec 11:50: 1R, 2R, ...
+    draw.text((x, y), f"{weekday} {racing_date} · {view.get('version', 'V6')} Official{run}", font=f_date, fill=grey)
     y = max(y + 46, 40 + logo.height + 24)
     draw.line((margin, y, width - margin, y), fill=rule, width=2)
     y += 34

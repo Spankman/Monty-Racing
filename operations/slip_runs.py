@@ -1,0 +1,156 @@
+"""Cumulative manual runs (owner 13 Dec 2026 11:50–11:51).
+
+Only the owner's own daily requests (RMA / SS / RMA SS issues) count as runs. Run 1R publishes the day's Sweet Spot &
+Roughies; each later manual run keeps every earlier pick and adds only the selections on its own slip that are not
+already there (owner 11:52: never dig for extras; an unchanged run adds nothing). A race holds one pick.
+Automatic updates never add picks. Every pick is labelled with the run that added it (1R, 2R, ...), and the slip
+header shows the latest run.
+
+The cumulative picks become the day's scored Sweet Spot and roughie ledgers, so the results ticket settles every
+pick from every run. Picks keep the price and time they were published with. No provider calls; no credits.
+
+Private files: slips/<day>.json (the run ledger) and slips/<day>/<n>R.{png,txt}.
+"""
+import json
+from hashlib import sha256
+
+def _key(row):
+    from operations.scorecard import race_key
+    return race_key(row['meeting'], row['race'])
+
+
+def latest_board(sink, day):
+    """The combined Sweet Spot & Roughies of today's latest verified board (the same one the owner was just sent)."""
+    index = json.loads(sink.read(f'daily/{day}/latest.json') or b'{}')
+    txt = (index.get('tickets') or {}).get('day-board.txt')
+    if not txt or not txt.startswith(f'runs/{day}/'):
+        return None
+    raw_txt = sink.read(txt)
+    expected = (index.get('board_sha256') or {}).get('day-board.txt')
+    if not raw_txt or (expected and sha256(raw_txt).hexdigest() != expected):
+        return None
+    raw = sink.read(txt.removesuffix('day-board.txt') + 'day-board.json')
+    if not raw:
+        return None
+    combined = json.loads(raw).get('combined') or {}
+    return dict(path=txt.removesuffix('day-board.txt'), sweet=combined.get('sweet_spot') or [],
+                roughies=combined.get('roughies') or [])
+
+
+def add_run(ledger, board, issue, now):
+    """Return the ledger with one more run; earlier picks are never removed or changed."""
+    ledger = dict(ledger or dict(schema='monty.slip-runs.v1', runs=[]))
+    runs = list(ledger.get('runs', []))
+    if any(run.get('issue') == issue for run in runs):
+        return None                                  # this request was already recorded
+    used = {_key(p) for run in runs for p in run['sweet'] + run['roughies']}
+    run_no = len(runs) + 1
+    sweet, roughies = [], []
+    for row in board['sweet']:
+        if _key(row) not in used:
+            sweet.append(dict(row, run_no=run_no))
+            used.add(_key(row))
+    for row in board['roughies']:
+        if _key(row) not in used:
+            roughies.append(dict(row, run_no=run_no))
+            used.add(_key(row))
+    runs.append(dict(run_no=run_no, issue=issue, published_at=now.isoformat(), board=board['path'],
+                     sweet=sweet, roughies=roughies))
+    ledger['runs'] = runs
+    return ledger
+
+
+def picks(ledger):
+    sweet = [p for run in ledger['runs'] for p in run['sweet']]
+    roughies = [p for run in ledger['runs'] for p in run['roughies']]
+    return sweet, roughies
+
+
+def view(day, ledger):
+    """A win-strategy slip view of every pick so far; each row's note carries its run label."""
+    sweet, roughies = picks(ledger)
+    tag = lambda row: dict(row, note=(row.get('note') or '') + f"  {row['run_no']}R")
+    latest = max((p.get('captured_at') or p.get('assessed_at') or '' for p in sweet + roughies), default='')
+    status = ''
+    if latest:
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        try:
+            stamp = datetime.fromisoformat(latest.replace('Z', '+00:00')).astimezone(ZoneInfo('Australia/Brisbane'))
+            status = f'latest capture {stamp:%H:%M:%S} AEST'
+        except ValueError:
+            pass
+    return dict(date=day, version='V6', races=[], daily_ruffies=[tag(r) for r in roughies],
+                sweet_spot=[tag(r) for r in sweet], win_strategy=True, status_text=status,
+                run_label=f"{len(ledger['runs'])}R")
+
+
+def scored_ledgers(day, ledger, now):
+    """Sweet Spot and roughie ledgers (scorecard inputs) holding every pick from every manual run."""
+    sweet, roughies = picks(ledger)
+    first = ledger['runs'][0]
+    sweet_doc = dict(schema='monty.sweet-spot-ledger.v1', date=day, first_published_at=first['published_at'],
+                     run_id=f"slip-runs-{len(ledger['runs'])}R", rule='SWEET_SPOT_4_10_TIED_GROUPS',
+                     cumulative_manual_runs=len(ledger['runs']), updated_at=now.isoformat(),
+                     picks=[dict(model='V6', meeting=r['meeting'], race=str(r['race']),
+                                 primary_number=str(r['primary_number']), odds=r.get('odds'),
+                                 probability=r.get('probability'), qualification=r.get('qualification'),
+                                 assessment_type='WIN', selections=(r.get('selections') or [])[:1], run_no=r['run_no'])
+                            for r in sweet])
+    rough_doc = dict(schema='monty.daily-roughies-ledger.v1', date=day, first_published_at=first['published_at'],
+                     run_id=f"slip-runs-{len(ledger['runs'])}R", cumulative_manual_runs=len(ledger['runs']),
+                     updated_at=now.isoformat(), picks=roughies)
+    return sweet_doc, rough_doc
+
+
+def record_run(day, issue, *, sink=None, now=None, report=None):
+    """Record one manual run and post the cumulative slip on its issue. Never raises into the worker."""
+    import sys
+    try:
+        from monty_operations import utcnow
+        from operations import issue_delivery
+        from operations.private_delivery import BRANCH, Sink, encoded
+        from operations.ticket_png import render_png, render_text
+        from operations.win_strategy import HEADLINE, active
+        if not active(day):
+            return None
+        sink = sink or Sink()
+        now = now or utcnow()
+        board = latest_board(sink, day)
+        if board is None:
+            return None
+        ledger = add_run(json.loads(sink.read(f'slips/{day}.json') or b'null'), board, issue, now)
+        if ledger is None:
+            return None
+        run_no = len(ledger['runs'])
+        slip = view(day, ledger)
+        prefix = f'slips/{day}/{run_no}R'
+        sweet_doc, rough_doc = scored_ledgers(day, ledger, now)
+        sink.commit({f'slips/{day}.json': encoded(ledger),
+                     prefix + '.txt': render_text(slip, now, historical=True, headline=HEADLINE).encode(),
+                     prefix + '.png': render_png(slip, now, historical=True, headline=HEADLINE),
+                     f'sweet-spot/{day}.json': encoded(sweet_doc),
+                     f'daily-roughies/{day}.json': encoded(rough_doc)},
+                    message=f'Monty slip run {run_no}R {day} [skip ci]')
+        added = ledger['runs'][-1]
+        base = f'https://github.com/Spankman/Monty-Private-Archive/blob/{BRANCH}/{prefix}'
+        body = (f"**Monty slip {run_no}R** · Sweet Spot & Roughies, all runs so far · "
+                f"+{len(added['sweet'])} Sweet Spot, +{len(added['roughies'])} roughies this run · "
+                f"[PNG]({base}.png) · [Copyable text]({base}.txt)")
+        return (report or issue_delivery.report)(issue, 'slip-run', body)
+    except Exception as exc:
+        print(json.dumps(dict(stage='slip_run', issue=issue, error=type(exc).__name__)), file=sys.stderr)
+        return None
+
+
+def current_link(sink, day):
+    """Link to the latest cumulative slip, or None when the owner has made no manual run today."""
+    from operations.private_delivery import BRANCH
+    raw = sink.read(f'slips/{day}.json')
+    if not raw:
+        return None
+    run_no = len(json.loads(raw).get('runs') or [])
+    if not run_no:
+        return None
+    base = f'https://github.com/Spankman/Monty-Private-Archive/blob/{BRANCH}/slips/{day}/{run_no}R'
+    return f"**Sweet Spot & Roughies · {run_no}R** (all runs so far) · [PNG]({base}.png) · [Copyable text]({base}.txt)."

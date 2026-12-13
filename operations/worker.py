@@ -59,6 +59,10 @@ def current_day_board(day, sink=None):
     try:
         sink = sink or Sink()
         if active(day):
+            from operations import slip_runs
+            cumulative = slip_runs.current_link(sink, day)
+            if cumulative:
+                return cumulative                         # owner 13 Dec: automatic updates never add picks
             from operations.private_delivery import sha
             index = json.loads(sink.read(f'daily/{day}/latest.json') or b'{}')
             tickets, hashes = index.get('tickets', {}), index.get('board_sha256', {})
@@ -380,6 +384,7 @@ def main():
     workflow_url = f'https://github.com/Spankman/Monty-Racing/actions/runs/{workflow_id}'
     publication_failed = False
     completed = {}
+    manual_runs = []
     from operations.client import scope, retrieve
     for number, req in work_items(mode, issue, now, run_tag):
         # Leave work queued for the next tick if another full inference may exceed the job budget.
@@ -387,6 +392,9 @@ def main():
             break
         if req['view'] == 'status':
             continue
+        if (number is not None and req['command'] == 'RMA' and not req.get('automatic') and not req.get('meeting')
+                and (req.get('consolidated') or req.get('ticket'))):
+            manual_runs.append((number, req['date']))           # owner 13 Dec: manual daily requests are runs
         if req['view'] == 'results':
             if number is not None and issue_delivery.enabled():
                 deliver_results_request(req, number)
@@ -572,6 +580,14 @@ def main():
             publication_failed = True
             print(json.dumps(dict(request_id=number, run_id=run_id, workflow_url=workflow_url,
                                   status='FAILED', blocker='publication_failed')), file=sys.stderr)
+    if manual_runs and issue_delivery.enabled():
+        from operations import slip_runs
+        for number, day in manual_runs:
+            try:
+                if issue_delivery.find(number, 'terminal'):     # only once the request has been answered
+                    slip_runs.record_run(day, number)
+            except issue_delivery.DELIVERY_ERRORS as exc:
+                print(json.dumps(dict(request_id=number, stage='slip_run', error=type(exc).__name__)), file=sys.stderr)
     if publication_failed:
         raise SystemExit(1)
 
