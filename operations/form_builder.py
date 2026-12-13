@@ -176,6 +176,9 @@ def runner_features(history, target, jockeys, trainers):
         jockey=jockeys.at(jockey, target['_ord']) if jockey else None,
         trainer=trainers.at(trainer, target['_ord']) if trainer else None,
         prior_time=None,
+        # Plan B/C spec: observed and missing official positions in the last 1/3/5 prior starts (never inferred).
+        **{f'observed_last{k}': sum(x is not None for x in pct[-k:]) for k in (1, 3, 5)},
+        **{f'missing_last{k}': sum(x is None for x in pct[-k:]) for k in (1, 3, 5)},
     )
 
 
