@@ -474,3 +474,5 @@ The missing V6 inputs are mainly a **Hobby credit cap and ingestion gaps**, not 
 
 ## Owner directive 9 Dec 2026: automatic daily settlement and running scorecard
 Cody builds; Claude reviews independently. Covers: dated selection register (immutable originals, revisions separate), automatic nightly settlement with fallback, two scorecards per engine, safe cleanup (derived files only, never pre-race evidence), and nightly learning (read-only). Review and acceptance conditions: `research/SETTLEMENT_DIRECTIVE_REVIEW_20261209.md`.
+
+**Cody #561 · 13 December · FORM Plan B.** [Prior-start evidence checkpoint](research/FORM_PLAN_B_HISTORY_EVIDENCE_20261213.md). Four provider-free tests cover chronological admissibility, missing positions and identity conflicts. Historical source timestamps and the same-cutoff frozen V6 benchmark remain required. Holdout sealed.
