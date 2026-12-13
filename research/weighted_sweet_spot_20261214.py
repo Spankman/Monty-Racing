@@ -70,11 +70,12 @@ def materialize(sink, pointer, now):
         if stamp(source['scheduled_start']) > now:
             rows.append(row)
     baseline, weighted = compare(rows)
-    if not baseline or not weighted:
-        raise ValueError('No eligible open-race Sweet Spot candidates')
+    if not assessed:
+        raise ValueError('No verified V6 race assessments in this capture')
     base_keys = {race_key(r) + (str(r['primary_number']),) for r in baseline}
     weighted_keys = {race_key(r) + (str(r['primary_number']),) for r in weighted}
-    summary = dict(date=DAY, assessed_v6=len(assessed), baseline=len(baseline), weighted=len(weighted),
+    summary = dict(date=DAY, assessed_v6=len(assessed), open_rank_one=len(rows),
+                   eligible_candidates=sum(4 <= row['odds'] <= 10 for row in rows), baseline=len(baseline), weighted=len(weighted),
                    added=len(weighted_keys - base_keys), removed=len(base_keys - weighted_keys),
                    bonus_band_weighted=sum(6 <= r['odds'] < 8 for r in weighted))
 
@@ -82,6 +83,8 @@ def materialize(sink, pointer, now):
         lines = [title, DAY, 'Provisional assessment only · No approved wagers',
                  f"Retained V6 capture {forecast['captured_at']}",
                  'Archived quote times shown. Recheck prices and scratchings before acting.', '']
+        if not picks:
+            lines.append('No eligible open-race V6 rank-one runner at $4–$10 in this capture.')
         for rank, row in enumerate(picks, 1):
             horse = row['selections'][0]
             lines.append(f"{rank}. {row['meeting']} R{row['race']} · #{horse['number']} {horse['horse']} "
@@ -97,21 +100,53 @@ def materialize(sink, pointer, now):
     }
 
 
+def locate(sink):
+    head = sink.api('git/ref/heads/' + sink.branch)['object']['sha']
+    source = Sink(token=sink.token, branch=head)
+    raw = source.read(f'daily/{DAY}/latest.json')
+    pointer = json.loads(raw) if raw else {}
+    run = pointer.get('run_id', '')
+    if (pointer.get('receipt_sha256') and pointer.get('provider') == 'PuntersEdge'
+            and re.fullmatch(r'[A-Za-z0-9_-]+', run)):
+        receipt = verified(source, f'runs/{DAY}/{run}/receipt.json', pointer['receipt_sha256'])
+        if receipt.get('files', {}).get('candidate-pool.json'):
+            return source, pointer
+    raw = source.read(f'coverage/{DAY}.json')
+    register = json.loads(raw) if raw else {}
+    for attempt in reversed(register.get('attempts', [])):
+        run = attempt.get('run') or ''
+        if not re.fullmatch(r'[A-Za-z0-9_-]+', run):
+            continue
+        raw = source.read(f'runs/{DAY}/{run}/receipt.json')
+        if not raw:
+            continue
+        receipt = json.loads(raw)
+        if (receipt.get('provider') == 'PuntersEdge' and receipt.get('run_id') == run
+                and receipt.get('date') == DAY and receipt.get('files', {}).get('candidate-pool.json')):
+            return source, dict(date=DAY, run_id=run, receipt_sha256=sha(raw))
+    return None
+
+
 def main():
     sink = Sink()
     end = time.monotonic() + 1800
     if sink.read(PREFIX + 'comparison.json'):
         raise SystemExit('Separate overlay already published')
     while time.monotonic() < end:
-        raw = sink.read(f'daily/{DAY}/latest.json')
-        if raw:
-            pointer = json.loads(raw)
-            if pointer.get('receipt_sha256') and pointer.get('provider') == 'PuntersEdge':
-                summary, files = materialize(sink, pointer, datetime.now(timezone.utc))
-                commit = sink.commit(files, create_only=(PREFIX + 'comparison.json',),
-                                     message='Separate 14 December provisional Sweet Spot comparison [skip ci]')
-                print(json.dumps(dict(summary, private_commit=commit), sort_keys=True))
-                return
+        if sink.read(PREFIX + 'comparison.json'):
+            print('Separate overlay already archived.')
+            return
+        found = locate(sink)
+        if found:
+            source, pointer = found
+            summary, files = materialize(source, pointer, datetime.now(timezone.utc))
+            payload = json.loads(files[PREFIX + 'comparison.json'])
+            payload['source_archive_commit'] = source.branch
+            files[PREFIX + 'comparison.json'] = encoded(payload)
+            commit = sink.commit(files, create_only=(PREFIX + 'comparison.json',),
+                                 message='Separate 14 December provisional Sweet Spot comparison [skip ci]')
+            print(json.dumps(dict(summary, private_commit=commit), sort_keys=True))
+            return
         time.sleep(30)
     raise SystemExit('No verified 14 December daily capture appeared within 30 minutes')
 

@@ -2,7 +2,7 @@ name: Retained 14 December Sweet Spot comparison
 on:
   push:
     branches: [research/one-day-sweet-spot-20261214]
-    paths: ['.github/workflows/weighted-sweet-spot-20261214.yml']
+    paths: ['.github/workflows/weighted-sweet-spot-20261214.yml', 'research/weighted_sweet_spot_20261214.py']
 permissions:
   contents: read
 jobs:
