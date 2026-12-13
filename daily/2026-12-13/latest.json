@@ -1,56 +1,47 @@
 {
   "schema": "monty.operations.index.v1",
   "date": "2026-12-13",
-  "run_id": "49081556102-1-daily",
-  "status": "COMPLETED_ASSESSMENTS",
+  "run_id": "49081558659-1-daily",
+  "status": "DATA_BLOCKED",
   "source_mode": "LIVE",
   "provider": "PuntersEdge",
-  "receipt_path": "runs/2026-12-13/49081556102-1-daily/receipt.json",
-  "forecast_path": "runs/2026-12-13/49081556102-1-daily/forecast.json",
-  "forecast_sha256": "eb97ca39bb947161e9b1658ae8d3e33d6c9a68e977f2c3795281ede59e08bafe",
-  "generated_at": "2026-12-13T07:24:21.720955+00:00",
-  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/49081556102",
-  "captured_at": "2026-12-13T07:24:15.077512+00:00",
-  "valid_until": "2026-12-13T07:29:15.077512+00:00",
+  "receipt_path": "runs/2026-12-13/49081558659-1-daily/receipt.json",
+  "forecast_path": "runs/2026-12-13/49081558659-1-daily/forecast.json",
+  "forecast_sha256": "bf2c14c9508410991dcfa5db66f5ff962ac13168d1fcb6f79d435c4bfac9333d",
+  "generated_at": "2026-12-13T07:26:10.280912+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/49081558659",
+  "captured_at": "2026-12-13T07:25:58.501771+00:00",
+  "valid_until": "2026-12-13T07:30:58.501771+00:00",
   "models": {
     "V6": {
       "commit": "a15274768d3a3d143e6a4df774838e5163c07fa2",
       "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
-      "status": "SCORED",
-      "research_only": false,
-      "scored_races": 4,
-      "failed_races": 0,
-      "blocked_races": 0,
-      "expired_races": 0,
-      "delivery_status": "SCORED"
+      "status": "NOT_RUN",
+      "research_only": false
     },
     "V7": {
       "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
       "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
-      "status": "SCORED",
-      "research_only": true,
-      "scored_races": 4,
-      "failed_races": 0,
-      "blocked_races": 0,
-      "expired_races": 0,
-      "delivery_status": "SCORED"
+      "status": "NOT_RUN",
+      "research_only": true
     }
   },
   "forecast_integrity_verified": true,
-  "blocker_codes": [],
-  "receipt_sha256": "53e51ec4b31cca7ebfbd70e1d6db2818ae7a7905749f75933cbc2a576ca6071a",
-  "delivery_manifest_path": "runs/2026-12-13/49081556102-1-daily/delivery-manifest.json",
-  "delivery_manifest_sha256": "f6df71f29e29ab5da093aeba130692c18ecd92f11430baf2f7d3ca25f4d10f7b",
+  "blocker_codes": [
+    "meeting_absent_from_provider_snapshot"
+  ],
+  "receipt_sha256": "5566efa6ae01d1cfd9c6d1c94fe8a5384ff65ac304883796c651aa23178c48c1",
+  "delivery_manifest_path": "runs/2026-12-13/49081558659-1-daily/delivery-manifest.json",
+  "delivery_manifest_sha256": "3272676a179a081a8b40d906550e5626dcb50bedc5393f49c3a600a94c1b2df5",
   "request": {
-    "command": "RMR",
+    "command": "RM6 LITHGOW 3",
+    "exotics_requested": false,
     "version": "V6",
     "view": "provisional",
     "date": "2026-12-13",
-    "meeting": null,
-    "race": null,
+    "meeting": "Lithgow",
+    "race": "3",
     "country": null,
-    "provisional_requested": true,
-    "recovery": true,
-    "automatic": true
+    "provisional_requested": false
   }
 }
