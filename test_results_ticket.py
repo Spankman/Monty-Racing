@@ -78,6 +78,16 @@ class TicketFixes(unittest.TestCase):
         self.assertEqual(picks[0]['result'], '3rd')
 
 
+class UnplacedIsLost(unittest.TestCase):
+    def test_starter_missing_from_placegetters_is_a_loss_but_scratched_is_void(self):
+        from operations.scorecard import settle_bet
+        race = dict(status='final', scratched=[9], placings=[dict(number=4, position=1, win_price=3.0),
+                                                             dict(number=2, position=2), dict(number=6, position=3)])
+        self.assertEqual(settle_bet(race, 'WIN', [7]), ('LOSE', 1.0, 0.0))
+        self.assertEqual(settle_bet(race, 'WIN', [9])[0], 'VOID')
+        self.assertEqual(settle_bet(dict(race, placings=[]), 'WIN', [7])[0], 'UNSETTLED')   # no winner yet
+
+
 class ResultsCommand(unittest.TestCase):
     def test_rs_parses_and_is_addressed_to_monty(self):
         from monty_operations import command

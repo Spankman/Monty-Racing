@@ -61,7 +61,7 @@ def settle(row, race):
         return ('2nd' if position == 2 else '3rd'), (f'${price:.2f}' if price else '—')
     if number in {int(n) for n in race.get('non_finishers') or []}:
         return 'LOST (DNF)', '—'
-    return (f'LOST ({ordinal(position)})' if position else 'LOST'), '—'
+    return (f'LOST ({ordinal(position)})' if position else 'LOST (unplaced)'), '—'
 
 
 def build(day, rows, results, *, horses=None):
