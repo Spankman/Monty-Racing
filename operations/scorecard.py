@@ -79,8 +79,12 @@ def settle_bet(race, kind, numbers):
         n = numbers[0]
         if n in scratched:
             return 'VOID', 0.0, 0.0  # Late scratching: refunded (deductions are not modelled).
-        if not winner or (n not in place and n not in unplaced):
+        if not winner:
             return 'UNSETTLED', 0.0, 0.0
+        if n not in place and n not in unplaced:
+            # Owner 13 Dec: a final result lists only the placegetters. A runner that started (not scratched) and
+            # is not listed finished out of the places: a loss, not an unknown.
+            return 'LOSE', 1.0, 0.0
         won = n in winner
         price = win_price(race, n) if won else 0.0
         if won and not (price and math.isfinite(price) and price > 1):
