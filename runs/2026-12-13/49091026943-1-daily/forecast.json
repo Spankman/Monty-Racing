@@ -1,0 +1,187 @@
+{
+  "schema": "monty.operations.v1",
+  "date": "2026-12-13",
+  "timezone": "Australia/Brisbane",
+  "run_id": "49091026943-1-daily",
+  "generated_at": "2026-12-13T09:09:56.842510+00:00",
+  "receipt": "runs/2026-12-13/49091026943-1-daily/receipt.json",
+  "source_mode": "LIVE",
+  "status": "DATA_BLOCKED",
+  "models": {
+    "V6": {
+      "commit": "a15274768d3a3d143e6a4df774838e5163c07fa2",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "NOT_RUN",
+      "research_only": false
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "NOT_RUN",
+      "research_only": true
+    }
+  },
+  "blockers": [
+    "RACE NOT FOUND — meeting_absent_from_provider_snapshot"
+  ],
+  "provider": "PuntersEdge",
+  "provider_fallback": {
+    "primary": "PuntersEdge",
+    "primary_reason": "meeting_absent_from_provider_snapshot",
+    "label": "Krok fallback · Data provided by Krok Odds",
+    "attempted_at": "2026-12-13T09:09:56.552230+00:00",
+    "outcome": "KROK_UNAVAILABLE",
+    "reason": "ValueError"
+  },
+  "coverage": {},
+  "provider_acquisition_diagnostics": {
+    "board_scope": "AU rolling board; discovery horizon24h; independent TAB national completeness unverified",
+    "board_races": 1,
+    "board_at_limit": false,
+    "discovered_races": [
+      {
+        "race_id": "63c2f645-13ee-4cd2-9325-c8a13ac50450",
+        "meeting": "Lithgow",
+        "race": 8,
+        "scheduled_start": "2026-12-13T09:39:00Z"
+      },
+      {
+        "race_id": "fac91f9a-e9e2-4f66-9172-e1f56b0b056c",
+        "meeting": "Sale",
+        "race": 9,
+        "scheduled_start": "2026-12-13T09:42:00Z"
+      },
+      {
+        "race_id": "59681759-47cf-46ee-b4e0-c93dd334caf1",
+        "meeting": "Geraldton",
+        "race": 8,
+        "scheduled_start": "2026-12-13T09:45:00Z"
+      }
+    ],
+    "dated_meeting_count": 8,
+    "dated_race_count": 60,
+    "dated_priced_count": 0,
+    "dated_acceptances_error": null,
+    "sponsored_meeting_aliases": [],
+    "account_usage": {
+      "plan": "plus",
+      "credits_used": 49573,
+      "credits_limit": 140000,
+      "credits_remaining": 90427,
+      "period_start": "2026-12-01T00:00:15.832435",
+      "next_reset_at": "2027-01-01T00:00:00",
+      "reset_at": "2026-12-01T00:00:15.832435"
+    },
+    "provider_duplicates_merged": [],
+    "tab_clock_counts": {},
+    "duplicate_board_races": 0,
+    "non_thoroughbred_exclusions": [],
+    "discovery_error": null,
+    "omissions": [
+      {
+        "race_id": "63c2f645-13ee-4cd2-9325-c8a13ac50450",
+        "meeting": "Lithgow",
+        "race": 8,
+        "reason": "Complete single-book field required (no named book priced every runner)"
+      }
+    ],
+    "complete_national_coverage_verified": false,
+    "usage_summary": {
+      "attempts": 4,
+      "measured_credits": 5,
+      "unknown_cost_attempts": 0,
+      "total_credits": 5,
+      "remaining_balance_is_not_monty_usage": true
+    }
+  },
+  "captured_at": "2026-12-13T09:09:56.378089+00:00",
+  "valid_until": "2026-12-13T09:14:56.378089+00:00",
+  "provider_snapshot_sha256": "c81306c7354db10f07d2b1c5a283414c0d239497ec2a5dca7bb2eb2051a273a0",
+  "operational_outcome": "RACE NOT FOUND",
+  "operational_reason": "meeting_absent_from_provider_snapshot",
+  "qualifying_forecasts": 0,
+  "credit_ledger": {
+    "plan_used_month": 49573,
+    "plan_used_today_between_snapshots": 443,
+    "untracked_today": 48,
+    "today": 448,
+    "today_by_category": {
+      "routine": 0,
+      "recovery": 133,
+      "single_race": 0,
+      "historical_form": 180,
+      "research": 48,
+      "failed": 87,
+      "unmeasured": 0
+    },
+    "last_7_days": 2053,
+    "month_to_date": 2515,
+    "projected_month": 7168,
+    "allowance": 140000,
+    "allowance_verified": true,
+    "balance": 90427,
+    "balance_reset": "2027-01-01T00:00:00",
+    "soft_limit_today": 200,
+    "warnings": [
+      "today 448 credits ≥ soft limit 200",
+      "48 credits used today outside Monty's ledger"
+    ]
+  },
+  "races": [],
+  "evidence": {
+    "schema": "monty.evidence-index.v1",
+    "source": "PuntersEdge",
+    "status": "SEALED",
+    "complete": true,
+    "raw_http_pages": 3,
+    "errors": [],
+    "encrypted_checkpoints": 4,
+    "checkpoint_errors": [],
+    "cipher_sha256": "318a2346b32b39f74b0d2112a183aa69c3cb2ad9725d1ca449d9454d51689ca0",
+    "manifest_sha256": "0f466c8f6b62d47f19df14b70162b671ccbba017f098ca92fcdd63182cf7f789",
+    "prediction_sha256": "642b940a13430f8784285e6e236483a30dbcedd909d28fc892e671b5fd7cd7ce",
+    "policy_sha256": "cb7f6290ac49df5f2a8df01ad7bb6a9859f316f9350a69917a9efba001b58f4b",
+    "recipient_certificate_sha256": "1537670b6c016cfe1ed86ddbb46450d45b0d864265ca7cb14c3ace39e09b3468",
+    "source_code_commit": "a15274768d3a3d143e6a4df774838e5163c07fa2",
+    "source_checkout_clean": true,
+    "expires_at": "2026-12-20T09:09:50.266775+00:00",
+    "retention_days": 7,
+    "private_files": 11,
+    "model_diagnostics": [],
+    "original_capture": "RAW_HTTP_PAGES_AND_CANONICAL_SNAPSHOT",
+    "artifact_name": "monty-inference-evidence-49091026943-1",
+    "artifact_file": "evidence.cms"
+  },
+  "private_assessment_count": 0,
+  "delivery_visibility": "PRIVATE_RESULTS_AVAILABLE",
+  "privacy_notice": "Owner-private detailed forecasts available in the authenticated private repository; public price display remains disabled.",
+  "private_delivery": {
+    "race_validity": [],
+    "schema": "monty.private-result-index.v1",
+    "repository": "Spankman/Monty-Private-Archive",
+    "ref": "monty-operational-private-results",
+    "run_id": "49091026943-1-daily",
+    "date": "2026-12-13",
+    "status": "DATA_BLOCKED",
+    "provider": "PuntersEdge",
+    "captured_at": "2026-12-13T09:09:56.378089+00:00",
+    "valid_until": "2026-12-13T09:14:56.378089+00:00",
+    "forecast_path": "runs/2026-12-13/49091026943-1-daily/forecast.json",
+    "forecast_sha256": "d3a9e5d09d02e54a7b9b092f33f28d3e9beef7262d0c1e83e93741841cb5217c",
+    "receipt_path": "runs/2026-12-13/49091026943-1-daily/receipt.json",
+    "receipt_sha256": "d55777866a521153bd42c30841080c107736fb33f12a9a8baebdfd922ff84246",
+    "png_delivery_status": "NOT_APPLICABLE",
+    "png_valid_until": null,
+    "exotics_requested": false,
+    "tickets": {
+      "v6-official.txt": "runs/2026-12-13/49091026943-1-daily/v6-official.txt",
+      "v6-provisional.txt": "runs/2026-12-13/49091026943-1-daily/v6-provisional.txt",
+      "v7-shadow.txt": "runs/2026-12-13/49091026943-1-daily/v7-shadow.txt",
+      "v7-provisional.txt": "runs/2026-12-13/49091026943-1-daily/v7-provisional.txt",
+      "combined-assessments.txt": "runs/2026-12-13/49091026943-1-daily/combined-assessments.txt",
+      "combined-assessments.html": "runs/2026-12-13/49091026943-1-daily/combined-assessments.html",
+      "combined-qualified.txt": "runs/2026-12-13/49091026943-1-daily/combined-qualified.txt"
+    },
+    "commit": "3a9d3a7001396e6902e9526c196d9696c6a8954f"
+  }
+}
