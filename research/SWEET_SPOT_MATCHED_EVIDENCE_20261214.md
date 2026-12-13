@@ -31,3 +31,21 @@ Rejected inference: a wider price band, a daily cap change or additional model f
 The outcome-free roster audit checks both sides before ranking and returns aggregate absence, runner attrition, scratch/identity mismatches and the four price-band overlap cells. Run `python -m research.sweet_spot_roster_audit <model-rosters.json> <market-rosters.json>` inside authorised archive compute. Each JSON input is an array per market with `market_id`, `date`, `verified_complete_roster`, `clock_class` and `runners` (canonical `runner_id`, `tab`, explicit `scratched`, plus `probability` or `odds`). Common-clock rows require `decision_at`, `actual_off_at`, `observed_at` and `verified_at_decision`. These attestations must come from the upstream evidence join, never defaults. The scheduled-off proxy is separate; witnessed publications remain under the publication-anchored measurement protocol. The CLI rejects all races from 1 November 2026 onward and never reads outcome fields. Local regression command: `python -m unittest discover -s research -p test_sweet_spot_roster_audit.py -v` (4 passed).
 
 The known 15-race gap is 0.84% of 1,787, before accounting for partial fields. Its individual causes remain unresolved: the main checkout does not contain the diagnostic prediction export, #727's hosted runs expose checks only, and the retained archive branch exists but its May–June input pair was unavailable to this run. In the original join, rows can fall out before a market ID is compared because of quote, result or race-type filters; market-ID presence in the raw roster and eligibility in the original study must be counted separately. No individual exclusion reason is inferred. Next run the audit inside approved archive compute from price and roster columns only, then compare attrition with the legacy filtering steps on the 2025 cohort. The Plan B historical clock and frozen V6 gaps are independent and remain open in #745.
+
+## Published market favourite bands
+
+
+The table sums the disjoint published favourite buckets in #727. All six rows are exchange scheduled-off proxies with the original 5% commission. The $4–$10 row here includes all in-band favourites. The separate −0.1%/+2.4% daily proxy applies the top-three/tied selection rule. The $6–$7.99 row overlaps its two component rows.
+
+| Favourite band | Development bets / wins | Development net / ROI | Validation bets / wins | Validation net / ROI |
+|---|---:|---:|---:|---:|
+| $4–$10 | 15,125 / 3,277 | −$481.73 / −3.18% | 10,114 / 2,266 | −$66.84 / −0.66% |
+| $4–$5.99 | 14,210 / 3,120 | −$537.88 / −3.79% | 9,574 / 2,158 | −$187.93 / −1.96% |
+| $6–$6.99 | 741 / 132 | +$48.97 / +6.61% | 456 / 92 | +$93.14 / +20.43% |
+| $7–$7.99 | 136 / 19 | −$4.14 / −3.04% | 69 / 14 | +$26.70 / +38.70% |
+| $6–$7.99 | 877 / 151 | +$44.83 / +5.11% | 525 / 106 | +$119.84 / +22.83% |
+| $8–$10 | 38 / 6 | +$11.32 / +29.79% | 15 / 2 | +$1.25 / +8.33% |
+
+The $7–$7.99 validation interval (−21.23% to +102.37%) and reversal between periods rule out treating its point estimate as reliable. The combined band is descriptive. The published aggregates cannot recover the overlapping day clusters, weighted average of all selection odds, combined break-even rates, losing streaks, drawdowns or monthly/yearly series. Report those from admitted row-level data. The existing prospective protocol owns the test of $6–$7.99, maiden and Listed/Group/Tasmania hypotheses. Group/class, market movement, recent form and connections effects require independent pre-decision witnesses. Top-three, five and ten versus all must use the same morning cutoff and report net, strike, exposure and drawdown, with fixed comparisons before validation.
+
+The roster audit now exposes all six specified bands separately for each clock class, alongside the original $4–$10 compatibility output. The May 2025 Betfair file is addressable on the private Betfair branch. The matching frozen prediction CSV is absent from the public tree and the local process lacks the configured checkpoint restore URL and token. No individual cause was attributed to any of the 15 historical misses. The existing #745 extractor was independently rerun with four passing tests. The sealed outcomes remain unopened.

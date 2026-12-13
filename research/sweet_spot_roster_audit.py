@@ -7,6 +7,8 @@ from math import fsum, isclose, isfinite
 
 SEALED = date(2026, 11, 1)
 CELLS = ('both', 'model_only', 'market_only', 'neither')
+BANDS = (('4–10', 4, 10), ('4–5.99', 4, 6), ('6–6.99', 6, 7),
+         ('7–7.99', 7, 8), ('6–7.99', 6, 8), ('8–10', 8, 10))
 
 
 def _time(text):
@@ -50,7 +52,7 @@ def audit(model_races, market_races):
     counts = Counter(model_inventory=len(model), market_inventory=len(market),
                      market_id_intersection=len(model.keys() & market.keys()),
                      no_market_id_match=len(model.keys() - market.keys()))
-    cells = {mode: Counter(dict.fromkeys(CELLS, 0))
+    cells = {mode: {band: dict.fromkeys(CELLS, 0) for band, _, _ in BANDS}
              for mode in ('common_clock_replay', 'scheduled_off_proxy')}
     for key in model.keys() & market.keys():
         a, b = model[key], market[key]
@@ -92,10 +94,15 @@ def audit(model_races, market_races):
             continue
         model_pick = max(range(len(active)), key=probabilities.__getitem__)
         market_pick = min(range(len(active)), key=odds.__getitem__)
-        in_model, in_market = (4 <= odds[i] <= 10 for i in (model_pick, market_pick))
-        cell = 'both' if in_model and in_market else 'model_only' if in_model else 'market_only' if in_market else 'neither'
-        cells[mode][cell] += 1
-    return {'reconciliation': dict(counts), 'price_band_overlap': {key: dict(value) for key, value in cells.items()}}
+        for band, low, high in BANDS:
+            in_model, in_market = (low <= odds[i] <= high if high == 10 else low <= odds[i] < high
+                                   for i in (model_pick, market_pick))
+            cell = ('both' if in_model and in_market else 'model_only' if in_model else
+                    'market_only' if in_market else 'neither')
+            cells[mode][band][cell] += 1
+    return {'reconciliation': dict(counts),
+            'price_band_overlap': {mode: bands['4–10'] for mode, bands in cells.items()},
+            'price_band_overlap_by_band': cells}
 
 
 def main():

@@ -45,3 +45,13 @@ class RosterTests(unittest.TestCase):
             audit([a,a], [b])
         with self.assertRaises(ValueError):
             audit([a], [dict(b, date='2026-11-01')])
+
+    def test_requested_bands_keep_cutoffs_and_strict_rank_one(self):
+        pairs = [pair('a', [5, 6], 1), pair('b', [6, 7], 1), pair('c', [7, 8], 1),
+                 pair('d', [5, 10], 1)]
+        result = audit(*zip(*pairs))['price_band_overlap_by_band']['common_clock_replay']
+        self.assertEqual(result['6–7.99'], dict(both=1, model_only=1, market_only=1, neither=1))
+        self.assertEqual(result['6–6.99']['model_only'], 1)
+        self.assertEqual(result['7–7.99']['market_only'], 1)
+        self.assertEqual(result['8–10']['model_only'], 2)
+        self.assertEqual(result['4–10']['both'], 4)
