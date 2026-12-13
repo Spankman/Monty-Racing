@@ -50,6 +50,7 @@ jobs:
         env:
           PUNTERSEDGE_API_KEY: ${{ secrets.PUNTERSEDGE_API_KEY }}
           KROK_API_KEY: ${{ secrets.KROK_API_KEY }}   # results fallback for races PuntersEdge misses
+          FORMFAV_API_KEY: ${{ secrets.FORMFAV_API_KEY }}   # second fallback (Pro until 24 Dec 2026)
           MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
           RESCORE: ${{ inputs.rescore }}
           RESULTS_ISSUE: ${{ inputs.results_issue }}

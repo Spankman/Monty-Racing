@@ -29,5 +29,26 @@ class KrokFallback(unittest.TestCase):
         self.assertEqual(results_fallback.shape(dict(a=[dict(b=1)])), dict(a=[dict(b='int')]))
 
 
+class FormFavFallback(unittest.TestCase):
+    def test_only_missing_final_races_are_fetched_and_read(self):
+        calls = []
+
+        class Fake:
+            def get(self, path, params):
+                calls.append((path, params.get('track'), params.get('race')))
+                if path == '/form/meetings':
+                    return dict(meetings=[dict(slug='bendigo', name='Bendigo', country='au',
+                                               races=[dict(raceNumber=5), dict(raceNumber=6), dict(raceNumber=7)]),
+                                          dict(slug='ellerslie', name='Ellerslie', country='nz', races=[dict(raceNumber=1)])])
+                if params['race'] == 6:
+                    return dict(resultStatus='final', track='Bendigo',
+                                placings=[dict(number=10, position=1, name='Singles Moment'), dict(number=3, position=2)])
+                return dict(resultStatus='interim', placings=[])
+        have = {race_key('Bendigo', 5)}
+        races = results_fallback.formfav_results('2026-12-13', have, race_key, client=Fake())
+        self.assertEqual([(r['venue'], r['race_number'], r['placings'][0]['number']) for r in races], [('Bendigo', 6, 10)])
+        self.assertEqual([c for c in calls if c[0] == '/results'], [('/results', 'bendigo', 6), ('/results', 'bendigo', 7)])
+
+
 if __name__ == '__main__':
     unittest.main()

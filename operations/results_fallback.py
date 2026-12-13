@@ -1,4 +1,6 @@
-"""Second results source for races PuntersEdge does not return (owner 13 Dec 2026 21:31).
+"""Extra results sources for races PuntersEdge does not return (owner 13 Dec 2026 21:31, 21:40).
+
+Order: PuntersEdge, then Krok whole-day results, then FormFav Pro per-race results for anything still missing.
 
 PuntersEdge's results feed covers only part of each day (often 30-70 AU races on a Sunday), so settled races were
 showing as pending. Krok's whole-day results (/api/v1/racing/results/<date>, already used by the Krok history job)
@@ -116,6 +118,41 @@ def krok_results(day, get=None, key=None):
     except Exception as exc:   # provider down, plan gate, rate limit: keep PuntersEdge-only results
         print(json.dumps(dict(stage='krok_results', error=type(exc).__name__, detail=str(exc)[:80])), file=sys.stderr)
         return []
+
+
+def formfav_results(day, have, key, client=None, limit=150):
+    """FormFav Pro per-race results (owner 13 Dec 21:40; plan runs to 24 Dec) for AU gallops races not in `have`
+    (race keys already settled by another source). About one request per missing race, well inside the Pro quota.
+    Only races marked final and not abandoned, with a winner, are used. Never raises into the scorecard."""
+    races = []
+    try:
+        if client is None:
+            if not os.environ.get('FORMFAV_API_KEY'):
+                return []
+            from formfav_client import Client
+            client = Client()
+        query = dict(date=str(day), race_code='gallops', timezone='Australia/Brisbane')
+        meetings = client.get('/form/meetings', query)
+        calls = 0
+        for meeting in meetings.get('meetings', []):
+            if str(meeting.get('country', '')).lower() != 'au':
+                continue
+            venue = _first(meeting, ('name', 'track', 'venue', 'track_name')) or str(meeting.get('slug', '')).replace('-', ' ').title()
+            for race in meeting.get('races', []):
+                number = _int(race.get('raceNumber') or race.get('race_number'))
+                if number is None or key(venue, number) in have or calls >= limit:
+                    continue
+                calls += 1
+                result = client.get('/results', dict(query, track=meeting['slug'], race=number, country='au'))
+                if result.get('resultStatus') != 'final' or result.get('abandoned'):
+                    continue
+                parsed = _race(dict(result, race_number=number), venue, 'AU')
+                if parsed:
+                    races.append(dict(parsed, source='formfav'))
+        print(json.dumps(dict(stage='formfav_results', calls=calls, races=len(races))), file=sys.stderr)
+    except Exception as exc:
+        print(json.dumps(dict(stage='formfav_results', error=type(exc).__name__, detail=str(exc)[:80])), file=sys.stderr)
+    return races
 
 
 def fill_missing(results, extra, key):
