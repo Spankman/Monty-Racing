@@ -1,0 +1,20 @@
+name: Retained 14 December Sweet Spot comparison
+on:
+  push:
+    branches: [research/one-day-sweet-spot-20261214]
+    paths: ['.github/workflows/weighted-sweet-spot-20261214.yml']
+permissions:
+  contents: read
+jobs:
+  retained-board:
+    runs-on: ubuntu-latest
+    timeout-minutes: 34
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Wait for the ordinary daily archive and publish privately
+        env:
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          PYTHONUNBUFFERED: '1'
+        run: python -m research.weighted_sweet_spot_20261214
