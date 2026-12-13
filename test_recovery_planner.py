@@ -1,6 +1,7 @@
 """Recovery planner: urgency window, measured rate, spacing and budget caps (dry-run logic)."""
 import json
 import unittest
+from test_morning_watchdog import MorningWatchdogTests  # integration test suite
 from unittest import mock
 from datetime import datetime, timedelta, timezone
 
@@ -125,24 +126,25 @@ class NightlyScorecard(unittest.TestCase):
         self.assertEqual(sent, [1])
 
 
-class DailyFallback(unittest.TestCase):
-    def test_starts_daily_once_when_cron_missed(self):
-        from operations.recovery_planner import daily_fallback
-        at = datetime(2026, 12, 8, 22, 35, tzinfo=timezone.utc)        # 08:35 Brisbane
-        self.assertTrue(daily_fallback({}, at, []))
-        self.assertFalse(daily_fallback({}, at, ['RM6']))              # already dispatched today
-        self.assertFalse(daily_fallback({'races': {'a': {}}}, at, []))  # a capture already exists
-        self.assertFalse(daily_fallback({}, datetime(2026, 12, 8, 22, 20, tzinfo=timezone.utc), []))  # before 08:30
-        self.assertFalse(daily_fallback({}, at, None))                 # dispatch history unknown
+class MorningDispatch(unittest.TestCase):
+    def test_primary_watchdog_and_recheck_each_dispatch_once(self):
+        from operations.recovery_planner import morning_phase
+        at = datetime(2026, 12, 11, 22, 10, tzinfo=timezone.utc)
+        self.assertEqual(morning_phase(at, []), 'primary')
+        self.assertIsNone(morning_phase(at, ['MORNING primary']))
+        self.assertEqual(morning_phase(at + timedelta(minutes=15), ['MORNING primary']), 'watchdog')
+        self.assertEqual(morning_phase(at + timedelta(minutes=35), ['MORNING watchdog']), 'retry')
+        self.assertIsNone(morning_phase(at + timedelta(minutes=35), ['MORNING watchdog', 'MORNING retry']))
+        self.assertIsNone(morning_phase(at, None))
 
 
 class Loop(unittest.TestCase):
-    def test_loops_every_10_min_until_racing_ends_then_stops(self):
+    def test_racing_ticks_stop_at_nightly_boundary(self):
         from operations import recovery_planner as rp
         t = [datetime(2026, 12, 6, 6, 0, tzinfo=timezone.utc)]
         calls = []
         n = rp.loop(clock=lambda: t[0], sleep=lambda s: t.__setitem__(0, t[0] + timedelta(seconds=s)),
-                    once=lambda: calls.append(t[0]), redispatch=lambda: calls.append('redispatch'), active=lambda t: True)
+                    once=lambda: calls.append(t[0]), redispatch=lambda: calls.append('redispatch'), active=lambda now: now.hour < 10)
         self.assertEqual(n, len(calls))
         self.assertEqual(calls[-1].strftime('%H:%M'), '09:40')      # last tick before 09:45Z
 
@@ -155,36 +157,29 @@ class Loop(unittest.TestCase):
         self.assertEqual(events[-1], 'redispatch')
         self.assertLessEqual(events.count('tick'), 70)          # 5-minute ticks (8 Dec P0)
 
-    def test_stops_when_owner_idle(self):
-        from operations import recovery_planner as rp
-        t = [datetime(2026, 12, 6, 2, 0, tzinfo=timezone.utc)]
-        last_request = datetime(2026, 12, 6, 2, 0, tzinfo=timezone.utc)
-        ticks = rp.loop(clock=lambda: t[0], sleep=lambda s: t.__setitem__(0, t[0] + timedelta(seconds=s)), once=lambda: None,
-                        active=lambda now: (now - last_request) < timedelta(minutes=rp.IDLE_MINUTES))
-        self.assertEqual(ticks, 18)                                  # 5-min ticks 0..85, stops at 90 with an explicit idle rule
-
-    def test_single_race_titles_detected(self):
-        from operations import recovery_planner as rp
-        now = datetime(2026, 12, 6, 3, 0, tzinfo=timezone.utc)
-        rows = '2026-12-06T02:30:00Z\tRM6\n2026-12-06T02:40:00Z\tDoomben 3\n'
-        with mock.patch('subprocess.run', return_value=mock.Mock(stdout=rows)):
-            self.assertTrue(rp.recent_single_race_request(now))
-        with mock.patch('subprocess.run', return_value=mock.Mock(stdout='2026-12-06T02:30:00Z\tRMR\n')):
-            self.assertFalse(rp.recent_single_race_request(now))
-
     def test_default_runs_all_racing_day_without_single_requests(self):
         # 8 Dec P0: the default loop no longer stops when the owner makes no single-race requests.
         from operations import recovery_planner as rp
         t = [datetime(2026, 12, 8, 1, 30, tzinfo=timezone.utc)]
-        with mock.patch.object(rp, 'recent_single_race_request', return_value=False):
-            ticks = rp.loop(clock=lambda: t[0], sleep=lambda s: t.__setitem__(0, t[0] + timedelta(seconds=s)), once=lambda: None)
+        ticks = rp.loop(clock=lambda: t[0], sleep=lambda s: t.__setitem__(0, t[0] + timedelta(seconds=s)), once=lambda: None)
         self.assertGreater(ticks, 60)
 
-    def test_outside_racing_hours_does_nothing(self):
+    def test_overnight_handoff_works_without_any_cron(self):
         from operations import recovery_planner as rp
-        t = datetime(2026, 12, 6, 10, 30, tzinfo=timezone.utc)
-        self.assertEqual(rp.loop(clock=lambda: t, sleep=lambda s: None, once=lambda: None), 0)
-
+        t = [datetime(2026, 12, 11, 16, 20, tzinfo=timezone.utc)]  # 02:20 Brisbane next day
+        events, titles = [], []
+        def tick():
+            phase = rp.morning_phase(t[0], titles)
+            if phase:
+                events.append((phase, t[0].strftime('%H:%M')))
+                titles.append('MORNING ' + phase)
+        sleep = lambda secs: t.__setitem__(0, t[0] + timedelta(seconds=secs))
+        self.assertEqual(rp.loop(clock=lambda: t[0], sleep=sleep, once=tick,
+                                redispatch=lambda: events.append('handoff')), 0)
+        self.assertEqual(events, ['handoff'])
+        rp.loop(clock=lambda: t[0], sleep=sleep, once=tick,
+                active=lambda now: now < datetime(2026, 12, 11, 22, 30, tzinfo=timezone.utc))
+        self.assertEqual(events[:3], ['handoff', ('primary', '22:10'), ('watchdog', '22:25')])
 
 
 class OperationalSpendOnly(unittest.TestCase):
