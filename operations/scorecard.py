@@ -312,6 +312,25 @@ def confidence_rollup_cards(cards, root):
     return output
 
 
+def deliver_results_ticket(day, sink):
+    """Post the settled results ticket (private links only) once on the day's request issue; never fails scoring."""
+    try:
+        from operations import issue_delivery
+        if not issue_delivery.enabled():
+            return None
+        from operations.private_delivery import BRANCH
+        from operations.worker import day_request_issue
+        issue = day_request_issue(day)
+        if issue is None:
+            return None
+        base = f'https://github.com/Spankman/Monty-Private-Archive/blob/{BRANCH}/results/{day}'
+        return issue_delivery.report(issue, f'results-{day}',
+                                     f'**Monty results ticket** · all races settled · [PNG]({base}.png) · [Text]({base}.txt)')
+    except Exception as exc:
+        print(json.dumps(dict(stage='results_ticket_delivery', error=type(exc).__name__)), file=sys.stderr)
+        return None
+
+
 def main(argv=None):
     """Read archived cards or reconcile one eligible private results day."""
     import argparse
@@ -443,11 +462,22 @@ def main(argv=None):
             attribute_legacy(card, root)
         cumulative = rollup(confidence_rollup_cards(cards, root))
         from operations.private_delivery import Sink
-        Sink().commit({'scorecards/cumulative.json': json.dumps(cumulative, indent=1).encode(),
-                     'scorecards/latest.md': mobile(cumulative, str(today)).encode(),
-                     f'scorecards/{day}.json': json.dumps(payload, indent=1).encode(),
-                     f'scorecards/{day}.md': markdown(day, rows, groups, len(index_results(results))).encode()},
-                    message=f'Monty scorecard {day} [skip ci]')
+        files = {'scorecards/cumulative.json': json.dumps(cumulative, indent=1).encode(),
+                 'scorecards/latest.md': mobile(cumulative, str(today)).encode(),
+                 f'scorecards/{day}.json': json.dumps(payload, indent=1).encode(),
+                 f'scorecards/{day}.md': markdown(day, rows, groups, len(index_results(results))).encode()}
+        ticket = None
+        if active(str(day)) and (sweet or roughies):
+            # Owner 13 Dec 11:37: results ticket for the published Sweet Spot & Roughies, same look as the slip.
+            from operations import results_ticket
+            ledgers = [json.loads(p.read_text()) for p in (sweet_path, roughie_path) if p.is_file()]
+            ticket = results_ticket.build(day, rows, results, horses=results_ticket.horse_names(ledgers))
+            files[f'results/{day}.txt'] = results_ticket.text(ticket).encode()
+            files[f'results/{day}.png'] = results_ticket.png(ticket)
+        sink = Sink()
+        sink.commit(files, message=f'Monty scorecard {day} [skip ci]')
+        if ticket and ticket['settled']:
+            deliver_results_ticket(str(day), sink)
         done.append(str(day))
         print(json.dumps(dict(date=str(day), picks=len(rows), races=len(results))))
         if not args.cached_results:
