@@ -65,5 +65,31 @@ class ResultsTicket(unittest.TestCase):
         self.assertEqual(len(doc['sections']), 1)     # owner 11:38: no single-race selections on the ticket
 
 
+class ResultsCommand(unittest.TestCase):
+    def test_rs_parses_and_is_addressed_to_monty(self):
+        from monty_operations import command
+        from operations import transport
+        for title in ('RS', 'rs', 'Result slip', 'RESULTS SLIP', 'results ticket'):
+            req = command(title, '2026-12-13')
+            self.assertEqual((req['command'], req['view'], req['date']), ('RS', 'results', '2026-12-13'))
+            self.assertTrue(transport.addressed_to_monty(dict(title=title, user=dict(login='Spankman'))))
+
+    def test_worker_dispatches_scorecard_once_without_capture(self):
+        from unittest.mock import patch
+        from operations import worker
+        calls, posts = [], []
+        api = lambda endpoint, method='GET', body=None: calls.append((endpoint, method, body))
+        report = lambda issue, phase, body: posts.append((issue, phase, body)) or {'id': 1}
+        with patch('operations.issue_delivery.find', return_value=None):
+            worker.deliver_results_request(dict(command='RS', date='2026-12-13'), 725, api=api, report=report)
+        self.assertEqual(calls, [('actions/workflows/monty-scorecard.yml/dispatches', 'POST',
+                                  dict(ref='main', inputs=dict(rescore='2026-12-13', results_issue='725')))])
+        self.assertEqual(posts[0][:2], (725, 'terminal'))
+        calls.clear()
+        with patch('operations.issue_delivery.find', return_value={'id': 9}):
+            worker.deliver_results_request(dict(command='RS', date='2026-12-13'), 725, api=api, report=report)
+        self.assertEqual(calls, [])
+
+
 if __name__ == '__main__':
     unittest.main()

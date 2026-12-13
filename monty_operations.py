@@ -68,6 +68,11 @@ def command(text, date=None, country=None):
         raise ValueError('Use EXOTICS track race or EXOTICS RM7 track race')
     if text.strip().upper() == 'C':
         return dict(command='C', view='status')
+    if text.strip().upper() in ('RS', 'RESULT SLIP', 'RESULTS SLIP', 'RESULTS TICKET', 'RESULT TICKET'):
+        # Owner 13 Dec 11:48: RS = the day's results ticket for the published Sweet Spot & Roughies. Settles through
+        # the scorecard (one results call, ~2 credits); never captures prices or runs the model.
+        day = date or utcnow().astimezone(TZ).date().isoformat()
+        return dict(command='RS', view='results', version='V6', date=day, meeting=None, race=None, country=country)
     sweet = {'BEST BETS': 'traditional-best-bets', 'SS': 'sweet-spot', 'SWEET SPOT': 'sweet-spot', 'SWEETSPOT': 'sweet-spot',
              'RMA SS': 'plus-sweet', 'RMA+SS': 'plus-sweet', 'RMA + SS': 'plus-sweet', 'RMASS': 'plus-sweet',
              'RMA SWEET SPOT': 'plus-sweet', 'ALL SS': 'plus-sweet'}.get(text.strip().upper())

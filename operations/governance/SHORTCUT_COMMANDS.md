@@ -41,6 +41,7 @@
 |---|---|
 | SC | Read the latest verified private cumulative scorecard and show separate Sweet Spot, daily roughie, individual WIN and requested exotic streams. V6 official and V7 research stay separate, with period, last update, pending results and coverage gaps; detail after. Never enqueue, rescore or fetch provider data. |
 | C | Check outstanding Monty runs and retrieve genuine completed results. Never automatically start another paid capture. |
+| RS / RESULT SLIP | Owner 13 Dec 2026: the results ticket for today's first-published daily Sweet Spot & Roughies (no single races). Maroon version of the slip: WON / 2nd / 3rd / LOST / SCR / PENDING, TAB slip price for winners, and "$N bet · $X back · +$P" at $1 per pick. GitHub issue title `RS` or `Result slip`. Starts the scorecard for the day (one results call, ~2 credits; no price capture, no model run) and posts private PNG/text links on that issue, marked if races are still pending. Also posted automatically on the day's RMA issue once every pick is settled (scorecard 7 pm and 9:35 pm Brisbane). |
 | COMBINE | Combine verified selections into one tipping slip, removing duplicates. |
 | PS | Retrieve or produce the approved Smart Tipping Slip using existing verified selections. |
 | SBT | Produce the approved Monty Racing Smart Tipping Slip. |
