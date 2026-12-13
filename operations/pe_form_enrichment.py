@@ -99,9 +99,22 @@ def beaten_fav_step_up(day, distance_m, runner):
 LAST_USAGE = []
 
 
+CARD_REQUEST_BUDGET = 10
+FORM_RACE_COST = 3
+
+
+def combined_form_allowance(form_limit, board_usage):
+    """Derive a shared cap from the approved board and form request budgets."""
+    combined_limit = CARD_REQUEST_BUDGET + form_limit * FORM_RACE_COST
+    spent = (board_usage or {}).get('total_credits')
+    if type(spent) is not int or spent < 0:
+        return combined_limit, 0
+    return combined_limit, min(form_limit, max(0, combined_limit - spent) // FORM_RACE_COST)
+
+
 def _fetch(race_ids, cap):
     from puntersedge_adapter import Client
-    client = Client(budget=cap * 3 + 3)
+    client = Client(budget=cap * FORM_RACE_COST)
     LAST_USAGE[:] = []
     client.usage = LAST_USAGE  # measured per-call credits (X-Credits-Cost) for the run receipt
     from concurrent.futures import ThreadPoolExecutor
@@ -112,7 +125,7 @@ def _fetch(race_ids, cap):
     return dict(zip(race_ids, forms))
 
 
-def enrich(snapshot, day, discovered, *, fetch=None, cache=None):
+def enrich(snapshot, day, discovered, *, fetch=None, cache=None, board_usage=None):
     audit = dict(source='PuntersEdge /v1/racing/form', status='NOT_RUN', races_enriched=[], fetched=0,
                  cached=0, features_added=0, credits_estimate=0)
     if os.environ.get('MONTY_PE_FORM', '').strip().lower() != 'on':
@@ -120,6 +133,10 @@ def enrich(snapshot, day, discovered, *, fetch=None, cache=None):
         return audit
     try:
         cap = int(os.environ.get('MONTY_PE_FORM_MAX_RACES', '15'))
+        if board_usage is not None:
+            limit, cap = combined_form_allowance(cap, board_usage)
+            audit.update(combined_request_budget=limit, board_credits=board_usage.get('total_credits'),
+                         form_race_budget=cap)
         ids = {(str(r.get('meeting', '')).casefold(), str(r.get('race'))): r.get('race_id') for r in discovered or []}
         groups = {}
         for row in snapshot.get('runners', []):
@@ -139,6 +156,8 @@ def enrich(snapshot, day, discovered, *, fetch=None, cache=None):
                 forms[rid] = hit; audit['cached'] += 1
             else:
                 missing.append(rid)
+        if len(missing) > cap:
+            audit['budget_deferred_races'] = len(missing) - cap
         missing = missing[:cap]
         if missing:
             fetched = (fetch or _fetch)(missing, cap)

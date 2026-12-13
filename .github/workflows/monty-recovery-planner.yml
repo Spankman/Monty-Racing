@@ -1,10 +1,13 @@
 name: Monty recovery planner
-# Owner-approved automatic recovery trial (5 Dec). GitHub's cron proved unreliable (3 runs in 30 h), so one job
-# loops through racing hours: a GitHub read every 10 min, an RMR AUTO dispatch only when operations/recovery_policy.py
-# says new prices can exist and the caps allow. It re-dispatches itself before the 6-hour job limit. The crons are
-# Started by single-race request runs only; stops after 90 min without one. Concurrency keeps a single loop.
+# Initial bootstrap happens on a deployed planner change or an explicit dispatch.
+# Each run queues a serialized successor before its time limit, including overnight.
 on:
-  workflow_dispatch:   # started only by the owner's single-race requests (owner 6 Dec 13:04); no timers
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/monty-recovery-planner.yml'
+      - 'operations/recovery_planner.py'
 permissions:
   contents: read
   actions: write

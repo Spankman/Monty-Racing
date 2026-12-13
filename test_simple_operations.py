@@ -169,13 +169,24 @@ class QueueRecoveryTests(unittest.TestCase):
             worker.main()
         self.assertEqual([call.args[1] for call in operate.call_args_list], [201])
 
-    def test_scheduled_worker_preserves_daily_catch_up_before_backlog(self):
+    def test_queue_does_not_trigger_morning_acquisition(self):
         from datetime import datetime
-        req = ops.command('RM6', '2026-11-23')
-        with (patch.object(worker, 'read', return_value=None),
-              patch.object(worker, 'requests', return_value=[(200, req)])):
-            self.assertEqual(list(worker.work_items('queue', '', datetime(2026,11,23,8,15), '1-1')),
-                             [(None, req), (200, req)])
+        from zoneinfo import ZoneInfo
+        now = datetime(2026, 11, 23, 8, 15, tzinfo=ZoneInfo('Australia/Brisbane'))
+        queued = ops.command('RM6', '2026-11-23')
+        with (patch.object(worker, 'morning_request') as guard,
+              patch.object(worker, 'requests', return_value=[(200, queued)])):
+            self.assertEqual(list(worker.work_items('queue', '', now, '1-1')), [(200, queued)])
+            guard.assert_not_called()
+
+    def test_morning_worker_rejects_delayed_previous_date(self):
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        now = datetime(2026, 11, 23, 8, 15, tzinfo=ZoneInfo('Australia/Brisbane'))
+        with (patch.dict('os.environ', {'OPERATIONS_DATE': '2026-11-22'}),
+              patch.object(worker, 'morning_request') as guard):
+            self.assertEqual(list(worker.work_items('morning', '', now, '1-1')), [])
+            guard.assert_not_called()
 
     def test_direct_issue_reads_still_require_owner_and_strict_body(self):
         issue = dict(state='open', title='Monty command: RM6', user={'login':'Spankman'},

@@ -1,0 +1,37 @@
+# Morning RMA watchdog · 11 December 2026
+
+The configured `10 22 * * *` is 08:10 Queensland the following calendar day. At inspection, no Friday-dated production RMA, daily pointer, index, coverage register or early board was visible. The similarly named scheduled operations run 48524245073 executed at 10:22 UTC on 10 December, defaulted to RM6, and published a Thursday DATA BLOCKED receipt with neither engine run. Its retained encrypted checkpoints are not Friday forecasts. The separate morning orchestrator 48524044996 dispatched the legacy V6 readiness workflow 48524061827, also for Thursday. That child failed with no complete priced active fields. Worker availability and publishing authentication worked for the Thursday operations run. There is no verified Friday forecast to republish from those artifacts.
+
+The patch uses the primary 08:10 operations schedule and the existing morning wrapper as an 08:25 watchdog. Both feed the same serialized RMA lane. The poller also checks the dated guard in its ordinary queue cycle. Brisbane time controls the date and prevents a badly delayed schedule from buying a capture outside the morning window. A durable day claim precedes any automatic acquisition. A known private forecast is used to rebuild missing index or indicative output without buying a capture. An uncertain existing claim prevents a second charge; a human can inspect the retained run before deciding whether it is safe to retry. Morning acquisition and enrichment check the 12,000-credit reserve plus their budgets. The separate form backfill workflow is unchanged.
+
+The normal publisher supplies the four engine views, combined PNG and private index; the existing early board labels indicative prices and leaves current-price checks in force. Those outputs require a genuine retained forecast. National coverage and racing code are not inferred from absent data. Local tests cover timezone rollover, late schedule, durable claims, scoped-run separation, and existing-publication recovery. No launch, deployment or paid development call was made.
+
+## Review follow-up
+
+The 12,000-credit reserve is protected at the historical backfill boundary so that authorised operations can use it. Keep the existing 500-credit operating floor. The watchdog's dated claim now records when a provider acquisition may have started before launching the worker. Only a first, at least 30-minute-old claim that never reached that state can be retried, at most once. If a provider call may have happened, retain the claim and recover private evidence. The noon cutoff prevents delayed crons from unexpectedly purchasing a later card. Ordinary owner requests remain available after noon.
+
+## 12 December reconciliation
+
+Reconciled the watchdog to main after #678, #679, #681, #686 and #687. Main's existing inference-age and later single-race policies are retained. Work's separate expiry-at-completion early-board regression remains covered.
+
+The watchdog validates exact receipt and forecast bytes against identity, schema and the pointer when present. A missing pointer is rebuilt from the verified claimed bundle once, using a create-only private update against the pinned parent. Without the original live window it exposes digest-checked ticket files as historical. Corrupt evidence blocks the recovery path and does not authorise a recapture. Missing coverage and PNG are explicit degraded states. The rescued pointer does not fill missing coverage or rebuild a damaged PNG.
+
+The board client retains its existing 10-credit request ceiling, and paid form now uses the measured board spend against a combined ceiling derived from the existing 10-credit board allowance and per-race form cap. Unknown board charges disable extra paid form for that run while leaving cache reads available. The configured 80-race form limit implies 250 combined request credits at current costs, inclusive of retries, without overriding the operational ledger or the backfill reserve. No budget or plan increase. These are reservation bounds and measured provider charges are still recorded separately.
+
+Local replay of #676 used the private hash-matched forecast, receipt and retained views. The pointer was reconstructed once, a mismatched forecast was refused, and missing PNG was surfaced. Twenty-two provider-free tests passed in the local checkout subset; repository integration tests run in hosted CI. No Saturday capture was launched for testing. Live morning and seven-day acceptance remain unverified.
+
+## 12 December overnight planner
+
+Day 0. Claude recovered through run 48891267891 after the automatic morning failed. A late GitHub cron and an ended overnight planner are separate failure modes. The fixed 08:10 cron and 08:25 cron have been removed from morning dispatch. One serialized planner chain starts on a deployed planner change or explicit bootstrap, queues a successor before its runner deadline, and continues through Brisbane midnight without paid overnight checks. Routine operations can restart a missing chain without waiting for the morning cron.
+
+During racing hours the planner dispatches a dated primary RMA from 08:10 and a separate watchdog from 08:25. Dispatch history and the durable worker claim protect against duplicates; missing history fails closed. A stale first reservation may receive one later retry only if it is at least 30 minutes old and the worker never marked acquisition as possibly started. A wrong-day queued dispatch does nothing. The existing operational floor stays at 500; the 12,000-credit backfill reserve is unchanged.
+
+Simulated a 02:20 Brisbane startup, overnight handoff, then 08:10 and 08:25 dispatches with no cron and no provider calls. The 39-test targeted local run passed. Hosted and independent acceptance are still required. A GitHub outage that prevents successor dispatch for the full bounded retry period remains an explicit failure; restart the planner through its existing manual bootstrap. Seven consecutive verified mornings are required, with reset on any failure.
+
+## 12 December deferred RMA #695
+
+Run 48897697187 deferred its new capture correctly but returned a pre-#691 day-board image. The deferral now rebuilds open-race pools from receipt-verified private forecasts using the checkout's qualification rules and original clocks. The resulting TXT, PNG and selection manifest are stored under the dated request's private replay path. Neither the original forecast nor the canonical daily pointer is replaced. Corrupt evidence fails closed with a clear terminal status. Retries verify the original replay artifact digests.
+
+Provider-free replay at the time of #695's terminal reply: the later 111-race archived forecast matches its receipt digest and its assessed identities subsume the earlier 102 V6 / 101 V7 identities. Current code yielded three V6 best bets and three V6 roughies, three V7 best bets and 20 V7 roughies in the separate research pool. The combined PNG rendered three best bets and six roughies under main's existing V7 supplementary display policy. Earlier quote times and research attribution are retained. No provider calls or new scoring ran.
+
+Exact test coverage includes restoration and digest readback of replay outputs, rejection of corrupted originals, no original-pointer writes, a wrong Brisbane date, and the overnight primary/watchdog path. The seven-morning count remains at zero until deployed.

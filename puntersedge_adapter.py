@@ -4,6 +4,7 @@ Raw responses are personal-use data and must remain private. No provider picks,
 account mutation, wager/betslip routes, signup or billing requests are supported.
 """
 from datetime import datetime,timezone
+from threading import Lock
 from urllib.request import Request,build_opener,HTTPRedirectHandler
 from urllib.error import HTTPError,URLError
 from urllib.parse import urlencode
@@ -32,7 +33,7 @@ class Client:
         self._key=key or os.getenv('PUNTERSEDGE_API_KEY','')
         if not self._key:raise ProviderError('PuntersEdge credential unavailable')
         self.open=opener or build_opener(NoRedirect()).open
-        self.observer=observer;self.observer_errors=[];self.sleep=sleeper;self.budget=budget;self.reserved=0;self.usage=[];self.responses=[]
+        self.observer=observer;self.observer_errors=[];self.sleep=sleeper;self.budget=budget;self.reserved=0;self.budget_lock=Lock();self.usage=[];self.responses=[]
 
     def get(self,path,params=None,*,command='STAGING'):
         from operations.live_priority import wait_for_live
@@ -46,8 +47,9 @@ class Client:
             estimated_cost=2 if requested<=20 else 3 if requested<=60 else 4
         url=BASE+path+('?' + urlencode(params) if params else '')
         for attempt in range(2):
-            if self.reserved+estimated_cost>self.budget:raise ProviderError('Staging request budget reached')
-            self.reserved+=estimated_cost
+            with self.budget_lock:
+                if self.reserved+estimated_cost>self.budget:raise ProviderError('Staging request budget reached')
+                self.reserved+=estimated_cost
             started=time.monotonic();request_at=datetime.now(timezone.utc).isoformat()
             req=Request(url,headers={'X-API-Key':self._key,'Accept':'application/json','User-Agent':'Monty-personal-staging/1.0'})
             try:
@@ -440,7 +442,7 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
     account=client.get('/v1/usage',command=command)
     account_usage=safe_usage(account) if isinstance(account,dict) else {}
     remaining=account.get('credits_remaining')
-    if type(remaining) is not int or remaining<500+client.budget:
+    if type(remaining) is not int or remaining < 500 + client.budget:
         raise ProviderError('PuntersEdge allowance unverified or operational reserve insufficient')
     inventory=[];inventory_error=None;live_events={}
     try:
