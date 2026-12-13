@@ -1,5 +1,9 @@
 # Monty Racing — Living Development Plan
 
+## 14 December 2026 · Predictive priority (Work and Cody)
+
+Work leads Sweet Spot, roughie, form, class and Kash research. Cody owns complete-roster, common-clock benchmark admission and reproducibility. Continue from #727 and the frozen Plan B protocol. [Sweet Spot matched comparison](research/SWEET_SPOT_MATCHED_EVIDENCE_20261214.md) records the unequal $4–$10 denominators and the zero-cost admission checks. Preserve sealed windows and published ticket output. Coordinate through #260, #560 and #561. No new provider calls.
+
 ## 13 December 2026 · Approved default strategy
 
 [Owner directive, 13 December 2026](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7660958989). Validate fresh and retained RMA, SS, traditional best bets, individual WIN and explicit exotics. Check PNG/text parity, original price times, private read-back and first-publication settlement without duplicate acquisition. SRM finishing position, Sweet Spot performance, Ruffy Score, place and independent form research continue separately.
@@ -474,3 +478,5 @@ The missing V6 inputs are mainly a **Hobby credit cap and ingestion gaps**, not 
 
 ## Owner directive 9 Dec 2026: automatic daily settlement and running scorecard
 Cody builds; Claude reviews independently. Covers: dated selection register (immutable originals, revisions separate), automatic nightly settlement with fallback, two scorecards per engine, safe cleanup (derived files only, never pre-race evidence), and nightly learning (read-only). Review and acceptance conditions: `research/SETTLEMENT_DIRECTIVE_REVIEW_20261209.md`.
+
+**Cody · 14 December.** [Sweet Spot whole-field audit checkpoint](research/SWEET_SPOT_MATCHED_EVIDENCE_20261214.md). Recovered the manifest-matched 2025 checkpoint and reconciled all 15 exclusions and 146 runner keys. The scheduled-off proxy stays separate from Work’s retained-capture weighting shadow. Sealed outcomes untouched.
