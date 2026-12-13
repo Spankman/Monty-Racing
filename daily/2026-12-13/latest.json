@@ -1,17 +1,17 @@
 {
   "schema": "monty.operations.index.v1",
   "date": "2026-12-13",
-  "run_id": "49083748327-1-daily",
+  "run_id": "49085066280-1-daily",
   "status": "DATA_BLOCKED",
   "source_mode": "LIVE",
   "provider": "PuntersEdge",
-  "receipt_path": "runs/2026-12-13/49083748327-1-daily/receipt.json",
-  "forecast_path": "runs/2026-12-13/49083748327-1-daily/forecast.json",
-  "forecast_sha256": "b07812db6ab50f974529efd29a7bd4d2979e5c99778aeef2394ff3dd4ebcfec2",
-  "generated_at": "2026-12-13T07:50:19.455994+00:00",
-  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/49083748327",
-  "captured_at": "2026-12-13T07:49:19.234546+00:00",
-  "valid_until": "2026-12-13T07:54:19.234546+00:00",
+  "receipt_path": "runs/2026-12-13/49085066280-1-daily/receipt.json",
+  "forecast_path": "runs/2026-12-13/49085066280-1-daily/forecast.json",
+  "forecast_sha256": "d50222a2c425eb1ae38677e4c34ec789ac90fe5e5ebe06c94a236c3fd7b45e51",
+  "generated_at": "2026-12-13T08:04:45.717011+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/49085066280",
+  "captured_at": "2026-12-13T08:04:35.135693+00:00",
+  "valid_until": "2026-12-13T08:09:35.135693+00:00",
   "models": {
     "V6": {
       "commit": "a15274768d3a3d143e6a4df774838e5163c07fa2",
@@ -30,16 +30,16 @@
   "blocker_codes": [
     "meeting_absent_from_provider_snapshot"
   ],
-  "receipt_sha256": "17a949bacb8bc8bfa3143409cb1400cb1a1a560edd33be1d41cad944364021a1",
-  "delivery_manifest_path": "runs/2026-12-13/49083748327-1-daily/delivery-manifest.json",
-  "delivery_manifest_sha256": "58f9d55f1a4dbd497d13a53e84a2fd38e210bed11536c4d3cd07b56d3517e31c",
+  "receipt_sha256": "ab3be97d0beb4d35ec9c734df8b26dd25dbfc020cd29796191a51d9e7167f862",
+  "delivery_manifest_path": "runs/2026-12-13/49085066280-1-daily/delivery-manifest.json",
+  "delivery_manifest_sha256": "8d43cdbc0b6e1f5c15e012d8be00560c77e6ea7a73847c1fd2b58bc1c0b21e04",
   "request": {
-    "command": "RM6 SALE 5",
+    "command": "RM6 LITHGOW 5",
     "exotics_requested": false,
     "version": "V6",
     "view": "provisional",
     "date": "2026-12-13",
-    "meeting": "Sale",
+    "meeting": "Lithgow",
     "race": "5",
     "country": null,
     "provisional_requested": false
