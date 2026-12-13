@@ -10,7 +10,7 @@ the official results already fetched for the scorecard: no extra provider calls,
   2nd/3rd paid = place dividend when the provider supplies one, otherwise '—' (no TAB place price is captured)
   LOST    finishing position when known
   SCR     scratched (void)        PENDING  no official result yet
-The summary line is a hypothetical single-unit level-stakes WIN return, in units, at those TAB slip prices.
+The summary line is a hypothetical $1-per-pick WIN return at those TAB slip prices: amount bet, amount back, profit.
 """
 from datetime import date
 from hashlib import sha256
@@ -86,9 +86,9 @@ def build(day, rows, results, *, horses=None):
     placed = sum(p['result'] in ('2nd', '3rd') for _, picks in sections for p in picks)
     total = sum(p['result'] not in ('SCR',) for _, picks in sections for p in picks)
     profit = returned - stake
-    # Owner 13 Dec 11:44: units, not dollars.
-    summary = (f'{winners} won · {placed} placed · from {total} · single-unit bets: '
-               f"{'+' if profit >= 0 else '−'}{abs(profit):.2f} units")
+    # Owner 13 Dec 11:46: $1 on each settled pick -> amount bet, amount back, profit (e.g. $6 bet · $15.00 back · +$9.00).
+    summary = (f'{winners} won · {placed} placed · from {total} · ${stake:.0f} bet · ${returned:.2f} back · '
+               f"{'+' if profit >= 0 else '−'}${abs(profit):.2f}")
     return dict(date=str(day), sections=sections, summary=summary, settled=settled)
 
 
