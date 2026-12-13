@@ -116,7 +116,8 @@ def png(doc):
         logo = original.convert('RGB')
         logo.thumbnail((150, 150), Image.Resampling.LANCZOS)
     width, margin = 960, 48
-    ink, grey, rule, gold, green, red = '#101010', '#6B6B6B', '#D9D9D9', '#A8862C', '#2E7D32', '#B23A3A'
+    # Owner 13 Dec 11:41: maroon highlights so the results ticket can't be mistaken for the gold tipping slip.
+    ink, grey, rule, gold, green, red = '#101010', '#6B6B6B', '#D9D9D9', '#7B1E2B', '#2E7D32', '#4A4A4A'
     font = ImageFont.truetype
     regular, bold = 'DejaVuSans.ttf', 'DejaVuSans-Bold.ttf'
     f_title, f_sub, f_head = font(bold, 46), font(bold, 34), font(bold, 38)
