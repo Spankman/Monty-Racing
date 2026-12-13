@@ -50,5 +50,20 @@ class FormFavFallback(unittest.TestCase):
         self.assertEqual([c for c in calls if c[0] == '/results'], [('/results', 'bendigo', 6), ('/results', 'bendigo', 7)])
 
 
+    def test_published_picks_are_asked_directly_when_the_meeting_list_is_empty(self):
+        asked = []
+
+        class Fake:
+            def get(self, path, params):
+                if path == '/form/meetings':
+                    return dict(meetings=[])
+                asked.append((params['track'], params['race']))
+                return dict(resultStatus='final', placings=[dict(number=3, position=1), dict(number=1, position=2)])
+        races = results_fallback.formfav_results('2026-12-13', {race_key('Hobart', 8)}, race_key, client=Fake(),
+                                                 wanted=[('Nowra', '8'), ('Hobart', '8'), ('Sunshine Coast', 7)])
+        self.assertEqual(asked, [('nowra', 8), ('sunshine-coast', 7)])
+        self.assertEqual([(r['venue'], r['race_number']) for r in races], [('Nowra', 8), ('Sunshine Coast', 7)])
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -438,7 +438,8 @@ def main(argv=None):
             results, added = results_fallback.fill_missing(results, results_fallback.krok_results(day), race_key)
             have = {race_key(r.get('venue_canonical') or r.get('venue'), r['race_number']) for r in results}
             results, added_ff = results_fallback.fill_missing(
-                results, results_fallback.formfav_results(day, have, race_key), race_key)
+                results, results_fallback.formfav_results(
+                    day, have, race_key, wanted=[(p['meeting'], p['race']) for _, p in sweet + roughies]), race_key)
             print(json.dumps(dict(stage='results_sources', puntersedge=len(results) - added - added_ff,
                                   krok_added=added, formfav_added=added_ff)))
         rows, groups = score(receipts, results, forecasts, individual, sweet, roughies, day=str(day))
