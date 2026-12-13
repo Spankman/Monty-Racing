@@ -1,0 +1,46 @@
+name: Frozen checkpoint join audit
+on:
+  push:
+    branches: [codex/sweet-spot-matched-evidence-20261214]
+    paths: ['.github/workflows/monty-frozen-join-audit.yml', 'research/reconcile_frozen_checkpoint.py']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: 57e7477226e3b2bc634d5809561556d28995fe60
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: private-bf
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            betfair/ANZ_Thoroughbreds_2025_05.csv.gz
+            betfair/ANZ_Thoroughbreds_2025_06.csv.gz
+          persist-credentials: false
+      - name: Verify and restore frozen artifacts
+        env:
+          V6_ARCHIVE_URL: ${{ secrets.V6_ARCHIVE_URL }}
+          V6_ARCHIVE_TOKEN: ${{ secrets.V6_ARCHIVE_TOKEN }}
+          PYTHONUNBUFFERED: '1'
+        run: |
+          python - <<'PY'
+          from operations.restore_private import main
+          import os
+          if not os.getenv('V6_ARCHIVE_URL'):
+              raise SystemExit('Missing configured V6_ARCHIVE_URL in research job')
+          try:
+              main()
+          except Exception as error:
+              raise SystemExit(f'Restore failed: {type(error).__name__} HTTP {getattr(error, "code", "-")}') from None
+          PY
+      - name: Publish aggregates only
+        run: |
+          python -m unittest discover -s research -p test_reconcile_frozen_checkpoint.py -v
+          python -m research.reconcile_frozen_checkpoint monty_v6 private-bf/betfair/ANZ_Thoroughbreds_2025_0{5,6}.csv.gz
