@@ -82,9 +82,9 @@ def settle_bet(race, kind, numbers):
         if not winner:
             return 'UNSETTLED', 0.0, 0.0
         if n not in place and n not in unplaced:
-            # Owner 13 Dec: a final result lists only the placegetters. A runner that started (not scratched) and
-            # is not listed finished out of the places: a loss, not an unknown.
-            return 'LOSE', 1.0, 0.0
+            # Owner 13 Dec: a FINAL result lists only the placegetters, so a starter (not scratched) missing from it
+            # ran unplaced: a loss. Without an official final status it stays unknown (test_unknown_results_*).
+            return ('LOSE', 1.0, 0.0) if race.get('status') == 'final' else ('UNSETTLED', 0.0, 0.0)
         won = n in winner
         price = win_price(race, n) if won else 0.0
         if won and not (price and math.isfinite(price) and price > 1):
