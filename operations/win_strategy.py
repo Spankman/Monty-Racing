@@ -2,6 +2,7 @@
 from math import isfinite
 
 EFFECTIVE_DATE = '2026-12-13'
+MINIMUM_THREE_START = '2026-12-14'
 HEADLINE = 'SWEET SPOT & ROUGHIES'
 
 
@@ -11,6 +12,10 @@ def active(day):
 
 CONFIDENCE_LEGEND = '↑ stronger · → standard · ↓ weaker'
 CONFIDENCE_LEVELS = (('↑', 'stronger'), ('→', 'standard'), ('↓', 'weaker'))
+
+
+def minimum_three_active(day):
+    return bool(day and day >= MINIMUM_THREE_START)
 
 
 def confidence_arrow(kind, row):

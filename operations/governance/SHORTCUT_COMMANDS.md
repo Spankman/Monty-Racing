@@ -84,3 +84,7 @@ Native race issue titles are parsed by `monty_operations.command()`. SC is an au
 | COMBINE, SBT, IMAGE, PNG | Partly | Each completed run already delivers the private text slip and the PNG (`operations/private_delivery`, `ticket_png`). The day board combines and de-duplicates. There are no separate native commands. |
 | **PS** | Naming clash | "PS" alone means "produce the slip". The suffix "PS" in RM6PS/RM7PS means **provisional selections**. Context decides: a bare "PS" is a presentation request, never a run. |
 | P, PA, R, I, Co, CM, FM | Conversational | Agent instructions, not GitHub commands. |
+
+## 14 December 2026 · Sweet Spot minimum three
+
+[Owner directive #748](https://github.com/Spankman/Monty-Racing/issues/748). SS, RMA SS, scheduled morning boards and recovery use frozen V6 rank-one runners nationally. Retain every valid runner at $4–$10 inclusive. If fewer than three qualify, lower the minimum through genuine captured odds tiers until at least three qualify or valid runners are exhausted. Keep the full cutoff tier and rank all included runners by their original V6 win probabilities. Display the relaxed floor and lower-expectation selections, and settle their strike rate and ROI separately from standard-odds selections. Keep the approved roughie rules and original publication evidence.

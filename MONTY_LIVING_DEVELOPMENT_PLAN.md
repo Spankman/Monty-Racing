@@ -474,3 +474,7 @@ The missing V6 inputs are mainly a **Hobby credit cap and ingestion gaps**, not 
 
 ## Owner directive 9 Dec 2026: automatic daily settlement and running scorecard
 Cody builds; Claude reviews independently. Covers: dated selection register (immutable originals, revisions separate), automatic nightly settlement with fallback, two scorecards per engine, safe cleanup (derived files only, never pre-race evidence), and nightly learning (read-only). Review and acceptance conditions: `research/SETTLEMENT_DIRECTIVE_REVIEW_20261209.md`.
+
+## 14 December 2026 · Sweet Spot minimum three
+
+[Owner directive #748](https://github.com/Spankman/Monty-Racing/issues/748). SS, RMA SS, scheduled morning boards and recovery use frozen V6 rank-one runners nationally. Retain every valid runner at $4–$10 inclusive. If fewer than three qualify, lower the minimum through genuine captured odds tiers until at least three qualify or valid runners are exhausted. Keep the full cutoff tier and rank all included runners by their original V6 win probabilities. Display the relaxed floor and lower-expectation selections, and settle their strike rate and ROI separately from standard-odds selections. Keep the approved roughie rules and original publication evidence.

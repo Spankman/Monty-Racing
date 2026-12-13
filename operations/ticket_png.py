@@ -18,6 +18,11 @@ TAGLINE = 'Market-led selections · edge not yet proven'
 BET_TYPES = {'WIN': 'BEST BET · MARKET-LED', 'BB': 'BEST BET · MARKET-LED', 'QUINELLA BOXED': 'Q', 'TRIFECTA BOXED': 'T', 'FIRST FOUR BOXED': 'FF'}
 
 
+def sweet_odds_note(row):
+    return (f" · Lower expectation (${row['sweet_spot_floor']:.2f} floor)"
+            if row.get('sweet_spot_odds_tier') == 'RELAXED' else '')
+
+
 def slip(view, now, *, historical=False):
     """Return display sections, preserving saved selections and exotic legs."""
     if not historical:
@@ -82,11 +87,12 @@ def slip(view, now, *, historical=False):
         sections.append(('RUFFIES · LONGSHOTS · NO PROVEN EDGE', roughies))
     sweet = [(f"R{row['race']}  WIN  {row['meeting']}"
               + (f' {confidence_arrow("sweet_spot", row)}'.rstrip() if view.get('win_strategy') else '')
-              + (row.get('note') or ''), row['selections'][:1])
+              + sweet_odds_note(row) + (row.get('note') or ''), row['selections'][:1])
              for row in view.get('sweet_spot', []) if row.get('selections')]
-    if sweet:
-        sections.append(('SWEET SPOT · $4–$10 · WIN', sweet))
-    if roughies and view.get('win_strategy'):
+    minimum_three = view.get('sweet_spot_minimum_three')
+    if sweet or minimum_three:
+        sections.append(('SWEET SPOT · $4–$10 STANDARD · WIN' if minimum_three else 'SWEET SPOT · $4–$10 · WIN', sweet))
+    if (roughies or (minimum_three and not view.get('sweet_spot_only'))) and view.get('win_strategy'):
         sections.append(('ROUGHIES · $10+ · WIN', roughies))
     if historical:
         status = 'Historical provisional selections — expired prices'
@@ -107,7 +113,9 @@ def slip(view, now, *, historical=False):
         import re
         capture = re.search(r'latest capture (\d\d:\d\d)', view.get('status_text') or '')
         status = CONFIDENCE_LEGEND + (f' · prices {capture.group(1)}' if capture else '')
-        if not sections:
+        if view.get('sweet_spot_minimum_three') and (historical or 'older prices' in (view.get('status_text') or '')):
+            status += ' · Archived prices may be expired. Recheck before relying on them.'
+        if not any(rows for _, rows in sections):
             status += ' · No eligible selections'
     elif sections:
         status = f'{TAGLINE} · {status}'
@@ -125,6 +133,8 @@ def render_text(view, now, *, historical=False, headline=HEADLINE):
     lines = [TITLE, SUBTITLE, headline, racing_date + (f" · {view['run_label']}" if view.get('run_label') else ''), status]
     for meeting, races in sections:
         lines.extend(('', meeting.upper()))
+        if not races:
+            lines.append('No eligible selections')
         for label, runners in races:
             lines.append(label)
             lines.extend('  ' + '  '.join(runner_text(row)) for row in runners)
@@ -157,6 +167,8 @@ def win_rows(view, now, *, historical=False):
 
     def entry(row, runner, kind):
         note = ' · '.join(part.strip(' ()·') for part in (row.get('note') or '').split('  ') if part.strip(' ()·'))
+        lower = sweet_odds_note(row).removeprefix(' · ')
+        note = ' · '.join(piece for piece in (lower, note) if piece)
         return dict(meeting=f"{row['meeting']} R{row['race']}", note=note,
                     selection=f"{runner['number']}. {runner['horse']}",
                     odds=f"${runner['odds']:.2f}" if runner.get('odds') is not None else '—',
@@ -170,6 +182,11 @@ def win_rows(view, now, *, historical=False):
             continue
         seen.add(key)
         roughies.append(entry(row, row, 'roughie'))
+    if view.get('sweet_spot_minimum_three'):
+        sections = [('SWEET SPOT · $4–$10 STANDARD', sweet)]
+        if not view.get('sweet_spot_only'):
+            sections.append(('BEST ROUGHIES · $10+', roughies))
+        return sections
     return [(title, rows) for title, rows in (('SWEET SPOT · $4–$10', sweet), ('BEST ROUGHIES · $10+', roughies)) if rows]
 
 
@@ -215,6 +232,10 @@ def render_table_png(view, now, *, historical=False, headline=HEADLINE):
     for title, rows in sections:
         draw.text((margin, y), title, font=f_head, fill=gold)
         y += 66
+        if not rows:
+            draw.text((col_meeting, y), 'No eligible selections', font=f_cell, fill=grey)
+            y += 58
+            continue
         draw.text((col_meeting, y), 'Meeting', font=f_col, fill=ink)
         draw.text((col_select, y), 'Selection', font=f_col, fill=ink)
         draw.text((col_odds, y), 'Odds', font=f_col, fill=ink, anchor='ra')

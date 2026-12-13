@@ -22,6 +22,8 @@ PENDING = ('UNSETTLED', 'UNSUPPORTED')
 NO_DIVIDEND = 'HIT_NO_DIVIDEND'
 CHANNELS = (('daily', 'overlay', 'Daily best bets & roughies'), ('individual', 'individual', 'Individual races'),
             ('sweet_spot', 'sweet_spot', 'Sweet Spot ($4–$10 win)'),
+            ('sweet_spot_odds_standard', 'sweet_spot_odds_standard', 'Sweet Spot · Standard odds'),
+            ('sweet_spot_odds_relaxed', 'sweet_spot_odds_relaxed', 'Sweet Spot · Lower expectation'),
             ('daily_roughie_win', 'daily_roughie_win', 'Daily roughie wins'),
             ('individual_win', 'individual_win', 'Individual race wins'),
             ('explicit_exotic', 'explicit_exotic', 'Requested exotics')) + tuple(
@@ -97,7 +99,10 @@ def build(cards):
         iso = date.fromisoformat(day).isocalendar()
         for row in card['rows']:
             # Roll up first-publication qualification without changing settled daily records.
-            if active(day) and row['source'] in ('sweet_spot', 'daily_roughie_win'):
+            odds_tier = row.get('sweet_spot_odds_tier')
+            if row['source'] == 'sweet_spot' and odds_tier in ('STANDARD', 'RELAXED'):
+                row = dict(row, source='sweet_spot_odds_' + odds_tier.lower())
+            elif active(day) and row['source'] in ('sweet_spot', 'daily_roughie_win'):
                 kind = 'sweet_spot' if row['source'] == 'sweet_spot' else 'roughie'
                 arrow = row.get('confidence_arrow') or confidence_arrow(kind, row)
                 level = dict(CONFIDENCE_LEVELS).get(arrow)

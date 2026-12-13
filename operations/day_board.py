@@ -106,7 +106,7 @@ def strategy_roughies(rows, sweet_spot):
 
 def board(runs, now, version='V6', current_run=None):
     """runs: [dict(run_id, captured_at, pool | receipt (+starts))]. Returns ranked best bets and roughies."""
-    from operations.daily_best_bets import pick_best_bets, pick_sweet_spot
+    from operations.daily_best_bets import pick_best_bets, pick_daily_sweet_spot, pick_sweet_spot
     from operations.ruffies import pick_roughies
     from operations.meeting_names import race_tags
     latest = {}                      # race -> (captured_at, run_id, engine pool)
@@ -123,18 +123,19 @@ def board(runs, now, version='V6', current_run=None):
     def open_(start):
         return bool(start) and _ts(start) > now + FREEZE
 
+    minimum_three = version == 'V6' and win_strategy.minimum_three_active(now.astimezone(BRISBANE).date().isoformat())
     best, rough, sweet_candidates = [], [], []
     for key, (captured, run_id, pool, start) in latest.items():
         if not open_(start):
             continue
         tag = dict(assessed_at=captured, run_id=run_id, engine=version)
         best += [dict(r, **tag) for r in pool['best_bets'] if _key(r) == key]
-        sweet_candidates += [dict(r, **tag) for r in pool.get('sweet_candidates', pool['best_bets']) if _key(r) == key]
+        sweet_candidates += [dict(r, **tag) for r in pool.get('sweet_candidates', [] if minimum_three else pool['best_bets']) if _key(r) == key]
         rough += [dict(r, **tag) for r in pool['roughies'] if _key(r) == key and (r.get('odds') or 0) >= 10]
     best_rows = pick_best_bets(best)
     taken = {_key(r) for r in best_rows}
     rough_rows = pick_roughies([r for r in rough if _key(r) not in taken])
-    sweet_rows = pick_sweet_spot(sweet_candidates)
+    sweet_rows = (pick_daily_sweet_spot if minimum_three else pick_sweet_spot)(sweet_candidates)
     default_roughies = strategy_roughies(rough, sweet_rows) if version == 'V6' else []
 
     def note(row, valid_until):
@@ -188,7 +189,7 @@ def publication(day, boards, runs):
                   earlier_prices=sum(' price)' in row['note'] for row in sweet + roughies))
     latest = max((r['captured_at'] for r in runs if r['captured_at']), default=None)
     published = view(day, merged)
-    published.update(sweet_spot=sweet, win_strategy=True)
+    published.update(sweet_spot=sweet, win_strategy=True, sweet_spot_minimum_three=win_strategy.minimum_three_active(day))
     status = 'Official V6 engine · provisional assessments · ' + win_strategy.board_coverage({'v6': {'races': v6['races_considered']}})
     providers = sorted({r['pool']['provider'] for r in runs if (r.get('pool') or {}).get('provider')})
     if providers:
@@ -234,6 +235,10 @@ def view(day, merged):
 
 def sweet_view(day, boards):
     """Owner 12 Dec Sweet Spot ticket: V6 official only, each a standalone WIN on the top-rated runner."""
+    if win_strategy.minimum_three_active(day):
+        return dict(date=day, version='V6', races=[], daily_ruffies=[], sweet_spot=boards['V6'].get('sweet_spot', []),
+                    win_strategy=True, sweet_spot_minimum_three=True, sweet_spot_only=True,
+                    status_text='Provisional assessments · bracketed times show older prices')
     races = [dict(country=r.get('country', 'AU'), meeting=r['meeting'], race=str(r['race']),
                   scheduled_start=r['scheduled_start'], captured_at=r['assessed_at'], note=r['note'],
                   result=dict(ordered_selections=r['selections'][:1], progression_bet_type='WIN'))
@@ -278,10 +283,13 @@ def sweet_ledger(day, boards, run_id, now, existing):
     picks = [dict(model='V6', meeting=r['meeting'], race=str(r['race']), primary_number=str(r['primary_number']),
                   odds=r.get('odds'), probability=r.get('probability'), qualification=r.get('qualification'),
                   assessment_type='WIN', selections=r.get('selections', [])[:1]) for r in boards['V6'].get('sweet_spot', [])]
+    for pick, row in zip(picks, boards['V6'].get('sweet_spot', [])):
+        if row.get('sweet_spot_odds_tier'):
+            pick.update(sweet_spot_odds_tier=row['sweet_spot_odds_tier'], sweet_spot_floor=row['sweet_spot_floor'])
     if not picks:
         return None
     return dict(schema='monty.sweet-spot-ledger.v1', date=day, first_published_at=now.isoformat(),
-                run_id=run_id, rule='SWEET_SPOT_4_10_TIED_GROUPS', picks=picks)
+                run_id=run_id, rule=('SWEET_SPOT_MINIMUM_THREE' if win_strategy.minimum_three_active(day) else 'SWEET_SPOT_4_10_TIED_GROUPS'), picks=picks)
 
 
 def roughie_ledger(day, merged, run_id, now, existing):

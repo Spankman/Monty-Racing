@@ -1,0 +1,23 @@
+name: Private Sweet Spot 14 December regeneration
+on:
+  push:
+    branches: [cody/sweet-spot-minimum-three-748]
+    paths: ['.github/workflows/sweet-spot-748-replay.yml', 'research/replay_sweet_spot_748.py']
+permissions:
+  contents: read
+jobs:
+  retained:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==12.1.1
+      - name: Verify retained evidence and publish privately
+        env:
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          SOURCE_ARCHIVE_COMMIT: '42be234bd294074ba00128d1408249a45ac012a6'
+        run: python -m research.replay_sweet_spot_748

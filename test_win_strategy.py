@@ -308,3 +308,49 @@ class WinStrategy(unittest.TestCase):
             self.assertNotIn('confidence_arrow', row)
             path.write_bytes(ledger + b' ')
             self.assertEqual(confidence_rollup_cards(cards, root), cards)
+
+    def test_minimum_three_uses_traced_odds_floor_and_frozen_probability(self):
+        from operations.daily_best_bets import pick_daily_sweet_spot
+        rows = [dict(country='AU', meeting='Test', race=str(i), odds=odds, probability=probability)
+                for i, (odds, probability) in enumerate(
+                    [(4, .18), (3.90, .21), (3.70, .25), (3.70, .22), (3.60, .70), (10.01, .99)], 1)]
+        picks = pick_daily_sweet_spot(rows)
+        self.assertEqual([r['race'] for r in picks], ['3', '4', '2', '1'])
+        self.assertEqual({r['sweet_spot_floor'] for r in picks}, {3.70})
+        self.assertEqual([r['sweet_spot_odds_tier'] for r in picks], ['RELAXED'] * 3 + ['STANDARD'])
+        standards = [dict(row, odds=10 if i else 4) for i, row in enumerate(rows[:5])]
+        self.assertEqual(len(pick_daily_sweet_spot(standards)), 5)
+        self.assertTrue(all(r['sweet_spot_odds_tier'] == 'STANDARD' for r in pick_daily_sweet_spot(standards)))
+        self.assertEqual(len(pick_daily_sweet_spot(rows[:1])), 1)
+
+    def test_new_sections_and_relaxed_floor_match_copy_and_png(self):
+        from operations.ticket_png import render_png, render_text, win_rows
+        from PIL import Image
+        fixture = sample()
+        row = dict(ro('East', 1, .3), sweet_spot_odds_tier='RELAXED', sweet_spot_floor=3.4,
+                   selections=[dict(number=7, horse='Fixture', odds=3.4)], note='(8:27 price)')
+        view = dict(date='2026-12-14', races=[], sweet_spot=[row], daily_ruffies=[], win_strategy=True,
+                    sweet_spot_minimum_three=True)
+        copy = render_text(view, fixture.now, historical=True)
+        self.assertIn('Lower expectation ($3.40 floor)', copy)
+        self.assertIn('8:27 price', copy)
+        self.assertIn('may be expired', copy)
+        self.assertIn('ROUGHIES', copy)
+        self.assertIn('No eligible selections', copy)
+        sections = win_rows(view, fixture.now, historical=True)
+        self.assertEqual(len(sections), 2)
+        self.assertIn('Lower expectation ($3.40 floor)', sections[0][1][0]['note'])
+        with Image.open(BytesIO(render_png(view, fixture.now, historical=True))) as image:
+            image.verify()
+
+    def test_standard_and_relaxed_sweet_spot_settle_separately(self):
+        from unittest.mock import patch
+        pick = dict(meeting='East', race='1', primary_number='7', odds=4.5, sweet_spot_odds_tier='STANDARD')
+        with patch('operations.scorecard.settle_bet', side_effect=[('WIN', 1, 4.5), ('LOSE', 1, 0)]):
+            rows, _ = score([], [], sweet=[('run', pick), ('run', dict(pick, race='2', odds=3.4,
+                                                                      sweet_spot_odds_tier='RELAXED'))],
+                            day='2026-12-14')
+        self.assertEqual([r['sweet_spot_odds_tier'] for r in rows], ['STANDARD', 'RELAXED'])
+        cards = build({'2026-12-14': {'rows': rows}})['periods']['lifetime']
+        self.assertEqual(cards['sweet_spot_odds_standard']['V6']['win']['roi'], 3.5)
+        self.assertEqual(cards['sweet_spot_odds_relaxed']['V6']['win']['roi'], -1)

@@ -447,3 +447,7 @@ Cody builds; Claude reviews independently. Covers: dated selection register (imm
 
 ### P0 Morning RMA · 11 December
 [Cody’s incident and watchdog acceptance record](operations/audit/MORNING_RMA_20261211.md). Keep dated acquisition serialized and recover publication from retained private evidence before any retry.
+
+## 14 December 2026 · Sweet Spot minimum three
+
+[Owner directive #748](https://github.com/Spankman/Monty-Racing/issues/748). SS, RMA SS, scheduled morning boards and recovery use frozen V6 rank-one runners nationally. Retain every valid runner at $4–$10 inclusive. If fewer than three qualify, lower the minimum through genuine captured odds tiers until at least three qualify or valid runners are exhausted. Keep the full cutoff tier and rank all included runners by their original V6 win probabilities. Display the relaxed floor and lower-expectation selections, and settle their strike rate and ROI separately from standard-odds selections. Keep the approved roughie rules and original publication evidence.

@@ -53,6 +53,26 @@ def pick_sweet_spot(rows):
             enumerate(tied_groups(ranked, lambda row: -best_bet_rank(row)[0]), 1)]
 
 
+def pick_daily_sweet_spot(rows):
+    """Keep the standard field, admitting successively lower odds tiers only when needed."""
+    low, high = SWEET_SPOT
+    eligible = [row for row in rows if row['country'] == 'AU'
+                and type(row.get('odds')) in (float, int) and 1 < row['odds'] <= high
+                and type(row.get('probability')) in (float, int)
+                and math.isfinite(row['probability']) and 0 < row['probability'] <= 1]
+    if len({race_key(row) for row in eligible}) != len(eligible):
+        raise ValueError('Duplicate frozen Sweet Spot race leaders')
+    standard = [row for row in eligible if row['odds'] >= low]
+    missing = MINIMUM - len(standard)
+    below = sorted((row['odds'] for row in eligible if row['odds'] < low), reverse=True)
+    floor = below[min(missing, len(below)) - 1] if missing > 0 and below else low
+    ranked = sorted((row for row in eligible if row['odds'] >= floor),
+                    key=lambda row: (-row['probability'], *race_key(row)[:2], int(row['race'])))
+    return [dict(row, daily_rank=i, sweet_spot=True, sweet_spot_floor=floor,
+                 sweet_spot_odds_tier='STANDARD' if row['odds'] >= low else 'RELAXED')
+            for i, row in enumerate(ranked, 1)]
+
+
 def pick_best_bets(rows):
     """Owner 12 Dec: rank nationally by estimated winning probability; whole tied groups until at least three.
     Standard/relaxed classification is kept as a label only (it no longer decides inclusion)."""
