@@ -24,6 +24,23 @@ FEEDS = {
     'justhorseracing-tips': 'https://www.justhorseracing.com.au/category/tips/feed',
     'races-com-au': 'https://races.com.au/feed',
     'tabtouch-blog': 'https://blog.tabtouch.com.au/feed',
+    # Owner 14 Dec 22:55: "find more tipsters". Published feeds only; a dead or empty feed is just recorded.
+    'tabtouch-races': 'https://blog.tabtouch.com.au/category/races/feed/',
+    'gobet-tips': 'https://www.gobet.com.au/horse-racing-tips/feed/',
+    'kruzey': 'https://www.kruzey.com.au/feed/',
+    'kruzey-tips': 'https://www.kruzey.com.au/horse-racing-tips/feed/',
+    'eliteracing': 'https://www.eliteracing.com.au/feed/',
+    'horsebetting': 'https://www.horsebetting.com.au/category/news/feed/',
+    'ozrace': 'https://www.ozrace.com.au/category/metro/feed/',
+    'topracingtips': 'https://www.topracingtips.com.au/feed/',
+    'getyourtipsout': 'https://www.getyourtipsout.co.uk/feed/',
+    'racingbase': 'https://www.racingbase.com.au/feed/',
+    'beforeyoubet': 'https://www.beforeyoubet.com.au/horse-racing-tips/feed/',
+    'sportsnews': 'https://www.sportsnews.com.au/category/horse-racing/feed/',   # offered as a free-to-use feed
+    'heraldsun': 'https://www.heraldsun.com.au/sport/horse-racing/feed',
+    'dailytelegraph': 'https://www.dailytelegraph.com.au/sport/horse-racing/feed',
+    'couriermail': 'https://www.couriermail.com.au/sport/horse-racing/feed',
+    'adelaidenow': 'https://www.adelaidenow.com.au/sport/horse-racing/feed',
 }
 BETFAIR_HUB = ('https://betfair-data-supplier-prod.herokuapp.com/api/widgets/kash-ratings-model/datasets'
                '?date={date}&presenter=RatingsPresenter&json=true')
