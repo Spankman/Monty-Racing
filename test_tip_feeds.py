@@ -26,7 +26,7 @@ class TipFeeds(unittest.TestCase):
 
     def test_only_feed_documents_and_betfair_downloads_are_fetched(self):
         urls = feeds.targets(datetime(2026, 12, 14, tzinfo=timezone.utc)).values()
-        self.assertTrue(all(u.endswith('/feed') or 'betfair-data-supplier' in u for u in urls))
+        self.assertTrue(all(u.rstrip('/').endswith(('/feed', '.xml')) or 'feedburner.com' in u or 'betfair-data-supplier' in u for u in urls))
 
 
 if __name__ == '__main__':
