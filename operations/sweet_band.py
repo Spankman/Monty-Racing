@@ -1,12 +1,10 @@
-"""Owner 15 Dec 2026 09:28: the $6–$7.99 Sweet Spot band bonus goes LIVE at 5% (ChatGPT/Work's registered lead,
-research/SWEET_SPOT_MATCHED_EVIDENCE_20261214.md; previously shadow only).
+"""Owner 15 Dec 2026 09:32: the $6–$7.99 price band is a 5% FORM FACTOR in the V6 rating, alongside the 10% expert
+tips: rating = 85% V6 (market + form) + 10% tip share + 5% band share. Live from 16 Dec.
 
-V6 runners priced $6.00–$7.99 get a 5% relative boost to their rating when choosing each race's Sweet Spot
-runner and when ranking Sweet Spot picks and fill-ins nationally. It never changes the $4–$10 band, roughies,
-V7, or anything else. Each pick it decides is tagged band_bonus so the slip and scorecard can show it.
-Switch off with "weight": 0 in operations/sweet_band_policy.json.
+Band share: the 5% is split equally among the race's runners priced $6.00–$7.99 (none in band: no band factor,
+and V6 keeps that 5%). Applied together with the tips in operations/tips_blend.apply, so best bets, Sweet Spot
+and roughies all use the same rating. V7 is unchanged. Switch off with "weight": 0 in sweet_band_policy.json.
 """
-import copy
 import json
 from pathlib import Path
 
@@ -25,35 +23,14 @@ def in_band(odds, rule=None):
     return isinstance(odds, (int, float)) and rule.get('low', 6.0) <= odds < rule.get('high', 8.0)
 
 
-def boost(forecast, version='V6'):
-    """A copy whose `version` runner ratings are lifted 5% inside the band (ranking only, not renormalised),
-    and the set of (meeting, race) keys where that changed the race's top-rated runner."""
+def weight_for(day):
     rule = policy()
-    weight = rule.get('weight') or 0.0
-    if not weight or str(forecast.get('date') or '') < rule.get('active_from', '9999'):
-        return forecast, set()
-    out = copy.deepcopy(forecast)
-    changed = set()
-    for race in out.get('races') or []:
-        model = (race.get('models') or {}).get(version) or {}
-        ranked = model.get('ranked_runners') or []
-        if not ranked or not all(isinstance(r.get('probability'), (int, float)) for r in ranked):
-            continue
-        before = max(ranked, key=lambda r: r['probability'])['number']
-        lifted = False
-        for row in ranked:
-            if in_band(row.get('odds'), rule):
-                row['probability_before_band_bonus'] = row['probability']
-                row['probability'] = row['probability'] * (1 + weight)
-                row['band_bonus'] = weight
-                lifted = True
-        if lifted:
-            # Ratings now sum slightly above 1: candidate_pool requires a probability vector, so rescale. Order
-            # within the race is what the bonus is for; the rescale keeps the relative lift exact.
-            total = sum(r['probability'] for r in ranked)
-            for row in ranked:
-                row['probability'] = row['probability'] / total
-            after = max(ranked, key=lambda r: r['probability'])['number']
-            if str(after) != str(before):
-                changed.add((str(race['meeting']), str(race['race'])))
-    return out, changed
+    if str(day or '') < rule.get('active_from', '9999'):
+        return 0.0
+    return float(rule.get('weight') or 0.0)
+
+
+def shares(ranked, rule=None):
+    """{number: band share} summing to 1 over in-band runners, or {} if none."""
+    band = [r for r in ranked if in_band(r.get('odds'), rule)]
+    return {int(r['number']): 1 / len(band) for r in band} if band else {}

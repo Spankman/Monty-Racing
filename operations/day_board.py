@@ -56,22 +56,13 @@ def pool_document(forecast, now):
             out['engines'][version]['sweet_candidates'] = list(
                 candidate_pool(forecast, version, now, intelligence=False, top_rated=True).values())
         if version == 'V6' and win_strategy.active(forecast.get('date')):
-            from operations import sweet_band
             from operations.sweet_fallback import ENABLED, relaxed_rows
-            # Owner 15 Dec 09:28: $6–$7.99 band bonus live at 5% for Sweet Spot choice and ranking (V6 only).
-            band_forecast, band_changed = sweet_band.boost(forecast)
-            leaders = candidate_pool(band_forecast, version, now, intelligence=False, top_rated=True)
-            for row in leaders.values():
-                if (str(row['meeting']), str(row['race'])) in band_changed or sweet_band.in_band(row.get('odds')):
-                    row['band_bonus'] = sweet_band.policy().get('weight')
-                    row['band_changed_pick'] = (str(row['meeting']), str(row['race'])) in band_changed
+            leaders = candidate_pool(forecast, version, now, intelligence=False, top_rated=True)
             out['engines'][version]['sweet_candidates'] = list(leaders.values())
-            out['sweet_band'] = dict(weight=sweet_band.policy().get('weight'), races_changed=len(band_changed))
             if forecast['date'] >= ENABLED:
-                band_frozen, _ = sweet_band.boost(frozen_forecast)
-                frozen_leaders = (candidate_pool(band_frozen, version, now, intelligence=False, top_rated=True)
-                                  if tips_summary.get('races_blended') or band_changed else leaders)
-                out['engines'][version]['sweet_alternatives'] = relaxed_rows(band_frozen, frozen_leaders, now)
+                frozen_leaders = (candidate_pool(frozen_forecast, version, now, intelligence=False, top_rated=True)
+                                  if tips_summary.get('races_blended') else leaders)
+                out['engines'][version]['sweet_alternatives'] = relaxed_rows(frozen_forecast, frozen_leaders, now)
     return out
 
 
@@ -193,8 +184,6 @@ def board(runs, now, version='V6', current_run=None, *, sweet_protected=None):
         row['note'] = note(row, row.get('price_valid_until'))
     for row in sweet_rows:
         row['note'] = note(row, row.get('capture_valid_until') or _valid(row))
-        if row.get('band_changed_pick'):
-            row['note'] += '  · $6–7.99 +5%'       # owner 15 Dec: the band bonus decided this pick
     for row in {id(r): r for r in best_rows + rough_rows + sweet_rows + default_roughies}.values():
         for tag in race_tags(*classes.get(_key(row), (None, None))):
             row['note'] = row['note'] + f'  · {tag}'
@@ -260,11 +249,14 @@ def publication(day, boards, runs):
     published.update(sweet_spot=sweet, win_strategy=True)
     status = 'Official V6 engine · provisional assessments · ' + win_strategy.board_coverage({'v6': {'races': v6['races_considered']}})
     tips = [(r.get('pool') or {}).get('tips_factor') or {} for r in runs]
-    if any(t.get('status') == 'ON' and t.get('races_blended') for t in tips):
-        # Owner 14 Dec: label the slip so the scorecard keeps V6 + tips apart from the earlier pure-V6 record.
+    if any(t.get('races_blended') and (t.get('weight') or t.get('band_weight')) for t in tips):
+        # Owner 14–15 Dec: label the slip with the factors in the rating (tips 10%, $6–$7.99 band 5%).
         weight = max(t.get('weight') or 0 for t in tips)
-        published['tips_label'] = merged['tips_label'] = f'V6 + tips {weight:.0%}'
-        status = status.replace('Official V6 engine', f"Official V6 + tips {weight:.0%}")
+        band = max(t.get('band_weight') or 0 for t in tips)
+        parts = ['V6'] + ([f'tips {weight:.0%}'] if weight else []) + ([f'$6–7.99 {band:.0%}'] if band else [])
+        label = ' + '.join(parts)
+        published['tips_label'] = merged['tips_label'] = label
+        status = status.replace('Official V6 engine', f'Official {label}')
     providers = sorted({r['pool']['provider'] for r in runs if (r.get('pool') or {}).get('provider')})
     if providers:
         status += ' · ' + ', '.join(providers)
