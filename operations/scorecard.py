@@ -347,6 +347,7 @@ def main(argv=None):
     parser.add_argument('--rescore', action='append', default=[], help='date to settle again (replaces its scorecard)')
     parser.add_argument('--archived-report', choices=('json', 'markdown'),
                         help='read-only rollup; uses no results endpoint or private writer')
+    parser.add_argument('--tips-root', type=Path, help='checkout of the expert-research branch (tips factor, research only)')
     parser.add_argument('--results-issue', type=int, help='RS request issue: post the results ticket there, settled or not')
     parser.add_argument('--cached-results', type=Path,
                         help='read dated result snapshots only; never call the provider')
@@ -496,6 +497,17 @@ def main(argv=None):
                  'scorecards/latest.md': mobile(cumulative, str(today)).encode(),
                  f'scorecards/{day}.json': json.dumps(payload, indent=1).encode(),
                  f'scorecards/{day}.md': markdown(day, rows, groups, len(index_results(results))).encode()}
+        if args.tips_root:
+            # Owner 14 Dec: expert tips at 10% in V7 research, settled with these same results (no extra calls).
+            try:
+                from operations import tips_factor
+                tips_doc = tips_factor.settle(tips_factor.build(str(day), list(forecasts.values()),
+                                                                tips_factor.load_tips(args.tips_root, str(day))), results)
+                if tips_doc['races_with_tips']:
+                    files[f'tips-factor/{day}.json'] = json.dumps(tips_doc, indent=1).encode()
+                    files[f'scorecards/{day}.md'] += ('\n' + tips_factor.markdown(tips_doc)).encode()
+            except Exception as exc:   # research only: never blocks the scorecard
+                print(json.dumps(dict(stage='tips_factor', error=type(exc).__name__)), file=sys.stderr)
         ticket = None
         if active(str(day)) and (sweet or roughies):
             # Owner 13 Dec 11:37: results ticket for the published Sweet Spot & Roughies, same look as the slip.
