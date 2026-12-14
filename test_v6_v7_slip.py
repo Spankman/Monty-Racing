@@ -77,3 +77,15 @@ class CumulativeCap(unittest.TestCase):
         self.assertEqual([x['meeting'] for x in rough], ['A', 'B', 'C', 'F', 'G'])
         _, old = slip_runs.picks(ledger, '2026-12-14')
         self.assertEqual(len(old), 7)
+
+
+class MeetingOrder(unittest.TestCase):
+    def test_grouped_by_meeting_in_race_order_meetings_by_first_start(self):
+        from operations.ticket_png import meeting_order
+        rows = [dict(meeting='Terang', race='8', scheduled_start='2026-12-15T07:00Z'),
+                dict(meeting='Kempsey', race='5', scheduled_start='2026-12-15T04:00Z'),
+                dict(meeting='Terang', race='4', scheduled_start='2026-12-15T04:30Z'),
+                dict(meeting='Kempsey', race='1', scheduled_start='2026-12-15T02:00Z'),
+                dict(meeting='Townsville', race='1', scheduled_start='2026-12-15T03:00Z')]
+        self.assertEqual([(r['meeting'], r['race']) for r in meeting_order(rows)],
+                         [('Kempsey', '1'), ('Kempsey', '5'), ('Townsville', '1'), ('Terang', '4'), ('Terang', '8')])
