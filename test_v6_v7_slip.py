@@ -6,7 +6,7 @@ from operations import day_board
 
 def row(meeting, race, number, odds, engine='V6'):
     return dict(country='AU', meeting=meeting, race=str(race), primary_number=str(number), number=number, odds=odds,
-                probability=0.3, note='', engine=engine, model_version=engine, selections=[dict(number=number)])
+                probability=0.3, note='', engine=engine, horse='H', scheduled_start='2026-12-15T05:00:00Z', model_version=engine, selections=[dict(number=number)])
 
 
 class V6V7Slip(unittest.TestCase):
@@ -35,3 +35,15 @@ class V6V7Slip(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class SlipRunLabel(unittest.TestCase):
+    def test_slip_run_carries_tips_label(self):
+        from datetime import datetime, timezone
+        from operations import slip_runs
+        from operations.ticket_png import render_text
+        board = dict(path='runs/2026-12-15/x/', sweet=[], roughies=[row('Scone', 2, 9, 12.0)], tips_label='V6 + tips 10%')
+        ledger = slip_runs.add_run(None, board, 765, datetime(2026, 12, 14, 22, 32, tzinfo=timezone.utc))
+        text = render_text(slip_runs.view('2026-12-15', ledger), datetime(2026, 12, 14, 22, 32, tzinfo=timezone.utc),
+                           historical=True)
+        self.assertIn('V6 + tips 10%', text)

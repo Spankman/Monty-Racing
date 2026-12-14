@@ -34,7 +34,7 @@ def latest_board(sink, day):
         return None
     combined = json.loads(raw).get('combined') or {}
     return dict(path=txt.removesuffix('day-board.txt'), sweet=combined.get('sweet_spot') or [],
-                roughies=combined.get('roughies') or [])
+                roughies=combined.get('roughies') or [], tips_label=combined.get('tips_label'))
 
 
 def add_run(ledger, board, issue, now):
@@ -55,7 +55,7 @@ def add_run(ledger, board, issue, now):
             roughies.append(dict(row, run_no=run_no))
             used.add(_key(row))
     runs.append(dict(run_no=run_no, issue=issue, published_at=now.isoformat(), board=board['path'],
-                     sweet=sweet, roughies=roughies))
+                     sweet=sweet, roughies=roughies, **({'tips_label': board['tips_label']} if board.get('tips_label') else {})))
     ledger['runs'] = runs
     return ledger
 
@@ -80,9 +80,10 @@ def view(day, ledger):
             status = f'latest capture {stamp:%H:%M:%S} AEST'
         except ValueError:
             pass
+    tips_label = next((r['tips_label'] for r in reversed(ledger['runs']) if r.get('tips_label')), None)
     return dict(date=day, version='V6', races=[], daily_ruffies=[tag(r) for r in roughies],
                 sweet_spot=[tag(r) for r in sweet], win_strategy=True, status_text=status,
-                run_label=f"{len(ledger['runs'])}R")
+                run_label=f"{len(ledger['runs'])}R", **({'tips_label': tips_label} if tips_label else {}))
 
 
 def scored_ledgers(day, ledger, now):

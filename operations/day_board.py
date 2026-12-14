@@ -241,7 +241,7 @@ def publication(day, boards, runs):
     if any(t.get('status') == 'ON' and t.get('races_blended') for t in tips):
         # Owner 14 Dec: label the slip so the scorecard keeps V6 + tips apart from the earlier pure-V6 record.
         weight = max(t.get('weight') or 0 for t in tips)
-        published['tips_label'] = f'V6 + tips {weight:.0%}'
+        published['tips_label'] = merged['tips_label'] = f'V6 + tips {weight:.0%}'
         status = status.replace('Official V6 engine', f"Official V6 + tips {weight:.0%}")
     providers = sorted({r['pool']['provider'] for r in runs if (r.get('pool') or {}).get('provider')})
     if providers:
