@@ -479,10 +479,13 @@ def main(argv=None):
                     if (pick(row) == pick(previous) and row['outcome'] in ('UNSETTLED', 'HIT_NO_DIVIDEND')
                             and previous['outcome'] in ('WIN', 'LOSE', 'HIT', 'MISS', 'VOID')):
                         row.update({k: previous[k] for k in ('outcome', 'stake', 'hypothetical_return') if k in previous})
+            # The current ledger is the full set of published Sweet Spot / roughie picks (manual runs are cumulative);
+            # a ledger pick that is no longer in it was replaced by the owner's slip (14 Dec: the automatic 08:10
+            # board's roughies), so it is never carried forward.
             rows.extend(dict(previous, model=previous.get('model') or 'ENGINE_UNVERIFIED')
                         for previous in old.values()
-                        if (pick(previous) not in attributed if previous['source'] in ledger_sources
-                            else previous.get('model') or pick(previous) not in attributed))
+                        if previous['source'] not in ledger_sources
+                        and (previous.get('model') or pick(previous) not in attributed))
         payload['groups'] = groups = group_rows(rows)
         cards[str(day)] = payload
         for card in cards.values():
