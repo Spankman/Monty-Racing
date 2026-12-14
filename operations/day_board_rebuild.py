@@ -42,7 +42,9 @@ def rebuild(day, *, sink=None, now=None, branch=None):
                          pool=board_mod.pool_document(forecast, now), starts={}))
     if not runs:
         return None
-    boards = {v: board_mod.board(runs, now, v) for v in board_mod.ENGINES}
+    from operations.sweet_fallback import protections
+    protected = protections(sink, day)
+    boards = {v: board_mod.board(runs, now, v, sweet_protected=protected) for v in board_mod.ENGINES}
     merged, view, render_options = board_mod.publication(day, boards, runs)
     stamp = now.astimezone(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     prefix = f'runs/{day}/rebuild-{stamp}/'
@@ -98,7 +100,7 @@ TICKET_FILES = {'traditional-best-bets': ('TRADITIONAL BEST BETS', 'traditional-
 
 def links(summary, branch=None, ticket=None):
     from operations.private_delivery import BRANCH
-    base = f"https://github.com/Spankman/Monty-Private-Archive/blob/{branch or BRANCH}/{summary['path']}"
+    base = f"https://github.com/Spankman/Monty-Private-Archive/blob/{summary.get('commit') or branch or BRANCH}/{summary['path']}"
     from operations.win_strategy import active, board_coverage
     current_strategy = active(summary['path'].split('/')[1])
     if current_strategy and ticket in (None, 'plus-sweet'):

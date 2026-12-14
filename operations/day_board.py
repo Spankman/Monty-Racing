@@ -36,6 +36,7 @@ def pool_document(forecast, now):
     from operations.daily_best_bets import candidate_pool
     from operations.ruffies import roughie_pool
     from operations import tips_blend
+    frozen_forecast = forecast
     forecast, tips_summary = tips_blend.apply(forecast)          # owner 14 Dec: V6 + tips 10% (official from 15 Dec)
     races = forecast.get('races', [])
     out = dict(schema='monty.candidate-pool.v1', run_id=forecast.get('run_id'), captured_at=forecast.get('captured_at'),
@@ -51,8 +52,13 @@ def pool_document(forecast, now):
             best_bets=list(candidate_pool(forecast, version, now).values()),
             roughies=[_slim(r) for r in roughie_pool(races, version, now).values()])
         if version == 'V6' and win_strategy.active(forecast.get('date')):
-            out['engines'][version]['sweet_candidates'] = list(
-                candidate_pool(forecast, version, now, intelligence=False, top_rated=True).values())
+            from operations.sweet_fallback import ENABLED, relaxed_rows
+            leaders = candidate_pool(forecast, version, now, intelligence=False, top_rated=True)
+            out['engines'][version]['sweet_candidates'] = list(leaders.values())
+            if forecast['date'] >= ENABLED:
+                frozen_leaders = (candidate_pool(frozen_forecast, version, now, intelligence=False, top_rated=True)
+                                  if tips_summary.get('races_blended') else leaders)
+                out['engines'][version]['sweet_alternatives'] = relaxed_rows(frozen_forecast, frozen_leaders, now)
     return out
 
 
@@ -106,7 +112,7 @@ def strategy_roughies(rows, sweet_spot):
                                          minimum=3 - len(standard)), key=genuine_rank)
 
 
-def board(runs, now, version='V6', current_run=None):
+def board(runs, now, version='V6', current_run=None, *, sweet_protected=None):
     """runs: [dict(run_id, captured_at, pool | receipt (+starts))]. Returns ranked best bets and roughies."""
     from operations.daily_best_bets import pick_best_bets, pick_sweet_spot
     from operations.ruffies import pick_roughies
@@ -125,19 +131,32 @@ def board(runs, now, version='V6', current_run=None):
     def open_(start):
         return bool(start) and _ts(start) > now + FREEZE
 
-    best, rough, sweet_candidates = [], [], []
+    best, rough, sweet_candidates, sweet_alternatives = [], [], [], []
     for key, (captured, run_id, pool, start) in latest.items():
         if not open_(start):
             continue
         tag = dict(assessed_at=captured, run_id=run_id, engine=version)
         best += [dict(r, **tag) for r in pool['best_bets'] if _key(r) == key]
         sweet_candidates += [dict(r, **tag) for r in pool.get('sweet_candidates', pool['best_bets']) if _key(r) == key]
+        sweet_alternatives += [dict(r, **tag) for r in pool.get('sweet_alternatives', []) if _key(r) == key]
         rough += [dict(r, **tag) for r in pool['roughies'] if _key(r) == key and (r.get('odds') or 0) >= 10]
     best_rows = pick_best_bets(best)
     taken = {_key(r) for r in best_rows}
     rough_rows = pick_roughies([r for r in rough if _key(r) not in taken])
-    sweet_rows = pick_sweet_spot(sweet_candidates)
+    from operations.sweet_fallback import ENABLED
+    current_rules = (version == 'V6' and any(r.get('captured_at') and
+                     _ts(r['captured_at']).astimezone(BRISBANE).date().isoformat() >= ENABLED for r in runs))
+    if current_rules:
+        sweet_rows = [dict(row, sweet_spot_tier='STANDARD', sweet_spot=True, daily_rank=i)
+                      for i, row in enumerate(sorted((r for r in sweet_candidates if 4 <= r['odds'] <= 10),
+                                                     key=lambda r: (-r['probability'], _key(r))), 1)]
+    else:
+        sweet_rows = pick_sweet_spot(sweet_candidates)
     default_roughies = strategy_roughies(rough, sweet_rows) if version == 'V6' else []
+    if version == 'V6' and sweet_protected is not None:
+        from operations.sweet_fallback import fill, protection_key
+        sweet_rows = fill(sweet_rows, sweet_alternatives,
+                          sweet_protected | {protection_key(row) for row in default_roughies})
 
     def note(row, valid_until):
         current = row['run_id'] == current_run and valid_until and now < _ts(valid_until)
@@ -242,6 +261,10 @@ def view(day, merged):
 
 def sweet_view(day, boards):
     """Owner 12 Dec Sweet Spot ticket: V6 official only, each a standalone WIN on the top-rated runner."""
+    from operations.sweet_fallback import ENABLED
+    if day >= ENABLED:
+        return dict(date=day, version='V6', races=[], sweet_spot=boards['V6'].get('sweet_spot', []),
+                    daily_ruffies=[], win_strategy=True)
     races = [dict(country=r.get('country', 'AU'), meeting=r['meeting'], race=str(r['race']),
                   scheduled_start=r['scheduled_start'], captured_at=r['assessed_at'], note=r['note'],
                   result=dict(ordered_selections=r['selections'][:1], progression_bet_type='WIN'))
@@ -288,6 +311,9 @@ def sweet_ledger(day, boards, run_id, now, existing):
                   assessment_type='WIN', selections=r.get('selections', [])[:1]) for r in boards['V6'].get('sweet_spot', [])]
     if not picks:
         return None
+    for pick, row in zip(picks, boards['V6']['sweet_spot']):
+        if row.get('sweet_spot_tier'):
+            pick['sweet_spot_tier'] = row['sweet_spot_tier']
     return dict(schema='monty.sweet-spot-ledger.v1', date=day, first_published_at=now.isoformat(),
                 run_id=run_id, rule='SWEET_SPOT_4_10_TIED_GROUPS', picks=picks)
 

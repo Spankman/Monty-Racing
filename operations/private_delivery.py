@@ -43,8 +43,8 @@ class Sink:
             if optional and 'HTTP 404' in r.stderr:return None
             raise PrivateDeliveryError('private_github_write_or_access_failed')
         return json.loads(r.stdout)
-    def read(self,path):
-        item=self.api('contents/'+path+'?ref='+self.branch,optional=True)
+    def read(self,path,*,ref=None):
+        item=self.api('contents/'+path+'?ref='+(ref or self.branch),optional=True)
         if item is None:return None
         if not item.get('content'):
             item=self.api('git/blobs/'+item['sha'])
@@ -229,7 +229,10 @@ def day_board(forecast, files, index, sink, now):
         prefix = 'runs/' + day + '/' + index['run_id'] + '/'
         pool = json.loads(files[prefix + 'candidate-pool.json'])
         runs = board_mod.gather(sink, day, (index['run_id'], receipt, pool, forecast.get('races', [])), branch=BRANCH, now=now)
-        boards = {v: board_mod.board(runs, now, v, current_run=index['run_id']) for v in board_mod.ENGINES}
+        from operations.sweet_fallback import protections
+        protected = protections(sink, day)
+        boards = {v: board_mod.board(runs, now, v, current_run=index['run_id'], sweet_protected=protected)
+                  for v in board_mod.ENGINES}
         merged, view, render_options = board_mod.publication(day, boards, runs)
         files[prefix + 'day-board.json'] = encoded(dict(schema='monty.day-board.v2', runs=[r['run_id'] for r in runs],
                                                         engines=boards, combined=merged))
