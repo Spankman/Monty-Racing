@@ -1,0 +1,37 @@
+"""Owner 15 Dec 08:35: combine V6 and V7 on the slip under the Sweet Spot and roughie rules."""
+import unittest
+
+from operations import day_board
+
+
+def row(meeting, race, number, odds, engine='V6'):
+    return dict(country='AU', meeting=meeting, race=str(race), primary_number=str(number), number=number, odds=odds,
+                probability=0.3, note='', engine=engine, model_version=engine, selections=[dict(number=number)])
+
+
+class V6V7Slip(unittest.TestCase):
+    def boards(self):
+        v6 = dict(sweet_spot=[row('Scone', 1, 6, 5.0)], default_roughies=[row('Scone', 2, 9, 12.0)])
+        v7 = dict(sweet_spot=[row('Scone', 1, 4, 6.0, 'V7'), row('Kempsey', 3, 2, 7.0, 'V7')],
+                  default_roughies=[row('Scone', 2, 1, 15.0, 'V7'), row('Kempsey', 3, 8, 11.0, 'V7'),
+                                    row('Terang', 4, 5, 14.0, 'V7')])
+        return dict(V6=v6, V7=v7)
+
+    def test_v7_only_in_races_v6_does_not_use_and_labelled(self):
+        sweet, rough = day_board.v7_extras(self.boards())
+        self.assertEqual([(r['meeting'], r['race']) for r in sweet], [('Kempsey', '3')])
+        self.assertEqual([(r['meeting'], r['race']) for r in rough], [('Terang', '4')])   # Kempsey R3 now taken
+        self.assertTrue(all(r['model_version'] == 'V7' and r['note'].endswith('· V7') for r in sweet + rough))
+
+    def test_no_v7_board_means_v6_only(self):
+        self.assertEqual(day_board.v7_extras(dict(V6=self.boards()['V6'])), ([], []))
+
+    def test_scorecard_keeps_v7_roughies_as_v7(self):
+        import inspect
+        from operations import scorecard, slip_runs
+        self.assertIn("pick.get('model_version') or 'V6'", inspect.getsource(scorecard))
+        self.assertIn("r.get('model_version') or 'V6'", inspect.getsource(slip_runs.scored_ledgers))
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -92,7 +92,7 @@ def scored_ledgers(day, ledger, now):
     sweet_doc = dict(schema='monty.sweet-spot-ledger.v1', date=day, first_published_at=first['published_at'],
                      run_id=f"slip-runs-{len(ledger['runs'])}R", rule='SWEET_SPOT_4_10_TIED_GROUPS',
                      cumulative_manual_runs=len(ledger['runs']), updated_at=now.isoformat(),
-                     picks=[dict(model='V6', meeting=r['meeting'], race=str(r['race']),
+                     picks=[dict(model=r.get('model_version') or 'V6', meeting=r['meeting'], race=str(r['race']),
                                  primary_number=str(r['primary_number']), odds=r.get('odds'),
                                  probability=r.get('probability'), qualification=r.get('qualification'),
                                  assessment_type='WIN', selections=(r.get('selections') or [])[:1], run_no=r['run_no'],

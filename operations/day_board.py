@@ -51,6 +51,10 @@ def pool_document(forecast, now):
             assessed_races=scored,
             best_bets=list(candidate_pool(forecast, version, now).values()),
             roughies=[_slim(r) for r in roughie_pool(races, version, now).values()])
+        if version == 'V7' and win_strategy.active(forecast.get('date')):
+            # Owner 15 Dec 08:35: V7 runs the same Sweet Spot rule; its picks join the slip in races V6 doesn't use.
+            out['engines'][version]['sweet_candidates'] = list(
+                candidate_pool(forecast, version, now, intelligence=False, top_rated=True).values())
         if version == 'V6' and win_strategy.active(forecast.get('date')):
             from operations.sweet_fallback import ENABLED, relaxed_rows
             leaders = candidate_pool(forecast, version, now, intelligence=False, top_rated=True)
@@ -152,7 +156,7 @@ def board(runs, now, version='V6', current_run=None, *, sweet_protected=None):
                                                      key=lambda r: (-r['probability'], _key(r))), 1)]
     else:
         sweet_rows = pick_sweet_spot(sweet_candidates)
-    default_roughies = strategy_roughies(rough, sweet_rows) if version == 'V6' else []
+    default_roughies = strategy_roughies(rough, sweet_rows)    # owner 15 Dec: V7 too (joins the slip where V6 doesn't)
     if version == 'V6' and sweet_protected is not None:
         from operations.sweet_fallback import fill, protection_key
         sweet_rows = fill(sweet_rows, sweet_alternatives,
@@ -198,13 +202,35 @@ def combined(boards, v7_display_limit=3):
                                    v6['best_bets'] + v6['roughies'] + extra_best + extra_rough))
 
 
+def v7_extras(boards):
+    """Owner 15 Dec 08:35: V7 Sweet Spot and roughies under the same rules, only in races V6's slip doesn't use,
+    each labelled V7 and scored under V7. V6 picks are never displaced."""
+    v6, v7 = boards['V6'], boards.get('V7')
+    if not v7:
+        return [], []
+    used = {_key(r) for r in v6.get('sweet_spot', []) + v6.get('default_roughies', [])}
+    label = lambda r: dict(r, model_version='V7', engine='V7', note=(r.get('note') or '') + '  · V7')
+    sweet = []
+    for r in v7.get('sweet_spot', []):
+        if _key(r) not in used:
+            sweet.append(label(r))
+            used.add(_key(r))
+    rough = []
+    for r in v7.get('default_roughies', []):
+        if _key(r) not in used:
+            rough.append(label(r))
+            used.add(_key(r))
+    return sweet, rough
+
+
 def publication(day, boards, runs):
     """Use one strategy for fresh publication and provider-free archive rebuild."""
     if not win_strategy.active(day):
         merged = combined(boards)
         return merged, view(day, merged), {}
     v6 = boards['V6']
-    sweet, roughies = v6['sweet_spot'], v6['default_roughies']
+    v7_sweet, v7_rough = v7_extras(boards)
+    sweet, roughies = v6['sweet_spot'] + v7_sweet, v6['default_roughies'] + v7_rough
     merged = dict(best_bets=[], roughies=roughies, sweet_spot=sweet,
                   earlier_prices=sum(' price)' in row['note'] for row in sweet + roughies))
     latest = max((r['captured_at'] for r in runs if r['captured_at']), default=None)
@@ -224,6 +250,8 @@ def publication(day, boards, runs):
         status += ' · latest capture ' + _ts(latest).astimezone(BRISBANE).strftime('%H:%M:%S AEST')
     if merged['earlier_prices']:
         status += ' · bracketed times show older prices'
+    if v7_sweet or v7_rough:
+        status += f' · V7 adds {len(v7_sweet) + len(v7_rough)} in races V6 does not use'
     if not sweet and not roughies:
         status += ' · No eligible selections at publication'
     published['status_text'] = status
@@ -306,12 +334,14 @@ def sweet_ledger(day, boards, run_id, now, existing):
     (later revisions are research only), so the ledger is written once and never overwritten."""
     if existing:
         return None
-    picks = [dict(model='V6', meeting=r['meeting'], race=str(r['race']), primary_number=str(r['primary_number']),
+    rows = boards['V6'].get('sweet_spot', []) + (v7_extras(boards)[0] if win_strategy.active(day) else [])
+    picks = [dict(model=r.get('model_version') or 'V6', meeting=r['meeting'], race=str(r['race']),
+                  primary_number=str(r['primary_number']),
                   odds=r.get('odds'), probability=r.get('probability'), qualification=r.get('qualification'),
-                  assessment_type='WIN', selections=r.get('selections', [])[:1]) for r in boards['V6'].get('sweet_spot', [])]
+                  assessment_type='WIN', selections=r.get('selections', [])[:1]) for r in rows]
     if not picks:
         return None
-    for pick, row in zip(picks, boards['V6']['sweet_spot']):
+    for pick, row in zip(picks, rows):
         if row.get('sweet_spot_tier'):
             pick['sweet_spot_tier'] = row['sweet_spot_tier']
     return dict(schema='monty.sweet-spot-ledger.v1', date=day, first_published_at=now.isoformat(),
