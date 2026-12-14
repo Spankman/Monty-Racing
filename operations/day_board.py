@@ -249,11 +249,14 @@ def publication(day, boards, runs):
     published.update(sweet_spot=sweet, win_strategy=True)
     status = 'Official V6 engine · provisional assessments · ' + win_strategy.board_coverage({'v6': {'races': v6['races_considered']}})
     tips = [(r.get('pool') or {}).get('tips_factor') or {} for r in runs]
-    if any(t.get('status') == 'ON' and t.get('races_blended') for t in tips):
-        # Owner 14 Dec: label the slip so the scorecard keeps V6 + tips apart from the earlier pure-V6 record.
+    if any(t.get('races_blended') and (t.get('weight') or t.get('band_weight')) for t in tips):
+        # Owner 14–15 Dec: label the slip with the factors in the rating (tips 10%, $6–$7.99 band 5%).
         weight = max(t.get('weight') or 0 for t in tips)
-        published['tips_label'] = merged['tips_label'] = f'V6 + tips {weight:.0%}'
-        status = status.replace('Official V6 engine', f"Official V6 + tips {weight:.0%}")
+        band = max(t.get('band_weight') or 0 for t in tips)
+        parts = ['V6'] + ([f'tips {weight:.0%}'] if weight else []) + ([f'$6–7.99 {band:.0%}'] if band else [])
+        label = ' + '.join(parts)
+        published['tips_label'] = merged['tips_label'] = label
+        status = status.replace('Official V6 engine', f'Official {label}')
     providers = sorted({r['pool']['provider'] for r in runs if (r.get('pool') or {}).get('provider')})
     if providers:
         status += ' · ' + ', '.join(providers)
