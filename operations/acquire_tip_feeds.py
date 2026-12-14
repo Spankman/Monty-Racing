@@ -1,0 +1,85 @@
+"""Save timestamped copies of published tip RSS feeds and Betfair's free hub ratings to the private archive.
+
+Owner 14 Dec 2026 22:32 (Y): expert tips as a simple form factor, from sources that need no permission:
+publicly published RSS feeds (made for software to read) and Betfair's Data Scientists' ratings, which Betfair
+offers as free CSV/JSON downloads with published automation tutorials. Only the feed documents themselves are
+fetched, never the linked article pages. Private research copies; not redistributed. Each copy keeps the
+fetch time, and every feed item keeps its own pubDate, so a tip only counts if it was published before the race.
+"""
+import gzip
+import hashlib
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+BRANCH = 'expert-research'
+AGENT = 'MontyRacing-personal-research/1.0 (non-commercial; RSS reader)'
+FEEDS = {
+    'justhorseracing': 'https://www.justhorseracing.com.au/feed',
+    'justhorseracing-tips': 'https://www.justhorseracing.com.au/category/tips/feed',
+    'races-com-au': 'https://races.com.au/feed',
+    'tabtouch-blog': 'https://blog.tabtouch.com.au/feed',
+}
+BETFAIR_HUB = ('https://betfair-data-supplier-prod.herokuapp.com/api/widgets/kash-ratings-model/datasets'
+               '?date={date}&presenter=RatingsPresenter&json=true')
+
+
+def get(url):
+    request = urllib.request.Request(url, headers={'User-Agent': AGENT,
+                                                   'Accept': 'application/rss+xml, application/xml, application/json, */*'})
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return response.status, response.read()
+    except urllib.error.HTTPError as error:
+        return error.code, b''
+    except (urllib.error.URLError, TimeoutError, OSError):
+        return 0, b''
+
+
+def targets(now):
+    """Every feed, plus Betfair ratings for today and tomorrow (Brisbane dates)."""
+    local = now.astimezone(ZoneInfo('Australia/Brisbane')).date()
+    out = dict(FEEDS)
+    for day in (local, local + timedelta(days=1)):
+        out[f'betfair-hub-{day}'] = BETFAIR_HUB.format(date=day)
+    return out
+
+
+def capture(fetch=get, now=None, delay=2.0):
+    now = now or datetime.now(timezone.utc)
+    stamp = now.strftime('%Y%m%dT%H%M%SZ')
+    prefix = f'feeds/{now:%Y-%m-%d}/{stamp}/'
+    files, items = {}, []
+    for index, (name, url) in enumerate(targets(now).items()):
+        if index:
+            time.sleep(delay)
+        code, body = fetch(url)
+        fetched = datetime.now(timezone.utc)
+        if code == 200 and body:
+            files[prefix + name + ('.json.gz' if name.startswith('betfair') else '.xml.gz')] = gzip.compress(body, mtime=0)
+        items.append(dict(name=name, url=url, http=code, bytes=len(body),
+                          sha256=hashlib.sha256(body).hexdigest(), fetched_at=fetched.isoformat()))
+    files[prefix + 'manifest.json'] = json.dumps(dict(
+        schema='monty.tip-feeds-capture.v1', captured_at=now.isoformat(),
+        basis='Published RSS feeds and Betfair hub free ratings downloads; feed documents only; private research.',
+        items=items), indent=1).encode()
+    return files, items
+
+
+def main():
+    files, items = capture()
+    import operations.acquire_rq_form as rq
+    rq.BRANCH = BRANCH
+    rq.commit(files, 'Tip feeds capture [skip ci]', os.environ['MONTY_PRIVATE_RESULTS_TOKEN'])
+    print(json.dumps(dict(sources=len(items), saved=len(files) - 1,
+                          status={i['name']: i['http'] for i in items})))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
