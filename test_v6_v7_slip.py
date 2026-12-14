@@ -47,3 +47,21 @@ class SlipRunLabel(unittest.TestCase):
         text = render_text(slip_runs.view('2026-12-15', ledger), datetime(2026, 12, 14, 22, 32, tzinfo=timezone.utc),
                            historical=True)
         self.assertIn('V6 + tips 10%', text)
+
+
+class NationalRoughies(unittest.TestCase):
+    def rough(self, meeting, race, score, qual='STANDARD'):
+        return dict(row(meeting, race, 1, 12.0), ruffy_score=score, numerical_expected_value=0.0, qualification=qual)
+
+    def test_three_unless_tied_one_per_race_and_label_only(self):
+        rows = [self.rough('A', 1, 0.097), self.rough('B', 1, 0.0969), self.rough('C', 1, 0.094),
+                self.rough('D', 1, 0.0523), self.rough('E', 1, 0.0497)]
+        self.assertEqual([r['meeting'] for r in day_board.strategy_roughies(rows, [], national_rule=True)], ['A', 'B', 'C'])
+        tie = rows[:2] + [self.rough('C', 1, 0.094), self.rough('D', 1, 0.094, 'RELAXED'), self.rough('E', 1, 0.01)]
+        self.assertEqual([r['meeting'] for r in day_board.strategy_roughies(tie, [], national_rule=True)], ['A', 'B', 'C', 'D'])
+        self.assertEqual(len(day_board.strategy_roughies(rows, [], national_rule=False)), 5)   # earlier days unchanged
+
+    def test_sweet_spot_races_excluded(self):
+        rows = [self.rough('A', 1, 0.1), self.rough('B', 1, 0.09), self.rough('C', 1, 0.08), self.rough('D', 1, 0.07)]
+        out = day_board.strategy_roughies(rows, [row('A', 1, 5, 5.0)], national_rule=True)
+        self.assertEqual([r['meeting'] for r in out], ['B', 'C', 'D'])

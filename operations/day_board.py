@@ -91,7 +91,7 @@ def _legacy(receipt, version, starts):
     return dict(assessed_races=list(assessed.values()), best_bets=best, roughies=rough)
 
 
-def strategy_roughies(rows, sweet_spot):
+def strategy_roughies(rows, sweet_spot, *, national_rule=False):
     from operations.daily_best_bets import tied_groups
     from operations.ruffies import roughie_rank
 
@@ -100,6 +100,15 @@ def strategy_roughies(rows, sweet_spot):
         return roughie_rank(dict(row, provisional_intelligence={}))
 
     ranked = sorted((row for row in rows if row['odds'] >= 10), key=genuine_rank)
+    if national_rule:
+        # Owner 15 Dec 08:43 (Y): the 12 Dec national rule — one per race, whole equal-Ruffy groups from the top
+        # until at least three, then stop. Standard/relaxed is a label only.
+        best = []
+        for row in ranked:
+            if _key(row) not in used:
+                best.append(row)
+                used.add(_key(row))
+        return tied_groups(best, lambda row: row['ruffy_score'])
     standard = []
     for row in ranked:
         if _key(row) not in used and row.get('qualification') == 'STANDARD':
@@ -156,7 +165,9 @@ def board(runs, now, version='V6', current_run=None, *, sweet_protected=None):
                                                      key=lambda r: (-r['probability'], _key(r))), 1)]
     else:
         sweet_rows = pick_sweet_spot(sweet_candidates)
-    default_roughies = strategy_roughies(rough, sweet_rows)    # owner 15 Dec: V7 too (joins the slip where V6 doesn't)
+    national = any(r.get('captured_at') and _ts(r['captured_at']).astimezone(BRISBANE).date().isoformat() >= '2026-12-15'
+                   for r in runs)
+    default_roughies = strategy_roughies(rough, sweet_rows, national_rule=national)   # V7 too (owner 15 Dec)
     if version == 'V6' and sweet_protected is not None:
         from operations.sweet_fallback import fill, protection_key
         sweet_rows = fill(sweet_rows, sweet_alternatives,
