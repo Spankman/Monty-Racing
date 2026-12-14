@@ -64,6 +64,14 @@ def capture(fetch=get, now=None, delay=2.0):
             files[prefix + name + ('.json.gz' if name.startswith('betfair') else '.xml.gz')] = gzip.compress(body, mtime=0)
         items.append(dict(name=name, url=url, http=code, bytes=len(body),
                           sha256=hashlib.sha256(body).hexdigest(), fetched_at=fetched.isoformat()))
+    try:   # owner 14 Dec: one row per tip, ready to count (never blocks the raw capture)
+        from operations.tip_feeds_parse import dedupe, parse_capture
+        raw = {name[len(prefix):]: blob for name, blob in files.items()}
+        files[prefix + 'tips.json'] = json.dumps(dict(schema='monty.tip-rows.v1', captured_at=now.isoformat(),
+                                                      rows=dedupe(parse_capture(raw, now.isoformat()))),
+                                                 indent=1).encode()
+    except Exception as error:
+        items.append(dict(name='parse', error=type(error).__name__))
     files[prefix + 'manifest.json'] = json.dumps(dict(
         schema='monty.tip-feeds-capture.v1', captured_at=now.isoformat(),
         basis='Published RSS feeds and Betfair hub free ratings downloads; feed documents only; private research.',
