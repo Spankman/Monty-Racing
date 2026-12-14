@@ -1,0 +1,22 @@
+name: Corrected private Sweet Spot historical replay
+on:
+  push:
+    branches: [research/sweet-spot-748-corrected-replay]
+    paths: ['.github/workflows/sweet-spot-748-corrected.yml']
+permissions:
+  contents: read
+jobs:
+  retained:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==12.1.1
+      - name: Verify existing capture and publish privately
+        env:
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: python -m research.replay_sweet_spot_748_corrected
