@@ -35,9 +35,11 @@ def pool_document(forecast, now):
     """The complete candidate pool of one capture, for private storage (both engines)."""
     from operations.daily_best_bets import candidate_pool
     from operations.ruffies import roughie_pool
+    from operations import tips_blend
+    forecast, tips_summary = tips_blend.apply(forecast)          # owner 14 Dec: V6 + tips 10% (official from 15 Dec)
     races = forecast.get('races', [])
     out = dict(schema='monty.candidate-pool.v1', run_id=forecast.get('run_id'), captured_at=forecast.get('captured_at'),
-               provider=forecast.get('provider'), engines={})
+               provider=forecast.get('provider'), engines={}, tips_factor=tips_summary)
     for version in ENGINES:
         scored = [dict(country=r['country'], meeting=r['meeting'], race=str(r['race']), scheduled_start=r.get('scheduled_start'),
                        race_class=r.get('provider_race_class'),
@@ -190,6 +192,12 @@ def publication(day, boards, runs):
     published = view(day, merged)
     published.update(sweet_spot=sweet, win_strategy=True)
     status = 'Official V6 engine · provisional assessments · ' + win_strategy.board_coverage({'v6': {'races': v6['races_considered']}})
+    tips = [(r.get('pool') or {}).get('tips_factor') or {} for r in runs]
+    if any(t.get('status') == 'ON' and t.get('races_blended') for t in tips):
+        # Owner 14 Dec: label the slip so the scorecard keeps V6 + tips apart from the earlier pure-V6 record.
+        weight = max(t.get('weight') or 0 for t in tips)
+        published['tips_label'] = f'V6 + tips {weight:.0%}'
+        status = status.replace('Official V6 engine', f"Official V6 + tips {weight:.0%}")
     providers = sorted({r['pool']['provider'] for r in runs if (r.get('pool') or {}).get('provider')})
     if providers:
         status += ' · ' + ', '.join(providers)

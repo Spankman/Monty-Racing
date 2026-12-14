@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '17 9,13,22,1 * * *'
+    - cron: '45 21 * * *'   # 07:45 Brisbane: tips in before the 08:10 morning run (owner 14 Dec: tips in official selections)
 permissions:
   contents: read
 jobs:
