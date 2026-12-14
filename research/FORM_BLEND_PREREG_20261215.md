@@ -60,6 +60,20 @@ development races get their own adjustment; others use their tier).
 - Secondary: top-pick strike rate, $1 level-stake return at the market price less 5% commission, calibration,
   longest losing run, drawdown, number of races. V6 is the comparison where its predictions exist.
 
+## False favourites (owner 15 Dec 09:45)
+Owner: "have a look at those short-price market favourites, some of them may not be genuine favourites. Always rate
+them as well and we can go up against the weak ones."
+- Every race's market favourite priced under $3.00 is rated by the locked blend (same factors, same segments).
+- **Weak favourite** = the blend's win probability for the favourite is below the market's by a margin fixed on
+  development data (chosen once, on development only, from the quartiles of the blend-minus-market gap).
+- Questions, each with the same holdout and interval rules:
+  1. Do weak favourites win less often than their price implies (is the gap real)?
+  2. In races with a weak favourite, do the Sweet Spot and roughie picks win more often, or return more, than in
+     races with a genuine favourite?
+  3. Does skipping Sweet Spot/roughie picks in races with a genuine short favourite improve the overall return?
+- If (1) and (2) hold on holdout, the owner may choose to mark races on the slip as "weak fav — go against" or
+  "strong fav — caution", and to weight selections toward weak-favourite races.
+
 ## Decision rule
 A factor or segment blend is recommended for live use only if, on holdout, its log-loss improvement over the
 market in the target range has a 95% interval entirely above zero, and the segment blend beats its parent blend.
