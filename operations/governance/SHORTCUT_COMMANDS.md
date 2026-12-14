@@ -86,3 +86,9 @@ Native race issue titles are parsed by `monty_operations.command()`. SC is an au
 | COMBINE, SBT, IMAGE, PNG | Partly | Each completed run already delivers the private text slip and the PNG (`operations/private_delivery`, `ticket_png`). The day board combines and de-duplicates. There are no separate native commands. |
 | **PS** | Naming clash | "PS" alone means "produce the slip". The suffix "PS" in RM6PS/RM7PS means **provisional selections**. Context decides: a bare "PS" is a presentation request, never a run. |
 | P, PA, R, I, Co, CM, FM | Conversational | Agent instructions, not GitHub commands. |
+
+## Permanent Master Black Book · 15 December 2026
+
+Authoritative private register: `Spankman/Monty-Private-Archive`, branch `monty-operational-private-results`, file `black-book/master.json`. The generated iPhone view is `black-book/README.md`. Read that register, not chat memory. `BBK`, `BBK TODAY`, `BBK ADD <horse>`, `BBK REMOVE <horse>` and `BBK RESULTS` are case-insensitive owner issue shortcuts. ADD can reinstate a horse. REMOVE deactivates it and preserves its history. Unverified identities remain pending and cannot generate race-match notifications.
+
+Nightly review uses verified subsequent starts and separately witnessed assessments against the original nomination reason. Two consecutive disappointing suitable runs trigger review. Three trigger removal, or earlier when the verified assessment records clear grounds. Unlucky, interfered-with or unsuitable runs do not accrue a penalty. Unknown judgments cannot establish a consecutive adverse run. Preserve all results, archive the reason and send a private view link through the existing owner request channel. Inactive horses are excluded from Black Book daily alerts. Report overall wins and places where verified, and hypothetical $1 ROI over the verified settlement-price subset. Retain price timestamps. No wagering, extra acquisition, or frozen engine changes.

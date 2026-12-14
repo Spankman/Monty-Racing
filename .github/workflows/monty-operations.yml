@@ -31,7 +31,7 @@ permissions:
 jobs:
   acknowledge:
     if: >-
-      github.event_name == 'issues' && github.event.issue.user.login == 'Spankman'
+      github.event_name == 'issues' && github.event.issue.user.login == 'Spankman' && github.event.issue.title != 'BBK' && !startsWith(github.event.issue.title, 'BBK ')
     runs-on: ubuntu-latest
     timeout-minutes: 1
     outputs:
@@ -213,3 +213,20 @@ jobs:
             if timeout 5s gh api "$endpoint" --method POST -f body="$body" --silent; then exit 0; fi
           done
           exit 1
+
+  black-book:
+    if: >-
+      github.event_name == 'issues' && github.event.issue.user.login == 'Spankman' &&
+      (github.event.issue.title == 'BBK' || startsWith(github.event.issue.title, 'BBK '))
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Handle owner Black Book shortcut without racing acquisition
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          OPERATIONS_ISSUE_COMMENTS: '1'
+        run: python -m operations.black_book_commands --issue-file "$GITHUB_EVENT_PATH"

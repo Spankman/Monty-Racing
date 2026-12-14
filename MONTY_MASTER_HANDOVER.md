@@ -453,3 +453,9 @@ Cody builds; Claude reviews independently. Covers: dated selection register (imm
 
 ### P0 Morning RMA · 11 December
 [Cody’s incident and watchdog acceptance record](operations/audit/MORNING_RMA_20261211.md). Keep dated acquisition serialized and recover publication from retained private evidence before any retry.
+
+## Permanent Master Black Book · 15 December 2026
+
+Authoritative private register: `Spankman/Monty-Private-Archive`, branch `monty-operational-private-results`, file `black-book/master.json`. The generated iPhone view is `black-book/README.md`. Read that register, not chat memory. `BBK`, `BBK TODAY`, `BBK ADD <horse>`, `BBK REMOVE <horse>` and `BBK RESULTS` are case-insensitive owner issue shortcuts. ADD can reinstate a horse. REMOVE deactivates it and preserves its history. Unverified identities remain pending and cannot generate race-match notifications.
+
+Nightly review uses verified subsequent starts and separately witnessed assessments against the original nomination reason. Two consecutive disappointing suitable runs trigger review. Three trigger removal, or earlier when the verified assessment records clear grounds. Unlucky, interfered-with or unsuitable runs do not accrue a penalty. Unknown judgments cannot establish a consecutive adverse run. Preserve all results, archive the reason and send a private view link through the existing owner request channel. Inactive horses are excluded from Black Book daily alerts. Report overall wins and places where verified, and hypothetical $1 ROI over the verified settlement-price subset. Retain price timestamps. No wagering, extra acquisition, or frozen engine changes.

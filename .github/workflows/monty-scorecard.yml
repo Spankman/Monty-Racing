@@ -40,6 +40,8 @@ jobs:
           sparse-checkout: |
             runs
             scorecards
+            black-book
+            slips
             scorecard-inputs
             sweet-spot
             daily-roughies
@@ -71,3 +73,12 @@ jobs:
           else
             python -m operations.scorecard private-archive --tips-root expert-research ${RESCORE:+--rescore "$RESCORE"} ${RESULTS_ISSUE:+--results-issue "$RESULTS_ISSUE"}
           fi
+
+      - name: Reconcile the Black Book from retained verified evidence
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          OPERATIONS_ISSUE_COMMENTS: ${{ github.ref_name == github.event.repository.default_branch && '1' || '0' }}
+        run: python -m operations.black_book_commands --nightly private-archive

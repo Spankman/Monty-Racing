@@ -87,3 +87,9 @@ Before telling the owner that a race has no Monty assessment, read the private r
 4. CLI equivalent (no provider calls): `python -m operations.race_index lookup <private-checkout> <date> "<meeting>" <race>`. Rebuild or backfill a day with `python -m operations.race_index rebuild <checkout> <date> --write`.
 
 Every worker run (RMA, RM6/RM7, single race, recovery, automatic single-race) updates the index (`operations/race_index.update`). History is append-only and newest first.
+
+## Permanent Master Black Book · 15 December 2026
+
+Authoritative private register: `Spankman/Monty-Private-Archive`, branch `monty-operational-private-results`, file `black-book/master.json`. The generated iPhone view is `black-book/README.md`. Read that register, not chat memory. `BBK`, `BBK TODAY`, `BBK ADD <horse>`, `BBK REMOVE <horse>` and `BBK RESULTS` are case-insensitive owner issue shortcuts. ADD can reinstate a horse. REMOVE deactivates it and preserves its history. Unverified identities remain pending and cannot generate race-match notifications.
+
+Nightly review uses verified subsequent starts and separately witnessed assessments against the original nomination reason. Two consecutive disappointing suitable runs trigger review. Three trigger removal, or earlier when the verified assessment records clear grounds. Unlucky, interfered-with or unsuitable runs do not accrue a penalty. Unknown judgments cannot establish a consecutive adverse run. Preserve all results, archive the reason and send a private view link through the existing owner request channel. Inactive horses are excluded from Black Book daily alerts. Report overall wins and places where verified, and hypothetical $1 ROI over the verified settlement-price subset. Retain price timestamps. No wagering, extra acquisition, or frozen engine changes.
