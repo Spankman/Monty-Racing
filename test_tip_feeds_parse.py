@@ -47,3 +47,33 @@ class Parse(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+def rss(title, pub, body):
+    return (f'<rss xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><item><title>{title}</title>'
+            f'<pubDate>{pub}</pubDate><content:encoded><![CDATA[{body}]]></content:encoded></item></channel></rss>').encode()
+
+
+class MoreTipsters(unittest.TestCase):
+    def test_getyourtipsout_weekday_and_runner_lines(self):
+        raw = rss('Thursday’s Australian Horse Racing Tips', 'Wed, 09 Dec 2026 18:59:37 +0000',
+                  '<p>Kyneton Tips</p><p>6 Satoshi Race 8 07:30 Kyneton 7/1</p><p>4 Mayfair Race 4 04:44 Sunshine 7/4</p>')
+        rows = tp.getyourtipsout(raw, 'x')
+        self.assertEqual([(r['date'], r['meeting'], r['race'], r['number']) for r in rows],
+                         [('2026-12-10', 'Kyneton', 8, 6), ('2026-12-10', 'Sunshine Coast', 4, 4)])
+
+    def test_winform_dated_lines(self):
+        raw = rss('SOME FOR TODAY', 'Thu, 03 Dec 2026 23:18:18 +0000',
+                  '4/12/2026 2:28: Gatton 1 7 Montagnola HRCS 4/12/2026 6:45: Cranbourne 2 2 Ciphered BP1')
+        self.assertEqual([(r['date'], r['meeting'], r['race'], r['number']) for r in tp.winform(raw, 'x')],
+                         [('2026-12-04', 'Gatton', 1, 7), ('2026-12-04', 'Cranbourne', 2, 2)])
+
+    def test_betdeluxe_title_date_aliases_and_doubled_names(self):
+        raw = rss('Saturday Best Tips &amp; Previews, December 12th', 'Thu, 10 Dec 2026 22:11:00 +0000',
+                  'Bet Now: The Ingham Pakenham Race 8 #2 General Salute General Salute comes in. '
+                  'Rosehill Gardens Race 8 #1 Ladies Pro Ladies Pro. Sunshine Coast Race 3 #4 Quick One')
+        rows = tp.betdeluxe(raw, 'x')
+        self.assertEqual([(r['date'], r['meeting'], r['race'], r['number']) for r in rows],
+                         [('2026-12-12', 'Pakenham', 8, 2), ('2026-12-12', 'Rosehill', 8, 1),
+                          ('2026-12-12', 'Sunshine Coast', 3, 4)])
+        self.assertEqual(rows[1]['horse'], 'Ladies Pro')

@@ -62,6 +62,17 @@ FEEDS = {
     'thewest': 'https://thewest.com.au/sport/horse-racing/feed',
     'theaustralian': 'https://www.theaustralian.com.au/sport/horse-racing/feed',
     'getyourtipsout-aus': 'https://www.getyourtipsout.co.uk/category/horse-racing-tips/australian-horse-racing-tips/feed/',
+    # Owner 14 Dec 23:30: keep going. Standard feed addresses for sites that publish tips but list no feed.
+    'beforeyoubet-term': 'https://www.beforeyoubet.com.au/taxonomy/term/4/feed',      # Drupal tips category
+    'beforeyoubet-rss': 'https://www.beforeyoubet.com.au/rss.xml',                     # Drupal site feed
+    'racingnsw-rss': 'https://www.racingnsw.com.au/rss',                               # John Schell / Neil Evans tips
+    'racingnsw-feed': 'https://www.racingnsw.com.au/news/feed',
+    'racingnsw-xml': 'https://www.racingnsw.com.au/rss.xml',
+    # SEN / RSN carry Racing SA's and Tasracing's official best bets and Racing & Sports' country expert tips.
+    'sen-rss': 'https://www.sen.com.au/rss',
+    'sen-news-rss': 'https://www.sen.com.au/news/rss.xml',
+    'rsn-rss': 'https://rsn.net.au/rss',
+    'rsn-news-rss': 'https://rsn.net.au/news/rss.xml',
 }
 BETFAIR_HUB = ('https://betfair-data-supplier-prod.herokuapp.com/api/widgets/kash-ratings-model/datasets'
                '?date={date}&presenter=RatingsPresenter&json=true')
