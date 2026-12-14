@@ -66,3 +66,50 @@ class MasterBlackBookTests(unittest.TestCase):
         self.assertEqual(check_field(self.doc, f, now), 1)
         self.assertEqual(check_field(self.doc, f, now), 0)
         self.assertIn('Test R4', render_master(self.doc, 'TODAY', '2026-12-15'))
+
+    def test_morning_notification_uses_retained_hash_and_private_view(self):
+        import hashlib
+        import json
+        import sys
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from operations import black_book_commands
+
+        class Archive:
+            branch = 'test'
+            head = 'a' * 40
+
+            def __init__(self, document):
+                self.files = {'black-book/master.json': json.dumps(document).encode()}
+
+            def api(self, endpoint):
+                return {'object': {'sha': self.head}}
+
+            def read(self, path, *, ref=None):
+                return self.files.get(path)
+
+            def commit(self, files, *, expected_head=None, **kwargs):
+                if expected_head is not None:
+                    assert expected_head == self.head
+                self.files.update(files)
+                return self.head
+
+        sink = Archive(self.doc)
+        race = dict(meeting='Test', race='4', country='AU', scheduled_start='2026-12-15T23:00:00Z',
+                    models={'V6': {'ranked_runners': [dict(canonical_horse_id='verified-horse',
+                        horse_identity_verified=True, odds=12)]}})
+        forecast = json.dumps(dict(date='2026-12-15', run_id='capture', races=[race])).encode()
+        sink.files['runs/2026-12-15/capture/forecast.json'] = forecast
+        sink.files['daily/2026-12-15/latest.json'] = json.dumps(dict(run_id='capture',
+            forecast_sha256=hashlib.sha256(forecast).hexdigest())).encode()
+        call = []
+        now = datetime(2026, 12, 15, 0, tzinfo=timezone.utc)
+        with patch.dict(sys.modules, {'operations.issue_delivery': SimpleNamespace()}):
+            self.assertEqual(black_book_commands.morning(sink, '2026-12-15', 123,
+                                                        lambda *args: call.append(args), now=now), 1)
+        self.assertEqual(call[0][0:2], (123, 'black-book-morning-2026-12-15'))
+        self.assertNotIn('Bred', call[0][2])
+        self.assertIn('Test R4', sink.files['black-book/views/morning-2026-12-15.md'].decode())
+        sink.files['runs/2026-12-15/capture/forecast.json'] += b' '
+        with self.assertRaisesRegex(ValueError, 'forecast hash mismatch'):
+            black_book_commands.morning(sink, '2026-12-15', 123)

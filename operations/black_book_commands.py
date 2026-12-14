@@ -43,8 +43,8 @@ def handle_issue(issue, sink, day):
         return issue_delivery.report(number, 'terminal', 'Black Book request needs verified identity or archive evidence.')
 
 
-def morning(sink, day, issue=None, report=None):
-    count = black_book.maintain_day(sink, day)
+def morning(sink, day, issue=None, report=None, *, now=None):
+    count = black_book.maintain_day(sink, day, now=now)
     if not count or issue is None:
         return count
     from operations import issue_delivery
