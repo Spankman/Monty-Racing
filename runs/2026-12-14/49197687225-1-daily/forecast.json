@@ -1,0 +1,215 @@
+{
+  "schema": "monty.operations.v1",
+  "date": "2026-12-14",
+  "timezone": "Australia/Brisbane",
+  "run_id": "49197687225-1-daily",
+  "generated_at": "2026-12-14T02:20:32.466289+00:00",
+  "receipt": "runs/2026-12-14/49197687225-1-daily/receipt.json",
+  "source_mode": "LIVE",
+  "status": "DATA_BLOCKED",
+  "models": {
+    "V6": {
+      "commit": "ce849d6fdca310c84b5057f103a7e984c2323dc4",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "NOT_RUN",
+      "research_only": false
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "NOT_RUN",
+      "research_only": true
+    }
+  },
+  "blockers": [
+    "RACE ALREADY JUMPED — provider_market_closed_or_in_play"
+  ],
+  "provider": "PuntersEdge",
+  "coverage": {},
+  "provider_acquisition_diagnostics": {
+    "board_races": 0,
+    "discovered_races": [
+      {
+        "race_id": "ac20f082-6ce2-428c-9e26-3ef686b25b77",
+        "meeting": "Armidale",
+        "race": 1,
+        "scheduled_start": "2026-12-14T02:50:00Z"
+      },
+      {
+        "race_id": "24488a37-a4e1-4e34-b538-cdbb7e3cfd3b",
+        "meeting": "Orange",
+        "race": 1,
+        "scheduled_start": "2026-12-14T03:05:00Z"
+      },
+      {
+        "race_id": "0ca320e4-99d4-436b-ba50-9a32678d54c9",
+        "meeting": "Armidale",
+        "race": 2,
+        "scheduled_start": "2026-12-14T03:25:00Z"
+      },
+      {
+        "race_id": "656f42b9-19dc-42de-acb5-d2d364fd8489",
+        "meeting": "Orange",
+        "race": 2,
+        "scheduled_start": "2026-12-14T03:40:00Z"
+      },
+      {
+        "race_id": "190d459e-02b3-4e48-83c6-a19124426a48",
+        "meeting": "Armidale",
+        "race": 3,
+        "scheduled_start": "2026-12-14T04:00:00Z"
+      },
+      {
+        "race_id": "c969a986-7a8f-4c0b-88ba-446abeddce49",
+        "meeting": "Orange",
+        "race": 3,
+        "scheduled_start": "2026-12-14T04:15:00Z"
+      },
+      {
+        "race_id": "009a4e16-3a5d-4510-bec9-19ea4b3b76b6",
+        "meeting": "Armidale",
+        "race": 4,
+        "scheduled_start": "2026-12-14T04:35:00Z"
+      },
+      {
+        "race_id": "d2381414-5f15-4694-8aa0-7ae8fc020638",
+        "meeting": "Orange",
+        "race": 4,
+        "scheduled_start": "2026-12-14T04:50:00Z"
+      },
+      {
+        "race_id": "83af0d0d-1bae-45e8-b553-a7f2a93ee84c",
+        "meeting": "Orange",
+        "race": 5,
+        "scheduled_start": "2026-12-14T05:30:00Z"
+      },
+      {
+        "race_id": "4bd8e52e-a710-43ef-8e96-31495986eb7b",
+        "meeting": "Orange",
+        "race": 6,
+        "scheduled_start": "2026-12-14T06:10:00Z"
+      },
+      {
+        "race_id": "40aafd6f-e45a-4737-bdfa-152e1c34ec54",
+        "meeting": "Orange",
+        "race": 7,
+        "scheduled_start": "2026-12-14T06:50:00Z"
+      }
+    ],
+    "discovery_error": null,
+    "omissions": [
+      {
+        "race_id": "ac20f082-6ce2-428c-9e26-3ef686b25b77",
+        "meeting": "Armidale",
+        "race": 1,
+        "scheduled_start": "2026-12-14T02:50:00Z",
+        "reason": "Race explicitly closed or in play",
+        "live_status": {
+          "market_status": null,
+          "market_closed_at": null,
+          "source": null,
+          "checked_at": "2026-12-14T02:20:32.457429+00:00",
+          "advertised_start": "2026-12-14T02:50:00Z",
+          "state": "CLOSED",
+          "reason": "Race explicitly closed or in play"
+        }
+      }
+    ],
+    "usage_summary": {
+      "attempts": 2,
+      "measured_credits": 1,
+      "unknown_cost_attempts": 0,
+      "total_credits": 1,
+      "remaining_balance_is_not_monty_usage": true
+    }
+  },
+  "captured_at": "2026-12-14T02:20:32.457429+00:00",
+  "valid_until": "2026-12-14T02:25:32.457429+00:00",
+  "provider_snapshot_sha256": "343a7b69cb1398fbbbbd03fc656709bb67b6c200ab545ecfa04ee0a9ee7aede3",
+  "operational_outcome": "RACE ALREADY JUMPED",
+  "operational_reason": "provider_market_closed_or_in_play",
+  "qualifying_forecasts": 0,
+  "credit_ledger": {
+    "plan_used_month": 49870,
+    "plan_used_today_between_snapshots": 94,
+    "untracked_today": 10,
+    "today": 92,
+    "today_by_category": {
+      "routine": 0,
+      "recovery": 35,
+      "single_race": 0,
+      "historical_form": 42,
+      "research": 0,
+      "failed": 15,
+      "unmeasured": 0
+    },
+    "last_7_days": 2091,
+    "month_to_date": 2612,
+    "projected_month": 6764,
+    "allowance": 140000,
+    "allowance_verified": true,
+    "balance": 90130,
+    "balance_reset": "2027-01-01T00:00:00",
+    "soft_limit_today": 200,
+    "warnings": [
+      "10 credits used today outside Monty's ledger"
+    ]
+  },
+  "races": [],
+  "evidence": {
+    "schema": "monty.evidence-index.v1",
+    "source": "PuntersEdge",
+    "status": "SEALED",
+    "complete": true,
+    "raw_http_pages": 1,
+    "errors": [],
+    "encrypted_checkpoints": 2,
+    "checkpoint_errors": [],
+    "cipher_sha256": "fc06c30b896d871fcbacf6959d3a3ac842327b1ab7fbe9039f193e3e7418121e",
+    "manifest_sha256": "6224a410cae1e9c77b469af47e50eac71cd114f0835e61f00cdf87e5a2b151ec",
+    "prediction_sha256": "fe7f249cf6dc608b18a8001d1a3eadba97ac80274bc3dbbba5d7111a34480ef7",
+    "policy_sha256": "cb7f6290ac49df5f2a8df01ad7bb6a9859f316f9350a69917a9efba001b58f4b",
+    "recipient_certificate_sha256": "1537670b6c016cfe1ed86ddbb46450d45b0d864265ca7cb14c3ace39e09b3468",
+    "source_code_commit": "ce849d6fdca310c84b5057f103a7e984c2323dc4",
+    "source_checkout_clean": true,
+    "expires_at": "2026-12-21T02:20:30.088220+00:00",
+    "retention_days": 7,
+    "private_files": 7,
+    "model_diagnostics": [],
+    "original_capture": "RAW_HTTP_PAGES_AND_CANONICAL_SNAPSHOT",
+    "artifact_name": "monty-inference-evidence-49197687225-1",
+    "artifact_file": "evidence.cms"
+  },
+  "private_assessment_count": 0,
+  "delivery_visibility": "PRIVATE_RESULTS_AVAILABLE",
+  "privacy_notice": "Owner-private detailed forecasts available in the authenticated private repository; public price display remains disabled.",
+  "private_delivery": {
+    "race_validity": [],
+    "schema": "monty.private-result-index.v1",
+    "repository": "Spankman/Monty-Private-Archive",
+    "ref": "monty-operational-private-results",
+    "run_id": "49197687225-1-daily",
+    "date": "2026-12-14",
+    "status": "DATA_BLOCKED",
+    "provider": "PuntersEdge",
+    "captured_at": "2026-12-14T02:20:32.457429+00:00",
+    "valid_until": "2026-12-14T02:25:32.457429+00:00",
+    "forecast_path": "runs/2026-12-14/49197687225-1-daily/forecast.json",
+    "forecast_sha256": "2393b9cf4a190290751a0d6c9d8ca4d89d93af05e8d631704fe941c6e015a131",
+    "receipt_path": "runs/2026-12-14/49197687225-1-daily/receipt.json",
+    "receipt_sha256": "3929960915cc6fbee9adba606fda917b2e21bc759b3fa1ed0ebdd38117bf47af",
+    "png_delivery_status": "NOT_APPLICABLE",
+    "png_valid_until": null,
+    "exotics_requested": false,
+    "tickets": {
+      "v6-official.txt": "runs/2026-12-14/49197687225-1-daily/v6-official.txt",
+      "v6-provisional.txt": "runs/2026-12-14/49197687225-1-daily/v6-provisional.txt",
+      "v7-shadow.txt": "runs/2026-12-14/49197687225-1-daily/v7-shadow.txt",
+      "v7-provisional.txt": "runs/2026-12-14/49197687225-1-daily/v7-provisional.txt",
+      "combined-assessments.txt": "runs/2026-12-14/49197687225-1-daily/combined-assessments.txt",
+      "combined-assessments.html": "runs/2026-12-14/49197687225-1-daily/combined-assessments.html",
+      "combined-qualified.txt": "runs/2026-12-14/49197687225-1-daily/combined-qualified.txt"
+    },
+    "commit": "c5fba150991535c1a691fe2106aade795a1b1f4c"
+  }
+}
