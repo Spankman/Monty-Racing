@@ -131,7 +131,7 @@ def record_run(day, issue, *, sink=None, now=None, report=None):
                      prefix + '.png': render_png(slip, now, historical=True, headline=HEADLINE),
                      f'sweet-spot/{day}.json': encoded(sweet_doc),
                      f'daily-roughies/{day}.json': encoded(rough_doc)},
-                    message=f'Monty slip run {run_no}R {day} [skip ci]')
+                    message=f'Monty slip run {run_no}R {day} [skip ci]', ledger_overwrite=True)
         added = ledger['runs'][-1]
         base = f'https://github.com/Spankman/Monty-Private-Archive/blob/{BRANCH}/{prefix}'
         body = (f"**Monty slip {run_no}R** · Sweet Spot & Roughies, all runs so far · "
