@@ -14,3 +14,7 @@ jobs:
       - env:
           MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
         run: python -m operations.acquire_expert_pages
+      - env:
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        if: always()
+        run: python -m operations.acquire_tip_feeds   # owner 14 Dec: RSS tip feeds + Betfair hub ratings
