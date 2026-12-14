@@ -41,6 +41,27 @@ FEEDS = {
     'dailytelegraph': 'https://www.dailytelegraph.com.au/sport/horse-racing/feed',
     'couriermail': 'https://www.couriermail.com.au/sport/horse-racing/feed',
     'adelaidenow': 'https://www.adelaidenow.com.au/sport/horse-racing/feed',
+    # Owner 14 Dec 22:58: "see if you can double what we've got".
+    'justracing': 'https://www.justracing.com.au/feed',
+    'justracing-tips': 'https://www.justracing.com.au/horse-racing/tips/feed',
+    'ptptips': 'https://www.ptptips.com.au/feed/',
+    'betdeluxe-tips': 'https://tips.betdeluxe.com.au/feed',
+    'gobet-blog': 'https://www.gobet.com.au/feed/',
+    'topracingtips-feedburner': 'https://feeds.feedburner.com/topracingtips/HSq7j9l5TPx',
+    'freehorseracingtipsaustralia': 'https://www.freehorseracingtipsaustralia.com/feed/',
+    'thelegup': 'https://thelegupaustralia.com/feed/',
+    'winform': 'https://horseracingaustralia.info/feed/',
+    'horseracing-com-au': 'https://horseracing.com.au/category/news/feed',
+    'palmerbet-blog': 'https://www.palmerbet.com/blog/feed/',
+    'bettingsite': 'https://www.bettingsite.com.au/feed/',
+    'thegreattipoff': 'https://thegreattipoff.com/feed',
+    'racenet': 'https://www.racenet.com.au/feed',
+    'punters': 'https://www.punters.com.au/feed/',
+    'sportfm': 'https://www.sportfm.com.au/blog-feed.xml',
+    '7news': 'https://7news.com.au/sport/horse-racing/feed',
+    'thewest': 'https://thewest.com.au/sport/horse-racing/feed',
+    'theaustralian': 'https://www.theaustralian.com.au/sport/horse-racing/feed',
+    'getyourtipsout-aus': 'https://www.getyourtipsout.co.uk/category/horse-racing-tips/australian-horse-racing-tips/feed/',
 }
 BETFAIR_HUB = ('https://betfair-data-supplier-prod.herokuapp.com/api/widgets/kash-ratings-model/datasets'
                '?date={date}&presenter=RatingsPresenter&json=true')
