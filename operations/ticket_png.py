@@ -82,6 +82,7 @@ def slip(view, now, *, historical=False):
         sections.append(('RUFFIES · LONGSHOTS · NO PROVEN EDGE', roughies))
     sweet = [(f"R{row['race']}  WIN  {row['meeting']}"
               + (f' {confidence_arrow("sweet_spot", row)}'.rstrip() if view.get('win_strategy') else '')
+              + (' · Lower expectations' if row.get('sweet_spot_tier') == 'RELAXED' else '')
               + (row.get('note') or ''), row['selections'][:1])
              for row in view.get('sweet_spot', []) if row.get('selections')]
     if sweet:
@@ -157,6 +158,8 @@ def win_rows(view, now, *, historical=False):
 
     def entry(row, runner, kind):
         note = ' · '.join(part.strip(' ()·') for part in (row.get('note') or '').split('  ') if part.strip(' ()·'))
+        if kind == 'sweet_spot' and row.get('sweet_spot_tier') == 'RELAXED':
+            note = ' · '.join(part for part in ('Lower expectations', note) if part)
         return dict(meeting=f"{row['meeting']} R{row['race']}", note=note,
                     selection=f"{runner['number']}. {runner['horse']}",
                     odds=f"${runner['odds']:.2f}" if runner.get('odds') is not None else '—',

@@ -1,5 +1,7 @@
 # Monty selection and presentation rules
 
+[Owner #748](https://github.com/Spankman/Monty-Racing/issues/748#issuecomment-7681852757) · Sweet Spot retains genuine V6 race leaders within $4–$10. Below the three-pick target, fill from the strongest original V6 runner within the same band in unprotected races, one runner per race, keeping rating ties. Protect actual published BEST BETS and selected or already-published roughie races. If best-bet publication evidence is unavailable, emit the standard tier only. Label and settle the lower-expectation tier separately. No odds relaxation.
+
 ## Default national publication · 13 December 2026
 
 [Owner directive, 13 December 2026](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7660958989). Select the genuine frozen V6 top-rated runner in each eligible race at $4–$10 inclusive. Rank nationally by frozen win probability and retain whole groups tied at four decimals until at least three are selected, where available. Rank roughies on genuine Ruffy Score, require $10 or higher, at most one per race, and exclude Sweet Spot races. Keep all standard-qualified roughie races. Fill from eligible relaxed candidates only if fewer than three qualify, retaining cutoff ties. Keep original price times and confidence labels. Default daily and single-race selections are standalone WIN. Earlier rules below describe historical or explicitly requested outputs.

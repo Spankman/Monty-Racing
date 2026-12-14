@@ -221,6 +221,8 @@ def score(receipts, results, forecasts=None, individual=None, sweet=None, roughi
                          race=str(pick['race']), bet=bet, numbers=numbers, qualification=qualification,
                          odds=pick.get('odds'), outcome=outcome, stake=stake, hypothetical_return=round(ret, 2),
                          scheduled_start=starts.get(key)))
+        if source == 'sweet_spot' and pick.get('sweet_spot_tier'):
+            rows[-1]['sweet_spot_tier'] = pick['sweet_spot_tier']
         if active(day) and source in ('sweet_spot', 'daily_roughie_win'):
             rows[-1]['confidence_arrow'] = confidence_arrow('sweet_spot' if source == 'sweet_spot' else kind, pick)
         # Market benchmark: $1 win on the favourite in the same race, once per model/type/race.

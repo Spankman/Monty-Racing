@@ -24,7 +24,7 @@ def rollup(cards):
         ordered = sorted(card['rows'], key=lambda r: (r.get('scheduled_start') or day + 'T99',
                                                        str(r.get('meeting')), str(r.get('race'))))
         for row in ordered:
-            qualification = row.get('qualification') or 'UNCLASSIFIED'
+            qualification = row.get('sweet_spot_tier') or row.get('qualification') or 'UNCLASSIFIED'
             outcome = row['outcome']
             settled = outcome in ('WIN', 'LOSE', 'HIT', 'MISS', 'PLACE', 'UNPLACED')
             for period in periods:

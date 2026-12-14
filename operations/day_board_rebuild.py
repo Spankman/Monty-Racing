@@ -42,7 +42,9 @@ def rebuild(day, *, sink=None, now=None, branch=None):
                          pool=board_mod.pool_document(forecast, now), starts={}))
     if not runs:
         return None
-    boards = {v: board_mod.board(runs, now, v) for v in board_mod.ENGINES}
+    from operations.sweet_fallback import protections
+    protected = protections(sink, day)
+    boards = {v: board_mod.board(runs, now, v, sweet_protected=protected) for v in board_mod.ENGINES}
     merged, view, render_options = board_mod.publication(day, boards, runs)
     stamp = now.astimezone(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     prefix = f'runs/{day}/rebuild-{stamp}/'

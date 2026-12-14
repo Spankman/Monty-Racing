@@ -1,5 +1,7 @@
 # Monty Racing — Living Development Plan
 
+[Owner #748](https://github.com/Spankman/Monty-Racing/issues/748#issuecomment-7681852757) · Sweet Spot retains genuine V6 race leaders within $4–$10. Below the three-pick target, fill from the strongest original V6 runner within the same band in unprotected races, one runner per race, keeping rating ties. Protect actual published BEST BETS and selected or already-published roughie races. If best-bet publication evidence is unavailable, emit the standard tier only. Label and settle the lower-expectation tier separately. No odds relaxation.
+
 ## 13 December 2026 · Approved default strategy
 
 [Owner directive, 13 December 2026](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7660958989). Validate fresh and retained RMA, SS, traditional best bets, individual WIN and explicit exotics. Check PNG/text parity, original price times, private read-back and first-publication settlement without duplicate acquisition. SRM finishing position, Sweet Spot performance, Ruffy Score, place and independent form research continue separately.
