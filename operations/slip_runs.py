@@ -60,15 +60,29 @@ def add_run(ledger, board, issue, now):
     return ledger
 
 
-def picks(ledger):
+def picks(ledger, day=None):
     sweet = [p for run in ledger['runs'] for p in run['sweet']]
     roughies = [p for run in ledger['runs'] for p in run['roughies']]
+    if day and day >= '2026-12-15':
+        roughies = top_roughies(roughies)
     return sweet, roughies
+
+
+def top_roughies(roughies):
+    """Owner 15 Dec 08:48: only the top three roughies (whole ties at third included) per engine, across every run
+    of the day, ranked by Ruffy score. Earlier runs' lower picks drop off the slip and the scored ledger."""
+    from operations.daily_best_bets import tied_groups
+    out = []
+    for engine in ('V6', 'V7'):
+        rows = [r for r in roughies if (r.get('model_version') or 'V6') == engine]
+        ranked = sorted(rows, key=lambda r: -(r.get('ruffy_score') or 0))
+        out += tied_groups(ranked, lambda r: r.get('ruffy_score') or 0)
+    return out
 
 
 def view(day, ledger):
     """A win-strategy slip view of every pick so far; each row's note carries its run label."""
-    sweet, roughies = picks(ledger)
+    sweet, roughies = picks(ledger, day)
     tag = lambda row: dict(row, note=(row.get('note') or '') + f"  {row['run_no']}R")
     latest = max((p.get('captured_at') or p.get('assessed_at') or '' for p in sweet + roughies), default='')
     status = ''
@@ -88,7 +102,7 @@ def view(day, ledger):
 
 def scored_ledgers(day, ledger, now):
     """Sweet Spot and roughie ledgers (scorecard inputs) holding every pick from every manual run."""
-    sweet, roughies = picks(ledger)
+    sweet, roughies = picks(ledger, day)
     first = ledger['runs'][0]
     sweet_doc = dict(schema='monty.sweet-spot-ledger.v1', date=day, first_published_at=first['published_at'],
                      run_id=f"slip-runs-{len(ledger['runs'])}R", rule='SWEET_SPOT_4_10_TIED_GROUPS',

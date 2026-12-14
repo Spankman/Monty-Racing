@@ -65,3 +65,15 @@ class NationalRoughies(unittest.TestCase):
         rows = [self.rough('A', 1, 0.1), self.rough('B', 1, 0.09), self.rough('C', 1, 0.08), self.rough('D', 1, 0.07)]
         out = day_board.strategy_roughies(rows, [row('A', 1, 5, 5.0)], national_rule=True)
         self.assertEqual([r['meeting'] for r in out], ['B', 'C', 'D'])
+
+
+class CumulativeCap(unittest.TestCase):
+    def test_slip_keeps_top_three_roughies_per_engine_across_runs(self):
+        from operations import slip_runs
+        r = lambda m, s, e='V6', run=1: dict(row(m, 1, 1, 12.0, e), ruffy_score=s, run_no=run)
+        ledger = dict(runs=[dict(sweet=[], roughies=[r('A', .097), r('B', .0969), r('C', .094), r('D', .0523), r('E', .0497)]),
+                            dict(sweet=[], roughies=[r('F', .05, 'V7', 2), r('G', .04, 'V7', 2)])])
+        _, rough = slip_runs.picks(ledger, '2026-12-15')
+        self.assertEqual([x['meeting'] for x in rough], ['A', 'B', 'C', 'F', 'G'])
+        _, old = slip_runs.picks(ledger, '2026-12-14')
+        self.assertEqual(len(old), 7)
