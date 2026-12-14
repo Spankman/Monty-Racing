@@ -482,3 +482,5 @@ The missing V6 inputs are mainly a **Hobby credit cap and ingestion gaps**, not 
 Cody builds; Claude reviews independently. Covers: dated selection register (immutable originals, revisions separate), automatic nightly settlement with fallback, two scorecards per engine, safe cleanup (derived files only, never pre-race evidence), and nightly learning (read-only). Review and acceptance conditions: `research/SETTLEMENT_DIRECTIVE_REVIEW_20261209.md`.
 
 **Cody · 14 December.** [Sweet Spot whole-field audit checkpoint](research/SWEET_SPOT_MATCHED_EVIDENCE_20261214.md). Recovered the manifest-matched 2025 checkpoint and reconciled all 15 exclusions and 146 runner keys. The scheduled-off proxy stays separate from Work’s retained-capture weighting shadow. Sealed outcomes untouched.
+
+**Cody · #760 weighting acceptance.** [14 December retained comparison](research/SWEET_SPOT_760_ACCEPTANCE_20261214.md). No displacement at any registered preference; next normal morning acceptance is pending.
