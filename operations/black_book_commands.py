@@ -45,12 +45,13 @@ def handle_issue(issue, sink, day):
 
 def morning(sink, day, issue=None, report=None, *, now=None):
     count = black_book.maintain_day(sink, day, now=now)
-    if not count or issue is None:
+    if not count:
         return count
+    issue = issue or 260
     from operations import issue_delivery
     link = publish_view(sink, black_book.load_master(sink), 'TODAY', day, 'morning-' + day)
     (report or issue_delivery.report)(issue, 'black-book-morning-' + day,
-                                      f'Black Book morning update · {count} verified matches · [Private view]({link}).')
+                                      f'@Spankman Black Book morning update · {count} verified matches · [Private view]({link}).')
     return count
 
 
@@ -80,11 +81,11 @@ def main(argv=None):
         if pending:
             from operations.worker import day_request_issue
             from operations import issue_delivery
-            issue = day_request_issue(day)
+            issue = day_request_issue(day) or 260
             batch = sha256(''.join(path for _, path in pending).encode()).hexdigest()[:16]
             link = publish_view(sink, doc, 'RESULTS', day, 'review-' + batch)
-            if issue is not None and issue_delivery.report(issue, 'black-book-review-' + batch,
-                    f'Black Book nightly review · {removed} removals · [Private reasons and results]({link}).'):
+            if issue_delivery.report(issue, 'black-book-review-' + batch,
+                    f'@Spankman Black Book nightly review · {removed} removals · [Private reasons and results]({link}).'):
                 sink.commit({path: encoded(dict(event_id=event['id'], issue=issue))
                              for event, path in pending},
                             message='Acknowledge delivered Black Book removal notifications [skip ci]')

@@ -108,6 +108,9 @@ class MasterBlackBookTests(unittest.TestCase):
             self.assertEqual(black_book_commands.morning(sink, '2026-12-15', 123,
                                                         lambda *args: call.append(args), now=now), 1)
         self.assertEqual(call[0][0:2], (123, 'black-book-morning-2026-12-15'))
+        with patch.dict(sys.modules, {'operations.issue_delivery': SimpleNamespace()}):
+            black_book_commands.morning(sink, '2026-12-15', report=lambda *args: call.append(args), now=now)
+        self.assertEqual(call[1][0], 260)
         self.assertNotIn('Bred', call[0][2])
         self.assertIn('Test R4', sink.files['black-book/views/morning-2026-12-15.md'].decode())
         sink.files['runs/2026-12-15/capture/forecast.json'] += b' '
