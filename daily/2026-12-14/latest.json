@@ -1,17 +1,17 @@
 {
   "schema": "monty.operations.index.v1",
   "date": "2026-12-14",
-  "run_id": "49193208654-1-daily",
+  "run_id": "49197114336-1-daily",
   "status": "DATA_BLOCKED",
   "source_mode": "LIVE",
   "provider": "PuntersEdge",
-  "receipt_path": "runs/2026-12-14/49193208654-1-daily/receipt.json",
-  "forecast_path": "runs/2026-12-14/49193208654-1-daily/forecast.json",
-  "forecast_sha256": "0c715b60974b1c4d627a2d701ed39b6a498edca7efab70fa5de7e334fcf394d2",
-  "generated_at": "2026-12-14T01:40:31.715322+00:00",
-  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/49193208654",
-  "captured_at": "2026-12-14T01:40:30.622287+00:00",
-  "valid_until": "2026-12-14T01:45:30.622287+00:00",
+  "receipt_path": "runs/2026-12-14/49197114336-1-daily/receipt.json",
+  "forecast_path": "runs/2026-12-14/49197114336-1-daily/forecast.json",
+  "forecast_sha256": "b4c676e26e0cd5a791f851abe16d2e429173f96ee230ba104f9fa1f4b2207fe4",
+  "generated_at": "2026-12-14T02:15:30.922705+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/49197114336",
+  "captured_at": "2026-12-14T02:15:29.794630+00:00",
+  "valid_until": "2026-12-14T02:20:29.794630+00:00",
   "models": {
     "V6": {
       "commit": "ce849d6fdca310c84b5057f103a7e984c2323dc4",
@@ -30,17 +30,17 @@
   "blocker_codes": [
     "meeting_absent_from_provider_snapshot"
   ],
-  "receipt_sha256": "83205239554f99b5c0ed0d0c529362cc75975b1e4fbafef41ee44446227c511b",
-  "delivery_manifest_path": "runs/2026-12-14/49193208654-1-daily/delivery-manifest.json",
-  "delivery_manifest_sha256": "ee503db3b5e0e4bdb290e9c9f13379584b32eeff57e17144ca741b517aede750",
+  "receipt_sha256": "09e3902d19740b3ad31ad49db4187957fc2f9b80af3266bc48b44834cf745c5f",
+  "delivery_manifest_path": "runs/2026-12-14/49197114336-1-daily/delivery-manifest.json",
+  "delivery_manifest_sha256": "f8a058db342142f33d7082ee36c62f4bf922f1ce798cf6cdbd4392b242fcd5bb",
   "request": {
-    "command": "RM6 NEWCASTLE 2",
+    "command": "RM6 NEWCASTLE 3",
     "exotics_requested": false,
     "version": "V6",
     "view": "provisional",
     "date": "2026-12-14",
     "meeting": "Newcastle",
-    "race": "2",
+    "race": "3",
     "country": null,
     "provisional_requested": false
   }
