@@ -224,3 +224,69 @@ def betdeluxe(raw, captured_at):
 
 
 PARSERS = {'getyourtipsout': getyourtipsout, 'winform': winform, 'betdeluxe-tips': betdeluxe}
+
+
+# --- Owner 14 Dec 23:44: Racing NSW (official tipsters) and Before You Bet feeds answered ------------------------------
+def brisbane_day_for_weekday(published, weekday):
+    from datetime import timedelta
+    from zoneinfo import ZoneInfo
+    start = datetime.fromisoformat(published).astimezone(ZoneInfo('Australia/Brisbane')).date()
+    for ahead in range(7):
+        day = start + timedelta(days=ahead)
+        if WEEKDAYS[day.weekday()] == weekday:
+            return day.isoformat()
+    return None
+
+
+NSW_TITLE = (re.compile(r"^(?P<tipster>[A-Z][A-Za-z'’ ]+?)['’]s? (?:Selections|Tips)(?: & Preview)? For (?P<meeting>.+?)"
+                        r"(?: Races| Race Day| Cup Day| Cup)? \((?P<weekday>\w+day)\)"),
+             re.compile(r"^(?P<meeting>.+?) Winners - Tips For (?P<weekday>\w+day)"))
+NSW_RACE = re.compile(r"Race (?P<race>\d{1,2}) - \d{1,2}:\d{2}\s*[AP]M\b(?P<section>.*?)(?=Race \d{1,2} - \d{1,2}:\d{2}\s*[AP]M\b|BEST BETS|$)")
+NSW_PICK = re.compile(r"\b(?P<number>\d{1,2})\. (?P<horse>[A-Z][A-Za-z'’\- ]{1,30}?) \(")
+
+
+def racingnsw(raw, captured_at):
+    rows = []
+    for title, published, body in items(raw):
+        found = next((m for m in (p.match(title) for p in NSW_TITLE) if m), None)
+        if not found or found['weekday'] not in WEEKDAYS:
+            continue
+        tipster = (found.groupdict().get('tipster') or re.sub(r'^By ', '', (re.search(r'By ([A-Z][a-z]+ [A-Z][a-z]+)', body)
+                                                                          or re.search('(x)', 'x')).group(1))).strip()
+        source = 'racingnsw:' + re.sub(r'[^a-z]+', '-', tipster.lower()).strip('-')
+        day = brisbane_day_for_weekday(published, found['weekday'])
+        meeting = venue(re.sub(r'\b(Races?|Cup|Day)\b', '', found['meeting']).strip())
+        for race in NSW_RACE.finditer(body):
+            pick = NSW_PICK.search(race['section'])
+            if pick:
+                rows.append(dict(date=day, meeting=meeting, race=int(race['race']), number=int(pick['number']),
+                                 horse=pick['horse'].strip().title(), source=source, published_at=published,
+                                 captured_at=captured_at))
+    return rows
+
+
+BYB_TITLE = re.compile(r"(?P<month>January|February|March|April|May|June|July|August|September|October|November|December) "
+                       r"(?P<d>\d{1,2})(?:st|nd|rd|th)? (?P<y>\d{4})")
+BYB_PICK = re.compile(r"\b(?P<meeting>[A-Z][A-Za-z]+(?:[ -][A-Z][a-z]+)?) R(?P<race>\d{1,2}) \((?P<number>\d{1,2})\) "
+                      r"(?P<horse>[A-Z][A-Za-z'’\- ]{1,30}?) [–-] (?:Win|Each|E/W|Place)")
+
+
+def beforeyoubet(raw, captured_at):
+    rows = []
+    for title, published, body in items(raw):
+        found = BYB_TITLE.search(title)
+        if not found:
+            continue
+        day = f"{found['y']}-{MONTHS[found['month']]:02d}-{int(found['d']):02d}"
+        for pick in BYB_PICK.finditer(body):
+            words = [w for w in pick['meeting'].split('-')[0].split() if w not in ('Odds', 'Bet', 'Race', 'Best')]
+            meeting = ' '.join(words)
+            if not meeting:
+                continue
+            rows.append(dict(date=day, meeting=venue(meeting), race=int(pick['race']), number=int(pick['number']),
+                             horse=pick['horse'].strip(), source='beforeyoubet', published_at=published,
+                             captured_at=captured_at))
+    return rows
+
+
+PARSERS.update({'racingnsw-rss': racingnsw, 'beforeyoubet-term': beforeyoubet, 'beforeyoubet-rss': beforeyoubet})
