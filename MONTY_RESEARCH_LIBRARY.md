@@ -1,5 +1,10 @@
 # Monty research library — initial evidence register
 
+## Sweet Spot and independent signals · 14 December 2026
+
+[Paired replay and #760 acceptance](research/SWEET_SPOT_MATCHED_EVIDENCE_20261214.md). All four shadow weights picked the same three lower-expectation runners on the outcome-blind Orange reconstruction, and none of its six eligible fallback candidates was in the bonus band. No efficacy result. Plan C results-availability study was futile against the scheduled-off market on 3,460 held-out races. Do not repeat the same factors on that holdout. [IDEA-022](ideas/IDEA-022-favourite-vulnerability.md) carries the next signal-availability gate.
+
+
 ## 14 December 2026 · Sweet Spot benchmark evidence
 
 [Sweet Spot matched comparison](research/SWEET_SPOT_MATCHED_EVIDENCE_20261214.md). Existing #727 aggregates were independently reconciled. Both top-ranked arms picked 616/1,772 winners; the separately filtered price-band rows are not a paired contrast. Keep scheduled-off replay separate from published morning execution. No new model fit or holdout access.

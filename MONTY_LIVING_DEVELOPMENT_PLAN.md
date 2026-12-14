@@ -1,5 +1,10 @@
 # Monty Racing — Living Development Plan
 
+## Acceptance and independent-signal work · 14 December 2026
+
+The 14 December live 5% permission ends with that racing date. Verify the next automatic 08:10 primary and 08:25 watchdog from existing GitHub receipts, with #760, both private slip formats and no duplicate acquisition. Keep 0%, 2.5%, 5% and 10% as registered shadows. For independent research, prioritise a trainer-intent × favourite-vulnerability interaction admission audit under IDEA-022. Use decision-time evidence and a new chronological validation protocol before fitting. Keep place and exotics separate.
+
+
 [Owner #748](https://github.com/Spankman/Monty-Racing/issues/748#issuecomment-7681852757) · Preserve standard Sweet Spot selections and fill a shortfall from genuine frozen V6 rankings within $4–$10. Protect actual published best-bet races and retained roughies. Record the relaxed tier separately.
 
 ## 14 December 2026 · Predictive priority (Work and Cody)
