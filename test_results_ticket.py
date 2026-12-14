@@ -116,3 +116,14 @@ class ResultsCommand(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class AbandonedLabel(unittest.TestCase):
+    def test_abandoned_meeting_says_abandoned_not_scr(self):
+        # Owner 14 Dec: Armidale was abandoned; the ticket said SCR.
+        gone = dict(race('Armidale', 2, []), status='abandoned')
+        doc = results_ticket.build('2026-12-14', [row('daily_roughie_win', 'Armidale', 2, 10, 'VOID'),
+                                                  row('daily_roughie_win', 'Orange', 4, 1, 'VOID')],
+                                   [gone, race('Orange', 4, [2, 3, 4])])
+        self.assertEqual([p['result'] for _, picks in doc['sections'] for p in picks], ['ABANDONED', 'SCR'])
+        self.assertIn('from 0 · $0 bet', doc['summary'])
