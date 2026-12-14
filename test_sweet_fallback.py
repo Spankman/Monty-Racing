@@ -30,13 +30,13 @@ class SweetFallbackTests(unittest.TestCase):
 
     def test_protection_uses_terminal_ticket_only(self):
         class Sink:
-            def read(self, path):
+            def read(self, path, *, ref=None):
                 if path.endswith('.txt'):
                     return b'BEST BETS'
                 return json.dumps({'engines': {'V6': {'best_bets': [row(5, 2, .4)]}}}).encode()
         issues = [{'number': n, 'title': title, 'user': {'login': 'Spankman'}, 'created_at': '2026-12-15T00:00:00Z'}
                   for n,title in [(1,'Monty command: BEST BETS'),(2,'RMA SS')]]
-        link = 'https://github.com/Spankman/Monty-Private-Archive/raw/abc/runs/2026-12-15/run/traditional-best-bets.txt'
+        link = f"https://github.com/Spankman/Monty-Private-Archive/raw/{'a' * 40}/runs/2026-12-15/run/traditional-best-bets.txt"
         self.assertEqual(published_races(Sink(),'2026-12-15',api=lambda _: issues,
                                         find=lambda n,_: {'body':link} if n == 1 else None), {('AU','orange','5')})
         with self.assertRaises(ValueError):

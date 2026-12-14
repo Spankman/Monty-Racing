@@ -44,6 +44,14 @@ jobs:
             sweet-spot
             daily-roughies
             results
+      - uses: actions/checkout@v4   # owner 14 Dec: expert tips factor (research only)
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: expert-research
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: expert-research
+          sparse-checkout: |
+            feeds
       - name: Install the results ticket renderer
         run: python -m pip install --quiet Pillow==12.1.1
       - name: Reconcile one eligible day and refresh private rollups
@@ -59,7 +67,7 @@ jobs:
           CACHED_ONLY: ${{ github.event.schedule == '0 13 * * *' || inputs.cached == true }}
         run: |
           if [ "$CACHED_ONLY" = true ]; then
-            python -m operations.scorecard private-archive --cached-results private-archive/scorecard-inputs
+            python -m operations.scorecard private-archive --tips-root expert-research --cached-results private-archive/scorecard-inputs
           else
-            python -m operations.scorecard private-archive ${RESCORE:+--rescore "$RESCORE"} ${RESULTS_ISSUE:+--results-issue "$RESULTS_ISSUE"}
+            python -m operations.scorecard private-archive --tips-root expert-research ${RESCORE:+--rescore "$RESCORE"} ${RESULTS_ISSUE:+--results-issue "$RESULTS_ISSUE"}
           fi

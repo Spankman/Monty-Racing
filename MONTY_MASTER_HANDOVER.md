@@ -1,6 +1,10 @@
 # Monty master handover
 
-[Owner #748](https://github.com/Spankman/Monty-Racing/issues/748#issuecomment-7681852757) · Sweet Spot retains genuine V6 race leaders within $4–$10. Below the three-pick target, fill from the strongest original V6 runner within the same band in unprotected races, one runner per race, keeping rating ties. Protect actual published BEST BETS and selected or already-published roughie races. If best-bet publication evidence is unavailable, emit the standard tier only. Label and settle the lower-expectation tier separately. No odds relaxation.
+[Owner #748](https://github.com/Spankman/Monty-Racing/issues/748#issuecomment-7681852757) · Preserve standard Sweet Spot selections and fill a shortfall from genuine frozen V6 rankings within $4–$10. Protect actual published best-bet races and retained roughies. Record the relaxed tier separately.
+
+## 14 December 2026 · Predictive research handover
+
+Work #560 owns statistical analysis. Cody #561 owns point-in-time data and matched baselines. [Sweet Spot matched comparison](research/SWEET_SPOT_MATCHED_EVIDENCE_20261214.md) identifies the immediate replay/admission gap. Use #260 for decisions and avoid duplicating #727. Preserve published Monty PNG and text and the frozen live strategy.
 
 ## 13 December 2026 · Sweet Spot & Roughies cutover
 

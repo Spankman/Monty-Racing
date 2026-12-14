@@ -49,7 +49,8 @@ def places_paid(race):
 def settle(row, race):
     number = row['numbers'][0]
     if row['outcome'] == 'VOID':
-        return 'SCR', '—'
+        # Owner 14 Dec: Armidale was abandoned, not scratched. Say which.
+        return ('ABANDONED' if race is not None and race.get('status') == 'abandoned' else 'SCR'), '—'
     if race is None or row['outcome'] == 'UNSETTLED':
         return 'NO RESULT YET', '—'     # owner 13 Dec: not run yet, or no provider has the result
     position = placings(race).get(number)
@@ -84,7 +85,7 @@ def build(day, rows, results, *, horses=None):
             key = race_key(row['meeting'], row['race'])
             result, paid = settle(row, races.get(key))
             settled = settled and result != 'NO RESULT YET'
-            if result not in ('SCR', 'NO RESULT YET'):
+            if result not in ('SCR', 'ABANDONED', 'NO RESULT YET'):
                 stake += 1.0
                 if result == 'WON' and paid != '—':
                     returned += float(paid.lstrip('$'))
@@ -96,7 +97,7 @@ def build(day, rows, results, *, horses=None):
             sections.append((title, picks))
     winners = sum(p['result'] == 'WON' for _, picks in sections for p in picks)
     placed = sum(p['result'] in ('2nd', '3rd') for _, picks in sections for p in picks)
-    total = sum(p['result'] not in ('SCR',) for _, picks in sections for p in picks)
+    total = sum(p['result'] not in ('SCR', 'ABANDONED') for _, picks in sections for p in picks)
     profit = returned - stake
     # Owner 13 Dec 11:46: $1 on each settled pick -> amount bet, amount back, profit (e.g. $6 bet · $15.00 back · +$9.00).
     summary = (f'{winners} won · {placed} placed · from {total} · ${stake:.0f} bet · ${returned:.2f} back · '

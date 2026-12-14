@@ -3,14 +3,19 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '17 9,13,22,1 * * *'
+    - cron: '45 21 * * *'   # 07:45 Brisbane: tips in before the 08:10 morning run (owner 14 Dec: tips in official selections)
 permissions:
   contents: read
 jobs:
   capture:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - env:
           MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
         run: python -m operations.acquire_expert_pages
+      - env:
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        if: always()
+        run: python -m operations.acquire_tip_feeds   # owner 14 Dec: RSS tip feeds + Betfair hub ratings

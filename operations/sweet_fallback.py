@@ -7,7 +7,7 @@ from operations.daily_best_bets import MINIMUM, race_key, tied_groups
 from operations.meeting_names import normal
 
 ENABLED = '2026-12-15'
-TICKET = re.compile(r'/Monty-Private-Archive/(?:blob|raw)/[^/]+/(runs/\d{4}-\d{2}-\d{2}/[\w-]+)/traditional-best-bets\.txt\b')
+TICKET = re.compile(r'/Monty-Private-Archive/(?:blob|raw)/([0-9a-f]{40})/(runs/\d{4}-\d{2}-\d{2}/[\w-]+)/traditional-best-bets\.txt\b')
 
 
 def protection_key(row):
@@ -33,12 +33,16 @@ def published_races(sink, day, *, api=None, find=None):
             if not terminal:
                 raise ValueError('Pending best-bet request')
             path = TICKET.search(terminal.get('body', ''))
-            if not path or not path[1].startswith(f'runs/{day}/'):
+            if not path:
+                if '/traditional-best-bets.txt' in terminal.get('body', ''):
+                    raise ValueError('Published best-bet ticket has no immutable reference')
                 continue
-            stem = path[1]
-            if not sink.read(f'{stem}/traditional-best-bets.txt'):
+            ref, stem = path.groups()
+            if not stem.startswith(f'runs/{day}/'):
+                continue
+            if not sink.read(f'{stem}/traditional-best-bets.txt', ref=ref):
                 raise ValueError('Published best-bet ticket unavailable')
-            raw = sink.read(f'{stem}/day-board.json')
+            raw = sink.read(f'{stem}/day-board.json', ref=ref)
             if raw is None:
                 raise ValueError('Published best-bet race list unavailable')
             races.update(protection_key(row) for row in json.loads(raw)['engines']['V6']['best_bets'])

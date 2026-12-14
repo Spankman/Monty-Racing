@@ -1,6 +1,10 @@
 # Monty Racing — Living Development Plan
 
-[Owner #748](https://github.com/Spankman/Monty-Racing/issues/748#issuecomment-7681852757) · Sweet Spot retains genuine V6 race leaders within $4–$10. Below the three-pick target, fill from the strongest original V6 runner within the same band in unprotected races, one runner per race, keeping rating ties. Protect actual published BEST BETS and selected or already-published roughie races. If best-bet publication evidence is unavailable, emit the standard tier only. Label and settle the lower-expectation tier separately. No odds relaxation.
+[Owner #748](https://github.com/Spankman/Monty-Racing/issues/748#issuecomment-7681852757) · Preserve standard Sweet Spot selections and fill a shortfall from genuine frozen V6 rankings within $4–$10. Protect actual published best-bet races and retained roughies. Record the relaxed tier separately.
+
+## 14 December 2026 · Predictive priority (Work and Cody)
+
+Work leads Sweet Spot, roughie, form, class and Kash research. Cody owns complete-roster, common-clock benchmark admission and reproducibility. Continue from #727 and the frozen Plan B protocol. [Sweet Spot matched comparison](research/SWEET_SPOT_MATCHED_EVIDENCE_20261214.md) records the unequal $4–$10 denominators and the zero-cost admission checks. Preserve sealed windows and published ticket output. Coordinate through #260, #560 and #561. No new provider calls.
 
 ## 13 December 2026 · Approved default strategy
 
@@ -476,3 +480,5 @@ The missing V6 inputs are mainly a **Hobby credit cap and ingestion gaps**, not 
 
 ## Owner directive 9 Dec 2026: automatic daily settlement and running scorecard
 Cody builds; Claude reviews independently. Covers: dated selection register (immutable originals, revisions separate), automatic nightly settlement with fallback, two scorecards per engine, safe cleanup (derived files only, never pre-race evidence), and nightly learning (read-only). Review and acceptance conditions: `research/SETTLEMENT_DIRECTIVE_REVIEW_20261209.md`.
+
+**Cody · 14 December.** [Sweet Spot whole-field audit checkpoint](research/SWEET_SPOT_MATCHED_EVIDENCE_20261214.md). Recovered the manifest-matched 2025 checkpoint and reconciled all 15 exclusions and 146 runner keys. The scheduled-off proxy stays separate from Work’s retained-capture weighting shadow. Sealed outcomes untouched.

@@ -1,5 +1,9 @@
 # IDEA-006: Pick our battlegrounds
 
+## Review · 14 December 2026
+
+Cody reviewed #727. The engine and favourite each won 616 of 1,772 joined races. The $4–$10 subset uses different arm-specific denominators, so its ROI gap cannot validate a segment. Require a complete same-clock roster and a paired day analysis before proposing a rule. See [the comparison audit](../research/SWEET_SPOT_MATCHED_EVIDENCE_20261214.md).
+
 ## Review log · 13 December 2026
 
 [Owner directive, 13 December 2026](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7660958989). Cody reviewed IDEA-006 for overlap with Sweet Spot. The $4–$10 band is a publication rule. The inconclusive field-size diagnostic gives no basis for another qualification gate. Work can compare prospectively against matched frozen V6 and market rankings with coverage and sample uncertainty disclosed.

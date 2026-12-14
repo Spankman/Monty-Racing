@@ -1,0 +1,226 @@
+"""Turn captured tip feeds into one row per tip, then count tips per horse (owner 14 Dec: simple count, no tipster
+ranking). Sources: Just Horse Racing RSS (one human tip per race, posted the evening before) and Betfair's hub
+ratings (the top-rated runner of each race is that model's tip). Only text inside the feed documents is used.
+
+Row: date, meeting, race, number, horse, source, published_at, captured_at.
+A tip only counts for a race if published_at is before that race's start (checked where the start is known).
+"""
+import gzip
+import html
+import json
+import re
+import xml.etree.ElementTree as ET
+from collections import defaultdict
+from datetime import datetime
+from email.utils import parsedate_to_datetime
+
+WORDS = {w: i for i, w in enumerate('One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen '
+                                    'Fourteen Fifteen Sixteen'.split(), 1)}
+TITLE = re.compile(r'^(?P<meeting>.+?) Horse Racing Tips and Best Bets\s*[–-]\s*(?:(?P<venue>[A-Za-z .\'-]+?) races\s+)?'
+                   r'[A-Za-z]+day (?P<d>\d{1,2})/(?P<m>\d{1,2})/(?P<y>\d{4})')
+PICK = re.compile(r'Race (?P<race>' + '|'.join(WORDS) + r'|\d{1,2}):\s*(?P<number>\d{1,2})\s+(?P<horse>.+?)'
+                  r'(?=\s+Race (?:' + '|'.join(WORDS) + r'|\d{1,2}):|\s+BEST BET|\s+NEXT BEST|\s+VALUE|\.\.\.|$)')
+CARDS = re.compile(r'\b(Cup day|Stakes day|Guineas day|Raceday|day)$', re.I)
+
+
+def text(raw):
+    return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', raw or ''))).strip()
+
+
+def meeting_name(match):
+    """'Nowra Cup day ... – Nowra races Sunday' -> Nowra; 'Terang ...' -> Terang."""
+    return (match.group('venue') or CARDS.sub('', match.group('meeting'))).strip()
+
+
+def jhr(raw, captured_at):
+    rows = []
+    root = ET.fromstring(raw)
+    for item in root.iter('item'):
+        title = text(item.findtext('title'))
+        found = TITLE.match(title)
+        if not found or 'Hong Kong' in title:
+            continue
+        day = f"{found['y']}-{int(found['m']):02d}-{int(found['d']):02d}"
+        published = parsedate_to_datetime(item.findtext('pubDate')).isoformat()
+        body = text(item.findtext('description'))
+        body = body.split(' Read More')[0]
+        for pick in PICK.finditer(body):
+            race = WORDS.get(pick['race']) or int(pick['race'])
+            rows.append(dict(date=day, meeting=meeting_name(found), race=race, number=int(pick['number']),
+                             horse=pick['horse'].strip(), source='justhorseracing', published_at=published,
+                             captured_at=captured_at))
+    return rows
+
+
+def betfair(raw, day, captured_at):
+    rows = []
+    for meeting in json.loads(raw).get('meetings') or []:
+        for race in meeting.get('races') or []:
+            rated = [r for r in race.get('runners') or [] if isinstance(r.get('ratedPrice'), (int, float))]
+            if not rated:
+                continue
+            top = min(r['ratedPrice'] for r in rated)
+            for runner in rated:
+                if runner['ratedPrice'] != top:
+                    continue
+                number, _, horse = runner['name'].partition('. ')
+                if not number.isdigit():
+                    continue
+                rows.append(dict(date=day, meeting=meeting['name'].title(), race=int(race['number']),
+                                 number=int(number), horse=horse, source='betfair-hub', published_at=captured_at,
+                                 captured_at=captured_at, rated_price=top))
+    return rows
+
+
+def parse_capture(files, captured_at):
+    """files: {name: gz bytes} from one feeds/<date>/<stamp>/ capture."""
+    rows = []
+    for name, blob in files.items():
+        try:   # one malformed source never loses the others
+            raw = gzip.decompress(blob)
+            if name.startswith('justhorseracing'):
+                rows += jhr(raw, captured_at)
+            elif name.startswith('betfair-hub-'):
+                rows += betfair(raw, name[len('betfair-hub-'):].split('.')[0], captured_at)
+            elif name.split('.')[0] in PARSERS:
+                rows += PARSERS[name.split('.')[0]](raw, captured_at)
+        except (ValueError, ET.ParseError, OSError, KeyError, TypeError):
+            continue
+    return rows
+
+
+def dedupe(rows):
+    """Same source, race and horse once: keep the earliest publication (both JHR feeds carry the same posts)."""
+    best = {}
+    for row in sorted(rows, key=lambda r: r['published_at']):
+        best.setdefault((row['source'], row['date'], row['meeting'].lower(), row['race'], row['number']), row)
+    return list(best.values())
+
+
+def counts(rows, starts=None):
+    """{(date, meeting, race): {number: tip count}}; starts {(date, meeting.lower(), race): iso start} drops late tips."""
+    out = defaultdict(lambda: defaultdict(int))
+    for row in dedupe(rows):
+        start = (starts or {}).get((row['date'], row['meeting'].lower(), row['race']))
+        if start and datetime.fromisoformat(row['published_at']) >= datetime.fromisoformat(start):
+            continue
+        out[(row['date'], row['meeting'], row['race'])][row['number']] += 1
+    return out
+
+
+def blend_rows(rows, starts):
+    """Rows for monty_v7_shadow_blend.py: meeting,race,number,expert_score,source,captured_at,race_off_at.
+    Only races with a known start; tips published after it are dropped."""
+    out = []
+    for row in dedupe(rows):
+        start = starts.get((row['date'], row['meeting'].lower(), row['race']))
+        if not start or datetime.fromisoformat(row['published_at']) >= datetime.fromisoformat(start):
+            continue
+        out.append(dict(meeting=row['meeting'], race=str(row['race']), number=str(row['number']), expert_score=1.0,
+                        source=row['source'], captured_at=row['published_at'], race_off_at=start))
+    return out
+
+
+# --- Owner 14 Dec 23:27: three more tipsters found in the 40-feed capture -------------------------------------------
+TWO_WORD = {'gold': 'Gold Coast', 'sunshine': 'Sunshine Coast', 'eagle': 'Eagle Farm', 'moonee': 'Moonee Valley',
+            'kembla': 'Kembla Grange', 'murray': 'Murray Bridge', 'warwick': 'Warwick Farm', 'port': 'Port Macquarie',
+            'wagga': 'Wagga Wagga', 'swan': 'Swan Hill', 'mount': 'Mount Gambier', 'alice': 'Alice Springs',
+            'sapphire': 'Sapphire Coast', 'happy': 'Happy Valley'}
+ALIASES = {'gardens': 'Rosehill', 'sandwon': 'Sandown', 'randwick-kensington': 'Randwick'}
+WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+MONTHS = {m: i for i, m in enumerate('January February March April May June July August September October November '
+                                     'December'.split(), 1)}
+
+
+def venue(name):
+    """'Sunshine' or 'Sunshine Coast' -> 'Sunshine Coast'; 'Pakenham' -> 'Pakenham'."""
+    words = name.strip().split()
+    if not words:
+        return ''
+    first = words[0].lower()
+    name = TWO_WORD.get(first, words[0])
+    return ALIASES.get(name.lower(), name)
+
+
+def items(raw):
+    """(title, pubDate iso, full text) for each feed item; full text from content:encoded, else description."""
+    root = ET.fromstring(raw)
+    ns = {'content': 'http://purl.org/rss/1.0/modules/content/'}
+    for item in root.iter('item'):
+        body = item.find('content:encoded', ns)
+        raw_body = body.text if body is not None and body.text else item.findtext('description')
+        clean = re.sub(r'<(style|script)\b.*?</\1>', ' ', raw_body or '', flags=re.S)
+        try:
+            published = parsedate_to_datetime(item.findtext('pubDate')).isoformat()
+        except (TypeError, ValueError):
+            continue
+        yield text(item.findtext('title')), published, text(clean)
+
+
+def day_for_weekday(published, weekday):
+    """The first date on or after the publication date that falls on `weekday`."""
+    from datetime import timedelta
+    start = datetime.fromisoformat(published).date()
+    for ahead in range(7):
+        day = start + timedelta(days=ahead)
+        if WEEKDAYS[day.weekday()] == weekday:
+            return day.isoformat()
+    return None
+
+
+GYTO = re.compile(r"\b(?P<number>\d{1,2}) (?P<horse>[A-Z][A-Za-z'’\- ]{1,30}?) Race (?P<race>\d{1,2}) \d{1,2}:\d{2} "
+                  r"(?P<meeting>[A-Z][A-Za-z]+(?: [A-Z][a-z]+)?) \d+/\d+")
+
+
+def getyourtipsout(raw, captured_at):
+    rows = []
+    for title, published, body in items(raw):
+        found = re.match(r"(\w+)[’']s Australian Horse Racing Tips", title)
+        if not found or found.group(1) not in WEEKDAYS:
+            continue
+        day = day_for_weekday(published, found.group(1))
+        for pick in GYTO.finditer(body):
+            rows.append(dict(date=day, meeting=venue(pick['meeting']), race=int(pick['race']), number=int(pick['number']),
+                             horse=pick['horse'].strip(), source='getyourtipsout', published_at=published,
+                             captured_at=captured_at))
+    return rows
+
+
+WINFORM = re.compile(r"\b(?P<d>\d{1,2})/(?P<m>\d{1,2})/(?P<y>\d{4}) \d{1,2}:\d{2}:? (?P<meeting>[A-Z][A-Za-z]+(?: [A-Z][a-z]+)?) "
+                     r"(?P<race>\d{1,2}) (?P<number>\d{1,2}) (?P<horse>[A-Z][A-Za-z'’\- ]{1,30}?) [A-Z][A-Za-z0-9]{1,4}\b")
+
+
+def winform(raw, captured_at):
+    rows = []
+    for _, published, body in items(raw):
+        for pick in WINFORM.finditer(body):
+            rows.append(dict(date=f"{pick['y']}-{int(pick['m']):02d}-{int(pick['d']):02d}", meeting=venue(pick['meeting']),
+                             race=int(pick['race']), number=int(pick['number']), horse=pick['horse'].strip(),
+                             source='winform', published_at=published, captured_at=captured_at))
+    return rows
+
+
+BETDELUXE = re.compile(r"\b(?P<meeting>[A-Z][a-z]+(?: [A-Z][a-z]+)?) Race (?P<race>\d{1,2}) #(?P<number>\d{1,2}) "
+                       r"(?P<horse>[A-Z][A-Za-z'’\-]+(?: [A-Z][A-Za-z'’\-]+){0,3})")
+
+
+def betdeluxe(raw, captured_at):
+    rows = []
+    for title, published, body in items(raw):
+        found = re.match(r'(\w+) Best Tips & Previews, (\w+) (\d{1,2})', title)
+        if not found or found.group(2) not in MONTHS:
+            continue
+        year = datetime.fromisoformat(published).year
+        day = f'{year}-{MONTHS[found.group(2)]:02d}-{int(found.group(3)):02d}'
+        for pick in BETDELUXE.finditer(body):
+            words = pick['meeting'].split()
+            meeting = venue(pick['meeting'] if words[0].lower() in TWO_WORD else words[-1])
+            horse = pick['horse'].split()
+            if len(horse) % 2 == 0 and horse[:len(horse) // 2] == horse[len(horse) // 2:]:
+                horse = horse[:len(horse) // 2]                              # 'Ladies Pro Ladies Pro'
+            rows.append(dict(date=day, meeting=meeting, race=int(pick['race']), number=int(pick['number']),
+                             horse=' '.join(horse), source='betdeluxe', published_at=published, captured_at=captured_at))
+    return rows
+
+
+PARSERS = {'getyourtipsout': getyourtipsout, 'winform': winform, 'betdeluxe-tips': betdeluxe}

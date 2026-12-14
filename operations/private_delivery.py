@@ -43,13 +43,13 @@ class Sink:
             if optional and 'HTTP 404' in r.stderr:return None
             raise PrivateDeliveryError('private_github_write_or_access_failed')
         return json.loads(r.stdout)
-    def read(self,path):
-        item=self.api('contents/'+path+'?ref='+self.branch,optional=True)
+    def read(self,path,*,ref=None):
+        item=self.api('contents/'+path+'?ref='+(ref or self.branch),optional=True)
         if item is None:return None
         if not item.get('content'):
             item=self.api('git/blobs/'+item['sha'])
         return base64.b64decode(item['content'])
-    def commit(self,files,deletions=(),message='Private Monty derived forecasts [skip ci]',retries=5, *, create_only=()):
+    def commit(self,files,deletions=(),message='Private Monty derived forecasts [skip ci]',retries=5, *, create_only=(), ledger_overwrite=False):
         """Commit on top of the current branch head. Concurrent writers (single-race lane, day lane,
         planner) can move the head between read and update: then rebuild the same files on the new
         head and try again. Files here are whole replacements, so callers that read-modify-write a
@@ -70,7 +70,9 @@ class Sink:
             parent=self.api('git/commits/'+head)
             # A concurrent board publisher may have committed the first selections after
             # our initial read. Check against the exact parent on each attempt.
-            entries = [entry for entry in tree if not (
+            # Owner 14 Dec: the slip delivered to the owner (manual run) is the one scored, so slip_runs
+            # may replace a ledger the automatic 08:10 board wrote first (ledger_overwrite=True).
+            entries = [entry for entry in tree if ledger_overwrite or not (
                 entry['sha'] and entry['path'].startswith(('sweet-spot/', 'daily-roughies/'))
                 and self.api(f"contents/{entry['path']}?ref={head}", optional=True))]
             made_tree=self.api('git/trees','POST',dict(base_tree=parent['tree']['sha'],tree=entries))

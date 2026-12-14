@@ -1,0 +1,48 @@
+name: Monty FORM Plan C (results-availability assumption; staged freeze -> fit -> evaluate)
+# research/FORM_PLAN_C_PREREG_20261214.md. Decrypts only here; prints aggregates only. No provider calls.
+on:
+  workflow_dispatch:
+    inputs:
+      stage: {description: 'freeze | fit | evaluate', required: true, default: 'freeze'}
+      builder_run: {description: 'form-builder run id holding features-2026-06..11', required: true}
+      manifest_sha: {description: 'frozen cohort manifest SHA-256 (fit, evaluate)', required: false, default: ''}
+      weights_sha: {description: 'frozen research/plan_c_weights.json SHA-256 (evaluate)', required: false, default: ''}
+permissions:
+  contents: read
+jobs:
+  plan-c:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: pe-backfill
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: private-fb
+          sparse-checkout: |
+            form-builder/${{ inputs.builder_run }}/
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: betfair-research
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: private-bf
+          sparse-checkout: |
+            betfair/ANZ_Thoroughbreds_2026_*.csv.gz
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install -q numpy scipy==1.14.1
+      - env:
+          MONTY_RECOVERY_KEY: ${{ secrets.MONTY_RECOVERY_KEY }}
+          MONTY_RECOVERY_PASSPHRASE: ${{ secrets.MONTY_RECOVERY_PASSPHRASE }}
+        run: >
+          python -m research.plan_c ${{ inputs.stage }}
+          --features private-fb/form-builder/${{ inputs.builder_run }}
+          --betfair-dir private-bf/betfair
+          --manifest-sha "${{ inputs.manifest_sha }}"
+          --weights research/plan_c_weights.json
+          --weights-sha "${{ inputs.weights_sha }}"

@@ -1,5 +1,9 @@
 # Monty research library — initial evidence register
 
+## 14 December 2026 · Sweet Spot benchmark evidence
+
+[Sweet Spot matched comparison](research/SWEET_SPOT_MATCHED_EVIDENCE_20261214.md). Existing #727 aggregates were independently reconciled. Both top-ranked arms picked 616/1,772 winners; the separately filtered price-band rows are not a paired contrast. Keep scheduled-off replay separate from published morning execution. No new model fit or holdout access.
+
 ## 13 December 2026 · Sweet Spot and SRM
 
 [Owner directive, 13 December 2026](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7660958989). Track Sweet Spot, roughie and individual wins, and requested exotics separately from SRM finishing positions. Preserve historical records under their original policy. The [SRM finishing-position audit](https://github.com/Spankman/Monty-Racing/blob/ab52ed528997d50b5d114e7ac04cf86e3d0c869c/research/SRM_FINISHING_POSITION_AUDIT_20261213.md) remains research-only. Work continues the chronological Sweet Spot, roughie, place and independent-form studies.
@@ -342,3 +346,5 @@ The missing V6 inputs are mainly a **Hobby credit cap and ingestion gaps**, not 
 
 ## 13 Dec 2026: Sweet Spot intelligence (Claude, reassigned from Work/Cody)
 [SWEET_SPOT_INTELLIGENCE_20261213.md](research/SWEET_SPOT_INTELLIGENCE_20261213.md). Betfair AU flat 2020–Oct 2026 (1.12M runners; 1 Nov+ hold-out untouched), exchange price at the jump less 5%. Every price band loses (−2.7% under $2 to −10.9% over $10; $4–$10 −4% to −8%). Favourites lose less (≈ −3%). The current three-a-day Sweet Spot rule breaks even: development −0.1%, validation +2.4%, CI −3.6% to +9.3%. Fewer picks did better than more in both periods. Frozen V6 top-rated = favourite in 94% of races, with no measurable edge in the 1,772-race sample. Leads to test prospectively (pre-registered in the record): $6–$7.99 favourites, maiden Sweet Spot, excluding Listed/Group and TAS. Form, connections and V6 full-history replay are not testable from Betfair files.
+
+**Cody · 14 December.** [Sweet Spot whole-field audit checkpoint](research/SWEET_SPOT_MATCHED_EVIDENCE_20261214.md). Recovered the manifest-matched 2025 checkpoint and reconciled all 15 exclusions and 146 runner keys. The scheduled-off proxy stays separate from Work’s retained-capture weighting shadow. Sealed outcomes untouched.
