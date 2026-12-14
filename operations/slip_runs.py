@@ -34,7 +34,7 @@ def latest_board(sink, day):
         return None
     combined = json.loads(raw).get('combined') or {}
     return dict(path=txt.removesuffix('day-board.txt'), sweet=combined.get('sweet_spot') or [],
-                roughies=combined.get('roughies') or [])
+                roughies=combined.get('roughies') or [], tips_label=combined.get('tips_label'))
 
 
 def add_run(ledger, board, issue, now):
@@ -55,7 +55,7 @@ def add_run(ledger, board, issue, now):
             roughies.append(dict(row, run_no=run_no))
             used.add(_key(row))
     runs.append(dict(run_no=run_no, issue=issue, published_at=now.isoformat(), board=board['path'],
-                     sweet=sweet, roughies=roughies))
+                     sweet=sweet, roughies=roughies, **({'tips_label': board['tips_label']} if board.get('tips_label') else {})))
     ledger['runs'] = runs
     return ledger
 
@@ -80,9 +80,10 @@ def view(day, ledger):
             status = f'latest capture {stamp:%H:%M:%S} AEST'
         except ValueError:
             pass
+    tips_label = next((r['tips_label'] for r in reversed(ledger['runs']) if r.get('tips_label')), None)
     return dict(date=day, version='V6', races=[], daily_ruffies=[tag(r) for r in roughies],
                 sweet_spot=[tag(r) for r in sweet], win_strategy=True, status_text=status,
-                run_label=f"{len(ledger['runs'])}R")
+                run_label=f"{len(ledger['runs'])}R", **({'tips_label': tips_label} if tips_label else {}))
 
 
 def scored_ledgers(day, ledger, now):
@@ -92,7 +93,7 @@ def scored_ledgers(day, ledger, now):
     sweet_doc = dict(schema='monty.sweet-spot-ledger.v1', date=day, first_published_at=first['published_at'],
                      run_id=f"slip-runs-{len(ledger['runs'])}R", rule='SWEET_SPOT_4_10_TIED_GROUPS',
                      cumulative_manual_runs=len(ledger['runs']), updated_at=now.isoformat(),
-                     picks=[dict(model='V6', meeting=r['meeting'], race=str(r['race']),
+                     picks=[dict(model=r.get('model_version') or 'V6', meeting=r['meeting'], race=str(r['race']),
                                  primary_number=str(r['primary_number']), odds=r.get('odds'),
                                  probability=r.get('probability'), qualification=r.get('qualification'),
                                  assessment_type='WIN', selections=(r.get('selections') or [])[:1], run_no=r['run_no'],

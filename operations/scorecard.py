@@ -198,7 +198,8 @@ def score(receipts, results, forecasts=None, individual=None, sweet=None, roughi
     requested = ((run, model, pick.get('_scorecard_source', 'individual'), kind, pick)
                  for run, model, kind, pick in sorted(individual or [], key=lambda row: row[3].get('_published_at') or ''))
     sweet_spot = ((run, pick.get('model', 'V6'), 'sweet_spot', 'best', pick) for run, pick in sweet or [])
-    daily_roughies = ((run, 'V6', 'daily_roughie_win', 'roughie', pick) for run, pick in roughies or [])
+    daily_roughies = ((run, pick.get('model_version') or 'V6', 'daily_roughie_win', 'roughie', pick)
+                      for run, pick in roughies or [])   # owner 15 Dec: V7 roughies on the slip are scored as V7
     for run, model, source, kind, pick in itertools.chain(daily, requested, sweet_spot, daily_roughies):
         key = race_key(pick['meeting'], pick['race'])
         if kind == 'best':
