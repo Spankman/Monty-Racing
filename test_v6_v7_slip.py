@@ -65,3 +65,27 @@ class NationalRoughies(unittest.TestCase):
         rows = [self.rough('A', 1, 0.1), self.rough('B', 1, 0.09), self.rough('C', 1, 0.08), self.rough('D', 1, 0.07)]
         out = day_board.strategy_roughies(rows, [row('A', 1, 5, 5.0)], national_rule=True)
         self.assertEqual([r['meeting'] for r in out], ['B', 'C', 'D'])
+
+
+class CumulativeCap(unittest.TestCase):
+    def test_slip_keeps_top_three_roughies_per_engine_across_runs(self):
+        from operations import slip_runs
+        r = lambda m, s, e='V6', run=1: dict(row(m, 1, 1, 12.0, e), ruffy_score=s, run_no=run)
+        ledger = dict(runs=[dict(sweet=[], roughies=[r('A', .097), r('B', .0969), r('C', .094), r('D', .0523), r('E', .0497)]),
+                            dict(sweet=[], roughies=[r('F', .05, 'V7', 2), r('G', .04, 'V7', 2)])])
+        _, rough = slip_runs.picks(ledger, '2026-12-15')
+        self.assertEqual([x['meeting'] for x in rough], ['A', 'B', 'C', 'F', 'G'])
+        _, old = slip_runs.picks(ledger, '2026-12-14')
+        self.assertEqual(len(old), 7)
+
+
+class MeetingOrder(unittest.TestCase):
+    def test_grouped_by_meeting_in_race_order_meetings_by_first_start(self):
+        from operations.ticket_png import meeting_order
+        rows = [dict(meeting='Terang', race='8', scheduled_start='2026-12-15T07:00Z'),
+                dict(meeting='Kempsey', race='5', scheduled_start='2026-12-15T04:00Z'),
+                dict(meeting='Terang', race='4', scheduled_start='2026-12-15T04:30Z'),
+                dict(meeting='Kempsey', race='1', scheduled_start='2026-12-15T02:00Z'),
+                dict(meeting='Townsville', race='1', scheduled_start='2026-12-15T03:00Z')]
+        self.assertEqual([(r['meeting'], r['race']) for r in meeting_order(rows)],
+                         [('Kempsey', '1'), ('Kempsey', '5'), ('Townsville', '1'), ('Terang', '4'), ('Terang', '8')])

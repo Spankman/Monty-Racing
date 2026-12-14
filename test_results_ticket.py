@@ -37,8 +37,9 @@ class ResultsTicket(unittest.TestCase):
         doc = results_ticket.build('2026-12-13', self.rows, self.results, horses=self.horses)
         sweet = dict(doc['sections'])['SWEET SPOT · $4–$10']
         rough = dict(doc['sections'])['BEST ROUGHIES · $10+']
-        self.assertEqual([(p['result'], p['paid']) for p in sweet], [('WON', '$5.00'), ('2nd', '$1.80'), ('SCR', '—')])
-        self.assertEqual(sweet[0]['selection'], '6. Accusaient')
+        # Owner 15 Dec: meetings grouped and in order (by first start; name when no start is known).
+        self.assertEqual([(p['result'], p['paid']) for p in sweet], [('2nd', '$1.80'), ('WON', '$5.00'), ('SCR', '—')])
+        self.assertEqual(sweet[1]['selection'], '6. Accusaient')
         self.assertEqual([(p['result'], p['paid']) for p in rough], [('LOST (6th)', '—'), ('NO RESULT YET', '—')])
         self.assertFalse(doc['settled'])
         self.assertIn('1 won · 1 placed · from 4', doc['summary'])

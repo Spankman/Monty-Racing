@@ -77,9 +77,10 @@ def build(day, rows, results, *, horses=None):
         unique.setdefault((row['source'], race_key(row['meeting'], row['race']), tuple(row['numbers'])), row)
     rows = list(unique.values())
     sections, stake, returned, settled = [], 0.0, 0.0, True
+    from operations.ticket_png import meeting_order
     for source, title in SOURCES:
         picks = []
-        for row in rows:
+        for row in meeting_order(rows):          # owner 15 Dec: meetings grouped, races in order
             if row['source'] != source or row['bet'] != 'WIN':
                 continue
             key = race_key(row['meeting'], row['race'])

@@ -64,7 +64,7 @@ def slip(view, now, *, historical=False):
                 roughies.append((f"R{race['race']}  R  {race['meeting']}", [roughie]))
 
     ranked_races = set()
-    for row in view.get('daily_ruffies', []):
+    for row in (meeting_order(view.get('daily_ruffies', [])) if view.get('win_strategy') else view.get('daily_ruffies', [])):
         key = row['meeting'].casefold(), str(row['race'])
         if key in ranked_races or (row.get('odds') or 0) < 10:
             continue
@@ -84,7 +84,7 @@ def slip(view, now, *, historical=False):
               + (f' {confidence_arrow("sweet_spot", row)}'.rstrip() if view.get('win_strategy') else '')
               + (' · Lower expectations' if row.get('sweet_spot_tier') == 'RELAXED' else '')
               + (row.get('note') or ''), row['selections'][:1])
-             for row in view.get('sweet_spot', []) if row.get('selections')]
+             for row in meeting_order(view.get('sweet_spot', [])) if row.get('selections')]
     if sweet:
         sections.append(('SWEET SPOT · $4–$10 · WIN', sweet))
     if roughies and view.get('win_strategy'):
@@ -151,6 +151,23 @@ def wrap(text, font, bound):
     return lines + ([line] if line else []) or ['']
 
 
+
+def meeting_order(rows):
+    """Owner 15 Dec 08:52: group each section's rows by meeting, races in number order, meetings in order of their
+    first race (earliest start), name as the tie-break."""
+    def start(row):
+        return str(row.get('scheduled_start') or '9999')
+    first = {}
+    for row in rows:
+        key = str(row['meeting']).casefold()
+        first[key] = min(first.get(key, '9999'), start(row))
+    def race_no(row):
+        try:
+            return int(str(row['race']).lstrip('R'))
+        except ValueError:
+            return 99
+    return sorted(rows, key=lambda r: (first[str(r['meeting']).casefold()], str(r['meeting']).casefold(), race_no(r)))
+
 def win_rows(view, now, *, historical=False):
     """Structured Sweet Spot and roughie rows for the table slip (same selection and expiry rules as slip())."""
     current = (lambda row: True)
@@ -167,9 +184,10 @@ def win_rows(view, now, *, historical=False):
                     odds=f"${runner['odds']:.2f}" if runner.get('odds') is not None else '—',
                     arrow=confidence_arrow(kind, row))
 
-    sweet = [entry(row, row['selections'][0], 'sweet_spot') for row in view.get('sweet_spot', []) if row.get('selections')]
+    sweet = [entry(row, row['selections'][0], 'sweet_spot') for row in meeting_order(view.get('sweet_spot', []))
+             if row.get('selections')]
     roughies, seen = [], set()
-    for row in view.get('daily_ruffies', []):
+    for row in meeting_order(view.get('daily_ruffies', [])):
         key = row['meeting'].casefold(), str(row['race'])
         if key in seen or (row.get('odds') or 0) < 10 or not current(row):
             continue
