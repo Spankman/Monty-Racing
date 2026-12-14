@@ -1,17 +1,17 @@
 {
   "schema": "monty.operations.index.v1",
   "date": "2026-12-14",
-  "run_id": "49201670500-1-daily",
+  "run_id": "49205179973-1-daily",
   "status": "DATA_BLOCKED",
   "source_mode": "LIVE",
   "provider": "PuntersEdge",
-  "receipt_path": "runs/2026-12-14/49201670500-1-daily/receipt.json",
-  "forecast_path": "runs/2026-12-14/49201670500-1-daily/forecast.json",
-  "forecast_sha256": "d67b0fb6d6571890a9d64e45003cc97c96ba374b38386d95ef5653d840536a54",
-  "generated_at": "2026-12-14T02:55:26.495861+00:00",
-  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/49201670500",
-  "captured_at": "2026-12-14T02:55:26.483299+00:00",
-  "valid_until": "2026-12-14T03:00:26.483299+00:00",
+  "receipt_path": "runs/2026-12-14/49205179973-1-daily/receipt.json",
+  "forecast_path": "runs/2026-12-14/49205179973-1-daily/forecast.json",
+  "forecast_sha256": "b987ae659a522e8b93f5478645785be6effec0865a75c6d6726d262848ae105f",
+  "generated_at": "2026-12-14T03:25:24.818714+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/49205179973",
+  "captured_at": "2026-12-14T03:25:23.942341+00:00",
+  "valid_until": "2026-12-14T03:30:23.942341+00:00",
   "models": {
     "V6": {
       "commit": "ce849d6fdca310c84b5057f103a7e984c2323dc4",
@@ -28,19 +28,19 @@
   },
   "forecast_integrity_verified": true,
   "blocker_codes": [
-    "provider_market_closed_or_in_play"
+    "meeting_absent_from_provider_snapshot"
   ],
-  "receipt_sha256": "eb2dedd8974d021537481dbcb5ad2387c8a47d10a23ed7a55dd59212312e2b05",
-  "delivery_manifest_path": "runs/2026-12-14/49201670500-1-daily/delivery-manifest.json",
-  "delivery_manifest_sha256": "0447a19878479991d5f37f41280fc7e17642cd6358534d49568c251556bf1ce1",
+  "receipt_sha256": "2544eca103da1c71008dec57af3e1ebc31271a8a034704baa77b0531a3efe6d0",
+  "delivery_manifest_path": "runs/2026-12-14/49205179973-1-daily/delivery-manifest.json",
+  "delivery_manifest_sha256": "bd51b1a98e3f450c477c036f9e60b48ca236502444d4a426d5bfe41b6ec032d2",
   "request": {
-    "command": "RM6 ARMIDALE 2",
+    "command": "RM6 NEWCASTLE 5",
     "exotics_requested": false,
     "version": "V6",
     "view": "provisional",
     "date": "2026-12-14",
-    "meeting": "Armidale",
-    "race": "2",
+    "meeting": "Newcastle",
+    "race": "5",
     "country": null,
     "provisional_requested": false
   }
