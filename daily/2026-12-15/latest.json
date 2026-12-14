@@ -1,0 +1,65 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-15",
+  "run_id": "49405412414-1-daily",
+  "status": "COMPLETED_ASSESSMENTS",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-15/49405412414-1-daily/receipt.json",
+  "forecast_path": "runs/2026-12-15/49405412414-1-daily/forecast.json",
+  "forecast_sha256": "2fd97fde7a572d04c32b9aaabd2a7da73c6cb0a7c10324bff3189728f3d23843",
+  "generated_at": "2026-12-14T22:11:54.057543+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/49405412414",
+  "captured_at": "2026-12-14T22:10:38.477604+00:00",
+  "valid_until": "2026-12-14T22:15:38.477604+00:00",
+  "models": {
+    "V6": {
+      "commit": "061f3f20ca5ad480d298096c557512f72feb6894",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 29,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 29,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "forecast_integrity_verified": true,
+  "blocker_codes": [],
+  "receipt_sha256": "e22e5c2ba77c918a85f444759d7626858ef740944b33582262d8cca55c57d3af",
+  "delivery_manifest_path": "runs/2026-12-15/49405412414-1-daily/delivery-manifest.json",
+  "delivery_manifest_sha256": "d15e280ee70bb10ebb9638bd14efa7234076668c79f65bc8fc6549fe3a97bed7",
+  "request": {
+    "command": "RMA",
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-15",
+    "meeting": null,
+    "race": null,
+    "country": null,
+    "provisional_requested": true,
+    "recovery": true,
+    "consolidated": true,
+    "automatic": false,
+    "morning": true,
+    "morning_claim": {
+      "date": "2026-12-15",
+      "run_id": "49405412414-1-daily",
+      "status": "ATTEMPT_RESERVED",
+      "reserved_at": "2026-12-15T08:10:26.130217+10:00",
+      "attempt": 1
+    }
+  }
+}
