@@ -77,3 +77,25 @@ class MoreTipsters(unittest.TestCase):
                          [('2026-12-12', 'Pakenham', 8, 2), ('2026-12-12', 'Rosehill', 8, 1),
                           ('2026-12-12', 'Sunshine Coast', 3, 4)])
         self.assertEqual(rows[1]['horse'], 'Ladies Pro')
+
+
+class OfficialAndBYB(unittest.TestCase):
+    def test_racingnsw_top_pick_per_race_and_weekday_date(self):
+        raw = rss("John Schell's Selections For Scone Races (Tuesday)", 'Mon, 14 Dec 2026 06:00:58 +0000',
+                  'Tips by John Schell Race 1 - 1:50PM EMIRATES PARK BM58 (1700M) 6. PEPPERINA ($3.50 favourite on TAB) hit '
+                  'the line. 4. Pappiana ($5.50) also. How to play it: Pepperina to WIN Race 2 - 2:25PM MAIDEN (1200M) '
+                  '4. FLAUNTER ($4.20) has had five starts. 2. Zecchini ($3.20 fav). BEST BETS RACE 1 - 6. PEPPERINA ($3.50)')
+        rows = tp.racingnsw(raw, 'x')
+        self.assertEqual([(r['source'], r['date'], r['meeting'], r['race'], r['number']) for r in rows],
+                         [('racingnsw:john-schell', '2026-12-15', 'Scone', 1, 6),
+                          ('racingnsw:john-schell', '2026-12-15', 'Scone', 2, 4)])
+
+    def test_racingnsw_news_items_ignored(self):
+        raw = rss('Armidale Races Today - Postponed', 'Sun, 13 Dec 2026 22:15:25 +0000', 'Race 1 - 1:50PM 3. NOPE ($2)')
+        self.assertEqual(tp.racingnsw(raw, 'x'), [])
+
+    def test_beforeyoubet_table_rows_with_header_word(self):
+        raw = rss('Horse Racing Tips: Wednesday December 9th 2026', 'Tue, 08 Dec 2026 05:03:51 +0000',
+                  'Race Best Bet Odds Ipswich R5 (6) Ancestral – Win $3.80 (1.5u) Sandown-Lakeside R3 (4) Dubai Affair – Win $2.30')
+        self.assertEqual([(r['date'], r['meeting'], r['race'], r['number']) for r in tp.beforeyoubet(raw, 'x')],
+                         [('2026-12-09', 'Ipswich', 5, 6), ('2026-12-09', 'Sandown', 3, 4)])
