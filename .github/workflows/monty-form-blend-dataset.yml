@@ -1,0 +1,43 @@
+name: Monty form-blend dataset (prereg 15 Dec, chunk 1; encrypted rows, counts only in log)
+# research/FORM_BLEND_PREREG_20261215.md. Decrypts only here. Writes encrypted per-year rows to the private archive
+# (pe-backfill: form-blend/<run>/). The log carries counts, fill rates and SHA-256, never content or outcome rates.
+on:
+  workflow_dispatch:
+    inputs:
+      store: {description: 'Store encrypted rows (yes/no)', required: true, default: 'yes'}
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: krok-research
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: private-krok
+          sparse-checkout: |
+            krok/2015-*/results*
+            krok/202*/results*
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: betfair-research
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: private-bf
+          sparse-checkout: |
+            betfair/ANZ_Thoroughbreds_202*.csv.gz
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - env:
+          MONTY_RECOVERY_KEY: ${{ secrets.MONTY_RECOVERY_KEY }}
+          MONTY_RECOVERY_PASSPHRASE: ${{ secrets.MONTY_RECOVERY_PASSPHRASE }}
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: >
+          python -m research.form_blend_dataset --krok private-krok/krok --betfair-dir private-bf/betfair
+          $([ "${{ inputs.store }}" = "yes" ] || echo --no-store)
