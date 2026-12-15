@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       mode: {description: 'discovery (2020-2023) | confirm (2024+ and TAB view)', required: true, default: 'discovery'}
+      only: {description: 'discovery: run only checks starting with this letter (blank = all)', required: false, default: ''}
 permissions:
   contents: read
 jobs:
@@ -24,7 +25,7 @@ jobs:
         with: {python-version: '3.12'}
       - run: python -m pip install -q numpy pandas
       - if: ${{ inputs.mode != 'confirm' }}
-        run: python -m research.edge_checks --betfair-dir private-bf/betfair
+        run: python -m research.edge_checks --betfair-dir private-bf/betfair --only "${{ inputs.only }}"
       - if: ${{ inputs.mode == 'confirm' }}
         env:
           MONTY_RECOVERY_KEY: ${{ secrets.MONTY_RECOVERY_KEY }}
