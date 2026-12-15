@@ -33,8 +33,13 @@ def latest_board(sink, day):
     if not raw:
         return None
     combined = json.loads(raw).get('combined') or {}
+    if 'black_book' in combined:
+        if sha256(raw).hexdigest() != (index.get('board_sha256') or {}).get('day-board.json'):
+            return None
     return dict(path=txt.removesuffix('day-board.txt'), sweet=combined.get('sweet_spot') or [],
-                roughies=combined.get('roughies') or [], tips_label=combined.get('tips_label'))
+                roughies=combined.get('roughies') or [], tips_label=combined.get('tips_label'),
+                **({'black_book': combined['black_book']} if 'black_book' in combined else {}),
+                **({'black_book_status': combined['black_book_status']} if 'black_book_status' in combined else {}))
 
 
 def add_run(ledger, board, issue, now):
@@ -56,6 +61,9 @@ def add_run(ledger, board, issue, now):
             used.add(_key(row))
     runs.append(dict(run_no=run_no, issue=issue, published_at=now.isoformat(), board=board['path'],
                      sweet=sweet, roughies=roughies, **({'tips_label': board['tips_label']} if board.get('tips_label') else {})))
+    for field in ('black_book', 'black_book_status'):
+        if field in board:
+            runs[-1][field] = board[field]
     ledger['runs'] = runs
     return ledger
 
@@ -95,9 +103,11 @@ def view(day, ledger):
         except ValueError:
             pass
     tips_label = next((r['tips_label'] for r in reversed(ledger['runs']) if r.get('tips_label')), None)
+    current = ledger['runs'][-1]
+    black_book = {k: current[k] for k in ('black_book', 'black_book_status') if k in current}
     return dict(date=day, version='V6', races=[], daily_ruffies=[tag(r) for r in roughies],
                 sweet_spot=[tag(r) for r in sweet], win_strategy=True, status_text=status,
-                run_label=f"{len(ledger['runs'])}R", **({'tips_label': tips_label} if tips_label else {}))
+                run_label=f"{len(ledger['runs'])}R", **black_book, **({'tips_label': tips_label} if tips_label else {}))
 
 
 def scored_ledgers(day, ledger, now):

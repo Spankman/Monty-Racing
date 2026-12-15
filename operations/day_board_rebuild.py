@@ -46,6 +46,8 @@ def rebuild(day, *, sink=None, now=None, branch=None):
     protected = protections(sink, day)
     boards = {v: board_mod.board(runs, now, v, sweet_protected=protected) for v in board_mod.ENGINES}
     merged, view, render_options = board_mod.publication(day, boards, runs)
+    from operations.black_book_slip import attach
+    attach(sink, day, runs, now, merged, view)
     stamp = now.astimezone(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     prefix = f'runs/{day}/rebuild-{stamp}/'
     doc = dict(schema='monty.day-board.v2', rebuilt_from_retained_forecasts=True, rebuilt_at=now.isoformat(),
@@ -79,6 +81,8 @@ def rebuild(day, *, sink=None, now=None, branch=None):
                        if path.startswith(prefix) and path.endswith(('.png', '.txt'))}
         latest.setdefault('tickets', {}).update(board_files)
         latest['board_sha256'] = {name: sha256(files[path]).hexdigest() for name, path in board_files.items()}
+        if 'black_book' in merged:
+            latest['board_sha256']['day-board.json'] = sha256(files[prefix + 'day-board.json']).hexdigest()
         latest['day_board'] = dict(summary, status='REBUILT_FROM_RETAINED_FORECASTS')
         files[latest_path] = encoded(latest)
     files[f'daily/{day}/day-board-latest.json'] = encoded(dict(summary, png=prefix + 'day-board.png',
