@@ -1,0 +1,19 @@
+{
+  "schema": "monty.form-blend-venues.v1",
+  "note": "Fixed before any outcome is opened (pre-registration revision 2, 15 Dec 2026). Matching uses operations.meeting_names.normal and course_venue. Any AU/NZ venue not listed is 'country' unless its state is NT or it is in remote_extra, then 'remote'.",
+  "metro": ["Randwick", "Rosehill", "Rosehill Gardens", "Canterbury", "Warwick Farm", "Flemington", "Caulfield", "Moonee Valley", "Sandown", "Sandown Hillside", "Sandown Lakeside", "Eagle Farm", "Doomben", "Morphettville", "Morphettville Parks", "Ascot", "Belmont", "Ellerslie", "Riccarton", "Trentham", "Te Rapa"],
+  "provincial": ["Newcastle", "Kembla Grange", "Gosford", "Wyong", "Hawkesbury", "Kensington", "Geelong", "Ballarat", "Bendigo", "Cranbourne", "Pakenham", "Mornington", "Sale", "Seymour", "Kilmore", "Moe", "Gold Coast", "Sunshine Coast", "Ipswich", "Toowoomba", "Townsville", "Rockhampton", "Mackay", "Cairns", "Murray Bridge", "Gawler", "Pinjarra", "Bunbury", "Northam", "Launceston", "Hobart", "Canberra", "Scone", "Muswellbrook", "Wagga", "Wagga Wagga", "Albury", "Tamworth", "Dubbo", "Bathurst", "Goulburn", "Port Macquarie", "Taree", "Grafton", "Ballina", "Lismore", "Coffs Harbour", "Hastings", "Awapuni", "Otaki", "Pukekohe", "Tauranga", "Matamata", "Ruakaka", "Wanganui", "Hawera", "Rotorua", "Woodville", "Waverley", "Wingatui", "Ashburton", "Timaru"],
+  "remote_states": ["NT"],
+  "remote_extra": ["Mount Isa", "Longreach", "Cloncurry", "Julia Creek", "Winton", "Barcaldine", "Charleville", "Cunnamulla", "Quilpie", "Birdsville", "Bedourie", "Boulia", "Richmond", "Hughenden", "Kununurra", "Broome", "Derby", "Port Hedland", "Roebourne", "Carnarvon", "Kalgoorlie", "Leinster", "Laverton", "Esperance", "Alice Springs", "Darwin", "Katherine", "Tennant Creek", "Bourke", "Brewarrina", "Walgett", "Cobar", "Wilcannia", "Broken Hill", "Oodnadatta", "Roxby Downs", "Quorn", "Port Augusta", "Thursday Island", "Weipa", "Cooktown", "Mareeba"],
+  "carnivals": {
+    "NSW": [["03-01", "04-15"], ["09-01", "10-31"]],
+    "ACT": [["03-01", "04-15"], ["09-01", "10-31"]],
+    "VIC": [["09-01", "11-15"], ["02-01", "03-15"]],
+    "QLD": [["05-01", "06-15"]],
+    "SA":  [["04-15", "05-20"]],
+    "WA":  [["11-01", "12-31"]],
+    "TAS": [["01-15", "02-28"]],
+    "NT":  [["07-01", "08-15"]],
+    "NZ":  [["10-20", "11-15"], ["12-20", "01-10"], ["03-01", "03-20"]]
+  }
+}
