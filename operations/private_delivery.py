@@ -234,6 +234,8 @@ def day_board(forecast, files, index, sink, now):
         boards = {v: board_mod.board(runs, now, v, current_run=index['run_id'], sweet_protected=protected)
                   for v in board_mod.ENGINES}
         merged, view, render_options = board_mod.publication(day, boards, runs)
+        from operations.black_book_slip import attach
+        attach(sink, day, runs, now, merged, view)
         files[prefix + 'day-board.json'] = encoded(dict(schema='monty.day-board.v2', runs=[r['run_id'] for r in runs],
                                                         engines=boards, combined=merged))
         files[prefix + 'day-board-audit.txt'] = board_mod.audit(boards).encode()
@@ -253,6 +255,8 @@ def day_board(forecast, files, index, sink, now):
                        'traditional-best-bets.txt', 'traditional-best-bets.png')
         index['tickets'].update({name: prefix + name for name in board_files if prefix + name in files})
         index['board_sha256'] = {name: sha(files[prefix + name]) for name in board_files if prefix + name in files}
+        if 'black_book' in merged:
+            index['board_sha256']['day-board.json'] = sha(files[prefix + 'day-board.json'])
         index['day_board'] = dict(runs=len(runs), best_bets=len(merged['best_bets']), roughies=len(merged['roughies']),
                                   sweet_spot=len(boards['V6'].get('sweet_spot', [])),
                                   earlier_prices=merged['earlier_prices'],

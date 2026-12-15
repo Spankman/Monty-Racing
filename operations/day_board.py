@@ -41,6 +41,9 @@ def pool_document(forecast, now):
     races = forecast.get('races', [])
     out = dict(schema='monty.candidate-pool.v1', run_id=forecast.get('run_id'), captured_at=forecast.get('captured_at'),
                provider=forecast.get('provider'), engines={}, tips_factor=tips_summary)
+    from operations.black_book_slip import START, verified_fields
+    if (forecast.get('date') or '') >= START:
+        out['black_book_fields'] = verified_fields(races)
     for version in ENGINES:
         scored = [dict(country=r['country'], meeting=r['meeting'], race=str(r['race']), scheduled_start=r.get('scheduled_start'),
                        race_class=r.get('provider_race_class'),

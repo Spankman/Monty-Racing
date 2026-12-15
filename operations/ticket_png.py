@@ -6,6 +6,8 @@ from io import BytesIO
 from itertools import groupby
 from pathlib import Path
 
+from operations.black_book_slip import key as black_book_key, notification_note
+
 from operations.win_strategy import CONFIDENCE_LEGEND, confidence_arrow
 
 MASTER_SHA256 = '869edf57280ab071c42b7abee44c8fc9267ab71f793b9722787ead1a60076125'
@@ -16,6 +18,16 @@ FOOTER = 'IN MONTY WE TRUST'
 # Owner-approved wording, 7 Dec 2026 08:47 (strategic reset): no implied edge.
 TAGLINE = 'Market-led selections · edge not yet proven'
 BET_TYPES = {'WIN': 'BEST BET · MARKET-LED', 'BB': 'BEST BET · MARKET-LED', 'QUINELLA BOXED': 'Q', 'TRIFECTA BOXED': 'T', 'FIRST FOUR BOXED': 'FF'}
+
+
+def book_tag(view, row, runner):
+    if any(black_book_key(item) == black_book_key(row, runner) for item in view.get('black_book', [])):
+        return ' · BLACK BOOK · Monty rates'
+    return ''
+
+
+def book_section(view, shown):
+    return [row for row in meeting_order(view.get('black_book', [])) if black_book_key(row) not in shown]
 
 
 def slip(view, now, *, historical=False):
@@ -64,6 +76,7 @@ def slip(view, now, *, historical=False):
                 roughies.append((f"R{race['race']}  R  {race['meeting']}", [roughie]))
 
     ranked_races = set()
+    selected = set()
     for row in (meeting_order(view.get('daily_ruffies', [])) if view.get('win_strategy') else view.get('daily_ruffies', [])):
         key = row['meeting'].casefold(), str(row['race'])
         if key in ranked_races or (row.get('odds') or 0) < 10:
@@ -75,7 +88,10 @@ def slip(view, now, *, historical=False):
         kind = 'WIN' if view.get('win_strategy') else 'R'
         arrow = confidence_arrow('roughie', row) if view.get('win_strategy') else ''
         qualification = f' {arrow}' if arrow else ''
-        roughies.append((f"R{row['race']}  {kind}  {row['meeting']}{qualification}{row.get('note') or ''}", [row]))
+        if 'black_book' in view:
+            selected.add(black_book_key(row))
+        roughies.append((f"R{row['race']}  {kind}  {row['meeting']}{qualification}"
+                         f"{book_tag(view, row, row)}{row.get('note') or ''}", [row]))
 
     sections = [(meeting, [row for _, row in group]) for meeting, group in groupby(races, key=lambda x: x[0])]
     if roughies and not view.get('win_strategy'):
@@ -83,12 +99,17 @@ def slip(view, now, *, historical=False):
     sweet = [(f"R{row['race']}  WIN  {row['meeting']}"
               + (f' {confidence_arrow("sweet_spot", row)}'.rstrip() if view.get('win_strategy') else '')
               + (' · Lower expectations' if row.get('sweet_spot_tier') == 'RELAXED' else '')
-              + (row.get('note') or ''), row['selections'][:1])
+              + book_tag(view, row, row['selections'][0]) + (row.get('note') or ''), row['selections'][:1])
              for row in meeting_order(view.get('sweet_spot', [])) if row.get('selections')]
     if sweet:
         sections.append(('SWEET SPOT · $4–$10 · WIN', sweet))
     if roughies and view.get('win_strategy'):
         sections.append(('ROUGHIES · $10+ · WIN', roughies))
+    if 'black_book' in view:
+        selected.update(black_book_key(row, row['selections'][0])
+                        for row in view.get('sweet_spot', []) if row.get('selections'))
+        sections.append(('BLACK BOOK', [(f"R{row['race']}  {row['meeting']} · {notification_note(row)}", [row])
+                                        for row in book_section(view, selected)]))
     if historical:
         status = 'Historical provisional selections — expired prices'
     elif sections:
@@ -128,6 +149,8 @@ def render_text(view, now, *, historical=False, headline=HEADLINE):
     lines = [TITLE, SUBTITLE, headline, racing_date + (f" · {view['run_label']}" if view.get('run_label') else ''), status]
     for meeting, races in sections:
         lines.extend(('', meeting.upper()))
+        if meeting == 'BLACK BOOK' and not races:
+            lines.append(view.get('black_book_status') or 'No additional verified Black Book matches.')
         for label, runners in races:
             lines.append(label)
             lines.extend('  ' + '  '.join(runner_text(row)) for row in runners)
@@ -175,10 +198,15 @@ def win_rows(view, now, *, historical=False):
         from monty_operations import selectable
         current = (lambda row: selectable(row, now))
 
+    selected = set()
+
     def entry(row, runner, kind):
         note = ' · '.join(part.strip(' ()·') for part in (row.get('note') or '').split('  ') if part.strip(' ()·'))
         if kind == 'sweet_spot' and row.get('sweet_spot_tier') == 'RELAXED':
             note = ' · '.join(part for part in ('Lower expectations', note) if part)
+        if 'black_book' in view and kind in ('sweet_spot', 'roughie'):
+            selected.add(black_book_key(row, runner))
+            note = ' · '.join(part for part in (note, book_tag(view, row, runner).removeprefix(' · ')) if part)
         return dict(meeting=f"{row['meeting']} R{row['race']}", note=note,
                     selection=f"{runner['number']}. {runner['horse']}",
                     odds=f"${runner['odds']:.2f}" if runner.get('odds') is not None else '—',
@@ -193,7 +221,12 @@ def win_rows(view, now, *, historical=False):
             continue
         seen.add(key)
         roughies.append(entry(row, row, 'roughie'))
-    return [(title, rows) for title, rows in (('SWEET SPOT · $4–$10', sweet), ('BEST ROUGHIES · $10+', roughies)) if rows]
+    sections = [(title, rows) for title, rows in (('SWEET SPOT · $4–$10', sweet), ('BEST ROUGHIES · $10+', roughies)) if rows]
+    if 'black_book' in view:
+        notices = [entry(dict(row, note=notification_note(row)), row, 'black_book')
+                   for row in book_section(view, selected)]
+        sections.append(('BLACK BOOK', notices))
+    return sections
 
 
 def render_table_png(view, now, *, historical=False, headline=HEADLINE):
@@ -238,6 +271,11 @@ def render_table_png(view, now, *, historical=False, headline=HEADLINE):
     for title, rows in sections:
         draw.text((margin, y), title, font=f_head, fill=gold)
         y += 66
+        if title == 'BLACK BOOK' and not rows:
+            draw.text((col_meeting, y), view.get('black_book_status') or 'No additional verified Black Book matches.',
+                      font=f_note, fill=grey)
+            y += 48
+            continue
         draw.text((col_meeting, y), 'Meeting', font=f_col, fill=ink)
         draw.text((col_select, y), 'Selection', font=f_col, fill=ink)
         draw.text((col_odds, y), 'Odds', font=f_col, fill=ink, anchor='ra')
