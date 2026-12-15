@@ -48,6 +48,8 @@ def rebuild(day, *, sink=None, now=None, branch=None):
     merged, view, render_options = board_mod.publication(day, boards, runs)
     from operations.black_book_slip import attach
     attach(sink, day, runs, now, merged, view)
+    from operations import best_exotics
+    best_exotics.attach(day, runs, now, merged, view)   # owner 15 Dec 19:04
     stamp = now.astimezone(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     prefix = f'runs/{day}/rebuild-{stamp}/'
     doc = dict(schema='monty.day-board.v2', rebuilt_from_retained_forecasts=True, rebuilt_at=now.isoformat(),

@@ -39,7 +39,8 @@ def latest_board(sink, day):
     return dict(path=txt.removesuffix('day-board.txt'), sweet=combined.get('sweet_spot') or [],
                 roughies=combined.get('roughies') or [], tips_label=combined.get('tips_label'),
                 **({'black_book': combined['black_book']} if 'black_book' in combined else {}),
-                **({'black_book_status': combined['black_book_status']} if 'black_book_status' in combined else {}))
+                **({'black_book_status': combined['black_book_status']} if 'black_book_status' in combined else {}),
+                **({'best_exotics': combined['best_exotics']} if 'best_exotics' in combined else {}))
 
 
 def add_run(ledger, board, issue, now):
@@ -61,7 +62,7 @@ def add_run(ledger, board, issue, now):
             used.add(_key(row))
     runs.append(dict(run_no=run_no, issue=issue, published_at=now.isoformat(), board=board['path'],
                      sweet=sweet, roughies=roughies, **({'tips_label': board['tips_label']} if board.get('tips_label') else {})))
-    for field in ('black_book', 'black_book_status'):
+    for field in ('black_book', 'black_book_status', 'best_exotics'):
         if field in board:
             runs[-1][field] = board[field]
     ledger['runs'] = runs
@@ -105,6 +106,9 @@ def view(day, ledger):
     tips_label = next((r['tips_label'] for r in reversed(ledger['runs']) if r.get('tips_label')), None)
     current = ledger['runs'][-1]
     black_book = {k: current[k] for k in ('black_book', 'black_book_status') if k in current}
+    if any('best_exotics' in run for run in ledger['runs']):
+        from operations.best_exotics import first_of_day
+        black_book['best_exotics'] = first_of_day(ledger['runs'])
     return dict(date=day, version='V6', races=[], daily_ruffies=[tag(r) for r in roughies],
                 sweet_spot=[tag(r) for r in sweet], win_strategy=True, status_text=status,
                 run_label=f"{len(ledger['runs'])}R", **black_book, **({'tips_label': tips_label} if tips_label else {}))

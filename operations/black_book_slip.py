@@ -51,6 +51,7 @@ def verified_fields(races):
                         canonical_horse_id=str(row['canonical_horse_id']) if row.get('canonical_horse_id') else None,
                         identity_verified=verified and row.get('horse_identity_verified') is True,
                         odds=odds if type(odds) in (float, int) and math.isfinite(odds) and odds > 1 and seen else None,
+                        probability=row.get('probability'),                 # best exotics / roughie pairing
                         price_observed_at=seen.isoformat() if seen else None))
         fields.append(dict(country=race['country'], meeting=race['meeting'], race=str(race['race']),
                            scheduled_start=race['scheduled_start'], runners=runners))

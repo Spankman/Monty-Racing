@@ -1,0 +1,54 @@
+"""Owner 15 Dec 19:04: BEST EXOTICS (one quinella, one trifecta) and roughie 'paired with'."""
+import datetime as dt
+
+from operations import best_exotics as be
+from operations.ticket_png import render_png, render_text
+
+NOW = dt.datetime(2026, 12, 15, 23, 0, tzinfo=dt.timezone.utc)
+START = '2026-12-16T04:00:00+00:00'
+
+
+def field(meeting, race, rows):
+    return dict(country='AU', meeting=meeting, race=str(race), scheduled_start=START,
+                runners=[dict(number=n, horse=f'Horse {meeting[0]}{n}', odds=o, probability=p,
+                              price_observed_at='2026-12-15T22:10:00+00:00') for n, o, p in rows])
+
+
+FIELDS = [field('Doomben', 1, [(1, 1.9, .45), (2, 5.0, .18), (3, 3.5, .20), (4, 12.0, .07), (5, 20.0, .10)]),
+          field('Eagle Farm', 2, [(1, 2.4, .35), (2, 3.2, .28), (3, 6.0, .15), (4, 15.0, .12), (5, 30.0, .10)]),
+          field('Ascot', 3, [(1, 5.0, .25), (2, 6.0, .22), (3, 7.0, .20), (4, 11.0, .18), (5, 13.0, .15)])]
+RUNS = [dict(captured_at='2026-12-15T22:10:00+00:00', pool=dict(black_book_fields=FIELDS))]
+
+
+def test_pick_quinella_trifecta_and_pairing():
+    rough = dict(country='AU', meeting='Ascot', race='3', number=4, horse='Horse A4', odds=11.0, ruffy_score=70,
+                 scheduled_start=START)
+    merged, view = dict(sweet_spot=[], roughies=[rough]), dict(daily_ruffies=[dict(rough)])
+    be.attach('2026-12-16', RUNS, NOW, merged, view)
+    q, t = merged['best_exotics']
+    assert q['kind'] == 'QUINELLA' and q['meeting'] == 'Doomben' and [x['number'] for x in q['legs']] == [1, 2]
+    assert t['kind'] == 'TRIFECTA' and t['meeting'] == 'Eagle Farm' and len(t['legs']) == 3
+    assert merged['roughies'][0]['paired_with']['number'] == 1          # Ascot is a roughie race: no exotic there
+    assert all(r['meeting'] != 'Ascot' for r in merged['best_exotics'])
+
+
+def test_not_before_16_dec_and_first_of_day_kept():
+    merged, view = dict(sweet_spot=[], roughies=[]), {}
+    be.attach('2026-12-15', RUNS, NOW, merged, view)
+    assert 'best_exotics' not in merged
+    a = dict(kind='QUINELLA', meeting='A'); b = dict(kind='QUINELLA', meeting='B'); t = dict(kind='TRIFECTA', meeting='C')
+    assert be.first_of_day([dict(best_exotics=[a]), dict(best_exotics=[b, t])]) == [a, t]
+
+
+def test_slip_renders_section_and_pair_note():
+    rough = dict(country='AU', meeting='Ascot', race='3', number=4, horse='Horse A4', odds=11.0, ruffy_score=70,
+                 scheduled_start=START, qualification='STANDARD')
+    merged, view = dict(sweet_spot=[], roughies=[rough]), dict(daily_ruffies=[dict(rough)])
+    be.attach('2026-12-16', RUNS, NOW, merged, view)
+    view.update(date='2026-12-16', version='V6', races=[], sweet_spot=[], win_strategy=True, status_text='')
+    text = render_text(view, NOW, historical=True)
+    assert 'BEST EXOTICS' in text and 'BEST QUINELLA · 2-horse box · $1' in text
+    assert 'BEST TRIFECTA · 3-horse box · $6 (6 × $1)' in text and 'Pair with 1. Horse A1 $5.00' in text
+    assert render_png(view, NOW, historical=True)[:4] == b'\x89PNG'
+    view['best_exotics'] = []
+    assert 'No qualifying race.' in render_text(view, NOW, historical=True)
