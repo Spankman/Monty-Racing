@@ -6,7 +6,7 @@ from io import BytesIO
 from itertools import groupby
 from pathlib import Path
 
-from operations.black_book_slip import key as black_book_key, notification_note
+from operations.black_book_slip import key as black_book_key, match_label, notification_note
 
 from operations.win_strategy import CONFIDENCE_LEGEND, confidence_arrow
 
@@ -21,9 +21,9 @@ BET_TYPES = {'WIN': 'BEST BET · MARKET-LED', 'BB': 'BEST BET · MARKET-LED', 'Q
 
 
 def book_tag(view, row, runner):
-    if any(black_book_key(item) == black_book_key(row, runner) for item in view.get('black_book', [])):
-        return ' · BLACK BOOK · Monty rates'
-    return ''
+    match = next((item for item in view.get('black_book', [])
+                  if black_book_key(item) == black_book_key(row, runner)), None)
+    return f' · {match_label(match)} · Monty rates' if match else ''
 
 
 def book_section(view, shown):

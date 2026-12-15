@@ -40,7 +40,7 @@ class BlackBookSlipTests(unittest.TestCase):
                     sweet_spot=[sweet], daily_ruffies=[rough])
         copy = render_text(view,NOW,historical=True)
         self.assertEqual(copy.count('Test a'),1)
-        self.assertIn('BLACK BOOK · Monty rates', copy)
+        self.assertIn('BLACK BOOK · verified · Monty rates', copy)
         self.assertIn('Notification only', copy)
         sections = win_rows(view,NOW,historical=True)
         self.assertEqual(sections[-1][0],'BLACK BOOK')
@@ -90,3 +90,32 @@ class BlackBookSlipTests(unittest.TestCase):
         attach(Archive(), '2026-12-16', [], NOW, combined, view)
         self.assertEqual(view['black_book'], [])
         self.assertIn('unavailable', view['black_book_status'])
+
+    def test_name_country_match_on_live_runner_shape_and_duplicate_check(self):
+        master = dict(schema=MASTER['schema'], horses=[
+            dict(horse="Bred ’em All", country='AU', active=True, identity_status='PENDING'),
+            dict(horse='Billecart (NZ)', country='NZ', active=True, identity_status='PENDING')])
+        fields = [race(1,'a',verified=False), race(2,'b',verified=False), race(3,'c',verified=False),
+                  race(4,'d',verified=False)]
+        for field, name, country in zip(fields, ("Bred 'Em  All", 'Bred em All', 'Billecart', 'Billecart NZ'),
+                                         ('AU','AU','AU','NZ')):
+            field['country'] = country
+            runner = field['models']['V6']['ranked_runners'][0]
+            runner.clear()
+            runner.update(horse=name, number=field['race'], odds=6)
+        result = matches(master, [run(fields)], NOW)
+        self.assertEqual([r['number'] for r in result], [1,2,4])
+        self.assertTrue(all(r['black_book_match'] == 'name match' for r in result))
+        self.assertEqual([r['black_book_check'] for r in result], [True, True, False])
+        pick = dict(result[0], selections=[result[0]])
+        view = dict(date='2026-12-16', races=[], win_strategy=True,
+                    sweet_spot=[pick], daily_ruffies=[], black_book=result)
+        copy = render_text(view, NOW, historical=True)
+        self.assertEqual(copy.count("Bred 'Em  All"),1)
+        self.assertIn('BLACK BOOK · name match · check · Monty rates', copy)
+        self.assertIn('BLACK BOOK · name match · check · Notification only', copy)
+
+    def test_conflicting_known_canonical_id_cannot_fall_back_by_name(self):
+        master = dict(schema=MASTER['schema'], horses=[
+            dict(horse='Test b', country='AU', active=True, canonical_horse_id='a', identity_status='VERIFIED')])
+        self.assertEqual(matches(master, [run([race(1,'b')])], NOW), [])

@@ -1,7 +1,9 @@
 """Presentation-only Black Book matches from retained verified fields."""
+from collections import defaultdict
 from datetime import datetime
 import json
 import math
+import re
 from subprocess import SubprocessError
 
 from operations.meeting_names import normal
@@ -23,6 +25,12 @@ def clock(value):
         return None
 
 
+def horse_name(name):
+    # Strip the known jurisdiction suffix, then fold punctuation and spacing.
+    stem = re.sub(r'\s+(?:\((?:AU|NZ)\)|(?:AU|NZ))$', '', name, flags=re.I)
+    return ''.join(normal(stem).replace("'", '').replace('’', '').replace('‘', '').split())
+
+
 def verified_fields(races):
     fields = []
     for race in races:
@@ -32,16 +40,16 @@ def verified_fields(races):
         verified = (race.get('independent_field_verified') is True
                     or race.get('independent_verification') is True)
         runners = []
-        if verified and race.get('abandoned') is not True and race.get('cancelled') is not True:
+        if race.get('abandoned') is not True and race.get('cancelled') is not True:
             for row in model.get('ranked_runners', []):
-                if (row.get('horse_identity_verified') is True and row.get('canonical_horse_id')
-                        and row.get('scratched') is not True and row.get('horse') and row.get('number') is not None):
+                if row.get('scratched') is not True and row.get('horse') and row.get('number') is not None:
                     odds = row.get('odds')
                     raw_times = row.get('quote_timestamps') or []
                     times = [t for t in map(clock, raw_times) if t]
                     seen = min(times) if times else clock(race.get('price_observed_at'))
                     runners.append(dict(number=row['number'], horse=row['horse'],
-                        canonical_horse_id=str(row['canonical_horse_id']),
+                        canonical_horse_id=str(row['canonical_horse_id']) if row.get('canonical_horse_id') else None,
+                        identity_verified=verified and row.get('horse_identity_verified') is True,
                         odds=odds if type(odds) in (float, int) and math.isfinite(odds) and odds > 1 and seen else None,
                         price_observed_at=seen.isoformat() if seen else None))
         fields.append(dict(country=race['country'], meeting=race['meeting'], race=str(race['race']),
@@ -50,11 +58,17 @@ def verified_fields(races):
 
 
 def matches(master, runs, now):
-    """Only canonical active matches on each race's latest retained field."""
+    """Match active horses on each race's latest retained field."""
     if master.get('schema') != 'monty.black-book-master.v1':
         raise ValueError('Unrecognised Black Book register')
-    active = {str(row['canonical_horse_id']) for row in master['horses']
-              if row.get('active') is True and row.get('identity_status') == 'VERIFIED' and row.get('canonical_horse_id')}
+    active = [row for row in master['horses'] if row.get('active') is True]
+    by_id = {str(row['canonical_horse_id']): row for row in active
+             if row.get('identity_status') == 'VERIFIED' and row.get('canonical_horse_id')}
+    by_name = {}
+    for row in active:
+        name, country = row.get('horse') or row.get('name'), row.get('country')
+        if name and country in ('AU', 'NZ'):
+            by_name.setdefault((horse_name(name), country), []).append(row)
     fields = {}
     for run in sorted(runs, key=lambda r: r.get('captured_at') or ''):
         capture = clock(run.get('captured_at'))
@@ -63,19 +77,35 @@ def matches(master, runs, now):
         for field in (run.get('pool') or {}).get('black_book_fields', []):
             fields[key(field, {'number': ''})[:3]] = field
     out = {}
+    named_races = defaultdict(set)
     for field in fields.values():
         start = clock(field['scheduled_start'])
-        if not start or start <= now:
+        if not start:
             continue
         for runner in field['runners']:
-            if runner['canonical_horse_id'] in active:
-                row = dict(field, **runner)
-                del row['runners']
-                seen = clock(row.get('price_observed_at'))
-                if seen is None or seen > now:
-                    row.update(odds=None, price_observed_at=None)
-                out[key(row)] = row
-    return list(out.values())
+            identity = runner.get('canonical_horse_id')
+            name = horse_name(runner['horse'])
+            named = by_name.get((name, field['country']), [])
+            if runner.get('identity_verified') and identity in by_id:
+                method = 'verified'
+            elif len(named) == 1:
+                registered = named[0]
+                official_id = registered.get('canonical_horse_id') if registered.get('identity_status') == 'VERIFIED' else None
+                if official_id and identity and official_id != identity:
+                    continue
+                method = 'name match'
+            else:
+                continue
+            named_races[name].add(key(field, runner)[:3])
+            if start <= now:
+                continue
+            row = {k: v for k, v in field.items() if k != 'runners'}
+            row.update(runner, black_book_match=method)
+            seen = clock(row.get('price_observed_at'))
+            if seen is None or seen > now:
+                row.update(odds=None, price_observed_at=None)
+            out[key(row)] = row
+    return [dict(row, black_book_check=len(named_races[horse_name(row['horse'])]) > 1) for row in out.values()]
 
 
 def attach(sink, day, runs, now, merged, view):
@@ -88,16 +118,17 @@ def attach(sink, day, runs, now, merged, view):
             raise ValueError('Master register missing')
         master = json.loads(raw)
         rows = matches(master, runs, now)
-        active = [row for row in master['horses'] if row.get('active') is True]
-        if active and not any(row.get('identity_status') == 'VERIFIED' and row.get('canonical_horse_id') for row in active):
-            merged['black_book_status'] = view['black_book_status'] = 'Active horse identities awaiting verification'
     except (PrivateDeliveryError, OSError, SubprocessError, ValueError, TypeError, KeyError):
         merged['black_book_status'] = view['black_book_status'] = 'Register or verification unavailable'
         rows = []
     merged['black_book'] = view['black_book'] = rows
 
 
+def match_label(row):
+    return 'BLACK BOOK · ' + row['black_book_match'] + (' · check' if row.get('black_book_check') else '')
+
+
 def notification_note(row):
     seen = row.get('price_observed_at')
-    return ('Notification only · quote ' + seen + ' · recheck price' if seen and row.get('odds')
-            else 'Notification only · no verified quote')
+    quote = ('quote ' + seen + ' · recheck price' if seen and row.get('odds') else 'no verified quote')
+    return f'{match_label(row)} · Notification only · {quote}'
