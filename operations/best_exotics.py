@@ -3,8 +3,8 @@
 * BEST QUINELLA (one a day): a race whose top-rated runner is under $4 (the $4 progression says quinella), boxed
   with Monty's highest-rated runner priced $4–$10 in that race (value second leg). Among qualifying races, the
   highest chance of that pair filling first and second.
-* BEST TRIFECTA (one a day): a race where Monty's #1 and #2 are both under $4 (the progression says trifecta), a
-  3-horse box of those two plus Monty's highest-rated runner priced $4-$10 (value leg, owner 19:14). Among qualifying races, the highest chance of those three filling the
+* BEST TRIFECTA (one a day, owner 19:20): a race whose top-rated runner is under $4; a 3-horse box of Monty's top
+  two (any price) plus Monty's highest-rated other runner at $4 or more (Sweet Spot horse, or a roughie). Among qualifying races, the highest chance of those three filling the
   placings. Not the quinella race.
 * Never in a Sweet Spot or roughie race. Ratings are the official blended V6 (V6 + tips + band).
 * Roughie "paired with": the runner in the roughie's race with the best chance of finishing in the first two
@@ -82,13 +82,13 @@ def pick(fields, used):
             if second:
                 quinellas.append(dict(base, kind='QUINELLA', combinations=1, legs=[leg(top[0]), leg(second)],
                                       chance=round(pair_chance(top[0]['p'], second['p']), 4)))
-            if top[1]['odds'] < SHORT:
-                # Owner 15 Dec 19:14: deliberate value leg: Monty's top two (both under $4) + best-rated $4-$10.
-                third = next((r for r in top[2:] if priced(r) and SECOND_LEG[0] <= r['odds'] <= SECOND_LEG[1]), None)
-                if third:
-                    legs = [top[0], top[1], third]
-                    trifectas.append(dict(base, kind='TRIFECTA', combinations=6, legs=[leg(r) for r in legs],
-                                          chance=round(trifecta_chance([r['p'] for r in legs]), 4)))
+            # Owner 15 Dec 19:20: Monty's top two (any price) + Monty's best-rated other runner at $4 or more
+            # (a Sweet Spot horse, or a roughie if Monty rates it higher). Race chosen by #1 under $4.
+            third = next((r for r in top[2:] if priced(r) and r['odds'] >= SECOND_LEG[0]), None)
+            if third:
+                legs = [top[0], top[1], third]
+                trifectas.append(dict(base, kind='TRIFECTA', combinations=6, legs=[leg(r) for r in legs],
+                                      chance=round(trifecta_chance([r['p'] for r in legs]), 4)))
     best = lambda rows: max(rows, key=lambda r: (r['chance'], -float(r['legs'][0]['odds'])), default=None)
     q = best(quinellas)
     t = best([r for r in trifectas if not q or race_key(r) != race_key(q)])
