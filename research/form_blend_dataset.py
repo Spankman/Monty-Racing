@@ -74,6 +74,11 @@ def iso(text):
     return f'{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1)):02d}' if m else None
 
 
+def pct(x):
+    """Betfair publishes the book as a fraction (1.08) in some files and a percentage (108) in others."""
+    return None if x is None else round(x * 100, 3) if x < 5 else x
+
+
 def ordinal(day):
     return dt.date.fromisoformat(day).toordinal()
 
@@ -94,7 +99,7 @@ def betfair_month(path):
             race = days[day].setdefault(mid, dict(
                 market_id=mid, date=day, track=row['TRACK'], state=str(row.get('STATE_CODE') or '').upper(),
                 race_no=str(row['RACE_NO']).split('.')[0], distance=num(row.get('DISTANCE')),
-                market_pct=num(row.get('BACK_MARKET_PERCENTAGE_AT_SCHEDULED_OFF')),
+                market_pct=pct(num(row.get('BACK_MARKET_PERCENTAGE_AT_SCHEDULED_OFF'))),
                 scheduled=row.get('SCHEDULED_RACE_TIME') or '', runners=[]))
             race['runners'].append(dict(
                 tab=str(row.get('TAB_NUMBER') or '').split('.')[0], name=horse_name(row.get('SELECTION_NAME')),
