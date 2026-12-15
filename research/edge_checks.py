@@ -133,16 +133,40 @@ def check_e(d):
     return dict(by_band=by(x, 'band', fn), by_tier=by(x, 'tier', fn))
 
 
+def field_bucket(n):
+    return np.where(n <= 8, 'small_<=8', np.where(n <= 12, 'medium_9_12', 'big_13+'))
+
+
+def check_f(d):
+    """Field size (owner 15 Dec 16:15): win ROI at BSP by field size x price group; place on the BSP favourite."""
+    x = d[d.WIN_BSP > 1].copy()
+    x['field'] = field_bucket(x.groupby('WIN_MARKET_ID').SELECTION_ID.transform('count').to_numpy())
+    x['group'] = pd.cut(x.WIN_BSP, [1, 3, 10, 25, 1000], labels=['under_3', '3_10', '10_25', '25_plus'])
+    fn = lambda g: summary(g.day, ret(g.WIN_BSP, g.won), dict(win_rate=round(g.won.mean(), 4),
+                                                                implied=round((1 / g.WIN_BSP).mean(), 4)))
+    win = {f: by(g, 'group', fn) for f, g in x.groupby('field')}
+    mn = x.groupby('WIN_MARKET_ID').WIN_BSP.transform('min')
+    fav = x[(x.WIN_BSP == mn) & (x.PLACE_BSP > 1)]
+    fav = fav[fav.groupby('WIN_MARKET_ID').SELECTION_ID.transform('count') == 1]
+    place = {f: {f'fav_under_{c}': dict(place=summary(h.day, ret(h.PLACE_BSP, h.placed)),
+                                         win=summary(h.day, ret(h.WIN_BSP, h.won)))
+                 for c in (2, 3) for h in [g[g.WIN_BSP < c]]} for f, g in fav.groupby('field')}
+    return dict(win=win, place_favourite=place)
+
+
 def main(argv=None):
     import json
     ap = argparse.ArgumentParser()
     ap.add_argument('--betfair-dir', required=True)
+    ap.add_argument('--only', default='')
     a = ap.parse_args(argv)
     d = load(a.betfair_dir)
     out = dict(scope='DISCOVERY 2020-2023 (confirm on 2024+ before acting)', runners=int(len(d)),
                races=int(d.WIN_MARKET_ID.nunique()), days=int(d.day.nunique()))
     for name, fn in (('A_favourite_longshot', check_a), ('B_early_vs_late', check_b), ('C_short_favourites', check_c),
-                     ('D_late_scratchings', check_d), ('E_place_market', check_e)):
+                     ('D_late_scratchings', check_d), ('E_place_market', check_e), ('F_field_size', check_f)):
+        if a.only and not name.startswith(a.only):
+            continue
         try:
             out[name] = fn(d)
         except Exception as exc:     # one failed check must not hide the others
