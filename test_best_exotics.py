@@ -48,7 +48,7 @@ def test_slip_renders_section_and_pair_note():
     view.update(date='2026-12-16', version='V6', races=[], sweet_spot=[], win_strategy=True, status_text='')
     text = render_text(view, NOW, historical=True)
     assert 'BEST EXOTICS' in text and 'BEST QUINELLA · 2-horse box · $1' in text
-    assert 'BEST TRIFECTA · 3-horse box · $6 (6 × $1)' in text and 'Pair with 1. Horse A1 $5.00' in text
+    assert 'BEST TRIFECTA · 3-horse box · $6 (6 × $1)' in text and '+ #1 Horse A1' in text and 'Pair with' in text
     assert render_png(view, NOW, historical=True)[:4] == b'\x89PNG'
     view['best_exotics'] = []
     assert 'No qualifying race.' in render_text(view, NOW, historical=True)

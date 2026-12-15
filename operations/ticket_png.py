@@ -90,12 +90,11 @@ def slip(view, now, *, historical=False):
         qualification = f' {arrow}' if arrow else ''
         if 'black_book' in view:
             selected.add(black_book_key(row))
-        pair = ''
-        if row.get('paired_with'):
-            from operations.best_exotics import pair_note
-            pair = ' · ' + pair_note(row)
+        mate = row.get('paired_with')
+        pair = ' · Pair with + (Q / any 2 / SRM)' if mate else ''
         roughies.append((f"R{row['race']}  {kind}  {row['meeting']}{qualification}"
-                         f"{book_tag(view, row, row)}{row.get('note') or ''}{pair}", [row]))
+                         f"{book_tag(view, row, row)}{row.get('note') or ''}{pair}",
+                         [row] + ([dict(mate, pair=True)] if mate else [])))
 
     sections = [(meeting, [row for _, row in group]) for meeting, group in groupby(races, key=lambda x: x[0])]
     if roughies and not view.get('win_strategy'):
@@ -150,7 +149,7 @@ def slip(view, now, *, historical=False):
 
 def runner_text(runner):
     odds = runner.get('odds')
-    return f"#{runner['number']} {runner['horse']}", f'${odds:.2f}' if odds is not None else '—'
+    return f"{'+ ' if runner.get('pair') else ''}#{runner['number']} {runner['horse']}", f'${odds:.2f}' if odds is not None else '—'
 
 
 def render_text(view, now, *, historical=False, headline=HEADLINE):
@@ -218,12 +217,15 @@ def win_rows(view, now, *, historical=False):
         if 'black_book' in view and kind in ('sweet_spot', 'roughie'):
             selected.add(black_book_key(row, runner))
             note = ' · '.join(part for part in (note, book_tag(view, row, runner).removeprefix(' · ')) if part)
-        if kind == 'roughie' and row.get('paired_with'):
-            from operations.best_exotics import pair_note
-            note = ' · '.join(part for part in (note, pair_note(row)) if part)
-        return dict(meeting=f"{row['meeting']} R{row['race']}", note=note,
-                    selection=f"{runner['number']}. {runner['horse']}",
-                    odds=f"${runner['odds']:.2f}" if runner.get('odds') is not None else '—',
+        selection = f"{runner['number']}. {runner['horse']}"
+        odds = f"${runner['odds']:.2f}" if runner.get('odds') is not None else '—'
+        mate = row.get('paired_with') if kind == 'roughie' else None
+        if mate:
+            # Owner 15 Dec 19:09: the pairing sits under the roughie as its own selection line.
+            note = ' · '.join(part for part in (note, 'Pair with (Q / any 2 / SRM)') if part)
+            selection += f"\n+ {mate['number']}. {mate['horse']}"
+            odds += '\n' + (f"${mate['odds']:.2f}" if isinstance(mate.get('odds'), (int, float)) else '—')
+        return dict(meeting=f"{row['meeting']} R{row['race']}", note=note, selection=selection, odds=odds,
                     arrow=confidence_arrow(kind, row))
 
     sweet = [entry(row, row['selections'][0], 'sweet_spot') for row in meeting_order(view.get('sweet_spot', []))
