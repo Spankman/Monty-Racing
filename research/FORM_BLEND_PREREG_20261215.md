@@ -147,4 +147,13 @@ Owner Y, 15 Dec 2026 10:33 Brisbane. Locked text (this file before this section 
 `1933a7e47a0f9d8d919ea38f991b4786ad8bb19eec525e7aafdb07b5876fa199`; venue file `research/form_blend_venues.json` SHA-256 `eaf02631ac3a19bf2eb35044774e8228e8cff496cdb6fe4385eeeb51cf02d831`. No outcome opened before lock.
 
 ## Amendments
-(none)
+**1 (15 Dec 2026 13:10, before the holdout was opened).** Development fits showed Krok fills jockey and weight more
+often for placegetters, so whether they are missing *in the current race* tracks the result (weight-missing
+coefficient −3.05). Fitting and scoring now admit only races where every runner has both, and the jockey-missing and
+weight-missing indicators are removed. Rows built by dataset run 49438779018 are unchanged; the filter is in
+`research/form_blend_fit.py`. Development penalty grid widened to 1e3–1e6 (tier) and 1e4–1e6 (track) after the first
+choice sat on the grid edge.
+
+**Development result after Amendment 1 (fit run 49451992757):** full-field log-loss gain vs market 2022 −0.0012
+(95% CI −0.0020 to −0.0004), 2023 +0.0028 (+0.0016 to +0.0038). Sweet Spot picks lose about 5c and roughies 7–8c per
+$1 after 5% commission at the scheduled-off price. Frozen settings `research/form_blend_frozen.json`.
