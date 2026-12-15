@@ -78,3 +78,15 @@ class BlackBookSlipTests(unittest.TestCase):
         self.assertEqual([len(doc['picks']) for doc in scored_ledgers('2026-12-16',ledger,NOW)],[0,0])
         archive.files[source+'.json'] += b' '
         self.assertIsNone(latest_board(archive,'2026-12-16'))
+
+    def test_unavailable_register_keeps_the_rest_of_the_slip(self):
+        from subprocess import TimeoutExpired
+
+        class Archive:
+            def read(self, path):
+                raise TimeoutExpired('private lookup', 1)
+
+        combined, view = {}, {}
+        attach(Archive(), '2026-12-16', [], NOW, combined, view)
+        self.assertEqual(view['black_book'], [])
+        self.assertIn('unavailable', view['black_book_status'])

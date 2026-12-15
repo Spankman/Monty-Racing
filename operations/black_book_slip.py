@@ -2,6 +2,7 @@
 from datetime import datetime
 import json
 import math
+from subprocess import SubprocessError
 
 from operations.meeting_names import normal
 
@@ -28,12 +29,8 @@ def verified_fields(races):
         if race.get('country') not in ('AU', 'NZ') or not race.get('scheduled_start'):
             continue
         model = (race.get('models') or {}).get('V6') or {}
-        integrity = model.get('market_integrity') or race.get('market_integrity') or {}
-        warnings = integrity.get('warnings')
-        verified = race.get('independent_field_verified') is True or (
-            integrity.get('complete_price_vector') is True and isinstance(warnings, list)
-            and 'independent_field_unverified' not in warnings
-            and 'unknown_scratching_status' not in warnings)
+        verified = (race.get('independent_field_verified') is True
+                    or race.get('independent_verification') is True)
         runners = []
         if verified and race.get('abandoned') is not True and race.get('cancelled') is not True:
             for row in model.get('ranked_runners', []):
@@ -89,8 +86,12 @@ def attach(sink, day, runs, now, merged, view):
         raw = sink.read(MASTER)
         if raw is None:
             raise ValueError('Master register missing')
-        rows = matches(json.loads(raw), runs, now)
-    except (PrivateDeliveryError, OSError, ValueError, TypeError, KeyError):
+        master = json.loads(raw)
+        rows = matches(master, runs, now)
+        active = [row for row in master['horses'] if row.get('active') is True]
+        if active and not any(row.get('identity_status') == 'VERIFIED' and row.get('canonical_horse_id') for row in active):
+            merged['black_book_status'] = view['black_book_status'] = 'Active horse identities awaiting verification'
+    except (PrivateDeliveryError, OSError, SubprocessError, ValueError, TypeError, KeyError):
         merged['black_book_status'] = view['black_book_status'] = 'Register or verification unavailable'
         rows = []
     merged['black_book'] = view['black_book'] = rows
