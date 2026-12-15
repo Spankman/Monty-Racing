@@ -142,5 +142,9 @@ are late-only (§3).
 Zero provider calls and zero spend; already-archived data only. Research only; live selections unchanged until the
 owner approves a specific change.
 
+## Lock
+Owner Y, 15 Dec 2026 10:33 Brisbane. Locked text (this file before this section was added) SHA-256
+`1933a7e47a0f9d8d919ea38f991b4786ad8bb19eec525e7aafdb07b5876fa199`; venue file `research/form_blend_venues.json` SHA-256 `eaf02631ac3a19bf2eb35044774e8228e8cff496cdb6fe4385eeeb51cf02d831`. No outcome opened before lock.
+
 ## Amendments
 (none)
