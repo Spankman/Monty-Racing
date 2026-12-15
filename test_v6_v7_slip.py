@@ -89,3 +89,9 @@ class MeetingOrder(unittest.TestCase):
                 dict(meeting='Townsville', race='1', scheduled_start='2026-12-15T03:00Z')]
         self.assertEqual([(r['meeting'], r['race']) for r in meeting_order(rows)],
                          [('Kempsey', '1'), ('Kempsey', '5'), ('Townsville', '1'), ('Terang', '4'), ('Terang', '8')])
+
+
+def test_roughie_cap_25_from_16_dec():
+    from operations.ruffies import roughie_price_ok
+    assert roughie_price_ok(30.0, '2026-12-15') and not roughie_price_ok(30.0, '2026-12-16')
+    assert roughie_price_ok(25.0, '2026-12-16') and not roughie_price_ok(9.5, '2026-12-16')

@@ -94,7 +94,7 @@ def _legacy(receipt, version, starts):
     return dict(assessed_races=list(assessed.values()), best_bets=best, roughies=rough)
 
 
-def strategy_roughies(rows, sweet_spot, *, national_rule=False):
+def strategy_roughies(rows, sweet_spot, *, national_rule=False, today=None):
     from operations.daily_best_bets import tied_groups
     from operations.ruffies import roughie_rank
 
@@ -102,7 +102,8 @@ def strategy_roughies(rows, sweet_spot, *, national_rule=False):
     def genuine_rank(row):
         return roughie_rank(dict(row, provisional_intelligence={}))
 
-    ranked = sorted((row for row in rows if row['odds'] >= 10), key=genuine_rank)
+    from operations.ruffies import roughie_price_ok
+    ranked = sorted((row for row in rows if roughie_price_ok(row['odds'], today)), key=genuine_rank)
     if national_rule:
         # Owner 15 Dec 08:43 (Y): the 12 Dec national rule — one per race, whole equal-Ruffy groups from the top
         # until at least three, then stop. Standard/relaxed is a label only.
@@ -155,7 +156,8 @@ def board(runs, now, version='V6', current_run=None, *, sweet_protected=None):
         best += [dict(r, **tag) for r in pool['best_bets'] if _key(r) == key]
         sweet_candidates += [dict(r, **tag) for r in pool.get('sweet_candidates', pool['best_bets']) if _key(r) == key]
         sweet_alternatives += [dict(r, **tag) for r in pool.get('sweet_alternatives', []) if _key(r) == key]
-        rough += [dict(r, **tag) for r in pool['roughies'] if _key(r) == key and (r.get('odds') or 0) >= 10]
+        from operations.ruffies import roughie_price_ok
+        rough += [dict(r, **tag) for r in pool['roughies'] if _key(r) == key and roughie_price_ok(r.get('odds'), now.astimezone(__import__('zoneinfo').ZoneInfo('Australia/Brisbane')).date().isoformat())]
     best_rows = pick_best_bets(best)
     taken = {_key(r) for r in best_rows}
     rough_rows = pick_roughies([r for r in rough if _key(r) not in taken])
@@ -170,7 +172,7 @@ def board(runs, now, version='V6', current_run=None, *, sweet_protected=None):
         sweet_rows = pick_sweet_spot(sweet_candidates)
     national = any(r.get('captured_at') and _ts(r['captured_at']).astimezone(BRISBANE).date().isoformat() >= '2026-12-15'
                    for r in runs)
-    default_roughies = strategy_roughies(rough, sweet_rows, national_rule=national)   # V7 too (owner 15 Dec)
+    default_roughies = strategy_roughies(rough, sweet_rows, national_rule=national, today=now.astimezone(__import__('zoneinfo').ZoneInfo('Australia/Brisbane')).date().isoformat())   # V7 too (owner 15 Dec)
     if version == 'V6' and sweet_protected is not None:
         from operations.sweet_fallback import fill, protection_key
         sweet_rows = fill(sweet_rows, sweet_alternatives,
