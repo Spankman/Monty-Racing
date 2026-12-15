@@ -21,3 +21,8 @@ Tote place dividends were not found under the expected keys (T3 n = 0); tier by 
 a roughie price cap around $25 is well supported for a TAB punter; place bets on short favourites are the only
 near-break-even market spot. CLV vs TAB SP will flatter longshots because SP is so short: judge roughie CLV
 against Betfair BSP when the monthly file lands.
+
+## Field size (discovery only, run 49480273519; owner 16:50: no confirmation run)
+Win rates match BSP-implied in small (≤8), medium (9–12) and big (13+) fields. $25+ loses 10–15c per $1 in every
+field size; $10–25 loses 3–5c everywhere. Place on the BSP favourite under $2: about break-even in 9+ runner fields
+(0.0% to +1%), −0.7% in 8 or fewer. Not a lever by itself; for short-favourite place bets, prefer 9+ runner fields.
