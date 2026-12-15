@@ -34,7 +34,7 @@ RATES = {'h_win': ('h_wins', 'h_starts'), 'h_place': ('h_places', 'h_starts'),
          'j15_win': ('j15_wins', 'j15_rides'), 't15_win': ('t15_wins', 't15_runs')}
 PLACE_RATES = {'h_place', 'dist_place', 'trk_place'}
 OTHER = ['debut', 'first_up', 'second_up', 'third_up', 'log_days', 'l3_win', 'l3_place', 'l3_margin',
-         'margin_missing', 'weight_rel', 'weight_missing', 'jockey_missing', 'horse_missing']
+         'margin_missing', 'weight_rel', 'horse_missing']
 FEATURES = list(RATES) + OTHER
 CONTINUOUS = list(RATES) + ['log_days', 'l3_win', 'l3_place', 'l3_margin', 'weight_rel']
 K_GRID = [2, 5, 10, 20, 50, 100, 200]
@@ -56,6 +56,10 @@ def read(paths, decrypt):
         frames.append(pd.read_csv(io.BytesIO(gzip.decompress(raw)), dtype={'market_id': str, 'tab': str}))
     d = pd.concat(frames, ignore_index=True)
     assert d.date.max() <= '2023-12-31', 'holdout rows must not be read in development'
+    # Amendment 1 (15 Dec, before the holdout): Krok fills jockey and weight more often for placegetters, so their
+    # missingness in the CURRENT race tracks the result. Keep only races where every runner has both.
+    full = d.weight.notna() & d.j_rides.notna()
+    d = d[full.groupby(d.market_id).transform('all')]
     d = d.sort_values(['date', 'market_id', 'tab'], kind='stable').reset_index(drop=True)
     d['tier'] = [tier(t, s) for t, s in zip(d.track, d.state)]
     d['carnival'] = [carnival(s, pd.Timestamp(x).date()) for s, x in zip(d.state, d.date)]
@@ -108,8 +112,6 @@ def design(d, pri, scale=None):
     X['l3_margin'] = d.l3_margin_mean.clip(upper=15)
     X['margin_missing'] = d.l3_margin_mean.isna().astype(float)
     X['weight_rel'] = d.weight_rel.clip(-8, 8)
-    X['weight_missing'] = d.weight_rel.isna().astype(float)
-    X['jockey_missing'] = d.j_rides.isna().astype(float)
     X['horse_missing'] = hm.astype(float)
     if scale is None:
         scale = {c: [float(X[c].mean()), float(X[c].std() or 1.0)] for c in CONTINUOUS}
