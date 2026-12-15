@@ -1,6 +1,8 @@
-name: Monty edge checks (owner 15 Dec; discovery 2020-2023, market-only, aggregates only)
+name: Monty edge checks (owner 15 Dec; market-only, aggregates only)
 on:
   workflow_dispatch:
+    inputs:
+      mode: {description: 'discovery (2020-2023) | confirm (2024+ and TAB view)', required: true, default: 'discovery'}
 permissions:
   contents: read
 jobs:
@@ -16,12 +18,16 @@ jobs:
           token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
           path: private-bf
           sparse-checkout: |
-            betfair/ANZ_Thoroughbreds_2020_*.csv.gz
-            betfair/ANZ_Thoroughbreds_2021_*.csv.gz
-            betfair/ANZ_Thoroughbreds_2022_*.csv.gz
-            betfair/ANZ_Thoroughbreds_2023_*.csv.gz
+            betfair/ANZ_Thoroughbreds_20*.csv.gz
           sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: python -m pip install -q numpy pandas
-      - run: python -m research.edge_checks --betfair-dir private-bf/betfair
+      - if: ${{ inputs.mode != 'confirm' }}
+        run: python -m research.edge_checks --betfair-dir private-bf/betfair
+      - if: ${{ inputs.mode == 'confirm' }}
+        env:
+          MONTY_RECOVERY_KEY: ${{ secrets.MONTY_RECOVERY_KEY }}
+          MONTY_RECOVERY_PASSPHRASE: ${{ secrets.MONTY_RECOVERY_PASSPHRASE }}
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: python -m research.edge_confirm --betfair-dir private-bf/betfair

@@ -23,17 +23,17 @@ from research.form_blend_segments import tier
 
 COLS = ['LOCAL_MEETING_DATE', 'TRACK', 'STATE_CODE', 'WIN_MARKET_ID', 'RACING_TYPE', 'SELECTION_ID', 'WIN_RESULT',
         'WIN_BSP', 'PLACE_RESULT', 'PLACE_BSP', 'WIN_PREPLAY_WEIGHTED_AVERAGE_PRICE_TAKEN', 'WIN_PREPLAY_VOLUME',
-        'BEST_AVAIL_BACK_AT_SCHEDULED_OFF']
+        'BEST_AVAIL_BACK_AT_SCHEDULED_OFF', 'RACE_NO', 'TAB_NUMBER']
 AU_NZ = {'QLD', 'NSW', 'VIC', 'SA', 'WA', 'TAS', 'NT', 'ACT', 'NZ'}
 BANDS = [1, 2, 3, 4, 6, 8, 10, 15, 25, 50, 1000]
 COMM, REPS, SEED = 0.05, 2000, 20261215
 
 
-def load(bf_dir, last='2023'):
+def load(bf_dir, last='2023', first='2000'):
     frames = []
     for path in sorted(glob.glob(os.path.join(bf_dir, 'ANZ_Thoroughbreds_*.csv.gz'))):
         year = os.path.basename(path).split('_')[2]
-        if year > last:
+        if year > last or year < first:
             continue
         frames.append(pd.read_csv(path, usecols=lambda c: c in COLS, dtype=str))
     d = pd.concat(frames, ignore_index=True)
@@ -41,7 +41,7 @@ def load(bf_dir, last='2023'):
     raw = d.LOCAL_MEETING_DATE.astype(str)
     d['day'] = np.where(raw.str.match(r'^\d{4}-'), raw.str[:10],
                         pd.to_datetime(raw, dayfirst=True, errors='coerce').dt.strftime('%Y-%m-%d'))
-    d = d[d.day.notna() & (d.day <= f'{last}-12-31')]
+    d = d[d.day.notna() & (d.day <= f'{last}-12-31') & (d.day >= f'{first}-01-01')]
     for c in ('WIN_BSP', 'PLACE_BSP', 'WIN_PREPLAY_WEIGHTED_AVERAGE_PRICE_TAKEN', 'WIN_PREPLAY_VOLUME',
               'BEST_AVAIL_BACK_AT_SCHEDULED_OFF'):
         d[c] = pd.to_numeric(d[c], errors='coerce')
