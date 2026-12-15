@@ -61,3 +61,20 @@ class TipsFactor(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+def test_consensus_monty_market_finish_card():
+    v6 = {1: dict(p=0.40, odds=2.5), 2: dict(p=0.30, odds=3.5), 3: dict(p=0.20, odds=6.5), 4: dict(p=0.10, odds=12.0)}
+    pure = {n: r['p'] for n, r in v6.items()}
+    picks = tf.top3({}, pure, {4: 3, 3: 1}, 4, v6, '2026-12-16')
+    assert picks['consensus_top3'] == [4, 3]
+    assert picks['market_top3'] == [1, 2, 3]
+    assert picks['monty_top3'][0] == 1
+    card = tf.empty_card()
+    tf.add_card(card, picks, {4: 1, 1: 2, 2: 3})
+    assert card['consensus_top3']['1']['won'] == 1 and card['consensus_top3']['2']['unplaced'] == 1
+    assert card['market_top3']['1']['second'] == 1 and card['market_top3']['3']['unplaced'] == 1
+    total, days = tf.cumulative([dict(finish_card=card), dict(finish_card=card), {}])
+    assert days == 2 and total['consensus_top3']['1']['won'] == 2
+    text = tf.card_markdown(total, 'X')
+    assert '| Experts 1st | 2 | 0 | 0 | 0 |' in text and '| Market 3rd | 0 | 0 | 0 | 2 |' in text

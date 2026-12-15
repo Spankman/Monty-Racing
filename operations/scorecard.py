@@ -509,6 +509,14 @@ def main(argv=None):
                 if tips_doc['races_with_tips']:
                     files[f'tips-factor/{day}.json'] = json.dumps(tips_doc, indent=1).encode()
                     files[f'scorecards/{day}.md'] += ('\n' + tips_factor.markdown(tips_doc)).encode()
+                    # Owner 15 Dec 14:36: experts' consensus 1st-3rd vs Monty vs market, won/2nd/3rd/unplaced.
+                    files[f'scorecards/{day}.md'] += ('\n' + tips_factor.card_markdown(
+                        tips_doc['finish_card'], f'Experts vs Monty vs market · {day}')).encode()
+                    previous = [json.loads(p.read_text()) for p in sorted((root / 'tips-factor').glob('*.json'))
+                                if p.stem != str(day)] if (root / 'tips-factor').is_dir() else []
+                    total, days = tips_factor.cumulative(previous + [tips_doc])
+                    files['tips-factor/cumulative.md'] = tips_factor.card_markdown(
+                        total, f'Experts vs Monty vs market · cumulative · {days} days').encode()
             except Exception as exc:   # research only: never blocks the scorecard
                 print(json.dumps(dict(stage='tips_factor', error=type(exc).__name__)), file=sys.stderr)
         ticket = None

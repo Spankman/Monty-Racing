@@ -32,7 +32,8 @@ def runners(engine):
     out = {}
     for r in (engine or {}).get('ranked_runners') or []:
         try:
-            out[int(r['number'])] = dict(p=float(r['probability']), odds=r.get('odds'), horse=r.get('horse'))
+            out[int(r['number'])] = dict(p=float(r['probability']), odds=r.get('odds'), horse=r.get('horse'),
+                                         p_pure=float(r.get('probability_v6_pure', r['probability'])))
         except (KeyError, TypeError, ValueError):
             continue
     return out
@@ -59,6 +60,24 @@ def top(probabilities):
     return max(probabilities, key=lambda n: (probabilities[n], -n)) if probabilities else None
 
 
+def price(r):
+    return r['odds'] if isinstance(r.get('odds'), (int, float)) and r['odds'] > 1 else 999.0
+
+
+def top3(race, pure, counted, total, v6, day):
+    """Owner 15 Dec 14:36: first, second and third of the tip consensus, of Monty's live rating
+    (V6 + tips + $6–$7.99 band) and of the market (shortest prices). Ties: shorter price, then lower number."""
+    from operations import sweet_band, tips_blend
+    w_tip = tips_blend.policy().get('v6_weight', 0.0) if total else 0.0
+    band = sweet_band.shares([dict(number=n, odds=r.get('odds')) for n, r in v6.items()])
+    w_band = sweet_band.weight_for(day) if band else 0.0
+    monty = {n: (1 - w_tip - w_band) * p + (w_tip * counted.get(n, 0) / total if total else 0.0)
+             + w_band * band.get(n, 0.0) for n, p in pure.items()}
+    order = lambda score: [n for n in sorted(score, key=lambda n: (-score[n], price(v6[n]), n))][:3]
+    return dict(consensus_top3=order({n: c for n, c in counted.items() if c > 0}),
+                monty_top3=order(monty), market_top3=order({n: -price(r) for n, r in v6.items()}))
+
+
 def build(day, forecasts, tip_rows, weight=WEIGHT):
     from operations.tip_feeds_parse import dedupe
     tips = defaultdict(lambda: defaultdict(int))
@@ -77,7 +96,9 @@ def build(day, forecasts, tip_rows, weight=WEIGHT):
         total = sum(counted.values())
         mixed = {n: (1 - weight) * r['p'] + (weight * counted.get(n, 0) / total if total else 0.0)
                  for n, r in v7.items()} if total else {n: r['p'] for n, r in v7.items()}
-        out.append(dict(meeting=race['meeting'], race=int(race['race']), start=race['scheduled_start'],
+        pure = {n: float(r.get('p_pure', r['p'])) for n, r in v6.items()}
+        out.append(dict(top3(race, pure, counted, total, v6, day),
+                        meeting=race['meeting'], race=int(race['race']), start=race['scheduled_start'],
                         assessed_at=race['captured_at'], tips=counted, tip_total=total,
                         v6_top=top({n: r['p'] for n, r in v6.items()}), v7_top=top({n: r['p'] for n, r in v7.items()}),
                         v7_tips_top=top(mixed),
@@ -107,10 +128,55 @@ def settle(doc, results):
             if pick in first:
                 line['wins'] += 1
                 line['returned'] += float(race['odds'].get(str(pick)) or 0.0)
+    card = empty_card()
+    for race in doc['races']:
+        result = finals.get(race_key(race['meeting'], race['race']))
+        if race['tip_total'] and result is not None and result.get('status') == 'final':
+            add_card(card, race, placings(result))
     for line in lines.values():
         line['profit'] = round(line['returned'] - line['staked'], 2)
         line['strike'] = round(line['wins'] / line['picks'], 3) if line['picks'] else None
-    return dict(doc, settled=lines, picks_changed_by_tips=changed)
+    return dict(doc, settled=lines, picks_changed_by_tips=changed, finish_card=card)
+
+
+SOURCES = (('consensus_top3', 'Experts'), ('monty_top3', 'Monty'), ('market_top3', 'Market'))
+FINISH = ('won', 'second', 'third', 'unplaced')
+
+
+def empty_card():
+    return {src: {str(k): dict.fromkeys(FINISH, 0) for k in (1, 2, 3)} for src, _ in SOURCES}
+
+
+def add_card(card, race, places):
+    for src, _ in SOURCES:
+        for rank, number in enumerate(race.get(src) or [], 1):
+            pos = places.get(number)
+            card[src][str(rank)][FINISH[pos - 1] if pos in (1, 2, 3) else 'unplaced'] += 1
+
+
+def cumulative(docs):
+    total, races = empty_card(), 0
+    for doc in docs:
+        card = doc.get('finish_card')
+        if not card:
+            continue
+        races += 1
+        for src, _ in SOURCES:
+            for rank in ('1', '2', '3'):
+                for f in FINISH:
+                    total[src][rank][f] += card.get(src, {}).get(rank, {}).get(f, 0)
+    return total, races
+
+
+def card_markdown(card, title):
+    lines = [f'## {title}', '', '| Pick | Won | 2nd | 3rd | Unplaced |', '|---|---:|---:|---:|---:|']
+    for rank in ('1', '2', '3'):
+        for src, label in SOURCES:
+            c = card[src][rank]
+            if sum(c.values()):
+                lines.append(f"| {label} {['1st', '2nd', '3rd'][int(rank) - 1]} | {c['won']} | {c['second']} | "
+                             f"{c['third']} | {c['unplaced']} |")
+    return '\n'.join(lines) + '\n'
 
 
 def markdown(doc):
