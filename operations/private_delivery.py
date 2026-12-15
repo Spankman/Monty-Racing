@@ -236,6 +236,8 @@ def day_board(forecast, files, index, sink, now):
         merged, view, render_options = board_mod.publication(day, boards, runs)
         from operations.black_book_slip import attach
         attach(sink, day, runs, now, merged, view)
+        from operations import best_exotics
+        best_exotics.attach(day, runs, now, merged, view)   # owner 15 Dec 19:04
         files[prefix + 'day-board.json'] = encoded(dict(schema='monty.day-board.v2', runs=[r['run_id'] for r in runs],
                                                         engines=boards, combined=merged))
         files[prefix + 'day-board-audit.txt'] = board_mod.audit(boards).encode()
