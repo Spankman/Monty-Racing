@@ -500,6 +500,7 @@ def main(argv=None):
                  'scorecards/latest.md': mobile(cumulative, str(today)).encode(),
                  f'scorecards/{day}.json': json.dumps(payload, indent=1).encode(),
                  f'scorecards/{day}.md': markdown(day, rows, groups, len(index_results(results))).encode()}
+        tips_doc = None
         if args.tips_root:
             # Owner 14 Dec: expert tips at 10% in V7 research, settled with these same results (no extra calls).
             try:
@@ -519,6 +520,17 @@ def main(argv=None):
                         total, f'Experts vs Monty vs market · cumulative · {days} days').encode()
             except Exception as exc:   # research only: never blocks the scorecard
                 print(json.dumps(dict(stage='tips_factor', error=type(exc).__name__)), file=sys.stderr)
+        # Owner 15 Dec 15:39: closing-line value vs starting price, research only (same results, no calls).
+        try:
+            from operations import clv
+            clv_doc = clv.build(day, rows, results, tips_doc)
+            if clv_doc['groups']:
+                files[f'clv/{day}.json'] = json.dumps(clv_doc, indent=1).encode()
+                files[f'scorecards/{day}.md'] += ('\n' + clv.markdown(clv_doc['groups'], f'Closing-line value · {day}')).encode()
+                total, days = clv.cumulative(root, clv_doc)
+                files['clv/cumulative.md'] = clv.markdown(total, f'Closing-line value · cumulative · {days} days').encode()
+        except Exception as exc:
+            print(json.dumps(dict(stage='clv', error=type(exc).__name__)), file=sys.stderr)
         ticket = None
         if active(str(day)) and (sweet or roughies):
             # Owner 13 Dec 11:37: results ticket for the published Sweet Spot & Roughies, same look as the slip.
