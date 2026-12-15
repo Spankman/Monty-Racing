@@ -8,6 +8,20 @@ import math
 from operations.market_integrity import timestamp,MAX_AGE_SECONDS
 
 MIN_ROUGHIE_ODDS = 10.0
+# Owner 15 Dec 2026 16:15 (Y, research/EDGE_CHECKS_20261215.md): slip roughies capped at $25 from 16 Dec.
+# TAB SP returns $25-50 -46c and $50+ -53c per $1; the TAB shortens long prices hardest.
+MAX_ROUGHIE_ODDS, MAX_ROUGHIE_FROM = 25.0, '2026-12-16'
+
+
+def roughie_price_ok(odds, today=None):
+    """$10+ always; from 16 Dec also at most $25. `today` = Brisbane date (default: now)."""
+    if type(odds) not in (int, float) or odds < MIN_ROUGHIE_ODDS:
+        return False
+    if today is None:
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        today = datetime.now(ZoneInfo('Australia/Brisbane')).date().isoformat()
+    return str(today) < MAX_ROUGHIE_FROM or odds <= MAX_ROUGHIE_ODDS
 
 
 def audit(race,model,version,now):
