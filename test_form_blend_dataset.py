@@ -91,6 +91,10 @@ def test_same_day_name_collision_is_missing(tmp_path):
     assert len(alpha) == 2 and all(r['horse_missing'] == 1 and 'h_starts' not in r for r in alpha)
 
 
+def test_market_pct_fraction_or_percent():
+    assert fb.pct(1.08) == 108 and fb.pct(108.0) == 108.0 and fb.pct(None) is None
+
+
 def test_spell_resets_prep(tmp_path):
     starts = [(100, 'x', 1200, 0, 0, None), (110, 'x', 1200, 0, 0, None)]
     assert fb.horse_features(starts, 130, 'x', 1200)['prep_run'] == 3
