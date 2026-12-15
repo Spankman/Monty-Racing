@@ -258,7 +258,14 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--rows', required=True, help='directory with rows-2020..2023.csv.gz.cms')
     ap.add_argument('--out', default='research/form_blend_frozen.json')
+    ap.add_argument('--tier-grid', default='')
+    ap.add_argument('--track-grid', default='')
     a = ap.parse_args(argv)
+    global TIER_GRID, TRACK_GRID
+    if a.tier_grid:
+        TIER_GRID = [float(x) for x in a.tier_grid.split(',')]
+    if a.track_grid:
+        TRACK_GRID = [float(x) for x in a.track_grid.split(',')]
     paths = [os.path.join(a.rows, f'rows-{y}.csv.gz.cms') for y in (2020, 2021, 2022, 2023)]
     decrypt, cleanup = (lambda b: b), (lambda: None)
     if any(p.endswith('.cms') for p in paths) and os.environ.get('MONTY_RECOVERY_KEY'):
