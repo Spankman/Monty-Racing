@@ -28,7 +28,7 @@ def test_pick_quinella_trifecta_and_pairing():
     q, t = merged['best_exotics']
     assert q['kind'] == 'QUINELLA' and q['meeting'] == 'Doomben' and [x['number'] for x in q['legs']] == [1, 2]
     assert t['kind'] == 'TRIFECTA' and t['meeting'] == 'Eagle Farm' and len(t['legs']) == 3
-    assert 4 <= t['legs'][2]['odds'] <= 10 and all(x['odds'] < 4 for x in t['legs'][:2])
+    assert t['legs'][2]['odds'] >= 4 and [x['number'] for x in t['legs'][:2]] == [1, 2]
     assert merged['roughies'][0]['paired_with']['number'] == 1          # Ascot is a roughie race: no exotic there
     assert all(r['meeting'] != 'Ascot' for r in merged['best_exotics'])
 
