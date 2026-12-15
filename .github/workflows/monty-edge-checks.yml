@@ -1,0 +1,27 @@
+name: Monty edge checks (owner 15 Dec; discovery 2020-2023, market-only, aggregates only)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: betfair-research
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: private-bf
+          sparse-checkout: |
+            betfair/ANZ_Thoroughbreds_2020_*.csv.gz
+            betfair/ANZ_Thoroughbreds_2021_*.csv.gz
+            betfair/ANZ_Thoroughbreds_2022_*.csv.gz
+            betfair/ANZ_Thoroughbreds_2023_*.csv.gz
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install -q numpy pandas
+      - run: python -m research.edge_checks --betfair-dir private-bf/betfair
