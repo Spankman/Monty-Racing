@@ -41,6 +41,9 @@ def pool_document(forecast, now):
     races = forecast.get('races', [])
     out = dict(schema='monty.candidate-pool.v1', run_id=forecast.get('run_id'), captured_at=forecast.get('captured_at'),
                provider=forecast.get('provider'), engines={}, tips_factor=tips_summary)
+    from operations.black_book_slip import START, verified_fields
+    if (forecast.get('date') or '') >= START:
+        out['black_book_fields'] = verified_fields(races)
     for version in ENGINES:
         scored = [dict(country=r['country'], meeting=r['meeting'], race=str(r['race']), scheduled_start=r.get('scheduled_start'),
                        race_class=r.get('provider_race_class'),
@@ -91,7 +94,7 @@ def _legacy(receipt, version, starts):
     return dict(assessed_races=list(assessed.values()), best_bets=best, roughies=rough)
 
 
-def strategy_roughies(rows, sweet_spot, *, national_rule=False):
+def strategy_roughies(rows, sweet_spot, *, national_rule=False, today=None):
     from operations.daily_best_bets import tied_groups
     from operations.ruffies import roughie_rank
 
@@ -99,7 +102,8 @@ def strategy_roughies(rows, sweet_spot, *, national_rule=False):
     def genuine_rank(row):
         return roughie_rank(dict(row, provisional_intelligence={}))
 
-    ranked = sorted((row for row in rows if row['odds'] >= 10), key=genuine_rank)
+    from operations.ruffies import roughie_price_ok
+    ranked = sorted((row for row in rows if roughie_price_ok(row['odds'], today)), key=genuine_rank)
     if national_rule:
         # Owner 15 Dec 08:43 (Y): the 12 Dec national rule — one per race, whole equal-Ruffy groups from the top
         # until at least three, then stop. Standard/relaxed is a label only.
@@ -152,7 +156,8 @@ def board(runs, now, version='V6', current_run=None, *, sweet_protected=None):
         best += [dict(r, **tag) for r in pool['best_bets'] if _key(r) == key]
         sweet_candidates += [dict(r, **tag) for r in pool.get('sweet_candidates', pool['best_bets']) if _key(r) == key]
         sweet_alternatives += [dict(r, **tag) for r in pool.get('sweet_alternatives', []) if _key(r) == key]
-        rough += [dict(r, **tag) for r in pool['roughies'] if _key(r) == key and (r.get('odds') or 0) >= 10]
+        from operations.ruffies import roughie_price_ok
+        rough += [dict(r, **tag) for r in pool['roughies'] if _key(r) == key and roughie_price_ok(r.get('odds'), now.astimezone(__import__('zoneinfo').ZoneInfo('Australia/Brisbane')).date().isoformat())]
     best_rows = pick_best_bets(best)
     taken = {_key(r) for r in best_rows}
     rough_rows = pick_roughies([r for r in rough if _key(r) not in taken])
@@ -167,7 +172,7 @@ def board(runs, now, version='V6', current_run=None, *, sweet_protected=None):
         sweet_rows = pick_sweet_spot(sweet_candidates)
     national = any(r.get('captured_at') and _ts(r['captured_at']).astimezone(BRISBANE).date().isoformat() >= '2026-12-15'
                    for r in runs)
-    default_roughies = strategy_roughies(rough, sweet_rows, national_rule=national)   # V7 too (owner 15 Dec)
+    default_roughies = strategy_roughies(rough, sweet_rows, national_rule=national, today=now.astimezone(__import__('zoneinfo').ZoneInfo('Australia/Brisbane')).date().isoformat())   # V7 too (owner 15 Dec)
     if version == 'V6' and sweet_protected is not None:
         from operations.sweet_fallback import fill, protection_key
         sweet_rows = fill(sweet_rows, sweet_alternatives,
@@ -242,6 +247,9 @@ def publication(day, boards, runs):
     v6 = boards['V6']
     v7_sweet, v7_rough = v7_extras(boards)
     sweet, roughies = v6['sweet_spot'] + v7_sweet, v6['default_roughies'] + v7_rough
+    from operations.slip_runs import TOP3_COMBINED_FROM, top3_combined
+    if str(day) >= TOP3_COMBINED_FROM:          # owner 16 Dec 10:09: top 3 overall (ties included), both sections
+        sweet, roughies = top3_combined(sweet, roughies)
     merged = dict(best_bets=[], roughies=roughies, sweet_spot=sweet,
                   earlier_prices=sum(' price)' in row['note'] for row in sweet + roughies))
     latest = max((r['captured_at'] for r in runs if r['captured_at']), default=None)
@@ -249,11 +257,16 @@ def publication(day, boards, runs):
     published.update(sweet_spot=sweet, win_strategy=True)
     status = 'Official V6 engine · provisional assessments · ' + win_strategy.board_coverage({'v6': {'races': v6['races_considered']}})
     tips = [(r.get('pool') or {}).get('tips_factor') or {} for r in runs]
-    if any(t.get('status') == 'ON' and t.get('races_blended') for t in tips):
-        # Owner 14 Dec: label the slip so the scorecard keeps V6 + tips apart from the earlier pure-V6 record.
+    if any(t.get('races_blended') and (t.get('weight') or t.get('band_weight')) for t in tips):
+        # Owner 14–15 Dec: label the slip with the factors in the rating (tips 10%, $6–$7.99 band 5%).
         weight = max(t.get('weight') or 0 for t in tips)
-        published['tips_label'] = merged['tips_label'] = f'V6 + tips {weight:.0%}'
-        status = status.replace('Official V6 engine', f"Official V6 + tips {weight:.0%}")
+        band = max(t.get('band_weight') or 0 for t in tips)
+        v7 = max(t.get('v7_weight') or 0 for t in tips)
+        parts = (['V6/V7' if v7 else 'V6'] + ([f'tips {weight:.0%}'] if weight else [])
+                 + ([f'$6–7.99 {band:.0%}'] if band else []))
+        label = ' + '.join(parts)
+        published['tips_label'] = merged['tips_label'] = label
+        status = status.replace('Official V6 engine', f'Official {label}')
     providers = sorted({r['pool']['provider'] for r in runs if (r.get('pool') or {}).get('provider')})
     if providers:
         status += ' · ' + ', '.join(providers)

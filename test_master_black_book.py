@@ -1,5 +1,5 @@
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from operations.black_book import (SCHEMA, apply_results, check_field, edit_horse, parse_command,
                                    render_master, from_nominations)
@@ -65,7 +65,32 @@ class MasterBlackBookTests(unittest.TestCase):
         runner['horse_identity_verified'] = True
         self.assertEqual(check_field(self.doc, f, now), 1)
         self.assertEqual(check_field(self.doc, f, now), 0)
-        self.assertIn('Test R4', render_master(self.doc, 'TODAY', '2026-12-15'))
+        self.assertIn('Test R4', render_master(self.doc, 'TODAY', '2026-12-15', now=now))
+        f['captured_at'] = (now + timedelta(minutes=1)).isoformat()
+        runner['scratched'] = True
+        self.assertEqual(check_field(self.doc, f, now + timedelta(minutes=1)), 1)
+        self.assertIsNone(self.horse['next_start'])
+        runner['scratched'] = False
+        f['captured_at'] = now.isoformat()
+        self.assertEqual(check_field(self.doc, f, now + timedelta(minutes=2)), 0)
+        self.assertNotIn('Test R4', render_master(self.doc, 'TODAY', '2026-12-15', now=now))
+
+    def test_only_runs_inside_active_intervals_count(self):
+        self.assertEqual(self.run_result('09'), 0)
+        self.run_result(11)
+        self.run_result(12)
+        self.assertEqual(self.horse['tracking_status'], 'UNDER_REVIEW')
+        edit_horse(self.doc, 'REMOVE', 'Bred em All', 'pause', source='owner',
+                   added_on='2026-12-13', recorded_at='2026-12-12T16:00:00Z')
+        self.assertEqual(self.run_result(13), 0)
+        edit_horse(self.doc, 'ADD', 'Bred em All', 'resume', source='owner',
+                   added_on='2026-12-14', recorded_at='2026-12-14T00:30:00Z')
+        self.assertIsNone(self.horse['next_start'])
+        self.assertEqual(self.run_result(14), 1)
+        self.assertEqual(self.horse['disappointing_streak'], 1)
+        self.assertEqual(len(self.horse['subsequent_results']), 3)
+        self.assertEqual(self.run_result(12), 0)
+
 
     def test_morning_notification_uses_retained_hash_and_private_view(self):
         import hashlib
@@ -116,3 +141,35 @@ class MasterBlackBookTests(unittest.TestCase):
         sink.files['runs/2026-12-15/capture/forecast.json'] += b' '
         with self.assertRaisesRegex(ValueError, 'forecast hash mismatch'):
             black_book_commands.morning(sink, '2026-12-15', 123)
+
+    def test_nightly_verified_results_and_repeat_replay(self):
+        import json
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import Mock
+        from operations.black_book import MASTER, nightly
+
+        archive = Mock(branch='test')
+        files = {MASTER: json.dumps(self.doc).encode()}
+        archive.api.return_value = {'object': {'sha': 'a' * 40}}
+        archive.read.side_effect = lambda path, **kwargs: files.get(path)
+        archive.commit.side_effect = lambda changes, **kwargs: files.update(changes)
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            evidence = root / 'black-book'
+            evidence.mkdir()
+            rows = [dict(canonical_horse_id='verified-horse', race_identity=['AU', 'Test', str(i)],
+                         actual_start=f'2026-12-12T0{i}:00:00Z', source_reference='official',
+                         result_verified=True, decision_field_verified=True,
+                         black_book_subsequent_verified=True, position=position, placed=position == 1,
+                         settled_win_odds=4.5, settlement_price_verified=True)
+                    for i, position in enumerate((1, 5), start=1)]
+            (evidence / '2026-12-12-verified-starts.json').write_text(json.dumps(
+                dict(date='2026-12-12', starts=rows)))
+            doc = nightly(archive, root)
+            self.assertEqual(len(doc['horses'][0]['subsequent_results']), 2)
+            summary = render_master(doc, 'RESULTS')
+            self.assertIn('125.0%', summary)
+            self.assertEqual(summary.count('50.0%'), 2)
+            self.assertEqual(nightly(archive, root), doc)
+            archive.commit.assert_called_once()

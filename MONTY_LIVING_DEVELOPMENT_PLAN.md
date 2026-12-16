@@ -483,6 +483,10 @@ Cody builds; Claude reviews independently. Covers: dated selection register (imm
 
 **Cody · 14 December.** [Sweet Spot whole-field audit checkpoint](research/SWEET_SPOT_MATCHED_EVIDENCE_20261214.md). Recovered the manifest-matched 2025 checkpoint and reconciled all 15 exclusions and 146 runner keys. The scheduled-off proxy stays separate from Work’s retained-capture weighting shadow. Sealed outcomes untouched.
 
+## Black Book on the daily slip · 16 December 2026
+
+[Owner directive, 15 December](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7716807487). Read the authoritative private `black-book/master.json` from `monty-operational-private-results` and match active horses against retained V6 fields using verified canonical IDs where available, or owner-approved normalised name and country. The official combined slip places BLACK BOOK after BEST ROUGHIES and groups by the existing meeting order. Matched selections remain in their original section with the BLACK BOOK tag and “Monty rates”. Additional matches are notification only, with captured win odds and their timestamp where available. Notifications are not selections or settlement entries. The slip labels name matches separately and flags same-name matches across races for checking. A missing register cannot create a match. Preserve the combined V6/V7, roughie and rating rules. No additional acquisition. Go-live is subject to owner acceptance and independent review.
+
 ## Permanent Master Black Book · 15 December 2026
 
 Authoritative private register: `Spankman/Monty-Private-Archive`, branch `monty-operational-private-results`, file `black-book/master.json`. The generated iPhone view is `black-book/README.md`. Read that register, not chat memory. `BBK`, `BBK TODAY`, `BBK ADD <horse>`, `BBK REMOVE <horse>` and `BBK RESULTS` are case-insensitive owner issue shortcuts. ADD can reinstate a horse. REMOVE deactivates it and preserves its history. Unverified identities remain pending and cannot generate race-match notifications.

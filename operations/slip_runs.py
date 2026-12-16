@@ -33,8 +33,14 @@ def latest_board(sink, day):
     if not raw:
         return None
     combined = json.loads(raw).get('combined') or {}
+    if 'black_book' in combined:
+        if sha256(raw).hexdigest() != (index.get('board_sha256') or {}).get('day-board.json'):
+            return None
     return dict(path=txt.removesuffix('day-board.txt'), sweet=combined.get('sweet_spot') or [],
-                roughies=combined.get('roughies') or [], tips_label=combined.get('tips_label'))
+                roughies=combined.get('roughies') or [], tips_label=combined.get('tips_label'),
+                **({'black_book': combined['black_book']} if 'black_book' in combined else {}),
+                **({'black_book_status': combined['black_book_status']} if 'black_book_status' in combined else {}),
+                **({'best_exotics': combined['best_exotics']} if 'best_exotics' in combined else {}))
 
 
 def add_run(ledger, board, issue, now):
@@ -56,19 +62,52 @@ def add_run(ledger, board, issue, now):
             used.add(_key(row))
     runs.append(dict(run_no=run_no, issue=issue, published_at=now.isoformat(), board=board['path'],
                      sweet=sweet, roughies=roughies, **({'tips_label': board['tips_label']} if board.get('tips_label') else {})))
+    for field in ('black_book', 'black_book_status', 'best_exotics'):
+        if field in board:
+            runs[-1][field] = board[field]
     ledger['runs'] = runs
     return ledger
 
 
-def picks(ledger):
+def picks(ledger, day=None):
     sweet = [p for run in ledger['runs'] for p in run['sweet']]
     roughies = [p for run in ledger['runs'] for p in run['roughies']]
+    if day and day >= TOP3_COMBINED_FROM:
+        sweet, roughies = top3_combined(sweet, roughies)
+    elif day and day >= '2026-12-15':
+        roughies = top_roughies(roughies)
     return sweet, roughies
+
+
+TOP3_COMBINED_FROM = '2026-12-16'
+
+
+def top3_combined(sweet, roughies):
+    """Owner 16 Dec 10:09: top 3 overall, V6 and V7 together, whole ties at third included (4 decimals), for both
+    sections. Sweet Spot ranks by win probability, roughies by Ruffy score. Replaces 3-roughies-per-engine (#768)
+    and keep-every-Sweet-Spot-qualifier (#760)."""
+    from operations.daily_best_bets import tied_groups
+    by = lambda key: (lambda r: r.get(key) or 0)
+    sweet = tied_groups(sorted(sweet, key=lambda r: -(r.get('probability') or 0)), by('probability'))
+    roughies = tied_groups(sorted(roughies, key=lambda r: -(r.get('ruffy_score') or 0)), by('ruffy_score'))
+    return sweet, roughies
+
+
+def top_roughies(roughies):
+    """Owner 15 Dec 08:48: only the top three roughies (whole ties at third included) per engine, across every run
+    of the day, ranked by Ruffy score. Earlier runs' lower picks drop off the slip and the scored ledger."""
+    from operations.daily_best_bets import tied_groups
+    out = []
+    for engine in ('V6', 'V7'):
+        rows = [r for r in roughies if (r.get('model_version') or 'V6') == engine]
+        ranked = sorted(rows, key=lambda r: -(r.get('ruffy_score') or 0))
+        out += tied_groups(ranked, lambda r: r.get('ruffy_score') or 0)
+    return out
 
 
 def view(day, ledger):
     """A win-strategy slip view of every pick so far; each row's note carries its run label."""
-    sweet, roughies = picks(ledger)
+    sweet, roughies = picks(ledger, day)
     tag = lambda row: dict(row, note=(row.get('note') or '') + f"  {row['run_no']}R")
     latest = max((p.get('captured_at') or p.get('assessed_at') or '' for p in sweet + roughies), default='')
     status = ''
@@ -81,14 +120,19 @@ def view(day, ledger):
         except ValueError:
             pass
     tips_label = next((r['tips_label'] for r in reversed(ledger['runs']) if r.get('tips_label')), None)
+    current = ledger['runs'][-1]
+    black_book = {k: current[k] for k in ('black_book', 'black_book_status') if k in current}
+    if any('best_exotics' in run for run in ledger['runs']):
+        from operations.best_exotics import first_of_day
+        black_book['best_exotics'] = first_of_day(ledger['runs'])
     return dict(date=day, version='V6', races=[], daily_ruffies=[tag(r) for r in roughies],
                 sweet_spot=[tag(r) for r in sweet], win_strategy=True, status_text=status,
-                run_label=f"{len(ledger['runs'])}R", **({'tips_label': tips_label} if tips_label else {}))
+                run_label=f"{len(ledger['runs'])}R", **black_book, **({'tips_label': tips_label} if tips_label else {}))
 
 
 def scored_ledgers(day, ledger, now):
     """Sweet Spot and roughie ledgers (scorecard inputs) holding every pick from every manual run."""
-    sweet, roughies = picks(ledger)
+    sweet, roughies = picks(ledger, day)
     first = ledger['runs'][0]
     sweet_doc = dict(schema='monty.sweet-spot-ledger.v1', date=day, first_published_at=first['published_at'],
                      run_id=f"slip-runs-{len(ledger['runs'])}R", rule='SWEET_SPOT_4_10_TIED_GROUPS',

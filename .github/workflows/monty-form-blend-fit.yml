@@ -1,0 +1,37 @@
+name: Monty form-blend development fit (prereg 15 Dec, chunk 2; 2020-2023 only)
+# Reads only rows-2020..2023 (burn-in + development). The holdout files are not checked out. Aggregates only in log.
+on:
+  workflow_dispatch:
+    inputs:
+      dataset_run: {description: 'form-blend dataset run id', required: true, default: '49438779018'}
+      tier_grid: {description: 'comma list of tier penalties (blank = default)', required: false, default: ''}
+      track_grid: {description: 'comma list of track penalties (blank = default)', required: false, default: ''}
+permissions:
+  contents: read
+jobs:
+  fit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: pe-backfill
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: private-fb
+          sparse-checkout: |
+            form-blend/${{ inputs.dataset_run }}/rows-2020.csv.gz.cms
+            form-blend/${{ inputs.dataset_run }}/rows-2021.csv.gz.cms
+            form-blend/${{ inputs.dataset_run }}/rows-2022.csv.gz.cms
+            form-blend/${{ inputs.dataset_run }}/rows-2023.csv.gz.cms
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install -q numpy pandas scipy
+      - env:
+          MONTY_RECOVERY_KEY: ${{ secrets.MONTY_RECOVERY_KEY }}
+          MONTY_RECOVERY_PASSPHRASE: ${{ secrets.MONTY_RECOVERY_PASSPHRASE }}
+        run: >
+          python -m research.form_blend_fit --rows private-fb/form-blend/${{ inputs.dataset_run }}
+          --tier-grid "${{ inputs.tier_grid }}" --track-grid "${{ inputs.track_grid }}"

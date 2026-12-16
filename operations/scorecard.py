@@ -500,6 +500,7 @@ def main(argv=None):
                  'scorecards/latest.md': mobile(cumulative, str(today)).encode(),
                  f'scorecards/{day}.json': json.dumps(payload, indent=1).encode(),
                  f'scorecards/{day}.md': markdown(day, rows, groups, len(index_results(results))).encode()}
+        tips_doc = None
         if args.tips_root:
             # Owner 14 Dec: expert tips at 10% in V7 research, settled with these same results (no extra calls).
             try:
@@ -509,8 +510,27 @@ def main(argv=None):
                 if tips_doc['races_with_tips']:
                     files[f'tips-factor/{day}.json'] = json.dumps(tips_doc, indent=1).encode()
                     files[f'scorecards/{day}.md'] += ('\n' + tips_factor.markdown(tips_doc)).encode()
+                    # Owner 15 Dec 14:36: experts' consensus 1st-3rd vs Monty vs market, won/2nd/3rd/unplaced.
+                    files[f'scorecards/{day}.md'] += ('\n' + tips_factor.card_markdown(
+                        tips_doc['finish_card'], f'Experts vs Monty vs market · {day}')).encode()
+                    previous = [json.loads(p.read_text()) for p in sorted((root / 'tips-factor').glob('*.json'))
+                                if p.stem != str(day)] if (root / 'tips-factor').is_dir() else []
+                    total, days = tips_factor.cumulative(previous + [tips_doc])
+                    files['tips-factor/cumulative.md'] = tips_factor.card_markdown(
+                        total, f'Experts vs Monty vs market · cumulative · {days} days').encode()
             except Exception as exc:   # research only: never blocks the scorecard
                 print(json.dumps(dict(stage='tips_factor', error=type(exc).__name__)), file=sys.stderr)
+        # Owner 15 Dec 15:39: closing-line value vs starting price, research only (same results, no calls).
+        try:
+            from operations import clv
+            clv_doc = clv.build(day, rows, results, tips_doc)
+            if clv_doc['groups']:
+                files[f'clv/{day}.json'] = json.dumps(clv_doc, indent=1).encode()
+                files[f'scorecards/{day}.md'] += ('\n' + clv.markdown(clv_doc['groups'], f'Closing-line value · {day}')).encode()
+                total, days = clv.cumulative(root, clv_doc)
+                files['clv/cumulative.md'] = clv.markdown(total, f'Closing-line value · cumulative · {days} days').encode()
+        except Exception as exc:
+            print(json.dumps(dict(stage='clv', error=type(exc).__name__)), file=sys.stderr)
         ticket = None
         if active(str(day)) and (sweet or roughies):
             # Owner 13 Dec 11:37: results ticket for the published Sweet Spot & Roughies, same look as the slip.

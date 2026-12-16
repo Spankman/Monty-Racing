@@ -44,7 +44,7 @@ class SlipRuns(unittest.TestCase):
         two = slip_runs.add_run(slip_runs.add_run(None, BOARD1, 718, NOW), BOARD2, 721, NOW)
         text = render_text(slip_runs.view('2026-12-13', two), NOW, historical=True, headline='SWEET SPOT & ROUGHIES')
         self.assertIn('13 December 2026 · 2R', text)
-        self.assertEqual(text.count('1R'), 4)
+        self.assertEqual(text.count('1R'), 0)        # owner 16 Dec: no per-pick run label; header keeps 2R
         sweet_doc, rough_doc = slip_runs.scored_ledgers('2026-12-13', two, NOW)
         self.assertEqual(len(sweet_doc['picks']), 2)
         self.assertEqual([p['meeting'] for p in rough_doc['picks']], ['Geraldton', 'Nowra', 'Moe'])

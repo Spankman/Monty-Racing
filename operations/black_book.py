@@ -1,7 +1,8 @@
 """BLACK-BOOK-01: deterministic private research nominations and tracking."""
-from datetime import datetime
+from datetime import date, datetime, time, timedelta, timezone
 from hashlib import sha256
 import json
+from zoneinfo import ZoneInfo
 
 
 def timestamp(value):
@@ -108,7 +109,7 @@ def load_master(sink, *, ref=None):
     return document
 
 
-def edit_horse(document, action, horse, event, *, source, added_on=None, canonical_id=None):
+def edit_horse(document, action, horse, event, *, source, added_on=None, canonical_id=None, recorded_at=None):
     """Keep immutable events and treat an unattested name as pending identity."""
     horse = ' '.join(horse.split())
     if not horse or len(horse) > 100 or action not in ('ADD', 'REMOVE'):
@@ -136,20 +137,65 @@ def edit_horse(document, action, horse, event, *, source, added_on=None, canonic
     if was_active != row['active']:
         row['tracking_status'] = 'ACTIVE' if row['active'] else 'INACTIVE'
         row['assessment_reset_on'] = added_on
-    row['history'].append(dict(id=event, action=action, source=source, recorded_on=added_on))
+        row['next_start'] = None
+    row['history'].append(dict(id=event, action=action, source=source, recorded_on=added_on,
+                               recorded_at=recorded_at))
     return True
 
 
-def render_master(document, mode='LIST', day=None):
+BRISBANE = ZoneInfo('Australia/Brisbane')
+
+
+def effective_time(event):
+    exact = timestamp(event.get('recorded_at')) or timestamp(event.get('recorded_on'))
+    if exact:
+        # The result that caused automatic removal belongs to the active period.
+        return exact + timedelta(microseconds=1) if event['action'] == 'AUTO_REMOVE' else exact
+    try:
+        day = date.fromisoformat(event.get('recorded_on') or '')
+    except ValueError:
+        return None
+    if event['action'] == 'ADD':
+        day += timedelta(days=1)
+    return datetime.combine(day, time.min, BRISBANE)
+
+
+def active_since(horse, when):
+    events = [(stamp, i, event['action']) for i, event in enumerate(horse['history'])
+              if (stamp := effective_time(event)) is not None and stamp <= when]
+    if not events:
+        return None
+    active = None
+    for stamp, _, action in sorted(events):
+        if action == 'ADD':
+            active = active or stamp
+        elif action in ('REMOVE', 'AUTO_REMOVE'):
+            active = None
+    return active
+
+
+def tracked_results(horse):
+    return [result for result in horse.get('subsequent_results', [])
+            if (start := timestamp(result.get('started_at'))) and active_since(horse, start)]
+
+
+def open_match(horse, now, day=None):
+    match = horse.get('next_start') or {}
+    start = timestamp(match.get('start'))
+    return bool(horse['active'] and start and start > now and (day is None or match.get('date') == day))
+
+
+def render_master(document, mode='LIST', day=None, *, now=None):
+    now = now or datetime.now(timezone.utc)
     rows = sorted(document['horses'], key=lambda r: name_key(r['horse']))
     active = [r for r in rows if r['active']]
     lines = ['# Monty Master Black Book', '', f'**{len(active)} active · {len(rows) - len(active)} inactive**', '']
     if mode == 'TODAY':
-        active = [r for r in active if (r.get('next_start') or {}).get('date') == day]
+        active = [r for r in active if open_match(r, now, day)]
         if not active:
             lines.append('No verified matches in the retained fields for this date.')
     if mode == 'RESULTS':
-        results = [result for row in rows for result in row.get('subsequent_results', [])]
+        results = [result for row in rows for result in tracked_results(row)]
         n = len(results)
         placed = [r['placed'] for r in results if type(r.get('placed')) is bool]
         settled = [r for r in results if type(r.get('settled_win_odds')) in (float, int)
@@ -181,13 +227,14 @@ def render_master(document, mode='LIST', day=None):
             detail.append('identity pending')
         if row.get('date_added'):
             detail.append(f"added {row['date_added']}")
-        if mode != 'RESULTS' and (race := row.get('next_start')):
+        if mode != 'RESULTS' and open_match(row, now):
+            race = row['next_start']
             detail.append(f"{race['meeting']} R{race['race']} · {race['start']}")
             if race.get('odds'):
                 quote = race.get('price_observed_at') or 'time unavailable'
                 detail.append(f"${race['odds']:.2f} as captured ({quote})")
         if mode == 'RESULTS':
-            results = row.get('subsequent_results', [])
+            results = tracked_results(row)
             places = [r['placed'] for r in results if type(r.get('placed')) is bool]
             detail.append(f"{len(results)} verified starts · {sum(r['position'] == 1 for r in results)} wins")
             if places:
@@ -207,7 +254,8 @@ def from_nominations(document, nominations):
                    or name_key(existing['horse']) == name_key(row['horse'])) for existing in document['horses']):
             continue
         added += edit_horse(document, 'ADD', row['horse'], row['nomination_id'], source=row,
-                            added_on=row['recorded_at'][:10], canonical_id=row['canonical_horse_id'])
+                            added_on=timestamp(row['recorded_at']).astimezone(BRISBANE).date().isoformat(),
+                            recorded_at=row['recorded_at'], canonical_id=row['canonical_horse_id'])
     return added
 
 
@@ -215,25 +263,49 @@ def check_field(document, forecast, now):
     """Match only provider/authority-verified canonical IDs on retained pre-jump fields."""
     active = {r['canonical_horse_id']: r for r in document['horses']
               if r['active'] and r.get('canonical_horse_id')}
-    matches = {}
+    from operations.meeting_names import normal
+
+    observed = timestamp(forecast.get('captured_at')) or now
+    if observed > now:
+        raise ValueError('Future Black Book capture')
+    fields, matches = {}, {}
     for race in forecast.get('races', []):
         start = timestamp(race.get('scheduled_start'))
-        if not start or start <= now or race.get('country') not in ('AU', 'NZ'):
+        if not start or race.get('country') not in ('AU', 'NZ'):
             continue
-        for runner in race.get('models', {}).get('V6', {}).get('ranked_runners', []):
+        key = (race['country'], normal(race['meeting']), str(race['race']))
+        runners = race.get('models', {}).get('V6', {}).get('ranked_runners', [])
+        fields[key] = race
+        if start <= now or race.get('abandoned') or race.get('cancelled'):
+            continue
+        for runner in runners:
             identity = runner.get('canonical_horse_id')
             if (identity in active and runner.get('horse_identity_verified') is True
                     and runner.get('scratched') is not True):
                 odds = runner.get('odds')
                 match = dict(date=forecast['date'], meeting=race['meeting'], race=str(race['race']),
-                             start=start.isoformat(), odds=odds if type(odds) in (int, float) and 1 < odds < float('inf') else None,
-                             price_observed_at=race.get('price_observed_at'), run=forecast.get('run_id'))
+                             start=start.isoformat(), country=race['country'], odds=odds if type(odds) in (int, float) and 1 < odds < float('inf') else None,
+                             price_observed_at=race.get('price_observed_at'), run=forecast.get('run_id'),
+                             field_observed_at=observed.isoformat())
                 if identity not in matches or start < timestamp(matches[identity]['start']):
                     matches[identity] = match
     changes = 0
-    for identity, match in matches.items():
-        if active[identity]['next_start'] != match:
-            active[identity]['next_start'] = match
+    for identity, horse in active.items():
+        old = horse.get('next_start')
+        previous = timestamp(horse.get('field_checked_at') or (old or {}).get('field_observed_at'))
+        since = active_since(horse, now)
+        if (previous and observed <= previous) or (since and observed < since):
+            continue
+        match = matches.get(identity)
+        if not match and old and open_match(horse, now):
+            key = (old.get('country'), normal(old['meeting']), str(old['race']))
+            # A newer retained observation of the same race supersedes its prior match.
+            known_race = key in fields or (key[0] is None and any(k[1:] == key[1:] for k in fields))
+            if not known_race or old.get('date') != forecast['date']:
+                match = old
+        if old != match:
+            horse['field_checked_at'] = observed.isoformat()
+            horse['next_start'] = match
             changes += 1
     return changes
 
@@ -267,10 +339,10 @@ def reassess(horse):
     if not horse['active']:
         return
     streak = 0
-    for result in sorted(horse['subsequent_results'], key=lambda row: row['started_at']):
+    current = active_since(horse, datetime.max.replace(tzinfo=timezone.utc))
+    for result in sorted(tracked_results(horse), key=lambda row: timestamp(row['started_at'])):
         when = timestamp(result['started_at'])
-        reset = horse.get('assessment_reset_on')
-        if reset and when.date().isoformat() <= reset:
+        if current is None or when < current:
             continue
         evidence = result.get('assessment') or {}
         decision = evidence.get('decision')
@@ -298,6 +370,7 @@ def apply_results(document, evidence):
         start = timestamp(row.get('actual_start'))
         key = row.get('race_identity')
         if (not horse or not key or not start or not row.get('source_reference')
+                or not active_since(horse, start)
                 or row.get('result_verified') is not True or row.get('decision_field_verified') is not True
                 or type(row.get('position')) is not int or row['position'] <= 0
                 or any(r['race_identity'] == key for r in horse['subsequent_results'])
@@ -353,8 +426,7 @@ def maintain_day(sink, day, forecast=None, now=None):
     if forecast.get('date') != day:
         raise ValueError('Black Book source date mismatch')
     updates = update(sink, lambda doc: check_field(doc, forecast, now))
-    today = [r for r in updates['horses'] if r['active'] and (r.get('next_start') or {}).get('date') == day
-             and timestamp(r['next_start']['start']) > now]
+    today = [r for r in updates['horses'] if open_match(r, now, day)]
     return len(today)
 
 
@@ -375,8 +447,10 @@ def nightly(sink, root):
             data = json.loads(path.read_text())
             if data.get('date') == path.stem and data.get('research_only') is True:
                 from_nominations(doc, data.get('nominations', []))
+        evidence = []
         for path in sorted((root / 'black-book').glob('????-??-??-verified-starts.json')):
             data = json.loads(path.read_text())
             if data.get('date') == path.name[:10]:
-                apply_results(doc, data.get('starts', []))
+                evidence.extend(data.get('starts', []))
+        apply_results(doc, evidence)
     return update(sink, reconcile)
