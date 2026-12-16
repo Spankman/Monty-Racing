@@ -45,13 +45,18 @@ class AdelaideTheory(unittest.TestCase):
         ledger, added = at.merge(None, picks, 1, now)
         ledger, again = at.merge(ledger, picks, 2, now)
         self.assertEqual((added, again, len(ledger['picks'])), (1, 0, 1))
+        self.assertEqual(at.slip_rows(ledger), [])            # nothing on the main slip until one is marked best
+        ledger['picks'][0]['main'] = True
         row = at.slip_rows(ledger)[0]
         self.assertEqual((row['note'], row['adelaide_theory']), ('  (AT)', True))
         result = dict(country='AU', venue='Morphettville', race_number=6, status='final',
                       placings=[dict(number=8, position=1, win_price=24.0)])
+        ledger['picks'][0]['main'] = True
         rows, _ = score([], [result], adelaide=[('adelaide-theory-1R', ledger['picks'][0])], day='2026-12-16')
         self.assertEqual([(r['source'], r['outcome'], r['hypothetical_return']) for r in rows],
-                         [('adelaide_theory', 'WIN', 24.0)])
+                         [('adelaide_theory', 'WIN', 24.0), ('adelaide_theory_slip', 'WIN', 24.0)])
+        self.assertIn('ADELAIDE THEORY TIPPING SLIP', at.text('2026-12-16', ledger))
+        self.assertTrue(at.png('2026-12-16', ledger).startswith(b'\x89PNG'))
 
     def test_main_slip_shows_at_without_explanation(self):
         from operations import slip_runs
@@ -61,11 +66,21 @@ class AdelaideTheory(unittest.TestCase):
                      horse='Hot Deal', odds=11.0, qualification='STANDARD', ruffy_score=0.09)])
         ledger = slip_runs.add_run(None, board, 1, now)
         picks, _ = at.candidates(self.forecast, self.forms)
-        ledger['adelaide_theory'] = at.merge(None, picks, 1, now)[0]['picks']
+        at_ledger = at.merge(None, picks, 1, now)[0]
+        at.best(at_ledger['picks'])['main'] = True
+        ledger['adelaide_theory'] = at_ledger['picks']
         text = render_text(slip_runs.view('2026-12-16', ledger), now, historical=True)
         self.assertIn('(AT)', text)
         self.assertIn('Hot Deal', text)
         self.assertNotIn('Adelaide', text)
+
+
+    def test_best_is_form_then_value_then_barrier(self):
+        a = dict(last=[3, 10, 1, 2], probability=0.031, market_probability=0.034, barrier=8)
+        b = dict(last=[5, 1, 6, 2], probability=0.043, market_probability=0.041, barrier=6)
+        c = dict(last=[3, 2], probability=0.041, market_probability=0.037, barrier=8)
+        self.assertIs(at.best([b, c, a]), a)          # three top-4s beats two, whatever the value
+        self.assertIs(at.best([b, c]), c)              # equal form: better rating against price
 
 
 if __name__ == '__main__':

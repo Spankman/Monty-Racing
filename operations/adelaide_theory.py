@@ -1,7 +1,8 @@
-"""The Adelaide Theory (owner 16 Dec 2026 11:13-11:15): extra roughies on the main slip, marked only "(AT)".
+"""The Adelaide Theory (owner 16 Dec 2026 11:13-11:20).
 
-Owner 11:15: no separate ticket and no explanation on the slip ("so I'm the only one who knows"). Qualifiers join
-the ROUGHIES section of the Sweet Spot & Roughies slip with the bare tag (AT), in addition to the top-3 roughies.
+Owner 11:20: every day, (1) the single best qualifier goes on the main Sweet Spot & Roughies slip as a roughie marked
+only "(AT)" (no explanation), and (2) the one-per-race list goes on a separate private "Adelaide Theory" tipping slip
+with green highlights (the main slip is gold, the results ticket maroon).
 
 Owner's method: South Australian meetings, race 5 onwards, skip races with an odds-on favourite, take runners priced
 about $18-$30 that have "a little bit of form" in their last 3-4 runs (not no-hopers).
@@ -15,9 +16,14 @@ favourite was -1.3% ROI vs -5.6% elsewhere; excluding the 3 longest in the marke
     status 'ran'). No held form -> not selected (never guessed); the slip says how many were skipped for that.
 One per race: the qualifier with the most top-4 finishes in its last 4, then the better (lower) barrier, then the
 better last start, then the price closest to $22 (owner: "usually I pick one, around $22-$23"); skipped if the horse is already on the slip. Standalone WIN,
-scored as their own scorecard line ('adelaide_theory') and shown on the results ticket as (AT). No provider calls.
+The best one (main slip): most top-4 finishes in its last 4, then Monty's V6 rating against its price (V6 chance ÷
+market chance), then the lower barrier. Scorecard lines: 'adelaide_theory' (the main-slip pick, also on the results
+ticket as (AT)) and 'adelaide_theory_slip' (every pick on the separate slip). No provider calls.
 """
 import json
+from hashlib import sha256
+from io import BytesIO
+from pathlib import Path
 
 SA_TRACKS = {'balaklava', 'bordertown', 'clare', 'gawler', 'halidon', 'mindarie halidon', 'kangaroo island',
              'kingscote', 'morphettville', 'morphettville parks', 'mount gambier', 'murray bridge', 'naracoorte',
@@ -75,7 +81,8 @@ def candidates(forecast, forms):
             barrier = held.get('barrier') if isinstance(held.get('barrier'), int) else None
             picks.append(dict(meeting=race['meeting'], race=str(number), number=str(runner['number']),
                               horse=runner.get('horse'), odds=float(odds), last=positions, barrier=barrier,
-                              distance_m=race.get('provider_distance_m'),
+                              distance_m=race.get('provider_distance_m'), probability=runner.get('probability'),
+                              market_probability=runner.get('market_probability'),
                               favourite=min(prices), captured_at=race.get('captured_at') or forecast.get('captured_at'),
                               scheduled_start=race.get('scheduled_start'), model_version='V6'))
     # Owner 16 Dec 11:12-11:17: one per race. Most top-4 finishes in the last 4 (form), then the better barrier for
@@ -120,21 +127,121 @@ def merge(ledger, picks, run_no, now):
     return ledger, len(added)
 
 
+def value(p):
+    try:
+        return float(p['probability']) / float(p['market_probability'])
+    except (KeyError, TypeError, ValueError, ZeroDivisionError):
+        return 0.0
+
+
+def best(picks):
+    """The one for the main slip: most top-4 finishes in the last 4, then V6 rating vs price, then lower barrier."""
+    if not picks:
+        return None
+    return min(picks, key=lambda p: (-sum(x <= TOP for x in p['last']), -value(p),
+                                     p.get('barrier') if p.get('barrier') is not None else 99))
+
+
+def text(day, ledger):
+    from datetime import date
+    d = date.fromisoformat(day)
+    lines = ['MONTY RACING', 'ADELAIDE THEORY TIPPING SLIP', f'{d:%A} {d.day} {d:%B %Y}', '']
+    for p in ledger['picks']:
+        star = '  ★ main slip' if p.get('main') else ''
+        lines += [f"{p['meeting']} R{p['race']}  WIN{star}", f"  #{p['number']} {p['horse']}  ${p['odds']:.2f}"
+                  f"  · barrier {p.get('barrier') or '?'} · last {'-'.join(str(x) for x in p['last'])}"]
+    if not ledger['picks']:
+        lines.append('No qualifiers today.')
+    lines += ['', 'IN MONTY WE TRUST', '']
+    return '\n'.join(lines)
+
+
+def png(day, ledger):
+    from datetime import date
+    from PIL import Image, ImageDraw, ImageFont, PngImagePlugin
+    from operations.ticket_png import FOOTER, MASTER_SHA256, wrap
+    raw = (Path(__file__).parent / 'assets' / 'Monty-Vision-Official-Master.jpeg').read_bytes()
+    if sha256(raw).hexdigest() != MASTER_SHA256:
+        raise ValueError('Approved master artwork hash mismatch')
+    with Image.open(BytesIO(raw)) as original:
+        logo = original.convert('RGB')
+        logo.thumbnail((150, 150), Image.Resampling.LANCZOS)
+    width, margin = 960, 48
+    ink, grey, rule, green = '#101010', '#6B6B6B', '#D9D9D9', '#1E7B34'     # owner 16 Dec 11:20: green highlights
+    f = ImageFont.truetype
+    bold, regular = 'DejaVuSans-Bold.ttf', 'DejaVuSans.ttf'
+    canvas = Image.new('RGB', (width, 3000), 'white')
+    draw = ImageDraw.Draw(canvas)
+    canvas.paste(logo, (margin, 40))
+    x, y = margin + logo.width + 34, 40
+    d = date.fromisoformat(day)
+    for line, font, fill, gap in (('MONTY RACING', f(bold, 46), ink, 56), ('ADELAIDE THEORY', f(bold, 36), green, 46),
+                                  ('TIPPING SLIP', f(bold, 34), ink, 46)):
+        draw.text((x, y), line, font=font, fill=fill)
+        y += gap
+    draw.text((x, y), f'{d:%A} {d.day} {d:%B %Y}', font=f(regular, 26), fill=grey)
+    y = max(y + 46, 40 + logo.height + 24)
+    draw.line((margin, y, width - margin, y), fill=rule, width=2)
+    y += 26
+    c_sel, c_odds = 330, width - margin - 44
+    for label, col, anchor in (('Meeting', margin, 'la'), ('Selection', c_sel, 'la'), ('Odds', c_odds, 'ra')):
+        draw.text((col, y), label, font=f(bold, 26), fill=ink, anchor=anchor)
+    y += 42
+    draw.line((margin, y, width - margin, y), fill=rule, width=2)
+    for i, p in enumerate(ledger['picks']):
+        y += 16
+        draw.text((margin, y), f"{p['meeting']} R{p['race']}", font=f(regular, 28), fill=ink)
+        draw.text((margin, y + 36), f"barrier {p.get('barrier') or '?'} · last {'-'.join(str(v) for v in p['last'])}",
+                  font=f(regular, 22), fill=grey)
+        for j, line in enumerate(wrap(f"{p['number']}. {p['horse']}", f(bold, 28), c_odds - c_sel - 120)):
+            draw.text((c_sel, y + 36 * j), line, font=f(bold, 28), fill=ink)
+        draw.text((c_odds, y), f"${p['odds']:.2f}", font=f(regular, 28), fill=ink, anchor='ra')
+        if p.get('main'):
+            draw.text((width - margin - 16, y - 2), '★', font=f(bold, 30), fill=green, anchor='ma')
+        y += 80
+        if i < len(ledger['picks']) - 1:
+            draw.line((margin, y, width - margin, y), fill=rule, width=1)
+    if not ledger['picks']:
+        y += 20
+        draw.text((width // 2, y), 'No qualifiers today', font=f(regular, 28), fill=grey, anchor='ma')
+        y += 50
+    y += 24
+    draw.line((margin, y, width - margin, y), fill=rule, width=2)
+    y += 20
+    draw.text((margin, y), '★ also on the main slip', font=f(regular, 23), fill=grey)
+    y += 56
+    draw.text((width // 2, y), FOOTER, font=f(bold, 30), fill=ink, anchor='ma')
+    canvas = canvas.crop((0, 0, width, y + 70))
+    info = PngImagePlugin.PngInfo()
+    info.add_text('Monty-master-sha256', MASTER_SHA256)
+    out = BytesIO()
+    canvas.save(out, format='PNG', pnginfo=info)
+    return out.getvalue()
+
+
 def record(sink, day, board_path, run_no, now, on_slip=()):
-    """Qualifiers for this manual run merged into the day's AT ledger. on_slip: (meeting, race, number) already shown.
-    Returns (files to commit, ledger)."""
+    """Merge this manual run's qualifiers into the day's ledger, mark the single best for the main slip and render
+    the separate green slip. Returns (files to commit, ledger, prefix)."""
     raw = sink.read(board_path + 'forecast.json')
     if not raw:
-        return {}, None
+        return {}, None, None
     picks, no_form = candidates(json.loads(raw), load_forms(sink, day))
     shown = {(_norm(m), str(r), str(n)) for m, r, n in on_slip}
     picks = [p for p in picks if (_norm(p['meeting']), p['race'], p['number']) not in shown]
     ledger, added = merge(json.loads(sink.read(f'adelaide-theory/{day}.json') or b'null'), picks, run_no, now)
     ledger['skipped_no_form'] = no_form
+    if not any(p.get('main') for p in ledger['picks']):      # the main-slip pick, once chosen, stays for the day
+        top = best(ledger['picks'])
+        if top:
+            top['main'] = True
     from operations.private_delivery import encoded
-    return {f'adelaide-theory/{day}.json': encoded(ledger)}, ledger
+    prefix = f'adelaide-theory/{day}/{run_no}R'
+    files = {f'adelaide-theory/{day}.json': encoded(ledger), prefix + '.txt': text(day, ledger).encode(),
+             prefix + '.png': png(day, ledger)}
+    return files, ledger, prefix
 
 
 def slip_rows(ledger):
-    """AT picks as roughie rows for the main slip: bare (AT) tag, no arrow, no pairing."""
-    return [dict(p, note='  (AT)', qualification='AT', adelaide_theory=True) for p in (ledger or {}).get('picks', [])]
+    """The single main-slip pick as a roughie row: bare (AT) tag, no arrow, no pairing."""
+    return [dict(p, note='  (AT)', qualification='AT', adelaide_theory=True)
+            for p in (ledger or {}).get('picks', []) if p.get('main')]

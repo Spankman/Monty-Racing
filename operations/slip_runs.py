@@ -174,12 +174,12 @@ def record_run(day, issue, *, sink=None, now=None, report=None):
         slip = view(day, ledger)
         prefix = f'slips/{day}/{run_no}R'
         sweet_doc, rough_doc = scored_ledgers(day, ledger, now)
-        at_files = {}
+        at_files, at_prefix = {}, None
         try:                 # owner 16 Dec 11:15: Adelaide Theory roughies on the main slip as (AT); never blocks it
             from operations import adelaide_theory
             shown_s, shown_r = picks(ledger, day)
             shown = [(p['meeting'], p['race'], p.get('number') or p.get('primary_number')) for p in shown_s + shown_r]
-            at_files, at_ledger = adelaide_theory.record(sink, day, board['path'], run_no, now, shown)
+            at_files, at_ledger, at_prefix = adelaide_theory.record(sink, day, board['path'], run_no, now, shown)
             if at_ledger:
                 ledger['adelaide_theory'] = at_ledger['picks']
                 slip = view(day, ledger)
@@ -196,6 +196,9 @@ def record_run(day, issue, *, sink=None, now=None, report=None):
         body = (f"**Monty slip {run_no}R** · Sweet Spot & Roughies, all runs so far · "
                 f"+{len(added['sweet'])} Sweet Spot, +{len(added['roughies'])} roughies this run · "
                 f"[PNG]({base}.png) · [Copyable text]({base}.txt)")
+        if at_prefix:          # the owner's private second slip; the public reply names it only as "AT"
+            ab = f"https://github.com/Spankman/Monty-Private-Archive/blob/{BRANCH}/{at_prefix}"
+            body += f"\n\n**AT slip** · [PNG]({ab}.png) · [Copyable text]({ab}.txt)"
         return (report or issue_delivery.report)(issue, 'slip-run', body)
     except Exception as exc:
         print(json.dumps(dict(stage='slip_run', issue=issue, error=type(exc).__name__)), file=sys.stderr)

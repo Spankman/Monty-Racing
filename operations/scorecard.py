@@ -200,7 +200,10 @@ def score(receipts, results, forecasts=None, individual=None, sweet=None, roughi
     sweet_spot = ((run, pick.get('model', 'V6'), 'sweet_spot', 'best', pick) for run, pick in sweet or [])
     daily_roughies = ((run, pick.get('model_version') or 'V6', 'daily_roughie_win', 'roughie', pick)
                       for run, pick in roughies or [])   # owner 15 Dec: V7 roughies on the slip are scored as V7
-    adelaide_rows = ((run, 'V6', 'adelaide_theory', 'roughie', pick) for run, pick in adelaide or [])   # owner 16 Dec
+    # Owner 16 Dec: the main-slip (AT) pick and, separately, every pick on the private AT slip.
+    adelaide_rows = itertools.chain(
+        ((run, 'V6', 'adelaide_theory', 'roughie', pick) for run, pick in adelaide or [] if pick.get('main')),
+        ((run, 'V6', 'adelaide_theory_slip', 'roughie', pick) for run, pick in adelaide or []))
     for run, model, source, kind, pick in itertools.chain(daily, requested, sweet_spot, daily_roughies, adelaide_rows):
         key = race_key(pick['meeting'], pick['race'])
         if kind == 'best':
@@ -230,7 +233,7 @@ def score(receipts, results, forecasts=None, individual=None, sweet=None, roughi
         # Market benchmark: $1 win on the favourite in the same race, once per model/type/race.
         bench = (model, 'benchmark', kind, key)
         if source not in ('individual', 'sweet_spot', 'individual_win', 'explicit_exotic', 'daily_roughie_win',
-                          'adelaide_theory') and key in favs and bench not in seen:
+                          'adelaide_theory', 'adelaide_theory_slip') and key in favs and bench not in seen:
             seen.add(bench)
             outcome, stake, ret = settle_bet(races.get(key), 'WIN', [favs[key]])
             rows.append(dict(run=run, model=model, source='market_favourite', kind=kind, meeting=pick['meeting'],
