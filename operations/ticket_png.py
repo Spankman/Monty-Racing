@@ -90,6 +90,8 @@ def slip(view, now, *, historical=False):
     selected = set()
     for row in (meeting_order(view.get('daily_ruffies', [])) if view.get('win_strategy') else view.get('daily_ruffies', [])):
         key = row['meeting'].casefold(), str(row['race'])
+        if row.get('adelaide_theory'):       # owner 16 Dec: (AT) rows are per runner, alongside any race roughie
+            key += (str(row.get('number')),)
         if key in ranked_races or (row.get('odds') or 0) < 10:
             continue
         if not historical and not current(row):
@@ -244,6 +246,8 @@ def win_rows(view, now, *, historical=False):
     roughies, seen = [], set()
     for row in meeting_order(view.get('daily_ruffies', [])):
         key = row['meeting'].casefold(), str(row['race'])
+        if row.get('adelaide_theory'):
+            key += (str(row.get('number')),)
         if key in seen or (row.get('odds') or 0) < 10 or not current(row):
             continue
         seen.add(key)

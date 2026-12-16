@@ -24,6 +24,7 @@ from operations.win_strategy import CONFIDENCE_LEGEND
 
 HEADLINE = 'RESULTS · SWEET SPOT & ROUGHIES'
 SOURCES = (('sweet_spot', 'SWEET SPOT · $4–$10'), ('daily_roughie_win', 'BEST ROUGHIES · $10+'))
+AT = 'adelaide_theory'      # owner 16 Dec: settled under BEST ROUGHIES, marked (AT)
 
 
 def ordinal(n):
@@ -81,7 +82,8 @@ def build(day, rows, results, *, horses=None):
     for source, title in SOURCES:
         picks = []
         for row in meeting_order(rows):          # owner 15 Dec: meetings grouped, races in order
-            if row['source'] != source or row['bet'] != 'WIN':
+            wanted = (source, AT) if source == 'daily_roughie_win' else (source,)
+            if row['source'] not in wanted or row['bet'] != 'WIN':
                 continue
             key = race_key(row['meeting'], row['race'])
             result, paid = settle(row, races.get(key))
@@ -92,7 +94,10 @@ def build(day, rows, results, *, horses=None):
                     returned += float(paid.lstrip('$'))
             number = row['numbers'][0]
             name = horses.get((key, number))
-            picks.append(dict(meeting=f"{row['meeting']} R{row['race']}", selection=f"{number}. {name}" if name else f'#{number}',
+            selection = f"{number}. {name}" if name else f'#{number}'
+            if row['source'] == AT:
+                selection += ' (AT)'
+            picks.append(dict(meeting=f"{row['meeting']} R{row['race']}", selection=selection,
                               odds=row.get('odds'), result=result, paid=paid, arrow=row.get('confidence_arrow') or ''))
         if picks:
             sections.append((title, picks))
