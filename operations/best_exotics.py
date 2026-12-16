@@ -212,12 +212,18 @@ def attach(day, runs, now, merged, view):
 
 
 def first_of_day(runs):
-    """Owner's slip is cumulative: the first published quinella and trifecta of the day stay; never swapped."""
+    """Owner's slip is cumulative: published exotics stay; never swapped.
+
+    Up to 16 Dec: the first quinella and trifecta of the day only. From 17 Dec (owner 09:39, after the value rule
+    went live mid-morning): every distinct exotic published by a run stays, and a later run ADDS its pick when it
+    is a different race (as roughies do), so a new value pick is never hidden behind an earlier one."""
     out = {}
     for run in runs:
         for row in run.get('best_exotics') or []:
-            out.setdefault(row['kind'], row)
-    return [out[k] for k in ('QUINELLA', 'TRIFECTA') if k in out]
+            key = row['kind'] if not isinstance(row.get('value'), (int, float)) else (row['kind'], race_key(row))
+            out.setdefault(key, row)
+    order = {'QUINELLA': 0, 'TRIFECTA': 1}
+    return sorted(out.values(), key=lambda r: order.get(r['kind'], 2))
 
 
 def label(row):
