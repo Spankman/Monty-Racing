@@ -20,6 +20,17 @@ TAGLINE = 'Market-led selections · edge not yet proven'
 BET_TYPES = {'WIN': 'BEST BET · MARKET-LED', 'BB': 'BEST BET · MARKET-LED', 'QUINELLA BOXED': 'Q', 'TRIFECTA BOXED': 'T', 'FIRST FOUR BOXED': 'FF'}
 
 
+
+def slip_note(view, note):
+    """Owner 16 Dec 10:26: on the Sweet Spot & Roughies slip, drop the per-pick price time ("(9:44 price)") and the
+    run label ("1R") under each selection; the header keeps the price time and latest run. Other tags stay."""
+    import re
+    if not view.get('win_strategy') or not note:
+        return note or ''
+    keep = [p for p in note.split('  ') if p.strip() and not re.fullmatch(r'\(\d{1,2}:\d{2} price\)', p.strip())
+            and not re.fullmatch(r'\d+R', p.strip())]
+    return ''.join('  ' + p for p in keep)
+
 def book_tag(view, row, runner):
     match = next((item for item in view.get('black_book', [])
                   if black_book_key(item) == black_book_key(row, runner)), None)
@@ -91,9 +102,9 @@ def slip(view, now, *, historical=False):
         if 'black_book' in view:
             selected.add(black_book_key(row))
         mate = row.get('paired_with')
-        pair = ' · Pair with + (Q / any 2 / SRM)' if mate else ''
+        pair = ' · Pair with + (Q / A2 / SRM)' if mate else ''
         roughies.append((f"R{row['race']}  {kind}  {row['meeting']}{qualification}"
-                         f"{book_tag(view, row, row)}{row.get('note') or ''}{pair}",
+                         f"{book_tag(view, row, row)}{slip_note(view, row.get('note'))}{pair}",
                          [row] + ([dict(mate, pair=True)] if mate else [])))
 
     sections = [(meeting, [row for _, row in group]) for meeting, group in groupby(races, key=lambda x: x[0])]
@@ -102,7 +113,7 @@ def slip(view, now, *, historical=False):
     sweet = [(f"R{row['race']}  WIN  {row['meeting']}"
               + (f' {confidence_arrow("sweet_spot", row)}'.rstrip() if view.get('win_strategy') else '')
               + (' · Lower expectations' if row.get('sweet_spot_tier') == 'RELAXED' else '')
-              + book_tag(view, row, row['selections'][0]) + (row.get('note') or ''), row['selections'][:1])
+              + book_tag(view, row, row['selections'][0]) + slip_note(view, row.get('note')), row['selections'][:1])
              for row in meeting_order(view.get('sweet_spot', [])) if row.get('selections')]
     if sweet:
         sections.append(('SWEET SPOT · $4–$10 · WIN', sweet))
@@ -137,8 +148,8 @@ def slip(view, now, *, historical=False):
         import re
         capture = re.search(r'latest capture (\d\d:\d\d)', view.get('status_text') or '')
         status = CONFIDENCE_LEGEND + (f' · prices {capture.group(1)}' if capture else '')
-        if view.get('tips_label'):
-            status += f" · {view['tips_label']}"                       # owner 14 Dec: expert tips in the selections
+        # Owner 16 Dec 10:28: the rating-factor label (V6/V7 + tips 10% + $6–7.99 5%) is no longer shown on the slip;
+        # it stays in the issue reply and private receipts.
         if not sections:
             status += ' · No eligible selections'
     elif sections:
@@ -211,7 +222,7 @@ def win_rows(view, now, *, historical=False):
     selected = set()
 
     def entry(row, runner, kind):
-        note = ' · '.join(part.strip(' ()·') for part in (row.get('note') or '').split('  ') if part.strip(' ()·'))
+        note = ' · '.join(part.strip(' ()·') for part in slip_note(view, row.get('note')).split('  ') if part.strip(' ()·'))
         if kind == 'sweet_spot' and row.get('sweet_spot_tier') == 'RELAXED':
             note = ' · '.join(part for part in ('Lower expectations', note) if part)
         if 'black_book' in view and kind in ('sweet_spot', 'roughie'):
@@ -222,7 +233,7 @@ def win_rows(view, now, *, historical=False):
         mate = row.get('paired_with') if kind == 'roughie' else None
         if mate:
             # Owner 15 Dec 19:09: the pairing sits under the roughie as its own selection line.
-            note = ' · '.join(part for part in (note, 'Pair with (Q / any 2 / SRM)') if part)
+            note = ' · '.join(part for part in (note, 'Pair with (Q / A2 / SRM)') if part)
             selection += f"\n+ {mate['number']}. {mate['horse']}"
             odds += '\n' + (f"${mate['odds']:.2f}" if isinstance(mate.get('odds'), (int, float)) else '—')
         return dict(meeting=f"{row['meeting']} R{row['race']}", note=note, selection=selection, odds=odds,

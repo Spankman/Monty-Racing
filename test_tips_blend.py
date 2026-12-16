@@ -63,10 +63,10 @@ if __name__ == '__main__':
 
 
 class SlipLabel(unittest.TestCase):
-    def test_win_strategy_slip_shows_tips_label(self):
+    def test_win_strategy_slip_no_longer_shows_tips_label(self):      # owner 16 Dec 10:28
         from datetime import datetime, timezone
         from operations.ticket_png import render_text
         view = dict(date='2026-12-15', version='V6', races=[], daily_ruffies=[], sweet_spot=[], win_strategy=True,
                     status_text='Official V6 + tips 10% · latest capture 08:10:00 AEST', tips_label='V6 + tips 10%')
         text = render_text(view, datetime(2026, 12, 14, 22, 15, tzinfo=timezone.utc), historical=True)
-        self.assertIn('V6 + tips 10%', text)
+        self.assertNotIn('tips 10%', text)

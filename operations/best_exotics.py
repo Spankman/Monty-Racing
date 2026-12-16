@@ -140,4 +140,4 @@ def pair_note(row):
     if not mate:
         return ''
     odds = f" ${mate['odds']:.2f}" if isinstance(mate.get('odds'), (int, float)) else ''
-    return f"Pair with {mate['number']}. {mate['horse']}{odds} (Q / any 2 / SRM)"
+    return f"Pair with {mate['number']}. {mate['horse']}{odds} (Q / A2 / SRM)"
