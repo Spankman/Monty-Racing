@@ -1,0 +1,31 @@
+name: Study 7 synthetic checks only
+on:
+  push:
+    branches: [research/trainer-intent-20261216]
+    paths: [.github/workflows/stewards-excuse-synthetic.yml]
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /research/stewards_excuse.py
+            /research/test_stewards_excuse.py
+            /research/hidden_form_revision.py
+            /research/form_blend_dataset.py
+            /research/trainer_intent.py
+            /operations/meeting_names.py
+            /operations/recovery_check.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          echo "Synthetic fixtures only. [Run $GITHUB_RUN_ID]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) · $GITHUB_SHA · require all seven tests to pass." >> "$GITHUB_STEP_SUMMARY"
+          python -m pip install -q numpy==2.3.5
+          python -m unittest -v research.test_stewards_excuse
