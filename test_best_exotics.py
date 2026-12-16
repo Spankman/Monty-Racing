@@ -60,7 +60,7 @@ def test_min_field_size_from_17_dec():
 
     def field(n, name):
         odds = [2.0, 5.0, 6.0] + [20.0] * (n - 3)
-        ps = [0.4, 0.2, 0.15] + [0.25 / (n - 3)] * (n - 3)
+        ps = [0.45, 0.25, 0.15] + [0.15 / (n - 3)] * (n - 3)
         return dict(country='AU', meeting=name, race='1', scheduled_start='2026-12-17T03:00:00Z',
                     runners=[dict(number=str(i + 1), horse=f'H{i}', odds=o, p=p) for i, (o, p) in enumerate(zip(odds, ps))])
 
@@ -70,6 +70,40 @@ def test_min_field_size_from_17_dec():
     assert kinds(6, '2026-12-17') == []                   # 6 starters: no exotics from 17 Dec
     assert kinds(6, '2026-12-16') == ['QUINELLA']         # earlier days unchanged
     assert kinds(9, '2026-12-17') == ['QUINELLA']         # 9 starters: quinella only
-    two = {('AU', 'a', '1'): field(9, 'A'), ('AU', 'b', '1'): field(12, 'B')}
-    rows = be.pick(two, set(), '2026-12-17')
-    assert [r['meeting'] for r in rows if r['kind'] == 'TRIFECTA'] == ['B']   # trifecta needs 10+
+    assert kinds(12, '2026-12-17') == ['QUINELLA']        # one race: quinella first, trifecta never in the same race
+    three = {('AU', 'a', '1'): field(9, 'A'), ('AU', 'b', '1'): field(12, 'B'), ('AU', 'c', '1'): field(12, 'C')}
+    trifectas = [r['meeting'] for r in be.pick(three, set(), '2026-12-17') if r['kind'] == 'TRIFECTA']
+    assert len(trifectas) == 1 and trifectas[0] != 'A'      # trifecta needs 10+ starters
+
+
+def test_value_pick_from_17_dec_balances_chance_and_value():
+    from operations import best_exotics as be
+
+    def field(name, mine, odds):
+        return dict(country='AU', meeting=name, race='1', scheduled_start='2026-12-17T03:00:00Z',
+                    runners=[dict(number=str(i + 1), horse=f'{name}{i}', p=p, odds=o)
+                             for i, (p, o) in enumerate(zip(mine, odds))])
+    n = 10
+    fair = [0.30, 0.20, 0.12] + [0.38 / (n - 3)] * (n - 3)
+    market_odds = [1 / p for p in fair]
+    # Race A: Monty agrees with the market. Race B: Monty rates #2 higher than the market does (value).
+    a = field('A', fair, market_odds)
+    mine_b = [0.32, 0.30, 0.12] + [0.26 / (n - 3)] * (n - 3)
+    b = field('B', mine_b, market_odds)
+    rows = be.pick({('AU', 'a', '1'): a, ('AU', 'b', '1'): b}, set(), '2026-12-17')
+    q = next(r for r in rows if r['kind'] == 'QUINELLA')
+    assert q['meeting'] == 'B' and {l['number'] for l in q['legs']} == {'1', '2'}
+    assert q['value'] > 0 and q['chance'] >= be.MIN_CHANCE['QUINELLA']
+    assert 'chance · value +' in be.label(q)
+    # Monty == market -> projected return is 1 - takeout
+    m = be.market_probs(a['runners'])
+    assert abs(be.value_box('QUINELLA', a['runners'][:2], m)[1] - (1 - be.TAKEOUT['QUINELLA'])) < 1e-9
+
+
+def test_value_pick_may_share_a_slip_race_from_17_dec():
+    from operations import best_exotics as be
+    n = 10
+    ps = [0.45, 0.25, 0.15] + [0.15 / (n - 3)] * (n - 3)
+    f = dict(country='AU', meeting='A', race='1', scheduled_start='2026-12-17T03:00:00Z',
+             runners=[dict(number=str(i + 1), horse=f'H{i}', p=p, odds=1 / p) for i, p in enumerate(ps)])
+    assert [r['kind'] for r in be.pick({('AU', 'a', '1'): f}, {('AU', 'a', '1')}, '2026-12-17')] == ['QUINELLA']
