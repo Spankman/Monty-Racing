@@ -128,3 +128,16 @@ def test_shared_race_exotic_still_has_its_own_line_on_the_slip():
     exotics = text.split('BEST EXOTICS', 1)[1]
     assert 'Ascot · BEST QUINELLA' in exotics and '#1 Horse A1' in exotics
     assert '#4 Horse A4' in text.split('BEST EXOTICS', 1)[0]     # the roughie keeps its own line too
+
+
+def test_value_exotics_accumulate_across_runs():
+    old_q = dict(kind='QUINELLA', meeting='Queanbeyan', race='1')
+    old_t = dict(kind='TRIFECTA', meeting='Gosford', race='2')
+    new_q = dict(kind='QUINELLA', meeting='Seymour', race='2', country='AU', value=-0.15)
+    same_q = dict(kind='QUINELLA', meeting='Seymour', race='2', country='AU', value=-0.10)
+    new_t = dict(kind='TRIFECTA', meeting='Gosford', race='7', country='AU', value=0.0)
+    out = be.first_of_day([dict(best_exotics=[old_q, old_t]), dict(best_exotics=[new_q, new_t]),
+                           dict(best_exotics=[same_q, new_t])])
+    assert [(r['kind'], r['meeting'], r['race']) for r in out] == [
+        ('QUINELLA', 'Queanbeyan', '1'), ('QUINELLA', 'Seymour', '2'), ('TRIFECTA', 'Gosford', '2'), ('TRIFECTA', 'Gosford', '7')]
+    assert out[1] is new_q                                 # the first published value line stays, never swapped
