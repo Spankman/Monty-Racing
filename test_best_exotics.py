@@ -107,3 +107,24 @@ def test_value_pick_may_share_a_slip_race_from_17_dec():
     f = dict(country='AU', meeting='A', race='1', scheduled_start='2026-12-17T03:00:00Z',
              runners=[dict(number=str(i + 1), horse=f'H{i}', p=p, odds=1 / p) for i, p in enumerate(ps)])
     assert [r['kind'] for r in be.pick({('AU', 'a', '1'): f}, {('AU', 'a', '1')}, '2026-12-17')] == ['QUINELLA']
+
+
+def test_shared_race_exotic_still_has_its_own_line_on_the_slip():
+    """Owner 17 Dec 09:18: an exotic in a roughie race still shows as its own BEST EXOTICS line."""
+    n = 10
+    rows = [(i + 1, o, p) for i, (o, p) in enumerate(zip([1.9, 3.5, 6.0] + [20.0] * (n - 3),
+                                                         [.48, .26, .12] + [.14 / (n - 3)] * (n - 3)))]
+    big = field('Ascot', 3, rows)
+    big['scheduled_start'] = '2026-12-17T04:00:00+00:00'
+    now = dt.datetime(2026, 12, 16, 23, 0, tzinfo=dt.timezone.utc)
+    runs = [dict(captured_at='2026-12-16T22:10:00+00:00', pool=dict(black_book_fields=[big]))]
+    rough = dict(country='AU', meeting='Ascot', race='3', number=4, horse='Horse A4', odds=20.0, ruffy_score=70,
+                 scheduled_start=big['scheduled_start'], qualification='STANDARD')
+    merged, view = dict(sweet_spot=[], roughies=[rough]), dict(daily_ruffies=[dict(rough)])
+    be.attach('2026-12-17', runs, now, merged, view)
+    assert [r['meeting'] for r in merged['best_exotics']] == ['Ascot']
+    view.update(date='2026-12-17', version='V6', races=[], sweet_spot=[], win_strategy=True, status_text='')
+    text = render_text(view, now, historical=True)
+    exotics = text.split('BEST EXOTICS', 1)[1]
+    assert 'Ascot · BEST QUINELLA' in exotics and '#1 Horse A1' in exotics
+    assert '#4 Horse A4' in text.split('BEST EXOTICS', 1)[0]     # the roughie keeps its own line too
