@@ -1,56 +1,47 @@
 {
   "schema": "monty.operations.index.v1",
   "date": "2026-12-16",
-  "run_id": "49700572328-1-daily",
-  "status": "COMPLETED_ASSESSMENTS",
+  "run_id": "49701319746-1-daily",
+  "status": "DATA_BLOCKED",
   "source_mode": "LIVE",
   "provider": "PuntersEdge",
-  "receipt_path": "runs/2026-12-16/49700572328-1-daily/receipt.json",
-  "forecast_path": "runs/2026-12-16/49700572328-1-daily/forecast.json",
-  "forecast_sha256": "9f9a0c52bd13ab8de3fb1a59afd79e79acd94ebed164dff6bad20dfe39d94b64",
-  "generated_at": "2026-12-16T02:21:37.446964+00:00",
-  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/49700572328",
-  "captured_at": "2026-12-16T02:20:41.372028+00:00",
-  "valid_until": "2026-12-16T02:25:41.372028+00:00",
+  "receipt_path": "runs/2026-12-16/49701319746-1-daily/receipt.json",
+  "forecast_path": "runs/2026-12-16/49701319746-1-daily/forecast.json",
+  "forecast_sha256": "1b22727adc53a6c90dbcf2cd569194377660684698b131bd461113c49896e4c1",
+  "generated_at": "2026-12-16T02:25:43.703883+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/49701319746",
+  "captured_at": "2026-12-16T02:25:43.689983+00:00",
+  "valid_until": "2026-12-16T02:30:43.689983+00:00",
   "models": {
     "V6": {
       "commit": "19a21a827cccf7f9567a59604583f841b2c08722",
       "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
-      "status": "SCORED",
-      "research_only": false,
-      "scored_races": 38,
-      "failed_races": 0,
-      "blocked_races": 0,
-      "expired_races": 0,
-      "delivery_status": "SCORED"
+      "status": "NOT_RUN",
+      "research_only": false
     },
     "V7": {
       "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
       "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
-      "status": "SCORED",
-      "research_only": true,
-      "scored_races": 38,
-      "failed_races": 0,
-      "blocked_races": 0,
-      "expired_races": 0,
-      "delivery_status": "SCORED"
+      "status": "NOT_RUN",
+      "research_only": true
     }
   },
   "forecast_integrity_verified": true,
-  "blocker_codes": [],
-  "receipt_sha256": "efb1f9b13da89b267b200589bd886907ba9586d8c034d9d8fe22577f0db26d3a",
-  "delivery_manifest_path": "runs/2026-12-16/49700572328-1-daily/delivery-manifest.json",
-  "delivery_manifest_sha256": "f033293d231f29eca977cde63e8f59af0cb3ba9526607d95be7c65aa9e67edb1",
+  "blocker_codes": [
+    "provider_market_closed_or_in_play"
+  ],
+  "receipt_sha256": "b1b2fa0c8982c72078b54d07ee381b4f6a32947bdb14815a6dc8ee8ed4681a7e",
+  "delivery_manifest_path": "runs/2026-12-16/49701319746-1-daily/delivery-manifest.json",
+  "delivery_manifest_sha256": "1922268b2c05337089173ada07352ca9598488db076ebdee75b1c4898451c871",
   "request": {
-    "command": "RMR",
+    "command": "RM6 ARMIDALE 1",
+    "exotics_requested": false,
     "version": "V6",
     "view": "provisional",
     "date": "2026-12-16",
-    "meeting": null,
-    "race": null,
+    "meeting": "Armidale",
+    "race": "1",
     "country": null,
-    "provisional_requested": true,
-    "recovery": true,
-    "automatic": true
+    "provisional_requested": false
   }
 }
