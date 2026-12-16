@@ -103,7 +103,7 @@ def strategy_roughies(rows, sweet_spot, *, national_rule=False, today=None):
         return roughie_rank(dict(row, provisional_intelligence={}))
 
     from operations.ruffies import roughie_price_ok
-    ranked = sorted((row for row in rows if roughie_price_ok(row['odds'], today)), key=genuine_rank)
+    ranked = sorted((row for row in rows if roughie_price_ok(row['odds'], today, row.get('favourite_odds'))), key=genuine_rank)
     if national_rule:
         # Owner 15 Dec 08:43 (Y): the 12 Dec national rule — one per race, whole equal-Ruffy groups from the top
         # until at least three, then stop. Standard/relaxed is a label only.
@@ -157,7 +157,7 @@ def board(runs, now, version='V6', current_run=None, *, sweet_protected=None):
         sweet_candidates += [dict(r, **tag) for r in pool.get('sweet_candidates', pool['best_bets']) if _key(r) == key]
         sweet_alternatives += [dict(r, **tag) for r in pool.get('sweet_alternatives', []) if _key(r) == key]
         from operations.ruffies import roughie_price_ok
-        rough += [dict(r, **tag) for r in pool['roughies'] if _key(r) == key and roughie_price_ok(r.get('odds'), now.astimezone(__import__('zoneinfo').ZoneInfo('Australia/Brisbane')).date().isoformat())]
+        rough += [dict(r, **tag) for r in pool['roughies'] if _key(r) == key and roughie_price_ok(r.get('odds'), now.astimezone(__import__('zoneinfo').ZoneInfo('Australia/Brisbane')).date().isoformat(), r.get('favourite_odds'))]
     best_rows = pick_best_bets(best)
     taken = {_key(r) for r in best_rows}
     rough_rows = pick_roughies([r for r in rough if _key(r) not in taken])

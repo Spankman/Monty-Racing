@@ -11,17 +11,23 @@ MIN_ROUGHIE_ODDS = 10.0
 # Owner 15 Dec 2026 16:15 (Y, research/EDGE_CHECKS_20261215.md): slip roughies capped at $25 from 16 Dec.
 # TAB SP returns $25-50 -46c and $50+ -53c per $1; the TAB shortens long prices hardest.
 MAX_ROUGHIE_ODDS, MAX_ROUGHIE_FROM = 25.0, '2026-12-16'
+# Owner 16 Dec 2026 11:34 (Y): $30 cap when the favourite is $5+. Betfair 2020-Oct 2026, fav $5+: $25-30 ROI -3.7%
+# vs $10-25 -7.2%; $30-40 back down to -8.6%, so the stretch stops at $30.
+OPEN_RACE_MAX_ODDS, OPEN_RACE_MIN_FAVOURITE = 30.0, 5.0
 
 
-def roughie_price_ok(odds, today=None):
-    """$10+ always; from 16 Dec also at most $25. `today` = Brisbane date (default: now)."""
+def roughie_price_ok(odds, today=None, favourite=None):
+    """$10+ always; from 16 Dec also at most $25 ($30 if the race favourite is $5+). `today` = Brisbane date."""
     if type(odds) not in (int, float) or odds < MIN_ROUGHIE_ODDS:
         return False
     if today is None:
         from datetime import datetime
         from zoneinfo import ZoneInfo
         today = datetime.now(ZoneInfo('Australia/Brisbane')).date().isoformat()
-    return str(today) < MAX_ROUGHIE_FROM or odds <= MAX_ROUGHIE_ODDS
+    if str(today) < MAX_ROUGHIE_FROM or odds <= MAX_ROUGHIE_ODDS:
+        return True
+    return (isinstance(favourite, (int, float)) and favourite >= OPEN_RACE_MIN_FAVOURITE
+            and odds <= OPEN_RACE_MAX_ODDS)
 
 
 def audit(race,model,version,now):
@@ -205,6 +211,29 @@ SOFT_REASONS = {'no_positive_model_advantage_over_market', 'no_positive_captured
                 'existing_V7_probability_floor_6pct'}
 
 
+# Owner 16 Dec 2026 11:31: weight roughies by how open the race is (favourite's captured price). Betfair 2020-Oct 2026:
+# a $10+ horse won 20% of races with an odds-on favourite, 22% at $2-2.99, 24% at $3-3.99, 28% at $4-4.99 and 36% at
+# $5+; backing every $10+ runner lost 16% / 12% / 11% / 9% / 2% respectively. The Ruffy Score is multiplied by the
+# factor below for ranking only (raw score kept). Switch off with "enabled": false in open_race_policy.json.
+OPEN_RACE_POLICY = __import__('pathlib').Path(__file__).with_name('open_race_policy.json')
+
+
+def open_race(model, race):
+    """(favourite's captured price, factor) for this race; factor 1.0 when off, unknown, or before the start date."""
+    try:
+        policy = __import__('json').loads(OPEN_RACE_POLICY.read_text())
+    except (OSError, ValueError):
+        return None, 1.0
+    prices = [r['odds'] for r in model.get('ranked_runners') or [] if isinstance(r.get('odds'), (int, float)) and r['odds'] > 1]
+    favourite = min(prices) if prices else None
+    if not policy.get('enabled') or favourite is None or str(race.get('date') or race.get('scheduled_start') or '')[:10] < policy['from']:
+        return favourite, 1.0
+    for low, factor in sorted(((float(k), v) for k, v in policy['factors'].items()), reverse=True):
+        if favourite >= low:
+            return favourite, factor
+    return favourite, 1.0
+
+
 def roughie_pool(races, version, now, *, excluded_races=(), intelligence=True):
     """Every eligible $10+ daily roughie candidate (before selection), keyed by race and runner."""
     candidates = {}
@@ -229,8 +258,11 @@ def roughie_pool(races, version, now, *, excluded_races=(), intelligence=True):
                 continue
             standard = not [r for r in other if r in SOFT_REASONS]
             identity = race['country'], race['meeting'].casefold(), str(race['race']), row['number']
+            favourite, factor = open_race(model, race)
             entry = dict(row, country=race['country'],
-                         ruffy_score=row['predictive_advantage'],
+                         ruffy_score=row['predictive_advantage'] * factor,      # owner 16 Dec 11:31: open-race weight
+                         ruffy_score_raw=row['predictive_advantage'], open_race_factor=factor,
+                         favourite_odds=favourite,
                          qualification='STANDARD' if standard else 'RELAXED',
                          scheduled_start=race['scheduled_start'], captured_at=race['captured_at'],
                          race_price_observed_at=race.get('price_observed_at'))
