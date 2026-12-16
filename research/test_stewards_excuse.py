@@ -13,9 +13,8 @@ def market(day,state="QLD",meeting="fixture"):
 
 
 def report(day):
-    return dict(date=day,meeting="fixture",complete=True,version_verified=True,
-                published_day=day,races={"1":[dict(horse="Fixture 1",tab=1,comment="Held up",
-                reviewed=["held_up"])]})
+    return dict(date=day,meeting="fixture",complete=True,races={"1":[dict(horse="Fixture 1",tab=1,comment="Held up",
+                role="victim",reviewed=["held_up"])]})
 
 
 class Checks(unittest.TestCase):
@@ -27,9 +26,42 @@ class Checks(unittest.TestCase):
         self.target="2021-03-20"
 
     def test_clock(self):
-        for change in (dict(published_day=None),dict(published_day=self.target),
-                       dict(complete=False),dict(version_verified=False),dict(races={}),dict(meeting="other")):
+        for change in (dict(complete=False),dict(races={}),dict(meeting="other")):
             self.assertIsNone(exposure(self.m,self.r,dict(self.doc,**change),self.target))
+
+    def test_boundaries(self):
+        for gap in GAPS:
+            for n in (gap-1,gap):
+                day=f"2021-03-{1+n:02}"
+                self.assertEqual(exposure(self.m,self.r,self.doc,day,gap),
+                                 None if n<gap else {"held_up"})
+        with self.assertRaises(ValueError):
+            exposure(self.m,self.r,self.doc,self.target,4)
+
+    def test_roles(self):
+        row=self.doc["races"]["1"][0]
+        for role in ("cause","unclear",None,"own"):
+            row["role"]=role
+            self.assertIsNone(exposure(self.m,self.r,self.doc,self.target))
+        for code in OWN:
+            row.update(reviewed=[code],role="own_action")
+            self.assertEqual(exposure(self.m,self.r,self.doc,self.target),{code})
+            for role in ("unclear","cause"):
+                row["role"]=role
+                self.assertIsNone(exposure(self.m,self.r,self.doc,self.target))
+
+    def test_counts_and_no_skipping(self):
+        mid="2021-03-07"
+        events=[(self.day,[self.m]),(mid,[market(mid)]),(self.target,[market(self.target)])]
+        sets,audit=cohorts(events,{(self.day,"fixture"):self.doc},{})
+        a=audit[2021]
+        self.assertEqual(a["7d_excluded"],3)
+        self.assertEqual(a["7d_control_excluded"],2)
+        self.assertEqual(a["7d_incident_excluded"],1)
+        self.assertEqual(a["3d_kept"],3)
+        self.assertFalse(sets[7])
+        self.assertFalse(sets[14])
+        self.assertEqual(len(sets[3]["S1",0]),1)
 
     def test_identity(self):
         item=self.doc["races"]["1"][0]
@@ -64,8 +96,7 @@ class Checks(unittest.TestCase):
         middle=market("2021-03-05","NSW")
         rows,_=cohort([(self.day,[self.m]),(middle["day"],[middle]),(self.target,[market(self.target)])],
                       {(self.day,"fixture"):self.doc},{})
-        self.assertEqual(len(rows["S1",0]),1)
-        self.assertEqual(rows["S1",0][0][0],middle["day"])
+        self.assertFalse(rows)
 
     def test_guard(self):
         with self.assertRaises(ValueError):
@@ -84,4 +115,6 @@ class Checks(unittest.TestCase):
         result=study(manifest,synthetic,lambda _:True)
         self.assertEqual(result["validation"]["S1"]["signal"]["win_n"],1)
         self.assertEqual(set(result["decisions"].values()),{"NEEDS DATA"})
+        self.assertEqual(set(result["sensitivity"]),{3,14})
+        self.assertEqual(result["primary_days"],7)
         json.dumps(result,allow_nan=False)
