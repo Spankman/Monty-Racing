@@ -549,7 +549,10 @@ def main(argv=None):
             from operations import results_ticket
             ledgers = [json.loads(p.read_text()) for p in (sweet_path, roughie_path, owner_path) if p.is_file()]
             try:     # the results ticket must never stop the scorecard itself
-                ticket = results_ticket.build(day, rows, results, horses=results_ticket.horse_names(ledgers))
+                slip_path = root / 'slips' / f'{day}.json'      # owner 16 Dec 20:48: exotics + Black Book on the ticket
+                slip_ledger = json.loads(slip_path.read_text()) if slip_path.is_file() else None
+                ticket = results_ticket.build(day, rows, results, horses=results_ticket.horse_names(ledgers),
+                                              slip_ledger=slip_ledger)
                 files[f'results/{day}.txt'] = results_ticket.text(ticket).encode()
                 files[f'results/{day}.png'] = results_ticket.png(ticket)
             except Exception as exc:
