@@ -1,0 +1,50 @@
+name: Hidden form input inventory
+on:
+  push:
+    branches: [research/hidden-form-20261216]
+    paths: [.github/workflows/hidden-form-inventory.yml]
+permissions: {}
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Count dated paths only
+        env:
+          TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, urllib.request
+          from collections import Counter
+          
+          def tree(ref):
+              url = "https://api.github.com/repos/Spankman/Monty-Private-Archive/git/trees/"+ref+"?recursive=1"
+              req = urllib.request.Request(url, headers={"Authorization":"Bearer "+os.environ["TOKEN"]})
+              with urllib.request.urlopen(req, timeout=90) as response:
+                  return json.load(response)
+          
+          failed = False
+          for ref in ("form-research","monty-operational-private-results","pe-backfill","betfair-research"):
+              try:
+                  data = tree(ref)
+                  counts = Counter()
+                  for row in data["tree"]:
+                      p = row["path"].lower()
+                      if row["type"] != "blob":
+                          continue
+                      if ref.startswith("monty") and not p.startswith("pe-form-cache/"):
+                          continue
+                      if ref.startswith("betfair") and "anz_thoroughbreds_" not in p:
+                          continue
+                      years = set(re.findall(r"(?<!\d)202[0-3](?=[-_/\.]|\d{2}|$)",p))
+                      for year in years:
+                          counts[year] += 1
+                      counts["all_paths"] += 1
+                  print(json.dumps(dict(branch=ref, tree=data["sha"], truncated=data["truncated"], counts=dict(counts))),flush=True)
+                  failed |= data["truncated"]
+              except Exception as exc:
+                  print(ref, type(exc).__name__, getattr(exc,"code",None))
+                  failed = True
+          if failed:
+              raise SystemExit("Incomplete metadata check")
+          PY
