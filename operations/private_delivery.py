@@ -49,7 +49,7 @@ class Sink:
         if not item.get('content'):
             item=self.api('git/blobs/'+item['sha'])
         return base64.b64decode(item['content'])
-    def commit(self,files,deletions=(),message='Private Monty derived forecasts [skip ci]',retries=5, *, create_only=(), ledger_overwrite=False):
+    def commit(self,files,deletions=(),message='Private Monty derived forecasts [skip ci]',retries=5, *, create_only=(), ledger_overwrite=False, expected_head=None):
         """Commit on top of the current branch head. Concurrent writers (single-race lane, day lane,
         planner) can move the head between read and update: then rebuild the same files on the new
         head and try again. Files here are whole replacements, so callers that read-modify-write a
@@ -64,6 +64,8 @@ class Sink:
         tree.extend(dict(path=name,mode='100644',type='blob',sha=None) for name in deletions)
         for attempt in range(retries+1):
             head=self.api('git/ref/heads/'+self.branch)['object']['sha']
+            if expected_head is not None and head != expected_head:
+                raise RefConflict('private_expected_head_changed')
             if any(self.api('contents/'+name+'?ref='+head, optional=True) is not None
                    for name in create_only):
                 raise RefConflict('private_create_only_path_exists')

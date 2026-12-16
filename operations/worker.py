@@ -164,6 +164,12 @@ def deliver_automatic_update(day, run_id, sink=None, api=None, report=None, *, m
         races = register.get('races', {}).values()
         assessed = sum(r.get('status') == 'assessed' for r in races)
         issue = day_request_issue(day, api)
+        if morning and hasattr(sink, 'token'):
+            try:
+                from operations.black_book_commands import morning as black_book_morning
+                black_book_morning(sink, day, issue, report)
+            except Exception as error:
+                print(json.dumps(dict(stage='black_book_morning', error=type(error).__name__)), file=sys.stderr)
         if issue is None:
             return None
         board = current_day_board(day, sink).replace('unchanged since run', 'updated by run')
