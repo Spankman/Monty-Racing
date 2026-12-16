@@ -1,5 +1,8 @@
 """BEST EXOTICS and roughie pairings on the Smart Tipping Slip (owner 15 Dec 2026 19:03–19:04).
 
+FROM 17 DEC 2026 (owner 09:15–09:16): best PROJECTED VALUE exotics in fields of 8+ (quinella) / 10+ (trifecta);
+see VALUE_FROM below. The rules described next applied up to 16 Dec.
+
 * BEST QUINELLA (one a day): a race whose top-rated runner is under $4 (the $4 progression says quinella), boxed
   with Monty's highest-rated runner priced $4–$10 in that race (value second leg). Among qualifying races, the
   highest chance of that pair filling first and second.
@@ -19,6 +22,22 @@ from operations.black_book_slip import clock
 START = '2026-12-16'
 SHORT = 4.0
 SECOND_LEG = (4.0, 10.0)
+# Owner 17 Dec 2026 09:15: no BEST EXOTICS in small fields ("too easy": they pay next to nothing, e.g. $2.50 quinella).
+# Starters with a rating; from 17 Dec.
+MIN_FIELD = dict(QUINELLA=8, TRIFECTA=10)
+MIN_FIELD_FROM = '2026-12-17'
+# Owner 17 Dec 2026 09:16: pick the best PROJECTED VALUE exotic, not just the likeliest. No TAB exotic prices are
+# captured, so the dividend is projected from the market: Harville on the normalised TAB win prices gives the
+# market's chance of each combination, and the projected tote dividend is (1 - takeout) / that chance. Monty's own
+# Harville chance (official blended V6 ratings) x projected dividend = projected return per $1. A projection only:
+# real pools differ (small pools, late money, rounding).
+VALUE_FROM = '2026-12-17'
+TAKEOUT = dict(QUINELLA=0.175, TRIFECTA=0.20)     # approximate TAB tote deductions
+MIN_CHANCE = dict(QUINELLA=0.25, TRIFECTA=0.15)   # owner 09:16 "higher level of confidence": Monty's chance it lands
+# Owner 09:16: "a combination, best value and best chance of winning". Ranked by chance x projected return, i.e.
+# Monty's chance it lands times the projected $ back per $1, so a likely box with fair value beats a long shot with
+# big value, and of two equally likely boxes the better-value one wins.
+CANDIDATES = 6                                     # legs chosen from Monty's top six rated, priced runners
 
 
 def race_key(row):
@@ -68,24 +87,95 @@ def leg(r):
     return dict(number=r['number'], horse=r['horse'], odds=r.get('odds'), price_observed_at=r.get('price_observed_at'))
 
 
-def pick(fields, used):
+def market_probs(runners):
+    """Normalised market win chance from the TAB fixed prices, or None if fewer than 80% of runners are priced."""
+    prices = [r for r in runners if priced(r)]
+    if len(prices) < 0.8 * len(runners):
+        return None
+    total = sum(1 / r['odds'] for r in prices)
+    return {str(r['number']): (1 / r['odds']) / total for r in prices}
+
+
+def order_chance(ps):
+    """Harville chance of an exact finishing order for these win chances."""
+    out, left = 1.0, 1.0
+    for p in ps:
+        if left <= p:
+            return 0.0
+        out *= p / left
+        left -= p
+    return out
+
+
+def value_box(kind, legs, market):
+    """(Monty chance, projected return per $1 staked) for a boxed quinella (2 legs) or trifecta (3 legs)."""
+    take = TAKEOUT[kind]
+    chance = back = 0.0
+    orders = list(permutations(legs, len(legs)))
+    for order in orders:
+        mine = order_chance([r['p'] for r in order])
+        theirs = order_chance([market[str(r['number'])] for r in order])
+        chance += mine
+        if theirs > 0:
+            back += mine * (1 - take) / theirs
+    if kind == 'QUINELLA':       # one $1 quinella covers both orders: dividend uses the pair chance
+        theirs = sum(order_chance([market[str(r['number'])] for r in o]) for o in orders)
+        back = chance * (1 - take) / theirs if theirs > 0 else 0.0
+        stake = 1
+    else:
+        stake = len(orders)
+    return chance, back / stake
+
+
+def pick_value(fields, used, day):
+    """Owner 17 Dec 09:16: the highest projected value quinella and trifecta (one each, different races)."""
+    from itertools import combinations
+    rows = dict(QUINELLA=[], TRIFECTA=[])
+    # Owner 17 Dec 09:17: exotics may now share a race with a Sweet Spot or roughie pick (`used` is ignored).
+    for k, f in fields.items():
+        market = market_probs(f['runners'])
+        if not market:
+            continue
+        top = [r for r in f['runners'] if priced(r) and str(r['number']) in market][:CANDIDATES]
+        base = {x: f[x] for x in ('country', 'meeting', 'race', 'scheduled_start')}
+        for kind, n in (('QUINELLA', 2), ('TRIFECTA', 3)):
+            if len(f['runners']) < MIN_FIELD[kind]:
+                continue
+            for legs in combinations(top, n):
+                chance, ret = value_box(kind, legs, market)
+                if chance < MIN_CHANCE[kind]:
+                    continue
+                rows[kind].append(dict(base, kind=kind, combinations=1 if n == 2 else 6, legs=[leg(r) for r in legs],
+                                       chance=round(chance, 4), projected_return=round(ret, 3),
+                                       value=round(ret - 1, 3), score=round(chance * ret, 4)))
+    best = lambda rs: max(rs, key=lambda r: (r['score'], r['chance']), default=None)
+    q = best(rows['QUINELLA'])
+    t = best([r for r in rows['TRIFECTA'] if not q or race_key(r) != race_key(q)])
+    return [r for r in (q, t) if r]
+
+
+def pick(fields, used, day=None):
+    if day is not None and day >= VALUE_FROM:
+        return pick_value(fields, used, day)
     quinellas, trifectas = [], []
+    sized = day is None or day >= MIN_FIELD_FROM
     for k, f in fields.items():
         if k in used:
             continue
+        starters = len(f['runners'])
         top = f['runners']
         if not all(priced(r) for r in top[:2]):
             continue
         base = {x: f[x] for x in ('country', 'meeting', 'race', 'scheduled_start')}
         if top[0]['odds'] < SHORT:
             second = next((r for r in top[1:] if priced(r) and SECOND_LEG[0] <= r['odds'] <= SECOND_LEG[1]), None)
-            if second:
+            if second and (not sized or starters >= MIN_FIELD['QUINELLA']):
                 quinellas.append(dict(base, kind='QUINELLA', combinations=1, legs=[leg(top[0]), leg(second)],
                                       chance=round(pair_chance(top[0]['p'], second['p']), 4)))
             # Owner 15 Dec 19:20: Monty's top two (any price) + Monty's best-rated other runner at $4 or more
             # (a Sweet Spot horse, or a roughie if Monty rates it higher). Race chosen by #1 under $4.
             third = next((r for r in top[2:] if priced(r) and r['odds'] >= SECOND_LEG[0]), None)
-            if third:
+            if third and (not sized or starters >= MIN_FIELD['TRIFECTA']):
                 legs = [top[0], top[1], third]
                 trifectas.append(dict(base, kind='TRIFECTA', combinations=6, legs=[leg(r) for r in legs],
                                       chance=round(trifecta_chance([r['p'] for r in legs]), 4)))
@@ -112,7 +202,7 @@ def attach(day, runs, now, merged, view):
     used = set()
     for row in merged.get('sweet_spot', []) + merged.get('roughies', []):
         used.add(race_key(row))
-    merged['best_exotics'] = view['best_exotics'] = pick(fields, used)
+    merged['best_exotics'] = view['best_exotics'] = pick(fields, used, day)
     for rows in (merged.get('roughies', []), view.get('daily_ruffies', [])):
         for row in rows:
             field = fields.get(race_key(row))
@@ -132,7 +222,9 @@ def first_of_day(runs):
 
 def label(row):
     stake = '$1' if row['combinations'] == 1 else f"${row['combinations']} ({row['combinations']} × $1)"
-    return f"BEST {row['kind']} · {'2' if row['kind'] == 'QUINELLA' else '3'}-horse box · {stake}"
+    value = (f" · {row['chance'] * 100:.0f}% chance · value {row['value'] * 100:+.0f}%"
+             if isinstance(row.get('value'), (int, float)) else '')
+    return f"BEST {row['kind']} · {'2' if row['kind'] == 'QUINELLA' else '3'}-horse box · {stake}{value}"
 
 
 def pair_note(row):
