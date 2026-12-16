@@ -1,17 +1,17 @@
 {
   "schema": "monty.operations.index.v1",
   "date": "2026-12-16",
-  "run_id": "49726256820-1-daily",
+  "run_id": "49730992000-1-daily",
   "status": "DATA_BLOCKED",
   "source_mode": "LIVE",
   "provider": "PuntersEdge",
-  "receipt_path": "runs/2026-12-16/49726256820-1-daily/receipt.json",
-  "forecast_path": "runs/2026-12-16/49726256820-1-daily/forecast.json",
-  "forecast_sha256": "8559a479d2057b141dd11f8e14b5be3c0dd1730a0bc48c16c9ef1d4efaa19c02",
-  "generated_at": "2026-12-16T05:25:25.558745+00:00",
-  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/49726256820",
-  "captured_at": "2026-12-16T05:25:25.545556+00:00",
-  "valid_until": "2026-12-16T05:30:25.545556+00:00",
+  "receipt_path": "runs/2026-12-16/49730992000-1-daily/receipt.json",
+  "forecast_path": "runs/2026-12-16/49730992000-1-daily/forecast.json",
+  "forecast_sha256": "4ea74fd3d38629489efc9d3458594c769b49c6eede2bdd5796f6487d33f080aa",
+  "generated_at": "2026-12-16T06:00:31.818809+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/49730992000",
+  "captured_at": "2026-12-16T06:00:31.804011+00:00",
+  "valid_until": "2026-12-16T06:05:31.804011+00:00",
   "models": {
     "V6": {
       "commit": "19a21a827cccf7f9567a59604583f841b2c08722",
@@ -30,17 +30,17 @@
   "blocker_codes": [
     "provider_market_closed_or_in_play"
   ],
-  "receipt_sha256": "c2041bd97cf6c1e5dd4a71fed60feb7491ae46fdb72e4376c54f26f354b325bb",
-  "delivery_manifest_path": "runs/2026-12-16/49726256820-1-daily/delivery-manifest.json",
-  "delivery_manifest_sha256": "a3c7b020c45b669a6544e668c38d235b5997a6f05a69246cea5dae6f6cc1be77",
+  "receipt_sha256": "542bb38e624ef6cd558c528183dd8e602e5e2b5c9afe62a389b09740e0cd1c2f",
+  "delivery_manifest_path": "runs/2026-12-16/49730992000-1-daily/delivery-manifest.json",
+  "delivery_manifest_sha256": "6591b9758cf2ce2f48b0388e5efd135679fd3fd2f411e8340cb9b1a8402bd7b8",
   "request": {
-    "command": "RM6 ARMIDALE 6",
+    "command": "RM6 ARMIDALE 7",
     "exotics_requested": false,
     "version": "V6",
     "view": "provisional",
     "date": "2026-12-16",
     "meeting": "Armidale",
-    "race": "6",
+    "race": "7",
     "country": null,
     "provisional_requested": false
   }
