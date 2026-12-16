@@ -1,0 +1,75 @@
+# Monty §7 test ledger · 16 December 2026
+
+Append every future hypothesis, variant, endpoint, data window and decision rule **before running**. After execution append run, sample and results without overwriting prior tests. New variants after 2023 exposure are development-only until owner approval of the single exam. No exam authorised here.
+
+## Historical tests
+
+Each cell is bets / A/E / net ROI after 7% commission. D = 2020–22 development. V = 2023 validation. W = win, P = place. Missing means untested or unavailable. Portfolios and variants overlap. Each row uses both years columns unless marked. Descriptive class, field, going or price splits are nested in the linked result files, with no separate promotion tests.
+
+- [Study 1](https://github.com/Spankman/Monty-Racing/actions/runs/49700568635) · [aggregate ZIP](https://github.com/Spankman/Monty-Racing/actions/runs/49700568635/artifacts/16955565327) · [amendment](PREREG_HIDDEN_FORM_H2R_H3_20261216.md)
+- [Study 2](PREDICTIVE_FAV_VULN_20261216.json) · run 49724628003. Pair means both second and third. Band means all non-favourites at $10–$30. Individual ranks are descriptive.
+- [Study 3](PREDICTIVE_TRAINER_INTENT_20261216.json) · run 49733443018. T6 overall NEEDS DATA, no separate combined stake.
+
+|Study and signal|D W|D P|V W|V P|Decision|
+|---|---|---|---|---|---|
+|H1 poor finish × fast 600|—|—|—|—|NEEDS DATA · no outcomes|
+|H2 original PE close × BM drop|—|—|—|—|NEEDS DATA · no outcomes|
+|H2R close × class relief|24 / 0.000 / -100.00%|24 / 0.722 / -49.70%|27 / 1.573 / 80.39%|27 / 0.898 / 1.16%|NEEDS NEW DATA|
+|H3 traded short loser|32993 / 0.995 / -5.42%|32910 / 1.002 / -3.91%|8452 / 0.978 / -8.04%|8443 / 0.991 / -5.10%|KILL|
+|H3 A ≤1.50|15331 / 0.985 / -6.47%|15289 / 0.995 / -5.01%|4209 / 0.962 / -12.34%|4203 / 0.977 / -6.34%|EXPLORATORY|
+|H3 B ≤2 lengths|20439 / 0.979 / -8.12%|20389 / 1.004 / -3.54%|5372 / 0.982 / -7.50%|5367 / 0.994 / -5.68%|EXPLORATORY|
+|H3 C same trip and grade|1269 / 0.991 / -2.63%|1266 / 1.069 / 5.30%|308 / 0.994 / 7.28%|308 / 0.947 / -5.97%|EXPLORATORY|
+|H3 D volume ≥2000|12446 / 1.000 / -9.11%|12425 / 1.002 / -4.57%|2300 / 0.957 / -13.62%|2298 / 0.984 / -6.18%|EXPLORATORY|
+|H3 control|48711 / 1.002 / -6.61%|48625 / 1.011 / -2.37%|9158 / 0.983 / -7.00%|9150 / 1.006 / -2.27%|EXPLORATORY|
+|base all · fav|50603 / 1.007 / -4.08%|50368 / 0.999 / -2.81%|17419 / 0.998 / -4.70%|17376 / 1.001 / -2.12%|reference|
+|base all · pair|100550 / 0.992 / -5.44%|100094 / 1.000 / -2.13%|34630 / 0.989 / -6.40%|34544 / 1.000 / -1.74%|reference|
+|base all · band|163251 / 1.013 / -4.57%|162913 / 1.017 / -1.25%|53622 / 1.014 / -4.11%|53587 / 1.004 / -1.89%|reference|
+|base all · second|50321 / 0.982 / -7.52%|50086 / 0.994 / -4.13%|17351 / 0.975 / -9.00%|17309 / 0.990 / -4.08%|reference|
+|base all · third|49995 / 1.008 / -5.71%|49767 / 1.009 / -3.61%|17248 / 1.009 / -6.35%|17206 / 1.010 / -3.11%|reference|
+|F1 spell · fav|9717 / 1.006 / -4.09%|9697 / 0.990 / -3.72%|3241 / 1.009 / -3.36%|3237 / 1.011 / -1.31%|NEEDS DATA|
+|F1 spell · pair|19298 / 1.010 / -3.63%|19258 / 1.006 / -1.69%|6442 / 1.004 / -5.91%|6434 / 1.010 / -1.11%|NEEDS DATA|
+|F1 spell · band|30952 / 1.003 / -6.04%|30934 / 1.015 / -1.36%|9926 / 1.001 / -6.90%|9921 / 0.994 / -3.19%|NEEDS DATA|
+|F1 spell · second|9665 / 1.001 / -5.70%|9645 / 1.004 / -2.93%|3230 / 0.997 / -8.52%|3226 / 1.017 / -1.75%|NEEDS DATA|
+|F1 spell · third|9598 / 1.026 / -3.64%|9578 / 1.008 / -3.87%|3210 / 1.018 / -5.48%|3206 / 1.001 / -4.08%|NEEDS DATA|
+|F2 rise or shorter · fav|6677 / 1.043 / -0.36%|6641 / 0.993 / -3.43%|1637 / 0.973 / -6.38%|1634 / 0.999 / -2.19%|NEEDS DATA|
+|F2 rise or shorter · pair|13262 / 0.975 / -6.00%|13194 / 0.999 / -2.18%|3258 / 1.029 / -2.27%|3252 / 1.001 / -1.15%|NEEDS DATA|
+|F2 rise or shorter · band|21600 / 0.990 / -7.51%|21562 / 1.023 / -1.01%|5023 / 1.014 / -1.60%|5022 / 0.998 / -2.14%|NEEDS DATA|
+|F2 rise or shorter · second|6637 / 0.950 / -10.91%|6601 / 0.993 / -4.39%|1631 / 1.021 / -3.46%|1628 / 0.989 / -3.47%|NEEDS DATA|
+|F2 rise or shorter · third|6593 / 1.006 / -3.86%|6559 / 1.008 / -3.31%|1623 / 1.040 / -3.64%|1620 / 1.015 / -2.44%|NEEDS DATA|
+|F3 wide in 12+ · fav|97 / 1.315 / 22.62%|97 / 1.068 / 0.62%|94 / 0.950 / -5.90%|94 / 0.990 / -5.70%|NEEDS DATA|
+|F3 wide in 12+ · pair|192 / 0.947 / -15.23%|192 / 0.922 / -12.26%|188 / 0.548 / -51.36%|188 / 0.855 / -18.76%|NEEDS DATA|
+|F3 wide in 12+ · band|442 / 0.990 / -12.28%|442 / 1.059 / 2.70%|416 / 1.416 / 28.77%|416 / 1.123 / 10.68%|NEEDS DATA|
+|F3 wide in 12+ · second|96 / 1.175 / 10.72%|96 / 0.916 / -12.72%|94 / 0.660 / -38.30%|94 / 0.901 / -14.77%|NEEDS DATA|
+|F3 wide in 12+ · third|95 / 0.639 / -42.62%|95 / 0.934 / -14.27%|94 / 0.399 / -65.62%|94 / 0.801 / -26.14%|NEEDS DATA|
+|F4 short in 12+ · fav|676 / 1.017 / -1.54%|676 / 1.017 / -0.39%|234 / 1.085 / 5.66%|234 / 1.036 / 2.28%|NEEDS DATA|
+|F4 short in 12+ · pair|1342 / 1.047 / 2.75%|1342 / 1.000 / -3.89%|464 / 0.839 / -17.59%|464 / 0.971 / -3.91%|NEEDS DATA|
+|F4 short in 12+ · band|2414 / 1.023 / -8.88%|2414 / 0.984 / -5.11%|751 / 1.030 / 1.83%|751 / 1.020 / -3.33%|NEEDS DATA|
+|F4 short in 12+ · second|671 / 0.955 / -6.22%|671 / 0.966 / -8.82%|234 / 0.852 / -19.49%|234 / 0.952 / -7.76%|NEEDS DATA|
+|F4 short in 12+ · third|666 / 1.185 / 9.12%|666 / 1.049 / -2.25%|232 / 0.811 / -17.72%|232 / 0.997 / -3.83%|NEEDS DATA|
+|F5 rider downgrade · fav|3215 / 1.003 / -3.79%|3204 / 1.015 / -1.02%|112 / 1.011 / -6.55%|112 / 0.942 / -10.29%|NEEDS DATA|
+|F5 rider downgrade · pair|6372 / 0.989 / -5.83%|6350 / 1.007 / -1.27%|222 / 0.940 / -6.12%|222 / 1.034 / 3.76%|NEEDS DATA|
+|F5 rider downgrade · band|10281 / 1.042 / 0.39%|10273 / 1.023 / 0.44%|380 / 1.066 / 2.77%|380 / 0.982 / -1.02%|NEEDS DATA|
+|F5 rider downgrade · second|3189 / 0.968 / -10.02%|3178 / 0.994 / -3.66%|111 / 0.936 / -8.55%|111 / 1.126 / 9.87%|NEEDS DATA|
+|F5 rider downgrade · third|3162 / 1.030 / -3.31%|3151 / 1.026 / -2.01%|110 / 0.952 / -5.12%|110 / 0.930 / -5.98%|NEEDS DATA|
+|F6 drift (opening price unavailable) · fav|0 / — / —|0 / — / —|0 / — / —|0 / — / —|NEEDS DATA|
+|F6 drift (opening price unavailable) · pair|0 / — / —|0 / — / —|0 / — / —|0 / — / —|NEEDS DATA|
+|F6 drift (opening price unavailable) · band|0 / — / —|0 / — / —|0 / — / —|0 / — / —|NEEDS DATA|
+|F6 drift (opening price unavailable) · second|0 / — / —|0 / — / —|0 / — / —|0 / — / —|NEEDS DATA|
+|F6 drift (opening price unavailable) · third|0 / — / —|0 / — / —|0 / — / —|0 / — / —|NEEDS DATA|
+|T1 close and drop|5330 / 0.984 / -8.67%|5311 / 1.001 / -2.86%|16 / 1.040 / -25.45%|16 / 0.938 / -19.34%|NEEDS DATA|
+|T2 rider upgrade|15212 / 1.031 / 0.37%|15197 / 1.008 / -2.32%|538 / 1.127 / 37.26%|537 / 1.018 / -7.89%|NEEDS DATA|
+|T3 close first-up|12421 / 1.000 / -4.30%|12408 / 0.999 / -3.51%|1526 / 0.987 / -12.31%|1524 / 1.004 / -2.94%|NEEDS DATA|
+|T4 trip move|7234 / 1.043 / -7.99%|7224 / 0.995 / -6.34%|912 / 0.974 / 6.56%|912 / 0.976 / -13.23%|NEEDS DATA|
+|T5 trainer A/E|1848 / 0.983 / 2.80%|1847 / 0.994 / -1.26%|70 / 1.160 / -19.63%|70 / 1.151 / 9.96%|NEEDS DATA|
+|T6a T1 × T2|398 / 1.009 / -5.70%|397 / 0.954 / -12.54%|2 / 0.000 / -100.00%|2 / 0.986 / 18.36%|NEEDS DATA|
+|T6b T2 × T3|727 / 0.994 / -4.81%|725 / 1.002 / -3.31%|5 / 1.243 / -57.68%|5 / 1.095 / -35.63%|NEEDS DATA|
+
+## Registered before dispatch · matching sensitivity
+
+Development 2020–22 only. No 2023 re-evaluation. Repeat F3 and F5 only for fav, pair, individual second and third, and band, each win and place. Repeat T1–5, T6a and T6b win and place. Compare original vs runner-specific on the same pinned Study 3 files. Report newly admitted, removed, net and both samples, A/E, 7% net ROI with 95% day bootstrap intervals, strike, drawdown and in-sample loss. No promotion. Study 2 used a different Krok revision, report any discrepancy against published counts. Each alternative must link individually, no market reranking. Rebuild prior rider rates from linked rides only, one rider per race. T3/T4 are unchanged controls. T5 updates trainer evidence for each linked trainer-runner separately. Selection counts can fall when historical rates change. Current result-derived field coverage may be selective. Never interpret these as validation or as measured 2023 losses.
+
+[Matching results after publication](MATCHING_DEV_20261216.md) · [aggregate JSON](MATCHING_DEV_20261216.json)
+
+## Reserved, not executed
+
+[Exam draft](HOLDOUT_SHORTLIST_20261216.md) covers F3 band, H2R and T2 win only, 2024-01-01 through 2026-10-31. [F3 tracking](FORWARD_F3_20261216.md) separates retrospective from prospective dates, from 2026-11-01. No observations or scores in this dispatch.
