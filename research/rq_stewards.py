@@ -1,0 +1,336 @@
+"""Collect Racing Queensland stewards reports for private, non-commercial research."""
+import argparse
+import base64
+from collections import Counter
+from datetime import date, datetime, timedelta, timezone
+import gzip
+import hashlib
+from html.parser import HTMLParser
+import json
+import os
+import re
+import subprocess
+import time
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+from zoneinfo import ZoneInfo
+
+BASE = 'https://www.racingqueensland.com.au'
+AGENT = 'MontyRacing-personal-research/1.0'
+BRANCH = 'factor-research'
+STATE = 'state/rq-stewards.json'
+COVERAGE = 'coverage/rq-stewards.json'
+ATTRIBUTION = 'Source: Racing Queensland / Queensland Racing Integrity Commission, State of Queensland.'
+MEETING = re.compile(r'/racing/full-calendar/thoroughbred/meeting/([a-z0-9_-]+)/([0-9]{8})(?=[/?#"\s<])', re.I)
+RACE = re.compile(r'^Race\s+(\d+)\s*[:.\-–—]\s*([A-Z0-9].*\d\s*M\s*)$', re.I)
+RUNNER = re.compile(r"^([A-Z0-9][A-Z0-9 .’'()&/\-É]+?)\s+[–—-]\s*(.+)$")
+INCIDENTS = {name: re.compile(pattern, re.I) for name, pattern in {
+    'slow_or_awkward_begin': r'\b(?:slow (?:to begin|into stride)|(?:began|jumped|begun) (?:slowly|awkwardly)|awkward(?:ly)? (?:start|away|beginning))\b',
+    'wide_without_cover': r'\bwide(?: [\w-]+){0,5} without cover\b',
+    'held_up': r'\bheld up\b',
+    'checked_hampered_crowded': r'\b(?:checked|hampered|crowded)\b',
+    'over_raced': r'\bover[- ]?rac(?:e[ds]?|ing)\b',
+    'laid_in_out': r'\b(?:laid|hung|laying) (?:in|out)\b',
+    'vet_findings': r'\b(?:veterinar\w+|vet(?:ted)?|lame|lameness|bled)\b',
+    'late_gear': r'\b(?:late gear|gear chang\w+|blinkers?|winkers?|tongue[- ]tie|plates?|bar plates|lugging bit|pacifiers?)\b',
+    'gelding_mention': r'\bgeld(?:ing|ed)\b',
+}.items()}
+
+
+class ReportHTML(HTMLParser):
+    """Read block lines in the page and in the CMS report body."""
+    blocks = {'article', 'div', 'p', 'br', 'li', 'tr', 'td', 'h1', 'h2', 'h3', 'h4', 'h5'}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.page, self.body = [], []
+        self.depth = 0
+        self.hidden = False
+
+    def boundary(self):
+        self.page.append('\n')
+        if self.depth:
+            self.body.append('\n')
+
+    def handle_starttag(self, tag, attrs):
+        if tag in {'script', 'style'}:
+            self.hidden = True
+        if tag in self.blocks:
+            self.boundary()
+        if tag == 'div' and (self.depth or 'cke_editable' in dict(attrs).get('class', '').split()):
+            self.depth += 1
+
+    def handle_endtag(self, tag):
+        if tag in {'script', 'style'}:
+            self.hidden = False
+        if tag in self.blocks:
+            self.boundary()
+        if tag == 'div' and self.depth:
+            self.depth -= 1
+
+    def handle_data(self, data):
+        if not self.hidden:
+            normalized = re.sub(r'\s+', ' ', data)
+            self.page.append(normalized)
+            if self.depth:
+                self.body.append(normalized)
+
+
+def lines(parts):
+    return [line for value in ''.join(parts).splitlines() if (line := ' '.join(value.split()))]
+
+
+def parse_report(raw):
+    html = ReportHTML()
+    html.feed(raw.decode('utf-8', 'replace'))
+    page, report = lines(html.page), lines(html.body)
+    if not any(line.upper() == 'STEWARDS REPORT' for line in report):
+        return {'header': {}, 'races': {}}
+    header = {}
+    for field, label in {'track_rating': r'Track(?: Rating| Condition)?', 'rail': 'Rail',
+                         'penetrometer': 'Penetrometer(?: Reading)?'}.items():
+        for group in (report[:20], page):
+            for i, line in enumerate(group):
+                match = re.search(
+                    rf'(?:^|\s){label}\s*[:–-]\s*(.*?)(?=\s+(?:RAIL|PENETROMETER|TRACK RATING)\s*[:–-]|$)',
+                    line, re.I) or re.fullmatch(rf'({label})', line, re.I)
+                if match:
+                    value = match[1] if match[1].lower() != line.lower() else (group[i + 1] if i + 1 < len(group) else '')
+                    if field == 'track_rating':
+                        value = re.match(r'(?i)(Firm|Good|Soft|Heavy|Synthetic)(?:\s*\d+)?', value)
+                        value = value[0] if value else ''
+                    if value and value not in {'–', '-', 'N/A'}:
+                        header[field] = value
+                        break
+            if field in header:
+                break
+    races = {}
+    runner = None
+    race = None
+    for line in report:
+        if re.fullmatch(r'(?:STEWARDS )?RACE DAY SUMMARY.*|Summary of action concerning.*', line, re.I):
+            break
+        heading = RACE.fullmatch(line)
+        if heading:
+            race = races.setdefault(int(heading[1]), [])
+            runner = None
+        elif race is not None and (entry := RUNNER.fullmatch(line)):
+            name, comment = entry[1].strip(), entry[2]
+            runner = next((row for row in race if row['horse'] == name), None)
+            if runner:
+                runner['comment'] += ' ' + comment
+            else:
+                runner = {'horse': name, 'comment': comment}
+                race.append(runner)
+        elif runner and not re.match(r'^(Race\s+\d+|GENERAL|STEWARDS)', line, re.I):
+            runner['comment'] += ' ' + line
+    for row in (row for race in races.values() for row in race):
+        row['mentions'] = [key for key, pattern in INCIDENTS.items() if pattern.search(row['comment'])]
+    return {'header': header, 'races': races}
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+def robots_allowed(body, path):
+    """Apply robots rules to canonical paths, including wildcard and longest-match precedence."""
+    groups = []
+    agents, rules = [], []
+    for line in body.splitlines():
+        key, sep, value = line.partition('#')[0].partition(':')
+        if not sep:
+            continue
+        key, value = key.strip().lower(), value.strip()
+        if key == 'user-agent':
+            if rules:
+                groups.append((agents, rules))
+                agents, rules = [], []
+            agents.append(value.lower())
+        elif agents and key in {'allow', 'disallow'}:
+            rules.append((key == 'allow', value))
+    groups.append((agents, rules))
+    product = AGENT.split('/')[0].lower()
+    exact = [r for a, r in groups if product in a]
+    applicable = exact or [r for a, r in groups if '*' in a]
+    matches = [(0, True)]
+    for group in applicable:
+        for allow, value in group:
+            if not value:
+                continue
+            pattern = re.escape(value.removesuffix('$')).replace(r'\*', '.*')
+            if re.match(pattern + ('$' if value.endswith('$') else ''), path):
+                matches.append((len(value.removesuffix('$').replace('*', '').encode()), allow))
+    return max(matches)[1]
+
+
+class QueenslandHTTP:
+    def __init__(self):
+        self.opener = build_opener(NoRedirect())
+        self.last = None
+        self.robots = None
+
+    def request(self, path):
+        target = urlsplit(path)
+        if not path.startswith('/') or target.netloc or target.scheme or '%' in path:
+            raise ValueError('Expected a canonical Queensland path')
+        if self.last is not None:
+            time.sleep(max(0, 3.0 - (time.monotonic() - self.last)))
+        self.last = time.monotonic()
+        try:
+            with self.opener.open(Request(BASE + path, headers={'User-Agent': AGENT}), timeout=30) as response:
+                body = response.read(4_000_001)
+                return (response.status, body) if len(body) <= 4_000_000 else ('oversize', b'')
+        except HTTPError as error:
+            return error.code, b''
+        except (OSError, URLError):
+            return 'network_error', b''
+
+    def get(self, path):
+        if self.robots is None:
+            status, body = self.request('/robots.txt')
+            if status not in (200, 404, 410) or body.lstrip().startswith(b'<'):
+                return 'robots_unavailable', b''
+            self.robots = body.decode('utf-8-sig', 'replace')
+        if not robots_allowed(self.robots, path):
+            return 'robots_skip', b''
+        return self.request(path)
+
+
+def encode(item):
+    return json.dumps(item, ensure_ascii=False, indent=1, sort_keys=True).encode()
+
+
+def state_from_archive(token):
+    # A fetch error prevents writes. Only a verified 404 means no existing state.
+    env = dict(os.environ, GH_TOKEN=token)
+    repo = 'repos/Spankman/Monty-Private-Archive'
+    result = subprocess.run(['gh', 'api', repo, '--jq', '.private'], env=env, text=True,
+                            capture_output=True, timeout=60, check=True)
+    if result.stdout.strip() != 'true':
+        raise RuntimeError('Private archive required')
+    result = subprocess.run(['gh', 'api', f'{repo}/contents/{STATE}?ref={BRANCH}', '--jq', '.content'],
+                            env=env, text=True, capture_output=True, timeout=60)
+    if result.returncode:
+        if 'HTTP 404' in result.stderr:
+            return {}
+        raise RuntimeError('Private checkpoint read failed')
+    return json.loads(base64.b64decode(result.stdout))
+
+
+def coverage(state):
+    items = list(state.values())
+    keys = set(INCIDENTS) | {'comment', 'rail', 'track_rating', 'penetrometer'}
+    fill = Counter()
+    for entry in items:
+        fill.update(entry.get('fields', {}))
+    rows = sum(entry.get('rows', 0) for entry in items)
+    reports = sum(entry.get('status') == 'stored' for entry in items)
+    skips = sum(entry.get('robots_skips', 0) for entry in items)
+    failures = Counter(str(entry['status']) for entry in items
+                       if entry['status'] not in {'stored', 'robots_skip'})
+    # Header fractions use reports; mention fractions use identifiable comment rows.
+    denominator = {key: reports if key in {'rail', 'track_rating', 'penetrometer'} else rows for key in keys}
+    return dict(rows=rows, reports=reports, robots_skips=skips, failures=failures,
+                fill={key: {'count': fill[key], 'denominator': denominator[key],
+                            'percent': round(100 * fill[key] / denominator[key], 2) if denominator[key] else None}
+                      for key in sorted(keys)})
+
+
+def collect(start, end, *, http, state, save, limit):
+    from operations.acquire_rq_form import months
+
+    files, attempted = {}, 0
+
+    def checkpoint():
+        if not files:
+            return
+        files.update({STATE: encode(state), COVERAGE: encode(coverage(state))})
+        save(files)
+        files.clear()
+
+    for year, month in months(start, end):
+        calendar = f'/racing/full-calendar/{year}/{month}'
+        status, body = http.get(calendar)
+        calendar_key = f'calendar/{year}/{month}'
+        if status != 200:
+            state[calendar_key] = dict(status=status, robots_skips=int(status == 'robots_skip') +
+                                       state.get(calendar_key, {}).get('robots_skips', 0))
+            files[COVERAGE] = b''
+            print(f'{calendar}: {status}', flush=True)
+            checkpoint()
+            continue
+        if calendar_key in state:
+            del state[calendar_key]
+            files[COVERAGE] = b''
+        meetings = sorted({(day, code.lower()) for code, day in MEETING.findall(body.decode('utf-8', 'replace'))
+                           if start.strftime('%Y%m%d') <= day <= end.strftime('%Y%m%d')})
+        if not meetings:
+            state[calendar_key] = dict(status='calendar_no_matches')
+            files[COVERAGE] = b''
+        meetings.sort(key=lambda pair: (
+            f'{pair[0][:4]}-{pair[0][4:6]}-{pair[0][6:]}/{pair[1]}' in state, pair))
+        for compact, code in meetings:
+            day = date.fromisoformat(f'{compact[:4]}-{compact[4:6]}-{compact[6:]}').isoformat()
+            key = f'{day}/{code}'
+            previous = state.get(key, {})
+            if previous.get('status') == 'stored':
+                continue
+            if attempted >= limit:
+                checkpoint()
+                return coverage(state)
+            attempted += 1
+            path = f'/racing/full-calendar/thoroughbred/meeting/{code}/{compact}/stewards-report'
+            status, raw = http.get(path)
+            entry = dict(status=status, robots_skips=previous.get('robots_skips', 0) + int(status == 'robots_skip'))
+            if status == 200:
+                doc = parse_report(raw)
+                rows = [row for race in doc['races'].values() for row in race]
+                digest = hashlib.sha256(raw).hexdigest()
+                raw_path = f'raw/rq-stewards/{day}/{code}-{digest}.html.gz'
+                files[raw_path] = gzip.compress(raw, mtime=0)
+                if rows:
+                    counts = Counter(mention for row in rows for mention in row['mentions'])
+                    counts.update(doc['header'].keys())
+                    counts['comment'] = len(rows)
+                    entry.update(status='stored', rows=len(rows), fields=counts)
+                    doc.update(date=day, meeting=code, source_url=BASE + path, sha256=digest,
+                               source_published_at=None, observed_at=datetime.now(timezone.utc).isoformat(),
+                               raw_path=raw_path, attribution=ATTRIBUTION)
+                    files[f'stewards/{key}.json'] = encode(doc)
+                else:
+                    entry['status'] = 'parse_no_runner_rows'
+            if entry['status'] in ('robots_skip', 'robots_unavailable'):
+                print(f"{path}: {entry['status']}", flush=True)
+            state[key] = entry
+            files[COVERAGE] = b''
+            if attempted % 10 == 0:
+                checkpoint()
+        checkpoint()
+    return coverage(state)
+
+
+def main():
+    from operations import acquire_rq_form
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--start', type=date.fromisoformat)
+    parser.add_argument('--end', type=date.fromisoformat)
+    parser.add_argument('--limit', type=int, default=90)
+    args = parser.parse_args()
+    today = datetime.now(ZoneInfo('Australia/Brisbane')).date()
+    end = args.end or today
+    start = args.start or end - timedelta(days=3)
+    if not (date(2020, 1, 1) <= start <= end <= today and (end - start).days <= 366 and 1 <= args.limit <= 180):
+        parser.error('Use a bounded date range starting in 2020 and a limit of 1–180 reports')
+    token = os.environ['MONTY_PRIVATE_RESULTS_TOKEN']
+    state = state_from_archive(token)
+    acquire_rq_form.BRANCH = BRANCH
+    summary = collect(start, end, http=QueenslandHTTP(), state=state, limit=args.limit,
+                      save=lambda files: acquire_rq_form.commit(files, 'QLD stewards research checkpoint [skip ci]', token))
+    print(json.dumps(summary, sort_keys=True))
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,50 @@
+name: RQ stewards research
+on:
+  pull_request:
+    paths:
+      - 'research/rq_stewards.py'
+      - 'tests/test_rq_stewards.py'
+      - 'tests/fixtures/rq_stewards.html'
+      - '.github/workflows/rq-stewards-research.yml'
+  workflow_dispatch:
+    inputs:
+      start:
+        description: First Queensland date (YYYY-MM-DD)
+        required: true
+        type: string
+      end:
+        description: Last Queensland date (YYYY-MM-DD)
+        required: true
+        type: string
+  schedule:
+    - cron: '35 11 * * *' # 21:35 Brisbane
+permissions:
+  contents: read
+concurrency:
+  group: rq-stewards-research-${{ github.event_name == 'pull_request' && github.ref || 'archive' }}
+  cancel-in-progress: false
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m unittest discover -s tests -p test_rq_stewards.py -v
+  collect:
+    needs: offline
+    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect to private factor-research branch
+        env:
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          START_DATE: ${{ inputs.start }}
+          END_DATE: ${{ inputs.end }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            python -m research.rq_stewards --start "$START_DATE" --end "$END_DATE"
+          else
+            python -m research.rq_stewards
+          fi
