@@ -8,3 +8,11 @@ First collector in the owner’s §7 sequence. The [source and permission audit]
 - Robots rules are retrieved per run before calendar or report requests. Denials and unavailable rules are logged. The collector uses the identified agent, a three-second minimum interval, one Queensland host, and no redirect following. It does not call Racing Australia, Racing & Sports or paid providers.
 
 Acceptance: offline test job green, then an owner-approved dispatch on the default branch for each of the two retained sample dates before backfill. Check private raw/parsed SHA linkage, preserved headers and incident rows, aggregate logs, and rerun checkpoint behaviour. The GitHub workflow uses the existing private archive token. No raw or parsed rows are put in logs, artifacts or this repository. Sectionals and the later collectors remain separate PRs.
+
+## Sample reconciliation before backfill
+
+The first samples enrolled 12 meetings and parsed six. Replaying the five retained failures with the corrected parser recovered Gold Coast (8 races, 52 comments), Atherton (5, 24), Longreach (5, 37), Middlemount (5, 32) and Mackay (8, 70). Distinct variants include the combined regulator/report heading, expanded metre units, and two parenthesised distance formats. Explicit cancellation/postponement and empty notices are tracked separately.
+
+Innisfail's 21 February report returned HTTP 404. The collector preserves that status unless a robots-permitted, successful fetch confirms the same official meeting and its report is explicitly unavailable or its meeting page has no report link. It retains the corroborating page privately. A network failure, unavailable robots file, or generic landing page leaves the 404 unresolved.
+
+Run the default-branch workflow with `verify_samples=true` to cover only 21 February and 25 July 2026. The job checks the five and seven previously observed meeting keys respectively plus any newly found keys. Both dates need only parsed reports or evidenced terminal statuses. Then dispatch one month, 1–31 January 2020, and review its scoped coverage before considering another month.

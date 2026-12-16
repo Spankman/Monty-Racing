@@ -12,7 +12,7 @@ import re
 import subprocess
 import time
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from zoneinfo import ZoneInfo
 
@@ -23,7 +23,15 @@ STATE = 'state/rq-stewards.json'
 COVERAGE = 'coverage/rq-stewards.json'
 ATTRIBUTION = 'Source: Racing Queensland / Queensland Racing Integrity Commission, State of Queensland.'
 MEETING = re.compile(r'/racing/full-calendar/thoroughbred/meeting/([a-z0-9_-]+)/([0-9]{8})(?=[/?#"\s<])', re.I)
-RACE = re.compile(r'^Race\s+(\d+)\s*[:.\-–—]\s*([A-Z0-9].*\d\s*M\s*)$', re.I)
+RACE = re.compile(r'^Race\s+(\d+)\s*[:.\-–—]\s*([A-Z0-9].*\d\s*(?:m|metres?)\)?)$', re.I)
+REPORT_TITLE = re.compile(r'^(?:Queensland\s*Racing Integrity Commission\s+)?Stewards Report$', re.I)
+ABANDONED = re.compile(
+    r'\b(?:meeting (?:was |has been |is )?(?:subsequently |officially )?(?:abandoned|postponed)|'
+    r'(?:abandoned|postponed) meeting|(?:all races|racing) (?:were |was |has been )?abandoned)\b', re.I)
+NO_REPORT = re.compile(
+    r'^(?:no (?:stewards? report|races?) (?:is |are )?(?:available|scheduled)|'
+    r'stewards? report (?:is )?(?:not available|unavailable|not published))[.!]?$', re.I)
+NO_RACING = {'abandoned', 'no_report'}
 RUNNER = re.compile(r"^([A-Z0-9][A-Z0-9 .’'()&/\-É]+?)\s+[–—-]\s*(.+)$")
 INCIDENTS = {name: re.compile(pattern, re.I) for name, pattern in {
     'slow_or_awkward_begin': r'\b(?:slow (?:to begin|into stride)|(?:began|jumped|begun) (?:slowly|awkwardly)|awkward(?:ly)? (?:start|away|beginning))\b',
@@ -47,6 +55,7 @@ class ReportHTML(HTMLParser):
         self.page, self.body = [], []
         self.depth = 0
         self.hidden = False
+        self.links = []
 
     def boundary(self):
         self.page.append('\n')
@@ -54,6 +63,8 @@ class ReportHTML(HTMLParser):
             self.body.append('\n')
 
     def handle_starttag(self, tag, attrs):
+        if tag in {'a', 'link'} and (href := dict(attrs).get('href')):
+            self.links.append((dict(attrs).get('rel'), href))
         if tag in {'script', 'style'}:
             self.hidden = True
         if tag in self.blocks:
@@ -85,20 +96,22 @@ def parse_report(raw):
     html = ReportHTML()
     html.feed(raw.decode('utf-8', 'replace'))
     page, report = lines(html.page), lines(html.body)
-    if not any(line.upper() == 'STEWARDS REPORT' for line in report):
-        return {'header': {}, 'races': {}}
+    if not any(REPORT_TITLE.fullmatch(line) for line in report):
+        status, reason = meeting_notice(report or page)
+        return {'header': {}, 'races': {}, 'status': status or 'parse_no_runner_rows',
+                'status_reason': reason}
     header = {}
     for field, label in {'track_rating': r'Track(?: Rating| Condition)?', 'rail': 'Rail',
                          'penetrometer': 'Penetrometer(?: Reading)?'}.items():
         for group in (report[:20], page):
             for i, line in enumerate(group):
                 match = re.search(
-                    rf'(?:^|\s){label}\s*[:–-]\s*(.*?)(?=\s+(?:RAIL|PENETROMETER|TRACK RATING)\s*[:–-]|$)',
+                    rf'(?:^|\s){label}\s*[:–-]\s*(.*?)(?=\s*(?:RAIL|PENETROMETER|TRACK RATING)\s*[:–-]|$)',
                     line, re.I) or re.fullmatch(rf'({label})', line, re.I)
                 if match:
                     value = match[1] if match[1].lower() != line.lower() else (group[i + 1] if i + 1 < len(group) else '')
                     if field == 'track_rating':
-                        value = re.match(r'(?i)(Firm|Good|Soft|Heavy|Synthetic)(?:\s*\d+)?', value)
+                        value = re.match(r'(?i)(?:Dirt(?:\s+(?:Firm|Good|Soft|Heavy))?|Firm|Good|Soft|Heavy|Synthetic)(?:\s*\(?\d+\)?)?', value)
                         value = value[0] if value else ''
                     if value and value not in {'–', '-', 'N/A'}:
                         header[field] = value
@@ -127,7 +140,43 @@ def parse_report(raw):
             runner['comment'] += ' ' + line
     for row in (row for race in races.values() for row in race):
         row['mentions'] = [key for key, pattern in INCIDENTS.items() if pattern.search(row['comment'])]
-    return {'header': header, 'races': races}
+    status, reason = meeting_notice(report) if not any(races.values()) else ('stored', None)
+    return {'header': header, 'races': races, 'status': status or 'parse_no_runner_rows',
+            'status_reason': reason}
+
+
+def meeting_notice(report):
+    for line in report:
+        if ABANDONED.search(line):
+            return 'abandoned', 'official abandonment or postponement notice'
+        if NO_REPORT.fullmatch(line):
+            return 'no_report', 'official report or racing unavailable notice'
+    return None, None
+
+
+def confirm_missing_report(http, meeting_path):
+    # A report 404 alone is ambiguous. Confirm that the same official thoroughbred
+    # meeting exists and is showing no report link, or has an explicit notice.
+    status, raw = http.get(meeting_path)
+    if status != 200:
+        return status, None, None, raw
+    document = raw.decode('utf-8', 'replace')
+    html = ReportHTML()
+    html.feed(document)
+    canonical = any(rel == 'canonical' and urlsplit(href).path.rstrip('/') == meeting_path
+                    for rel, href in html.links)
+    race_links = any(re.fullmatch(re.escape(meeting_path) + r'/race/\d+/?', urlsplit(href).path)
+                     for _, href in html.links)
+    if not (canonical or race_links):
+        return 'meeting_unverified', None, None, raw
+    notice_status, reason = meeting_notice(lines(html.body) or lines(html.page))
+    if notice_status:
+        return 200, notice_status, reason, raw
+    report_path = meeting_path + '/stewards-report'
+    if not any(urlsplit(urljoin(BASE + meeting_path + '/', href)).path.rstrip('/') == report_path
+               for _, href in html.links):
+        return 200, 'no_report', 'official thoroughbred meeting page has no stewards report link', raw
+    return 200, None, None, raw
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -230,10 +279,11 @@ def coverage(state):
     reports = sum(entry.get('status') == 'stored' for entry in items)
     skips = sum(entry.get('robots_skips', 0) for entry in items)
     failures = Counter(str(entry['status']) for entry in items
-                       if entry['status'] not in {'stored', 'robots_skip'})
+                       if entry['status'] not in {'stored', 'robots_skip'} | NO_RACING)
     # Header fractions use reports; mention fractions use identifiable comment rows.
     denominator = {key: reports if key in {'rail', 'track_rating', 'penetrometer'} else rows for key in keys}
     return dict(rows=rows, reports=reports, robots_skips=skips, failures=failures,
+                statuses=Counter(str(entry['status']) for entry in items),
                 fill={key: {'count': fill[key], 'denominator': denominator[key],
                             'percent': round(100 * fill[key] / denominator[key], 2) if denominator[key] else None}
                       for key in sorted(keys)})
@@ -285,6 +335,18 @@ def collect(start, end, *, http, state, save, limit):
             path = f'/racing/full-calendar/thoroughbred/meeting/{code}/{compact}/stewards-report'
             status, raw = http.get(path)
             entry = dict(status=status, robots_skips=previous.get('robots_skips', 0) + int(status == 'robots_skip'))
+            if status == 404:
+                verification, classified, reason, evidence = confirm_missing_report(
+                    http, path.rsplit('/', 1)[0])
+                entry.update(report_http_status=404, verification=verification)
+                if verification == 'robots_skip':
+                    entry['robots_skips'] += 1
+                    print(f"{path.rsplit('/', 1)[0]}: robots_skip", flush=True)
+                if classified:
+                    digest = hashlib.sha256(evidence).hexdigest()
+                    evidence_path = f'raw/rq-stewards/{day}/{code}-meeting-{digest}.html.gz'
+                    files[evidence_path] = gzip.compress(evidence, mtime=0)
+                    entry.update(status=classified, status_reason=reason, evidence_path=evidence_path)
             if status == 200:
                 doc = parse_report(raw)
                 rows = [row for race in doc['races'].values() for row in race]
@@ -301,7 +363,7 @@ def collect(start, end, *, http, state, save, limit):
                                raw_path=raw_path, attribution=ATTRIBUTION)
                     files[f'stewards/{key}.json'] = encode(doc)
                 else:
-                    entry['status'] = 'parse_no_runner_rows'
+                    entry.update(status=doc['status'], status_reason=doc['status_reason'], evidence_path=raw_path)
             if entry['status'] in ('robots_skip', 'robots_unavailable'):
                 print(f"{path}: {entry['status']}", flush=True)
             state[key] = entry
@@ -312,11 +374,24 @@ def collect(start, end, *, http, state, save, limit):
     return coverage(state)
 
 
+def verify_sample(state, day):
+    expected = {
+        date(2026, 2, 21): {'doom', 'gcst', 'goon', 'inni', 'twba'},
+        date(2026, 7, 25): {'athn', 'bbrg', 'gcst', 'lrch', 'midd', 'mkay', 'twba'},
+    }[day]
+    sampled = {key.split('/', 1)[1]: value for key, value in state.items()
+               if key.startswith(f'{day}/')}
+    if (f'calendar/{day.year}/{day.month}' in state or not expected.issubset(sampled)
+            or any(value['status'] not in {'stored'} | NO_RACING for value in sampled.values())):
+        raise SystemExit(f'{day}: sample acceptance failed; see private coverage and checkpoint')
+
+
 def main():
     from operations import acquire_rq_form
     parser = argparse.ArgumentParser()
     parser.add_argument('--start', type=date.fromisoformat)
     parser.add_argument('--end', type=date.fromisoformat)
+    parser.add_argument('--verify-sample', action='store_true')
     parser.add_argument('--limit', type=int, default=90)
     args = parser.parse_args()
     today = datetime.now(ZoneInfo('Australia/Brisbane')).date()
@@ -324,12 +399,18 @@ def main():
     start = args.start or end - timedelta(days=3)
     if not (date(2020, 1, 1) <= start <= end <= today and (end - start).days <= 366 and 1 <= args.limit <= 180):
         parser.error('Use a bounded date range starting in 2020 and a limit of 1–180 reports')
+    if args.verify_sample and (start != end or start not in {date(2026, 2, 21), date(2026, 7, 25)}):
+        parser.error('Sample verification is limited to the two approved dates')
     token = os.environ['MONTY_PRIVATE_RESULTS_TOKEN']
     state = state_from_archive(token)
     acquire_rq_form.BRANCH = BRANCH
     summary = collect(start, end, http=QueenslandHTTP(), state=state, limit=args.limit,
                       save=lambda files: acquire_rq_form.commit(files, 'QLD stewards research checkpoint [skip ci]', token))
-    print(json.dumps(summary, sort_keys=True))
+    selected = {key: value for key, value in state.items() if start.isoformat() <= key[:10] <= end.isoformat()}
+    print(json.dumps(dict(start=start.isoformat(), end=end.isoformat(), scoped=coverage(selected),
+                          cumulative=summary), sort_keys=True))
+    if args.verify_sample:
+        verify_sample(state, start)
 
 
 if __name__ == '__main__':

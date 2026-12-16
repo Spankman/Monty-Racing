@@ -4,18 +4,22 @@ on:
     paths:
       - 'research/rq_stewards.py'
       - 'tests/test_rq_stewards.py'
-      - 'tests/fixtures/rq_stewards.html'
+      - 'tests/fixtures/rq_stewards*.html'
       - '.github/workflows/rq-stewards-research.yml'
   workflow_dispatch:
     inputs:
       start:
         description: First Queensland date (YYYY-MM-DD)
-        required: true
+        required: false
         type: string
       end:
         description: Last Queensland date (YYYY-MM-DD)
-        required: true
+        required: false
         type: string
+      verify_samples:
+        description: Reconcile only the 21 February and 25 July 2026 acceptance dates
+        type: boolean
+        default: false
   schedule:
     - cron: '35 11 * * *' # 21:35 Brisbane
 permissions:
@@ -42,9 +46,17 @@ jobs:
           MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
           START_DATE: ${{ inputs.start }}
           END_DATE: ${{ inputs.end }}
+          VERIFY_SAMPLES: ${{ inputs.verify_samples }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
-            python -m research.rq_stewards --start "$START_DATE" --end "$END_DATE"
+            if [ "$VERIFY_SAMPLES" = true ]; then
+              result=0
+              python -m research.rq_stewards --start 2026-02-21 --end 2026-02-21 --verify-sample || result=1
+              python -m research.rq_stewards --start 2026-07-25 --end 2026-07-25 --verify-sample || result=1
+              exit "$result"
+            else
+              python -m research.rq_stewards --start "${START_DATE:?Required}" --end "${END_DATE:?Required}"
+            fi
           else
             python -m research.rq_stewards
           fi

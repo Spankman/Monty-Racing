@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import Mock, patch
 
-from research.rq_stewards import (COVERAGE, QueenslandHTTP, collect, parse_report, robots_allowed)
+from research.rq_stewards import (COVERAGE, QueenslandHTTP, collect, confirm_missing_report, parse_report, robots_allowed)
 
 FIXTURES = Path(__file__).with_name('fixtures')
 
@@ -20,6 +20,39 @@ class QueenslandStewardsTests(unittest.TestCase):
                          'over_raced', 'held_up', 'checked_hampered_crowded', 'laid_in_out', 'vet_findings'})
         self.assertEqual(set(second['mentions']), {'late_gear', 'gelding_mention', 'checked_hampered_crowded'})
         self.assertEqual(len(result['races'][2]), 1)
+
+    def test_retained_report_layouts(self):
+        variants = {'combined-heading': None, 'metres': None, 'dirt-metres': 'Dirt',
+                    'parenthesised-metres': 'Dirt Good', 'parenthesised-m': None}
+        for variant, rating in variants.items():
+            with self.subTest(variant=variant):
+                result = parse_report((FIXTURES / f'rq_stewards_{variant}.html').read_bytes())
+                self.assertEqual(result['status'], 'stored')
+                self.assertEqual(result['header'].get('track_rating'), rating)
+                self.assertEqual(result['races'][1][0]['mentions'], ['held_up'])
+
+    def test_official_empty_and_cancelled_statuses(self):
+        for variant, expected in [('abandoned', 'abandoned'), ('postponed', 'abandoned'),
+                                  ('empty', 'no_report')]:
+            with self.subTest(variant=variant):
+                result = parse_report((FIXTURES / f'rq_stewards_{variant}.html').read_bytes())
+                self.assertEqual(result['status'], expected)
+                self.assertEqual(result['races'], {})
+        self.assertEqual(parse_report(b'<h1>Generic error</h1>')['status'], 'parse_no_runner_rows')
+
+    def test_404_needs_same_official_meeting_without_report_link(self):
+        meeting = '/racing/full-calendar/thoroughbred/meeting/inni/20260221'
+        body = f'<link rel="canonical" href="{meeting}"><p>Thoroughbred race meeting</p>'.encode()
+        http = Mock()
+        http.get.return_value = (200, body)
+        self.assertEqual(confirm_missing_report(http, meeting)[:2], (200, 'no_report'))
+        http.get.assert_called_once_with(meeting)
+        http.get.return_value = (200, body + b'<a href="stewards-report">Stewards</a>')
+        self.assertEqual(confirm_missing_report(http, meeting)[:2], (200, None))
+        http.get.return_value = (200, b'<p>Generic landing page</p>')
+        self.assertEqual(confirm_missing_report(http, meeting)[:2], ('meeting_unverified', None))
+        http.get.return_value = (404, b'')
+        self.assertEqual(confirm_missing_report(http, meeting)[:2], (404, None))
 
     def test_robots_precedence_and_fail_closed(self):
         rules = """User-agent: *
