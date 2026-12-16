@@ -1,0 +1,323 @@
+{
+  "schema": "monty.operations.v1",
+  "date": "2026-12-16",
+  "timezone": "Australia/Brisbane",
+  "run_id": "49721402168-1-daily",
+  "generated_at": "2026-12-16T04:50:30.321083+00:00",
+  "receipt": "runs/2026-12-16/49721402168-1-daily/receipt.json",
+  "source_mode": "LIVE",
+  "status": "DATA_BLOCKED",
+  "models": {
+    "V6": {
+      "commit": "19a21a827cccf7f9567a59604583f841b2c08722",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "NOT_RUN",
+      "research_only": false
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "NOT_RUN",
+      "research_only": true
+    }
+  },
+  "blockers": [
+    "RACE ALREADY JUMPED — provider_market_closed_or_in_play"
+  ],
+  "provider": "PuntersEdge",
+  "coverage": {},
+  "provider_acquisition_diagnostics": {
+    "board_races": 0,
+    "discovered_races": [
+      {
+        "race_id": "58192f71-abf0-4c29-af94-dea81bb0ce9b",
+        "meeting": "Port Lincoln",
+        "race": 7,
+        "scheduled_start": "2026-12-16T04:55:00Z"
+      },
+      {
+        "race_id": "c993ad4b-0ce5-4e36-b012-567bd58c40a2",
+        "meeting": "Warwick Farm",
+        "race": 4,
+        "scheduled_start": "2026-12-16T05:05:00Z"
+      },
+      {
+        "race_id": "d855359a-2d42-405d-adf6-dee1129fa214",
+        "meeting": "Mornington",
+        "race": 3,
+        "scheduled_start": "2026-12-16T05:15:00Z"
+      },
+      {
+        "race_id": "97ec1163-2c26-456d-9e36-1066e7359747",
+        "meeting": "Armidale",
+        "race": 5,
+        "scheduled_start": "2026-12-16T05:19:00Z"
+      },
+      {
+        "race_id": "03f82ce4-056d-440a-8b5c-f1a36412e0a7",
+        "meeting": "Ipswich",
+        "race": 4,
+        "scheduled_start": "2026-12-16T05:25:00Z"
+      },
+      {
+        "race_id": "7efbc026-262d-46a7-a9c5-395838e7e83e",
+        "meeting": "Port Lincoln",
+        "race": 8,
+        "scheduled_start": "2026-12-16T05:30:00Z"
+      },
+      {
+        "race_id": "92d878a1-5f77-48a6-9a27-36aea13b3fe5",
+        "meeting": "Ascot",
+        "race": 1,
+        "scheduled_start": "2026-12-16T05:35:00Z"
+      },
+      {
+        "race_id": "a562ac41-cc32-423e-882b-121e525d3d3b",
+        "meeting": "Warwick Farm",
+        "race": 5,
+        "scheduled_start": "2026-12-16T05:40:00Z"
+      },
+      {
+        "race_id": "6635abbf-880c-4670-a15b-71a6039391e4",
+        "meeting": "Mornington",
+        "race": 4,
+        "scheduled_start": "2026-12-16T05:50:00Z"
+      },
+      {
+        "race_id": "8a977d85-c5aa-470a-bad5-b7530345fbca",
+        "meeting": "Armidale",
+        "race": 6,
+        "scheduled_start": "2026-12-16T05:54:00Z"
+      },
+      {
+        "race_id": "7cf8ad25-7407-4680-8f55-3c3fdb59d072",
+        "meeting": "Ipswich",
+        "race": 5,
+        "scheduled_start": "2026-12-16T06:00:00Z"
+      },
+      {
+        "race_id": "d1196eaf-33c1-440e-a0df-9d8de79004f0",
+        "meeting": "Port Lincoln",
+        "race": 9,
+        "scheduled_start": "2026-12-16T06:05:00Z"
+      },
+      {
+        "race_id": "02719ec7-1360-427b-baa2-bfbe424343ff",
+        "meeting": "Ascot",
+        "race": 2,
+        "scheduled_start": "2026-12-16T06:10:00Z"
+      },
+      {
+        "race_id": "69991213-b41b-41aa-b71d-35685b1a190f",
+        "meeting": "Warwick Farm",
+        "race": 6,
+        "scheduled_start": "2026-12-16T06:15:00Z"
+      },
+      {
+        "race_id": "0d972a55-a710-49c4-9226-2495d446cd33",
+        "meeting": "Mornington",
+        "race": 5,
+        "scheduled_start": "2026-12-16T06:25:00Z"
+      },
+      {
+        "race_id": "ae5c492c-1668-4536-ba7f-c966dcaf6b0f",
+        "meeting": "Armidale",
+        "race": 7,
+        "scheduled_start": "2026-12-16T06:29:00Z"
+      },
+      {
+        "race_id": "e85249ec-72e3-4ad4-a73b-3ceebe711612",
+        "meeting": "Ipswich",
+        "race": 6,
+        "scheduled_start": "2026-12-16T06:33:00Z"
+      },
+      {
+        "race_id": "958a4173-01fd-4179-8350-557c4e20de7d",
+        "meeting": "Port Lincoln",
+        "race": 10,
+        "scheduled_start": "2026-12-16T06:40:00Z"
+      },
+      {
+        "race_id": "24fc8e44-b233-4739-b9b5-eb9d6b002798",
+        "meeting": "Ascot",
+        "race": 3,
+        "scheduled_start": "2026-12-16T06:45:00Z"
+      },
+      {
+        "race_id": "5260a693-7013-4f64-a86c-de8e2b349404",
+        "meeting": "Warwick Farm",
+        "race": 7,
+        "scheduled_start": "2026-12-16T06:50:00Z"
+      },
+      {
+        "race_id": "b9d9e04e-cc16-4522-9a2b-4679497a40ef",
+        "meeting": "Mornington",
+        "race": 6,
+        "scheduled_start": "2026-12-16T07:00:00Z"
+      },
+      {
+        "race_id": "a91a16d5-afda-45fa-8b63-ed00c660cd37",
+        "meeting": "Ipswich",
+        "race": 7,
+        "scheduled_start": "2026-12-16T07:08:00Z"
+      },
+      {
+        "race_id": "1e678812-8a54-42a8-bc1f-de93137ac5f5",
+        "meeting": "Ascot",
+        "race": 4,
+        "scheduled_start": "2026-12-16T07:15:00Z"
+      },
+      {
+        "race_id": "60165748-792e-4e02-80a1-1dd1c7a82bd3",
+        "meeting": "Mornington",
+        "race": 7,
+        "scheduled_start": "2026-12-16T07:30:00Z"
+      },
+      {
+        "race_id": "c34f990a-d21a-45aa-bfd6-6e18045ed2f3",
+        "meeting": "Ascot",
+        "race": 5,
+        "scheduled_start": "2026-12-16T07:45:00Z"
+      },
+      {
+        "race_id": "85eae9fa-540d-46a4-9bb3-861955d1a55f",
+        "meeting": "Mornington",
+        "race": 8,
+        "scheduled_start": "2026-12-16T08:00:00Z"
+      },
+      {
+        "race_id": "3109a380-0bd5-4c3a-a5e8-5ae549261044",
+        "meeting": "Ascot",
+        "race": 6,
+        "scheduled_start": "2026-12-16T08:15:00Z"
+      },
+      {
+        "race_id": "dcfe1f03-d2ba-4997-a0cc-84b3879a2819",
+        "meeting": "Ascot",
+        "race": 7,
+        "scheduled_start": "2026-12-16T08:50:00Z"
+      },
+      {
+        "race_id": "82db8540-5a8a-4769-b5e8-1e7f5d48e7e8",
+        "meeting": "Ascot",
+        "race": 8,
+        "scheduled_start": "2026-12-16T09:29:00Z"
+      }
+    ],
+    "discovery_error": null,
+    "omissions": [
+      {
+        "race_id": "97ec1163-2c26-456d-9e36-1066e7359747",
+        "meeting": "Armidale",
+        "race": 5,
+        "scheduled_start": "2026-12-16T05:19:00Z",
+        "reason": "Race explicitly closed or in play",
+        "live_status": {
+          "market_status": null,
+          "market_closed_at": null,
+          "source": null,
+          "checked_at": "2026-12-16T04:50:30.306893+00:00",
+          "advertised_start": "2026-12-16T05:19:00Z",
+          "state": "CLOSED",
+          "reason": "Race explicitly closed or in play"
+        }
+      }
+    ],
+    "usage_summary": {
+      "attempts": 2,
+      "measured_credits": 1,
+      "unknown_cost_attempts": 0,
+      "total_credits": 1,
+      "remaining_balance_is_not_monty_usage": true
+    }
+  },
+  "captured_at": "2026-12-16T04:50:30.306893+00:00",
+  "valid_until": "2026-12-16T04:55:30.306893+00:00",
+  "provider_snapshot_sha256": "91a6eb459f7595241b23df626be8637e6b3729657333755942bdfce272afc64c",
+  "operational_outcome": "RACE ALREADY JUMPED",
+  "operational_reason": "provider_market_closed_or_in_play",
+  "qualifying_forecasts": 0,
+  "credit_ledger": {
+    "plan_used_month": 50316,
+    "plan_used_today_between_snapshots": 192,
+    "untracked_today": 16,
+    "today": 188,
+    "today_by_category": {
+      "routine": 0,
+      "recovery": 63,
+      "single_race": 0,
+      "historical_form": 120,
+      "research": 0,
+      "failed": 5,
+      "unmeasured": 0
+    },
+    "last_7_days": 1971,
+    "month_to_date": 2984,
+    "projected_month": 6608,
+    "allowance": 140000,
+    "allowance_verified": true,
+    "balance": 89684,
+    "balance_reset": "2027-01-01T00:00:00",
+    "soft_limit_today": 200,
+    "warnings": [
+      "16 credits used today outside Monty's ledger"
+    ]
+  },
+  "races": [],
+  "evidence": {
+    "schema": "monty.evidence-index.v1",
+    "source": "PuntersEdge",
+    "status": "SEALED",
+    "complete": true,
+    "raw_http_pages": 1,
+    "errors": [],
+    "encrypted_checkpoints": 2,
+    "checkpoint_errors": [],
+    "cipher_sha256": "59691bcce7cccc3e801ed9a154b360bcd2518c14cb04eb2f2b7c179a687a52c1",
+    "manifest_sha256": "83c70d6b5f45ef44596690fed60bcfb62f2cf21bc12b4cb9c6f4034caff7c491",
+    "prediction_sha256": "fd32560ae9fd130da2019769456023cb2d7f1bcb656febde7feb894dafb8f1b1",
+    "policy_sha256": "cb7f6290ac49df5f2a8df01ad7bb6a9859f316f9350a69917a9efba001b58f4b",
+    "recipient_certificate_sha256": "1537670b6c016cfe1ed86ddbb46450d45b0d864265ca7cb14c3ace39e09b3468",
+    "source_code_commit": "19a21a827cccf7f9567a59604583f841b2c08722",
+    "source_checkout_clean": true,
+    "expires_at": "2026-12-23T04:50:27.660215+00:00",
+    "retention_days": 7,
+    "private_files": 7,
+    "model_diagnostics": [],
+    "original_capture": "RAW_HTTP_PAGES_AND_CANONICAL_SNAPSHOT",
+    "artifact_name": "monty-inference-evidence-49721402168-1",
+    "artifact_file": "evidence.cms"
+  },
+  "private_assessment_count": 0,
+  "delivery_visibility": "PRIVATE_RESULTS_AVAILABLE",
+  "privacy_notice": "Owner-private detailed forecasts available in the authenticated private repository; public price display remains disabled.",
+  "private_delivery": {
+    "race_validity": [],
+    "schema": "monty.private-result-index.v1",
+    "repository": "Spankman/Monty-Private-Archive",
+    "ref": "monty-operational-private-results",
+    "run_id": "49721402168-1-daily",
+    "date": "2026-12-16",
+    "status": "DATA_BLOCKED",
+    "provider": "PuntersEdge",
+    "captured_at": "2026-12-16T04:50:30.306893+00:00",
+    "valid_until": "2026-12-16T04:55:30.306893+00:00",
+    "forecast_path": "runs/2026-12-16/49721402168-1-daily/forecast.json",
+    "forecast_sha256": "b535b393ac206653465a584bb34ca30356dd4d2fd5f4c6a864e35f906be8e2ef",
+    "receipt_path": "runs/2026-12-16/49721402168-1-daily/receipt.json",
+    "receipt_sha256": "aacb55f5cf495d7dbebc4226a4fedaf69038a7ca0d9544181a2e10ab5425451f",
+    "png_delivery_status": "NOT_APPLICABLE",
+    "png_valid_until": null,
+    "exotics_requested": false,
+    "tickets": {
+      "v6-official.txt": "runs/2026-12-16/49721402168-1-daily/v6-official.txt",
+      "v6-provisional.txt": "runs/2026-12-16/49721402168-1-daily/v6-provisional.txt",
+      "v7-shadow.txt": "runs/2026-12-16/49721402168-1-daily/v7-shadow.txt",
+      "v7-provisional.txt": "runs/2026-12-16/49721402168-1-daily/v7-provisional.txt",
+      "combined-assessments.txt": "runs/2026-12-16/49721402168-1-daily/combined-assessments.txt",
+      "combined-assessments.html": "runs/2026-12-16/49721402168-1-daily/combined-assessments.html",
+      "combined-qualified.txt": "runs/2026-12-16/49721402168-1-daily/combined-qualified.txt"
+    },
+    "commit": "1cf9b15d053ad11ff5324b8a09ac757f7d02fde0"
+  }
+}
