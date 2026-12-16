@@ -205,6 +205,29 @@ SOFT_REASONS = {'no_positive_model_advantage_over_market', 'no_positive_captured
                 'existing_V7_probability_floor_6pct'}
 
 
+# Owner 16 Dec 2026 11:31: weight roughies by how open the race is (favourite's captured price). Betfair 2020-Oct 2026:
+# a $10+ horse won 20% of races with an odds-on favourite, 22% at $2-2.99, 24% at $3-3.99, 28% at $4-4.99 and 36% at
+# $5+; backing every $10+ runner lost 16% / 12% / 11% / 9% / 2% respectively. The Ruffy Score is multiplied by the
+# factor below for ranking only (raw score kept). Switch off with "enabled": false in open_race_policy.json.
+OPEN_RACE_POLICY = __import__('pathlib').Path(__file__).with_name('open_race_policy.json')
+
+
+def open_race(model, race):
+    """(favourite's captured price, factor) for this race; factor 1.0 when off, unknown, or before the start date."""
+    try:
+        policy = __import__('json').loads(OPEN_RACE_POLICY.read_text())
+    except (OSError, ValueError):
+        return None, 1.0
+    prices = [r['odds'] for r in model.get('ranked_runners') or [] if isinstance(r.get('odds'), (int, float)) and r['odds'] > 1]
+    favourite = min(prices) if prices else None
+    if not policy.get('enabled') or favourite is None or str(race.get('date') or race.get('scheduled_start') or '')[:10] < policy['from']:
+        return favourite, 1.0
+    for low, factor in sorted(((float(k), v) for k, v in policy['factors'].items()), reverse=True):
+        if favourite >= low:
+            return favourite, factor
+    return favourite, 1.0
+
+
 def roughie_pool(races, version, now, *, excluded_races=(), intelligence=True):
     """Every eligible $10+ daily roughie candidate (before selection), keyed by race and runner."""
     candidates = {}
@@ -229,8 +252,11 @@ def roughie_pool(races, version, now, *, excluded_races=(), intelligence=True):
                 continue
             standard = not [r for r in other if r in SOFT_REASONS]
             identity = race['country'], race['meeting'].casefold(), str(race['race']), row['number']
+            favourite, factor = open_race(model, race)
             entry = dict(row, country=race['country'],
-                         ruffy_score=row['predictive_advantage'],
+                         ruffy_score=row['predictive_advantage'] * factor,      # owner 16 Dec 11:31: open-race weight
+                         ruffy_score_raw=row['predictive_advantage'], open_race_factor=factor,
+                         favourite_odds=favourite,
                          qualification='STANDARD' if standard else 'RELAXED',
                          scheduled_start=race['scheduled_start'], captured_at=race['captured_at'],
                          race_price_observed_at=race.get('price_observed_at'))
