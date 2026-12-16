@@ -125,8 +125,8 @@ def view(day, ledger):
     if any('best_exotics' in run for run in ledger['runs']):
         from operations.best_exotics import first_of_day
         black_book['best_exotics'] = first_of_day(ledger['runs'])
-    from operations.adelaide_theory import slip_rows
-    at_rows = slip_rows(dict(picks=ledger.get('adelaide_theory') or []))     # owner 16 Dec 11:15: tagged (AT) only
+    from operations.owner_system import slip_rows
+    at_rows = slip_rows(ledger.get('owner_system'))      # owner 16 Dec 11:15: the private system's pick, tag only
     return dict(date=day, version='V6', races=[], daily_ruffies=[tag(r) for r in roughies] + at_rows,
                 sweet_spot=[tag(r) for r in sweet], win_strategy=True, status_text=status,
                 run_label=f"{len(ledger['runs'])}R", **black_book, **({'tips_label': tips_label} if tips_label else {}))
@@ -175,16 +175,20 @@ def record_run(day, issue, *, sink=None, now=None, report=None):
         prefix = f'slips/{day}/{run_no}R'
         sweet_doc, rough_doc = scored_ledgers(day, ledger, now)
         at_files, at_prefix = {}, None
-        try:                 # owner 16 Dec 11:15: Adelaide Theory roughies on the main slip as (AT); never blocks it
-            from operations import adelaide_theory
+        try:                 # owner 16 Dec: the owner's private system (loaded from the private archive); never blocks
+            from operations import owner_system
+            system = owner_system.load(sink)
             shown_s, shown_r = picks(ledger, day)
             shown = [(p['meeting'], p['race'], p.get('number') or p.get('primary_number')) for p in shown_s + shown_r]
-            at_files, at_ledger, at_prefix = adelaide_theory.record(sink, day, board['path'], run_no, now, shown)
+            if system:
+                at_files, at_ledger, at_prefix = system.record(sink, day, board['path'], run_no, now, shown)
+            else:
+                at_ledger = None
             if at_ledger:
-                ledger['adelaide_theory'] = at_ledger['picks']
+                ledger['owner_system'] = at_ledger['picks']
                 slip = view(day, ledger)
         except Exception as exc:
-            print(json.dumps(dict(stage='adelaide_theory', error=type(exc).__name__)), file=sys.stderr)
+            print(json.dumps(dict(stage='owner_system', error=type(exc).__name__)), file=sys.stderr)
         sink.commit({**at_files, f'slips/{day}.json': encoded(ledger),
                      prefix + '.txt': render_text(slip, now, historical=True, headline=HEADLINE).encode(),
                      prefix + '.png': render_png(slip, now, historical=True, headline=HEADLINE),
