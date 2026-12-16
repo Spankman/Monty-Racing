@@ -9,7 +9,7 @@ def active(day):
     return bool(day and day >= EFFECTIVE_DATE)
 
 
-CONFIDENCE_LEGEND = '↑ stronger · → standard · ↓ weaker'
+CONFIDENCE_LEGEND = 'Confidence level: ↑ stronger · → standard · ↓ weaker'
 CONFIDENCE_LEVELS = (('↑', 'stronger'), ('→', 'standard'), ('↓', 'weaker'))
 
 

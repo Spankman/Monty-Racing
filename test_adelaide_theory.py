@@ -83,5 +83,14 @@ class AdelaideTheory(unittest.TestCase):
         self.assertIs(at.best([b, c]), c)              # equal form: better rating against price
 
 
+def test_confidence_arrow():
+    from operations.adelaide_theory import arrow
+    assert arrow(dict(last=[1, 3, 2, 7], probability=0.05, market_probability=0.045)) == '↑'
+    assert arrow(dict(last=[1, 3, 2, 7], probability=0.04, market_probability=0.045)) == '→'
+    assert arrow(dict(last=[6, 3, 8, 7], probability=0.04, market_probability=0.045)) == '↓'
+    assert arrow(dict(last=[6, 3, 8, 7])) == '↓'
+    assert arrow(dict(last=[4, 3, 8, 7], probability=0.05, market_probability=0.045)) == '→'
+
+
 if __name__ == '__main__':
     unittest.main()
