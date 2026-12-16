@@ -20,6 +20,17 @@ TAGLINE = 'Market-led selections · edge not yet proven'
 BET_TYPES = {'WIN': 'BEST BET · MARKET-LED', 'BB': 'BEST BET · MARKET-LED', 'QUINELLA BOXED': 'Q', 'TRIFECTA BOXED': 'T', 'FIRST FOUR BOXED': 'FF'}
 
 
+
+def slip_note(view, note):
+    """Owner 16 Dec 10:26: on the Sweet Spot & Roughies slip, drop the per-pick price time ("(9:44 price)") and the
+    run label ("1R") under each selection; the header keeps the price time and latest run. Other tags stay."""
+    import re
+    if not view.get('win_strategy') or not note:
+        return note or ''
+    keep = [p for p in note.split('  ') if p.strip() and not re.fullmatch(r'\(\d{1,2}:\d{2} price\)', p.strip())
+            and not re.fullmatch(r'\d+R', p.strip())]
+    return ''.join('  ' + p for p in keep)
+
 def book_tag(view, row, runner):
     match = next((item for item in view.get('black_book', [])
                   if black_book_key(item) == black_book_key(row, runner)), None)
@@ -93,7 +104,7 @@ def slip(view, now, *, historical=False):
         mate = row.get('paired_with')
         pair = ' · Pair with + (Q / A2 / SRM)' if mate else ''
         roughies.append((f"R{row['race']}  {kind}  {row['meeting']}{qualification}"
-                         f"{book_tag(view, row, row)}{row.get('note') or ''}{pair}",
+                         f"{book_tag(view, row, row)}{slip_note(view, row.get('note'))}{pair}",
                          [row] + ([dict(mate, pair=True)] if mate else [])))
 
     sections = [(meeting, [row for _, row in group]) for meeting, group in groupby(races, key=lambda x: x[0])]
@@ -102,7 +113,7 @@ def slip(view, now, *, historical=False):
     sweet = [(f"R{row['race']}  WIN  {row['meeting']}"
               + (f' {confidence_arrow("sweet_spot", row)}'.rstrip() if view.get('win_strategy') else '')
               + (' · Lower expectations' if row.get('sweet_spot_tier') == 'RELAXED' else '')
-              + book_tag(view, row, row['selections'][0]) + (row.get('note') or ''), row['selections'][:1])
+              + book_tag(view, row, row['selections'][0]) + slip_note(view, row.get('note')), row['selections'][:1])
              for row in meeting_order(view.get('sweet_spot', [])) if row.get('selections')]
     if sweet:
         sections.append(('SWEET SPOT · $4–$10 · WIN', sweet))
@@ -211,7 +222,7 @@ def win_rows(view, now, *, historical=False):
     selected = set()
 
     def entry(row, runner, kind):
-        note = ' · '.join(part.strip(' ()·') for part in (row.get('note') or '').split('  ') if part.strip(' ()·'))
+        note = ' · '.join(part.strip(' ()·') for part in slip_note(view, row.get('note')).split('  ') if part.strip(' ()·'))
         if kind == 'sweet_spot' and row.get('sweet_spot_tier') == 'RELAXED':
             note = ' · '.join(part for part in ('Lower expectations', note) if part)
         if 'black_book' in view and kind in ('sweet_spot', 'roughie'):
