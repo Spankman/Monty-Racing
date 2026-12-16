@@ -1,0 +1,21 @@
+name: Factor source audit
+on:
+  push:
+    branches: [research/factor-sources-20261216]
+    paths: [.github/workflows/factor-source-audit.yml]
+permissions:
+  contents: read
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: research
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-lxml poppler-utils
+          /usr/bin/python3 research/check_factor_probe.py
+          /usr/bin/python3 -u research/factor_probe.py
