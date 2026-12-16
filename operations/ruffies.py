@@ -11,17 +11,23 @@ MIN_ROUGHIE_ODDS = 10.0
 # Owner 15 Dec 2026 16:15 (Y, research/EDGE_CHECKS_20261215.md): slip roughies capped at $25 from 16 Dec.
 # TAB SP returns $25-50 -46c and $50+ -53c per $1; the TAB shortens long prices hardest.
 MAX_ROUGHIE_ODDS, MAX_ROUGHIE_FROM = 25.0, '2026-12-16'
+# Owner 16 Dec 2026 11:34 (Y): $30 cap when the favourite is $5+. Betfair 2020-Oct 2026, fav $5+: $25-30 ROI -3.7%
+# vs $10-25 -7.2%; $30-40 back down to -8.6%, so the stretch stops at $30.
+OPEN_RACE_MAX_ODDS, OPEN_RACE_MIN_FAVOURITE = 30.0, 5.0
 
 
-def roughie_price_ok(odds, today=None):
-    """$10+ always; from 16 Dec also at most $25. `today` = Brisbane date (default: now)."""
+def roughie_price_ok(odds, today=None, favourite=None):
+    """$10+ always; from 16 Dec also at most $25 ($30 if the race favourite is $5+). `today` = Brisbane date."""
     if type(odds) not in (int, float) or odds < MIN_ROUGHIE_ODDS:
         return False
     if today is None:
         from datetime import datetime
         from zoneinfo import ZoneInfo
         today = datetime.now(ZoneInfo('Australia/Brisbane')).date().isoformat()
-    return str(today) < MAX_ROUGHIE_FROM or odds <= MAX_ROUGHIE_ODDS
+    if str(today) < MAX_ROUGHIE_FROM or odds <= MAX_ROUGHIE_ODDS:
+        return True
+    return (isinstance(favourite, (int, float)) and favourite >= OPEN_RACE_MIN_FAVOURITE
+            and odds <= OPEN_RACE_MAX_ODDS)
 
 
 def audit(race,model,version,now):

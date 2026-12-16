@@ -18,6 +18,15 @@ class OpenRace(unittest.TestCase):
         self.assertEqual(ruffies.open_race(model(6.0), dict(scheduled_start='2026-12-15T05:00:00Z')), (6.0, 1.0))
         self.assertEqual(ruffies.open_race(dict(ranked_runners=[]), race), (None, 1.0))
 
+    def test_30_dollar_cap_only_when_favourite_5_plus(self):
+        ok = ruffies.roughie_price_ok
+        self.assertTrue(ok(28.0, '2026-12-16', 5.0))
+        self.assertTrue(ok(30.0, '2026-12-16', 6.5))
+        self.assertFalse(ok(31.0, '2026-12-16', 6.5))
+        self.assertFalse(ok(28.0, '2026-12-16', 4.8))
+        self.assertFalse(ok(28.0, '2026-12-16'))
+        self.assertTrue(ok(25.0, '2026-12-16', 1.5))
+
 
 if __name__ == '__main__':
     unittest.main()
