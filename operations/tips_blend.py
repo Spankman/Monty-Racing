@@ -68,8 +68,8 @@ def race_tips_key(meeting, race, tips):
     return normal(meeting), race
 
 
-def apply(forecast, rows=None, weight=None, band_weight=None):
-    """A copy of the forecast with V6 probabilities blended with tip share. Returns (forecast, summary)."""
+def apply(forecast, rows=None, weight=None, band_weight=None, v7_weight=None):
+    """A copy of the forecast with V6 (and, from 16 Dec, V7) probabilities blended with tip share. Returns (forecast, summary)."""
     from operations import sweet_band
     weight = policy().get('v6_weight', 0.0) if weight is None else weight
     day = forecast.get('date')
@@ -88,6 +88,10 @@ def apply(forecast, rows=None, weight=None, band_weight=None):
                 return forecast, dict(status='UNAVAILABLE', weight=0.0, reason=type(error).__name__)
     out = copy.deepcopy(forecast)
     blended = 0
+    # Owner 16 Dec 10:11: the same tips blend for V7, so both engines compete on equal terms for the top 3.
+    v7_weight = policy().get('v7_weight', 0.0) if v7_weight is None else v7_weight
+    v7_weight = v7_weight if (weight and tip_status == 'ON') else 0.0
+    engines = [('V6', weight, band_weight)] + ([('V7', v7_weight, 0.0)] if v7_weight else [])
     for race in out.get('races') or []:
         try:
             key = race_tips_key(race['meeting'], int(race['race']), tips)
@@ -96,7 +100,18 @@ def apply(forecast, rows=None, weight=None, band_weight=None):
                 continue
         except (KeyError, TypeError, ValueError):
             continue
-        model = (race.get('models') or {}).get('V6') or {}
+        done = [blend_model((race.get('models') or {}).get(engine) or {}, key, tips, w_engine, band_engine)
+                for engine, w_engine, band_engine in engines]
+        blended += 1 if any(done) else 0
+    return out, dict(status=tip_status if weight else 'OFF', weight=weight if tip_status == 'ON' else 0.0,
+                     v7_weight=v7_weight if tip_status == 'ON' else 0.0,
+                     band_weight=band_weight, races_blended=blended, tip_rows=len(rows or []))
+
+
+def blend_model(model, key, tips, weight, band_weight):
+    """Blend one engine's ranked runners in place. Returns 1 if the race was blended, else 0."""
+    from operations import sweet_band
+    if True:
         ranked = model.get('ranked_runners') or []
         numbers = {}
         for row in ranked:
@@ -108,7 +123,7 @@ def apply(forecast, rows=None, weight=None, band_weight=None):
         total = sum(counted.values())
         band = sweet_band.shares(ranked) if band_weight else {}
         if (not total and not band) or not all(isinstance(r.get('probability'), (int, float)) for r in ranked):
-            continue
+            return 0
         w_tip = weight if total else 0.0
         w_band = band_weight if band else 0.0
         # Owner 14–15 Dec: rating = (1 - tips - band) V6 + tips share + $6–$7.99 band share (factors present only).
@@ -125,6 +140,4 @@ def apply(forecast, rows=None, weight=None, band_weight=None):
             by_number = {str(n): r for n, r in numbers.items()}
             model['best_bets'] = [dict(b, probability=by_number[str(b['number'])]['probability'])
                                   if str(b.get('number')) in by_number else b for b in model['best_bets']]
-        blended += 1
-    return out, dict(status=tip_status if weight else 'OFF', weight=weight if tip_status == 'ON' else 0.0,
-                     band_weight=band_weight, races_blended=blended, tip_rows=len(rows or []))
+        return 1

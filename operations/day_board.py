@@ -247,6 +247,9 @@ def publication(day, boards, runs):
     v6 = boards['V6']
     v7_sweet, v7_rough = v7_extras(boards)
     sweet, roughies = v6['sweet_spot'] + v7_sweet, v6['default_roughies'] + v7_rough
+    from operations.slip_runs import TOP3_COMBINED_FROM, top3_combined
+    if str(day) >= TOP3_COMBINED_FROM:          # owner 16 Dec 10:09: top 3 overall (ties included), both sections
+        sweet, roughies = top3_combined(sweet, roughies)
     merged = dict(best_bets=[], roughies=roughies, sweet_spot=sweet,
                   earlier_prices=sum(' price)' in row['note'] for row in sweet + roughies))
     latest = max((r['captured_at'] for r in runs if r['captured_at']), default=None)
@@ -258,7 +261,9 @@ def publication(day, boards, runs):
         # Owner 14–15 Dec: label the slip with the factors in the rating (tips 10%, $6–$7.99 band 5%).
         weight = max(t.get('weight') or 0 for t in tips)
         band = max(t.get('band_weight') or 0 for t in tips)
-        parts = ['V6'] + ([f'tips {weight:.0%}'] if weight else []) + ([f'$6–7.99 {band:.0%}'] if band else [])
+        v7 = max(t.get('v7_weight') or 0 for t in tips)
+        parts = (['V6/V7' if v7 else 'V6'] + ([f'tips {weight:.0%}'] if weight else [])
+                 + ([f'$6–7.99 {band:.0%}'] if band else []))
         label = ' + '.join(parts)
         published['tips_label'] = merged['tips_label'] = label
         status = status.replace('Official V6 engine', f'Official {label}')

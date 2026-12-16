@@ -72,8 +72,24 @@ def add_run(ledger, board, issue, now):
 def picks(ledger, day=None):
     sweet = [p for run in ledger['runs'] for p in run['sweet']]
     roughies = [p for run in ledger['runs'] for p in run['roughies']]
-    if day and day >= '2026-12-15':
+    if day and day >= TOP3_COMBINED_FROM:
+        sweet, roughies = top3_combined(sweet, roughies)
+    elif day and day >= '2026-12-15':
         roughies = top_roughies(roughies)
+    return sweet, roughies
+
+
+TOP3_COMBINED_FROM = '2026-12-16'
+
+
+def top3_combined(sweet, roughies):
+    """Owner 16 Dec 10:09: top 3 overall, V6 and V7 together, whole ties at third included (4 decimals), for both
+    sections. Sweet Spot ranks by win probability, roughies by Ruffy score. Replaces 3-roughies-per-engine (#768)
+    and keep-every-Sweet-Spot-qualifier (#760)."""
+    from operations.daily_best_bets import tied_groups
+    by = lambda key: (lambda r: r.get(key) or 0)
+    sweet = tied_groups(sorted(sweet, key=lambda r: -(r.get('probability') or 0)), by('probability'))
+    roughies = tied_groups(sorted(roughies, key=lambda r: -(r.get('ruffy_score') or 0)), by('ruffy_score'))
     return sweet, roughies
 
 
