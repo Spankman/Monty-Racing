@@ -24,7 +24,7 @@ from operations.win_strategy import CONFIDENCE_LEGEND
 
 HEADLINE = 'RESULTS · SWEET SPOT & ROUGHIES'
 SOURCES = (('sweet_spot', 'SWEET SPOT · $4–$10'), ('daily_roughie_win', 'BEST ROUGHIES · $10+'))
-AT = 'adelaide_theory'      # owner 16 Dec: settled under BEST ROUGHIES, marked (AT)
+AT = 'owner_system'      # owner 16 Dec: the private system's main-slip pick, settled under BEST ROUGHIES with its tag
 
 
 def ordinal(n):
