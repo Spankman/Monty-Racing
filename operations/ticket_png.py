@@ -148,8 +148,8 @@ def slip(view, now, *, historical=False):
         import re
         capture = re.search(r'latest capture (\d\d:\d\d)', view.get('status_text') or '')
         status = CONFIDENCE_LEGEND + (f' · prices {capture.group(1)}' if capture else '')
-        if view.get('tips_label'):
-            status += f" · {view['tips_label']}"                       # owner 14 Dec: expert tips in the selections
+        # Owner 16 Dec 10:28: the rating-factor label (V6/V7 + tips 10% + $6–7.99 5%) is no longer shown on the slip;
+        # it stays in the issue reply and private receipts.
         if not sections:
             status += ' · No eligible selections'
     elif sections:

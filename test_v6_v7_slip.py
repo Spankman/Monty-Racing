@@ -46,7 +46,8 @@ class SlipRunLabel(unittest.TestCase):
         ledger = slip_runs.add_run(None, board, 765, datetime(2026, 12, 14, 22, 32, tzinfo=timezone.utc))
         text = render_text(slip_runs.view('2026-12-15', ledger), datetime(2026, 12, 14, 22, 32, tzinfo=timezone.utc),
                            historical=True)
-        self.assertIn('V6 + tips 10%', text)
+        self.assertNotIn('tips 10%', text)       # owner 16 Dec 10:28: label off the slip; ledger keeps it
+        self.assertEqual(ledger['runs'][0]['tips_label'], 'V6 + tips 10%')
 
 
 class NationalRoughies(unittest.TestCase):
