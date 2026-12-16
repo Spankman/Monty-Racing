@@ -223,7 +223,9 @@ def png(day, ledger):
     y += 24
     draw.line((margin, y, width - margin, y), fill=rule, width=2)
     y += 20
-    draw.text((margin, y), f'{CONFIDENCE_LEGEND}   ·   ★ also on the main slip', font=f(regular, 23), fill=grey)
+    draw.text((margin, y), CONFIDENCE_LEGEND, font=f(regular, 23), fill=grey)
+    y += 34
+    draw.text((margin, y), "★ also on the main slip", font=f(regular, 23), fill=grey)
     y += 56
     draw.text((width // 2, y), FOOTER, font=f(bold, 30), fill=ink, anchor='ma')
     canvas = canvas.crop((0, 0, width, y + 70))
