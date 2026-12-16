@@ -5,8 +5,8 @@ race, state, complete and runners. Runner keys include stable id, horse, tab,
 verified, continuous (from prior start), declared_class, prior-result margin,
 and Study 1 Betfair market columns. Missing starts must break continuity.
 Reports keyed by (day, meeting) use #802 JSON plus independently verified
-metadata: complete, version_verified, published_day (local), reviewed incident
-codes per named row. Never derive a publication day from the meeting date.
+metadata: complete, parser role and outcome-blind reviewed incident codes.
+Publication timing is approximated by the preregistered meeting gap.
 """
 from collections import Counter, defaultdict
 from datetime import date
@@ -15,20 +15,20 @@ import json
 import numpy as np
 from research.hidden_form_revision import horse_name, grade, record, fit, gain, get, metrics
 
-LOCK = "37dffa2ec2a20c5242af887760bf8a26c6eaf5ea"
+LOCK = "646799e0feba461f64a923a6505d69ba63072d7c"
+PRIMARY = 7
+GAPS = (PRIMARY, 3, 14)
+OWN = {"slow_or_awkward_begin", "wide_without_cover"}
 ARMS = tuple("S"+str(i) for i in range(1,8))
 TROUBLE = {"held_up","checked","hampered","crowded","blocked_for_run"}
 CODES = TROUBLE | {"slow_or_awkward_begin","wide_without_cover","adverse_vet"}
 
 
-def exposure(market, runner, doc, target_day):
+def attributed(market, runner, doc):
     """None means unknown. An empty set means a verified no-comment starter."""
-    if not doc or not doc.get("complete") or not doc.get("version_verified"):
+    if not doc or not doc.get("complete"):
         return None
     day = market["day"]
-    pub = doc.get("published_day")
-    if not pub or not (date.fromisoformat(day) <= date.fromisoformat(pub) < date.fromisoformat(target_day)):
-        return None
     if (doc.get("date"),doc.get("meeting")) != (day,market["meeting"]):
         return None
     rows = doc.get("races",{}).get(str(market["race"]))
@@ -51,10 +51,23 @@ def exposure(market, runner, doc, target_day):
             # Mentions alone may describe a different horse or a negative examination.
             if not isinstance(row.get("reviewed"),list):
                 return None
+            role = row.get("role")
+            if role not in ("victim", "own", "own_action", None):
+                return None
             found = set(row["reviewed"])
+            if role != "victim":
+                found &= OWN
             if not found or not found <= CODES:
                 return None
     return found
+
+
+def exposure(market, runner, doc, target_day, minimum=PRIMARY):
+    if minimum not in GAPS:
+        raise ValueError("unregistered gap")
+    if (date.fromisoformat(target_day)-date.fromisoformat(market["day"])).days < minimum:
+        return None
+    return attributed(market,runner,doc)
 
 
 def classify(codes, old, cur):
@@ -78,7 +91,7 @@ def eligible(field):
                     1.01 <= (get(r,"WIN_BSP","BSP","WIN_BETFAIR_STARTING_PRICE") or 0)<=1000 for r in field))
 
 
-def cohort(markets,reports,history,validation=False):
+def cohorts(markets,reports,history,validation=False):
     """One partition per call. Carry history, never matched sets, across splits."""
     audit=defaultdict(Counter)
     pool=defaultdict(lambda: [[],[]])
@@ -90,6 +103,9 @@ def cohort(markets,reports,history,validation=False):
             raise ValueError("outside partition or unordered day")
         last=day
         a=audit[year]
+        for gap in GAPS:
+            for metric in ("raw_excluded","eligible","excluded","kept","incident_excluded","control_excluded"):
+                a[f"{gap}d_{metric}"]+=0
         names=Counter(horse_name(r["horse"]) for m in meetings for r in m["runners"])
         ids=Counter(r["id"] for m in meetings for r in m["runners"])
         for m in meetings:
@@ -108,6 +124,9 @@ def cohort(markets,reports,history,validation=False):
                     continue
                 a["prior_qld"]+=1
                 pm,p=prev
+                elapsed=(date.fromisoformat(day)-date.fromisoformat(pm["day"])).days
+                for gap in GAPS:
+                    a[f"{gap}d_raw_excluded"]+=int(elapsed<gap)
                 if not ok or not r.get("continuous") or horse_name(p["horse"])!=horse_name(r["horse"]):
                     a["identity_or_gap"]+=1
                     continue
@@ -115,7 +134,7 @@ def cohort(markets,reports,history,validation=False):
                 doc=reports.get(key)
                 if doc:
                     a["report_found"]+=1
-                codes=exposure(pm,p,doc,day)
+                codes=attributed(pm,p,doc)
                 if codes is None:
                     a["unverified"]+=1
                     continue
@@ -124,8 +143,16 @@ def cohort(markets,reports,history,validation=False):
                 if not valid:
                     a["invalid_target"]+=1
                     continue
-                for s in classify(codes,p,r):
-                    pool[key,s][int(not codes)].append((idx,i))
+                for gap in GAPS:
+                    prefix=f"{gap}d_"
+                    a[prefix+"eligible"]+=1
+                    if elapsed<gap:
+                        a[prefix+"excluded"]+=1
+                        a[prefix+("incident_excluded" if codes else "control_excluded")]+=1
+                        continue
+                    a[prefix+"kept"]+=1
+                    for s in classify(codes,p,r):
+                        pool[key,(gap,s)][int(not codes)].append((idx,i))
     for (_,s),arms in pool.items():
         if all(arms):
             for j,entries in enumerate(arms):
@@ -153,7 +180,17 @@ def cohort(markets,reports,history,validation=False):
                 record(rows,m["day"],field,g,"all",subset,Counter())
     for a in audit.values():
         a["join_rate"]=a["linked"]/a["prior_qld"] if a["prior_qld"] else None
-    return rows,dict(audit)
+        for gap in GAPS:
+            a[f"{gap}d_join_rate"]=a[f"{gap}d_kept"]/a["prior_qld"] if a["prior_qld"] else None
+    grouped={gap:defaultdict(list) for gap in GAPS}
+    for ((gap,s),*suffix),values in rows.items():
+        grouped[gap][(s,*suffix)]=values
+    return grouped,dict(audit)
+
+
+def cohort(*args,**kwargs):
+    grouped,audit=cohorts(*args,**kwargs)
+    return grouped[PRIMARY],audit
 
 from research.trainer_intent import describe
 
@@ -229,15 +266,18 @@ def study(manifest,load_split,claim_once):
     if not claim_once(LOCK):
         raise ValueError("already claimed")
     history={}
-    rows,audit=cohort(*load_split((2020,2021,2022)),history)
+    groups,audit=cohorts(*load_split((2020,2021,2022)),history)
+    rows=groups[PRIMARY]
     if set(audit)!={2020,2021,2022} or not any(rows.values()):
         raise ValueError("development incomplete")
     frozen={s:fit(rows[s,0]) for s in ARMS}
     digest=hashlib.sha256(json.dumps([LOCK,manifest,frozen],sort_keys=True).encode()).hexdigest()
     dev=summarise(rows,frozen)
-    valrows,vaudit=cohort(*load_split((2023,)),history,validation=True)
+    valgroups,vaudit=cohorts(*load_split((2023,)),history,validation=True)
     if 2023 not in vaudit:
         raise ValueError("missing validation")
-    val=summarise(valrows,frozen)
-    return dict(freeze=digest,multipliers=frozen,development=dev,validation=val,
+    val=summarise(valgroups[PRIMARY],frozen)
+    sensitivity={g:dict(development=summarise(groups[g],frozen),validation=summarise(valgroups[g],frozen))
+                 for g in GAPS if g!=PRIMARY}
+    return dict(primary_days=PRIMARY,sensitivity=sensitivity,freeze=digest,multipliers=frozen,development=dev,validation=val,
                 join={**audit,**vaudit},decisions={s:decide(s,dev[s],val[s]) for s in ARMS})
