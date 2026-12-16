@@ -54,6 +54,33 @@ class QueenslandStewardsTests(unittest.TestCase):
         http.get.return_value = (404, b'')
         self.assertEqual(confirm_missing_report(http, meeting)[:2], (404, None))
 
+    def test_legacy_title_currency_and_runner_delimiters(self):
+        legacy = parse_report((FIXTURES / 'rq_stewards_legacy.html').read_bytes())
+        self.assertEqual([r['horse'] for r in legacy['races'][1]], ['Synthetic Runner', 'SYNTHETIC TWO'])
+        titleless = parse_report((FIXTURES / 'rq_stewards_legacy_commission.html').read_bytes())
+        self.assertEqual(titleless['races'][1][0]['mentions'], ['held_up'])
+        plain = (FIXTURES / 'rq_stewards_legacy_commission.html').read_bytes()
+        self.assertEqual(parse_report(plain.replace(b'QUEENSLAND RACING INTEGRITY COMMISSION', b'Generic'))['status'],
+                         'parse_no_runner_rows')
+
+    def test_trial_and_abandoned_not_missing_reports(self):
+        from research.rq_stewards import classify_meeting
+        path = '/racing/full-calendar/thoroughbred/meeting/fake/20200111'
+        for heading, status in [('Synthetic Metropolitan | Barrier Trial', 'trial'),
+                                ('Synthetic Turf Club Abandoned', 'abandoned')]:
+            body = f'<link rel="canonical" href="{path}"><h1>{heading}</h1>'.encode()
+            self.assertEqual(classify_meeting(body, path)[1], status)
+
+    def test_quarter_parse_failure_boundary(self):
+        from research.rq_stewards import check_quarter
+        start, end = date(2020, 2, 1), date(2020, 4, 30)
+        state = {f'2020-02-01/{n}': {'status': 'stored'} for n in range(49)}
+        state['2020-02-02/failed'] = {'status': 'parse_no_runner_rows'}
+        check_quarter(state, start, end)
+        del state['2020-02-01/0']
+        with self.assertRaises(SystemExit):
+            check_quarter(state, start, end)
+
     def test_robots_precedence_and_fail_closed(self):
         rules = """User-agent: *
 Disallow: /
