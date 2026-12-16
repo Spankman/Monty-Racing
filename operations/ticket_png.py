@@ -91,7 +91,7 @@ def slip(view, now, *, historical=False):
         if 'black_book' in view:
             selected.add(black_book_key(row))
         mate = row.get('paired_with')
-        pair = ' · Pair with + (Q / any 2 / SRM)' if mate else ''
+        pair = ' · Pair with + (Q / A2 / SRM)' if mate else ''
         roughies.append((f"R{row['race']}  {kind}  {row['meeting']}{qualification}"
                          f"{book_tag(view, row, row)}{row.get('note') or ''}{pair}",
                          [row] + ([dict(mate, pair=True)] if mate else [])))
@@ -222,7 +222,7 @@ def win_rows(view, now, *, historical=False):
         mate = row.get('paired_with') if kind == 'roughie' else None
         if mate:
             # Owner 15 Dec 19:09: the pairing sits under the roughie as its own selection line.
-            note = ' · '.join(part for part in (note, 'Pair with (Q / any 2 / SRM)') if part)
+            note = ' · '.join(part for part in (note, 'Pair with (Q / A2 / SRM)') if part)
             selection += f"\n+ {mate['number']}. {mate['horse']}"
             odds += '\n' + (f"${mate['odds']:.2f}" if isinstance(mate.get('odds'), (int, float)) else '—')
         return dict(meeting=f"{row['meeting']} R{row['race']}", note=note, selection=selection, odds=odds,
