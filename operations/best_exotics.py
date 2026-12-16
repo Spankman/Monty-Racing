@@ -33,7 +33,8 @@ MIN_FIELD_FROM = '2026-12-17'
 # real pools differ (small pools, late money, rounding).
 VALUE_FROM = '2026-12-17'
 TAKEOUT = dict(QUINELLA=0.175, TRIFECTA=0.20)     # approximate TAB tote deductions
-MIN_CHANCE = dict(QUINELLA=0.25, TRIFECTA=0.15)   # owner 09:16 "higher level of confidence": Monty's chance it lands
+MIN_CHANCE = dict(QUINELLA=0.18, TRIFECTA=0.15)   # owner 09:16 "higher level of confidence"; quinella 18% because a
+# <$4 + $4-$10 pair (owner's value-leg rule) rarely tops ~22% (17 Dec fields: best 20%)
 # Owner 09:16: "a combination, best value and best chance of winning". Ranked by chance x projected return, i.e.
 # Monty's chance it lands times the projected $ back per $1, so a likely box with fair value beats a long shot with
 # big value, and of two equally likely boxes the better-value one wins.
@@ -142,6 +143,13 @@ def pick_value(fields, used, day):
             if len(f['runners']) < MIN_FIELD[kind]:
                 continue
             for legs in combinations(top, n):
+                odds = sorted(r['odds'] for r in legs)
+                # Owner 15 Dec rule kept (re-stated 17 Dec 09:53): quinella = one runner under $4 boxed with a value
+                # runner at $4-$10; trifecta = at least one leg at $4 or more.
+                if kind == 'QUINELLA' and not (odds[0] < SHORT and SECOND_LEG[0] <= odds[1] <= SECOND_LEG[1]):
+                    continue
+                if kind == 'TRIFECTA' and odds[-1] < SECOND_LEG[0]:
+                    continue
                 chance, ret = value_box(kind, legs, market)
                 if chance < MIN_CHANCE[kind]:
                     continue

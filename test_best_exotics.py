@@ -126,7 +126,7 @@ def test_shared_race_exotic_still_has_its_own_line_on_the_slip():
     view.update(date='2026-12-17', version='V6', races=[], sweet_spot=[], win_strategy=True, status_text='')
     text = render_text(view, now, historical=True)
     exotics = text.split('BEST EXOTICS', 1)[1]
-    assert 'Ascot · BEST QUINELLA' in exotics and '#1 Horse A1' in exotics
+    assert 'Ascot · BEST' in exotics and '#1 Horse A1' in exotics
     assert '#4 Horse A4' in text.split('BEST EXOTICS', 1)[0]     # the roughie keeps its own line too
 
 
@@ -141,3 +141,13 @@ def test_value_exotics_accumulate_across_runs():
     assert [(r['kind'], r['meeting'], r['race']) for r in out] == [
         ('QUINELLA', 'Queanbeyan', '1'), ('QUINELLA', 'Seymour', '2'), ('TRIFECTA', 'Gosford', '2'), ('TRIFECTA', 'Gosford', '7')]
     assert out[1] is new_q                                 # the first published value line stays, never swapped
+
+
+def test_value_quinella_keeps_the_value_second_leg_rule():
+    n = 10
+    ps = [0.40, 0.25, 0.25] + [0.10 / (n - 3)] * (n - 3)
+    odds = [2.2, 3.0, 6.0] + [20.0] * (n - 3)
+    f = dict(country='AU', meeting='A', race='1', scheduled_start='2026-12-17T03:00:00Z',
+             runners=[dict(number=str(i + 1), horse=f'H{i}', p=p, odds=o) for i, (p, o) in enumerate(zip(ps, odds))])
+    q = [r for r in be.pick({('AU', 'a', '1'): f}, set(), '2026-12-17') if r['kind'] == 'QUINELLA']
+    assert q and sorted(l['odds'] for l in q[0]['legs']) == [2.2, 6.0]       # never the $2.20 + $3.00 pair
