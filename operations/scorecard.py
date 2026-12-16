@@ -180,7 +180,7 @@ def favourites(forecast):
     return out
 
 
-def score(receipts, results, forecasts=None, individual=None, sweet=None, roughies=None, *, day=None):
+def score(receipts, results, forecasts=None, individual=None, sweet=None, roughies=None, *, day=None, adelaide=None):
     """receipts: [(run, receipt)]; forecasts: optional {run: forecast} for the favourite benchmark;
     individual: [(run, model, kind, pick)] owner-requested single-race publications."""
     races = index_results(results)
@@ -200,7 +200,11 @@ def score(receipts, results, forecasts=None, individual=None, sweet=None, roughi
     sweet_spot = ((run, pick.get('model', 'V6'), 'sweet_spot', 'best', pick) for run, pick in sweet or [])
     daily_roughies = ((run, pick.get('model_version') or 'V6', 'daily_roughie_win', 'roughie', pick)
                       for run, pick in roughies or [])   # owner 15 Dec: V7 roughies on the slip are scored as V7
-    for run, model, source, kind, pick in itertools.chain(daily, requested, sweet_spot, daily_roughies):
+    # Owner 16 Dec: the main-slip (AT) pick and, separately, every pick on the private AT slip.
+    adelaide_rows = itertools.chain(
+        ((run, 'V6', 'adelaide_theory', 'roughie', pick) for run, pick in adelaide or [] if pick.get('main')),
+        ((run, 'V6', 'adelaide_theory_slip', 'roughie', pick) for run, pick in adelaide or []))
+    for run, model, source, kind, pick in itertools.chain(daily, requested, sweet_spot, daily_roughies, adelaide_rows):
         key = race_key(pick['meeting'], pick['race'])
         if kind == 'best':
             bet = str(pick.get('assessment_type') or 'WIN').upper()
@@ -228,7 +232,8 @@ def score(receipts, results, forecasts=None, individual=None, sweet=None, roughi
             rows[-1]['confidence_arrow'] = confidence_arrow('sweet_spot' if source == 'sweet_spot' else kind, pick)
         # Market benchmark: $1 win on the favourite in the same race, once per model/type/race.
         bench = (model, 'benchmark', kind, key)
-        if source not in ('individual', 'sweet_spot', 'individual_win', 'explicit_exotic', 'daily_roughie_win') and key in favs and bench not in seen:
+        if source not in ('individual', 'sweet_spot', 'individual_win', 'explicit_exotic', 'daily_roughie_win',
+                          'adelaide_theory', 'adelaide_theory_slip') and key in favs and bench not in seen:
             seen.add(bench)
             outcome, stake, ret = settle_bet(races.get(key), 'WIN', [favs[key]])
             rows.append(dict(run=run, model=model, source='market_favourite', kind=kind, meeting=pick['meeting'],
@@ -395,6 +400,13 @@ def main(argv=None):
             if ledger.get('date') == str(day) and ledger.get('schema') == 'monty.daily-roughies-ledger.v1':
                 roughies = [(ledger['run_id'], pick) for pick in ledger.get('picks', [])]
             receipt_hashes['daily-roughies-ledger'] = hashlib.sha256(roughie_path.read_bytes()).hexdigest()
+        adelaide_path = root / 'adelaide-theory' / f'{day}.json'
+        adelaide = []
+        if adelaide_path.is_file():          # owner 16 Dec: the Adelaide Theory, its own scorecard line
+            ledger = json.loads(adelaide_path.read_text())
+            if ledger.get('schema') == 'monty.adelaide-theory-ledger.v1':
+                adelaide = [(ledger.get('run_id') or 'adelaide-theory', pick) for pick in ledger.get('picks', [])]
+            receipt_hashes['adelaide-theory-ledger'] = hashlib.sha256(adelaide_path.read_bytes()).hexdigest()
         # A new or changed cached settlement snapshot can correct a settled card
         # (scratchings, abandonments, dead heats); an unchanged one is skipped below.
         new_snapshot = bool(args.cached_results and (args.cached_results / f'{day}.json').is_file())
@@ -451,7 +463,7 @@ def main(argv=None):
             print(json.dumps(dict(stage='results_sources', races=len(results), krok_added=added,
                                   formfav_added=added_ff,
                                   not_final=sum(r.get('status') not in ('final', 'abandoned') for r in results))))
-        rows, groups = score(receipts, results, forecasts, individual, sweet, roughies, day=str(day))
+        rows, groups = score(receipts, results, forecasts, individual, sweet, roughies, day=str(day), adelaide=adelaide)
         payload = dict(schema='monty.scorecard.v1', scorer=SCORER_VERSION, date=str(day), results_races=len(results),
                        results_truncated=truncated, hypothetical=True, groups=groups, rows=rows,
                        verified_receipt_links=len(receipts), unverified_receipt_links=unverified,
@@ -532,10 +544,10 @@ def main(argv=None):
         except Exception as exc:
             print(json.dumps(dict(stage='clv', error=type(exc).__name__)), file=sys.stderr)
         ticket = None
-        if active(str(day)) and (sweet or roughies):
+        if active(str(day)) and (sweet or roughies or adelaide):
             # Owner 13 Dec 11:37: results ticket for the published Sweet Spot & Roughies, same look as the slip.
             from operations import results_ticket
-            ledgers = [json.loads(p.read_text()) for p in (sweet_path, roughie_path) if p.is_file()]
+            ledgers = [json.loads(p.read_text()) for p in (sweet_path, roughie_path, adelaide_path) if p.is_file()]
             try:     # the results ticket must never stop the scorecard itself
                 ticket = results_ticket.build(day, rows, results, horses=results_ticket.horse_names(ledgers))
                 files[f'results/{day}.txt'] = results_ticket.text(ticket).encode()

@@ -125,7 +125,9 @@ def view(day, ledger):
     if any('best_exotics' in run for run in ledger['runs']):
         from operations.best_exotics import first_of_day
         black_book['best_exotics'] = first_of_day(ledger['runs'])
-    return dict(date=day, version='V6', races=[], daily_ruffies=[tag(r) for r in roughies],
+    from operations.adelaide_theory import slip_rows
+    at_rows = slip_rows(dict(picks=ledger.get('adelaide_theory') or []))     # owner 16 Dec 11:15: tagged (AT) only
+    return dict(date=day, version='V6', races=[], daily_ruffies=[tag(r) for r in roughies] + at_rows,
                 sweet_spot=[tag(r) for r in sweet], win_strategy=True, status_text=status,
                 run_label=f"{len(ledger['runs'])}R", **black_book, **({'tips_label': tips_label} if tips_label else {}))
 
@@ -172,7 +174,18 @@ def record_run(day, issue, *, sink=None, now=None, report=None):
         slip = view(day, ledger)
         prefix = f'slips/{day}/{run_no}R'
         sweet_doc, rough_doc = scored_ledgers(day, ledger, now)
-        sink.commit({f'slips/{day}.json': encoded(ledger),
+        at_files, at_prefix = {}, None
+        try:                 # owner 16 Dec 11:15: Adelaide Theory roughies on the main slip as (AT); never blocks it
+            from operations import adelaide_theory
+            shown_s, shown_r = picks(ledger, day)
+            shown = [(p['meeting'], p['race'], p.get('number') or p.get('primary_number')) for p in shown_s + shown_r]
+            at_files, at_ledger, at_prefix = adelaide_theory.record(sink, day, board['path'], run_no, now, shown)
+            if at_ledger:
+                ledger['adelaide_theory'] = at_ledger['picks']
+                slip = view(day, ledger)
+        except Exception as exc:
+            print(json.dumps(dict(stage='adelaide_theory', error=type(exc).__name__)), file=sys.stderr)
+        sink.commit({**at_files, f'slips/{day}.json': encoded(ledger),
                      prefix + '.txt': render_text(slip, now, historical=True, headline=HEADLINE).encode(),
                      prefix + '.png': render_png(slip, now, historical=True, headline=HEADLINE),
                      f'sweet-spot/{day}.json': encoded(sweet_doc),
@@ -183,6 +196,9 @@ def record_run(day, issue, *, sink=None, now=None, report=None):
         body = (f"**Monty slip {run_no}R** · Sweet Spot & Roughies, all runs so far · "
                 f"+{len(added['sweet'])} Sweet Spot, +{len(added['roughies'])} roughies this run · "
                 f"[PNG]({base}.png) · [Copyable text]({base}.txt)")
+        if at_prefix:          # the owner's private second slip; the public reply names it only as "AT"
+            ab = f"https://github.com/Spankman/Monty-Private-Archive/blob/{BRANCH}/{at_prefix}"
+            body += f"\n\n**AT slip** · [PNG]({ab}.png) · [Copyable text]({ab}.txt)"
         return (report or issue_delivery.report)(issue, 'slip-run', body)
     except Exception as exc:
         print(json.dumps(dict(stage='slip_run', issue=issue, error=type(exc).__name__)), file=sys.stderr)
