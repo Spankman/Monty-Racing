@@ -1,0 +1,17 @@
+name: Monty factor source probe (free §7 sources, reachability only)
+# Owner 16 Dec 2026: test which free factor sources GitHub Actions can reach. Raw pages go to the private archive only.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - env:
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: python -m research.factor_source_probe
