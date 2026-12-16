@@ -2,6 +2,18 @@
 
 Append every future hypothesis, variant, endpoint, data window and decision rule **before running**. After execution append run, sample and results without overwriting prior tests. New variants after 2023 exposure are development-only until owner approval of the single exam. No exam authorised here.
 
+## Current owner decisions · 17 December 2026
+
+These supersede the historical verdicts below. [Development matching audit](https://github.com/Spankman/Monty-Racing/actions/runs/49734717735), 2020–22 only.
+
+|Rule|Decision|Win bets|A/E|Net win ROI|
+|---|---|---:|---:|---:|
+|F3 $10–$30|KILL standalone|3,938|1.015|−5.6%|
+|T2 rider upgrade|KILL standalone, candidate model input only|22,795|1.015|−4.6%|
+|H2R|NEEDS DATA|27 in original validation|1.573|+80.39%|
+
+Winner and other starter link rates differed by 0.03–0.46 percentage points. No large imbalance evident. Entire exam shortlist withdrawn. 2024–October 2026 stays sealed. No promotion.
+
 ## Historical tests
 
 Each cell is bets / A/E / net ROI after 7% commission. D = 2020–22 development. V = 2023 validation. W = win, P = place. Missing means untested or unavailable. Portfolios and variants overlap. Each row uses both years columns unless marked. Descriptive class, field, going or price splits are nested in the linked result files, with no separate promotion tests.
@@ -70,7 +82,7 @@ Development 2020–22 only. No 2023 re-evaluation. Repeat F3 and F5 only for fav
 
 [Matching results after publication](MATCHING_DEV_20261216.md) · [aggregate JSON](MATCHING_DEV_20261216.json)
 
-## Reserved, not executed
+## Withdrawn · 17 December 2026 · historical only
 
 [Exam draft](HOLDOUT_SHORTLIST_20261216.md) covers F3 band, H2R and T2 win only, 2024-01-01 through 2026-10-31. [F3 tracking](FORWARD_F3_20261216.md) separates retrospective from prospective dates, from 2026-11-01. No observations or scores in this dispatch.
 
@@ -109,3 +121,17 @@ Runner-level estimates with 95% day intervals on net returns. Descriptive only. 
 - 2022 · overall 87.60%, winners 87.62%, other starters 87.59%
 
 Different match rates by result may bias estimates. T3 and T4 are controls. No production change or promotion.
+
+## Study 7 · 17 December 2026 · registered, no real data joined
+
+[Locked design](PREREG_STEWARDS_EXCUSE_20261217.md). Each row includes win and place against BSP and same-report no-comment controls. Planned development 2020–22, one validation 2023. Append results and run ID after execution. No exam data permitted.
+
+|ID|Test|Sample and result|
+|---|---|---|
+|S1|Genuine trouble|Pending backfill|
+|S2|Slow or awkward start|Pending backfill|
+|S3|Wide without cover|Pending backfill|
+|S4|Excuse plus close or placed|Pending backfill|
+|S5|Excuse plus same/lower grade|Pending backfill|
+|S6|Adverse veterinary finding (negative)|Pending backfill|
+|S7|Excuse plus next BSP $10–$30|Pending backfill|
