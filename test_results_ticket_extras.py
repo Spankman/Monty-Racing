@@ -1,0 +1,40 @@
+from operations import results_ticket as rt
+
+
+def race(meeting, number, placings, exotics=(), status='final'):
+    return dict(venue=meeting, race_number=number, country='AU', status=status,
+                placings=[dict(number=n, position=i + 1, win_price=w) for i, (n, w) in enumerate(placings)],
+                dividends=dict(exotics=[dict(code=c, amount=a) for c, a in exotics]))
+
+
+def slip():
+    q = dict(kind='QUINELLA', meeting='Mornington', race='3', combinations=1, scheduled_start='2026-12-16T05:15:00Z',
+             legs=[dict(number='1', horse='Ruptured'), dict(number='5', horse='Verismo')])
+    t = dict(kind='TRIFECTA', meeting='Ipswich', race='3', combinations=6, scheduled_start='2026-12-16T04:00:00Z',
+             legs=[dict(number='2', horse='Epic'), dict(number='6', horse='Venus Invicta'), dict(number='3', horse='Hand In Hand')])
+    bb = dict(meeting='Ascot', race='6', number=7, horse='Neap Tide')
+    return dict(runs=[dict(best_exotics=[q, t], black_book=[]), dict(best_exotics=[q, t], black_book=[bb])])
+
+
+def results():
+    return [race('Mornington', 3, [(5, 4.4), (1, 1.35), (7, 9.0)], [('QN', 2.5)]),
+            race('Ipswich', 3, [(2, 1.65), (9, 12.0), (6, 2.6), (3, 8.0)], [('TF', 40.0)]),
+            race('Ascot', 6, [(3, 5.0), (7, 13.0), (1, 4.0)])]
+
+
+def test_exotics_and_black_book_sections_and_money():
+    doc = rt.build('2026-12-16', [], results(), slip_ledger=slip())
+    sections = dict(doc['sections'])
+    exotics = sections['BEST EXOTICS']
+    assert [(p['meeting'], p['result'], p['paid']) for p in exotics] == [
+        ('Ipswich R3', 'LOST', '—'), ('Mornington R3', 'WON', '$2.50')]
+    assert exotics[0]['note'] == '6 × $1'
+    assert [(p['selection'], p['result']) for p in sections['BLACK BOOK']] == [('7. Neap Tide', '2nd')]
+    assert 'exotics 1/2 hit · $7 bet · $2.50 back · −$4.50' in doc['summary']
+    assert 'BEST EXOTICS' in rt.text(doc) and '(not bet)' in rt.text(doc)
+    assert rt.png(doc)[:4] == b'\x89PNG'
+
+
+def test_no_slip_ledger_keeps_old_ticket():
+    doc = rt.build('2026-12-16', [], results())
+    assert doc['sections'] == [] and 'exotics' not in doc['summary']

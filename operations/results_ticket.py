@@ -18,7 +18,7 @@ from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
 
-from operations.scorecard import index_results, placings, race_key, win_price
+from operations.scorecard import index_results, placings, race_key, settle_bet, win_price
 from operations.ticket_png import MASTER_SHA256, SUBTITLE, TITLE, FOOTER, wrap
 from operations.win_strategy import CONFIDENCE_LEGEND
 
@@ -66,7 +66,35 @@ def settle(row, race):
     return (f'LOST ({ordinal(position)})' if position else 'LOST (unplaced)'), '—'
 
 
-def build(day, rows, results, *, horses=None):
+def slip_extras(slip_ledger):
+    """Owner 16 Dec 20:48: BEST EXOTICS and BLACK BOOK from every run of the day's published slip (slips/<day>.json),
+    one line per race/bet (later runs repeat earlier ones)."""
+    exotics, book = {}, {}
+    for run in (slip_ledger or {}).get('runs') or []:
+        for e in run.get('best_exotics') or []:
+            exotics.setdefault((race_key(e['meeting'], e['race']), e['kind']), e)
+        for b in run.get('black_book') or []:
+            if b.get('number') is not None:
+                book.setdefault((race_key(b['meeting'], b['race']), int(b['number'])), b)
+    return list(exotics.values()), list(book.values())
+
+
+def settle_exotic(e, race):
+    """(result, paid per $1, stake, return): boxed, $1 a combination, as published on the slip."""
+    numbers = [int(leg['number']) for leg in e.get('legs') or []]
+    outcome, stake, back = settle_bet(race, f"{e['kind']} BOXED", numbers)
+    if outcome == 'VOID':
+        return ('ABANDONED' if race is not None and race.get('status') == 'abandoned' else 'SCR'), '—', 0.0, 0.0
+    if outcome in ('UNSETTLED', 'UNSUPPORTED') or race is None:
+        return 'NO RESULT YET', '—', 0.0, 0.0
+    if outcome == 'HIT_NO_DIVIDEND':
+        return 'WON', 'div due', stake, 0.0
+    if outcome == 'HIT':
+        return 'WON', f'${back:.2f}' if back else '—', stake, back
+    return 'LOST', '—', stake, 0.0
+
+
+def build(day, rows, results, *, horses=None, slip_ledger=None):
     """rows: scorecard rows for the day; horses: {(meeting key, race, number): name} from the published ledgers."""
     races = index_results(results)
     horses = horses or {}
@@ -101,12 +129,41 @@ def build(day, rows, results, *, horses=None):
                               odds=row.get('odds'), result=result, paid=paid, arrow=row.get('confidence_arrow') or ''))
         if picks:
             sections.append((title, picks))
-    winners = sum(p['result'] == 'WON' for _, picks in sections for p in picks)
-    placed = sum(p['result'] in ('2nd', '3rd') for _, picks in sections for p in picks)
-    total = sum(p['result'] not in ('SCR', 'ABANDONED') for _, picks in sections for p in picks)
+    exotics, book = slip_extras(slip_ledger)
+    hits = tried = 0
+    if exotics:          # owner 16 Dec 20:48: settle the slip's BEST EXOTICS, at $1 a combination
+        picks = []
+        for e in sorted(exotics, key=lambda e: (e.get('scheduled_start') or '', e['meeting'])):
+            result, paid, s, back = settle_exotic(e, races.get(race_key(e['meeting'], e['race'])))
+            settled = settled and result != 'NO RESULT YET' and paid != 'div due'
+            stake, returned = stake + s, returned + back
+            if result in ('WON', 'LOST'):
+                tried += 1
+                hits += result == 'WON'
+            legs = ' / '.join(f"{leg['number']}. {leg['horse']}" for leg in e.get('legs') or [])
+            combos = int(e.get('combinations') or 1)
+            picks.append(dict(meeting=f"{e['meeting']} R{e['race']}", selection=f"{e['kind'].title()} · {legs}",
+                              odds=None, result=result, paid=paid, arrow='',
+                              note=f'{combos} × $1' if combos > 1 else '$1'))
+        sections.append(('BEST EXOTICS', picks))
+    if book:             # owner 16 Dec 20:48: how the Black Book horses ran (notification only, not bet)
+        picks = []
+        for b in book:
+            key = race_key(b['meeting'], b['race'])
+            row = dict(numbers=[int(b['number'])], outcome='LOSE', odds=None)
+            race = races.get(key)
+            result, paid = settle(row, race) if race is not None else ('NO RESULT YET', '—')
+            picks.append(dict(meeting=f"{b['meeting']} R{b['race']}", selection=f"{b['number']}. {b['horse']}",
+                              odds=None, result=result, paid=paid, arrow='', note='not bet'))
+        sections.append(('BLACK BOOK', picks))
+    singles = [p for title, picks in sections if title not in ('BEST EXOTICS', 'BLACK BOOK') for p in picks]
+    winners = sum(p['result'] == 'WON' for p in singles)
+    placed = sum(p['result'] in ('2nd', '3rd') for p in singles)
+    total = sum(p['result'] not in ('SCR', 'ABANDONED') for p in singles)
     profit = returned - stake
     # Owner 13 Dec 11:46: $1 on each settled pick -> amount bet, amount back, profit (e.g. $6 bet · $15.00 back · +$9.00).
-    summary = (f'{winners} won · {placed} placed · from {total} · ${stake:.0f} bet · ${returned:.2f} back · '
+    exotic_part = f' · exotics {hits}/{tried} hit' if tried else ''
+    summary = (f'{winners} won · {placed} placed · from {total}{exotic_part} · ${stake:.0f} bet · ${returned:.2f} back · '
                f"{'+' if profit >= 0 else '−'}${abs(profit):.2f}")
     return dict(date=str(day), sections=sections, summary=summary, settled=settled)
 
@@ -119,7 +176,8 @@ def text(doc):
         for p in picks:
             odds = f" ${p['odds']:.2f}" if isinstance(p['odds'], (int, float)) else ''
             paid = f" · paid {p['paid']}" if p['paid'] != '—' else ''
-            lines.append(f"{p['meeting']} {p['arrow']}".rstrip() + f" — {p['selection']}{odds} · {p['result']}{paid}")
+            note = f" ({p['note']})" if p.get('note') else ''
+            lines.append(f"{p['meeting']} {p['arrow']}".rstrip() + f" — {p['selection']}{odds}{note} · {p['result']}{paid}")
         lines.append('')
     lines += [doc['summary'] + ('' if doc['settled'] else ' · some results pending'), '', FOOTER, '']
     return '\n'.join(lines)
@@ -175,10 +233,13 @@ def png(doc):
             if isinstance(p['odds'], (int, float)):
                 draw.text((c_meet, left + 2), f"tipped ${p['odds']:.2f}", font=f_note, fill=grey)
                 left += 30
+            elif p.get('note'):
+                draw.text((c_meet, left + 2), p['note'], font=f_note, fill=grey)
+                left += 30
             sel = wrap(p['selection'], f_cell_b, c_res - c_sel - 16)
             for j, line in enumerate(sel):
                 draw.text((c_sel, top + 36 * j), line, font=f_cell_b, fill=ink)
-            colour = green if p['result'] == 'WON' else gold if p['result'] in ('2nd', '3rd') else \
+            colour = green if p['result'] in ('WON', '1st') else gold if p['result'] in ('2nd', '3rd') else \
                 red if p['result'].startswith('LOST') else grey
             draw.text((c_res, top), p['result'], font=f_cell_b, fill=colour)
             draw.text((c_paid, top), p['paid'], font=f_cell, fill=ink, anchor='ra')
