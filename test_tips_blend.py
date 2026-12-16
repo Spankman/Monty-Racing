@@ -21,8 +21,8 @@ def tip(number, source, meeting='Orange', published='2026-12-14T07:00:00+00:00')
 
 
 class TipsBlend(unittest.TestCase):
-    def test_two_tips_lift_runner_two_over_runner_one_and_v7_untouched(self):
-        out, summary = tb.apply(forecast(), [tip(2, 'a'), tip(2, 'b')], weight=0.10)
+    def test_two_tips_lift_runner_two_over_runner_one_and_v7_untouched_when_off(self):
+        out, summary = tb.apply(forecast(), [tip(2, 'a'), tip(2, 'b')], weight=0.10, v7_weight=0.0)
         ranked = {r['number']: r for r in out['races'][0]['models']['V6']['ranked_runners']}
         self.assertAlmostEqual(ranked['2']['probability'], 0.9 * 0.36 + 0.1)
         self.assertAlmostEqual(ranked['1']['probability'], 0.9 * 0.40)
@@ -31,6 +31,13 @@ class TipsBlend(unittest.TestCase):
         self.assertAlmostEqual(out['races'][0]['models']['V6']['best_bets'][0]['probability'], 0.36)
         self.assertEqual(out['races'][0]['models']['V7']['ranked_runners'][0]['probability'], 0.5)
         self.assertEqual(summary['races_blended'], 1)
+
+    def test_v7_gets_the_same_blend_when_on(self):
+        out, summary = tb.apply(forecast(), [tip(2, 'a'), tip(2, 'b')], weight=0.10, v7_weight=0.10)
+        v7 = {r['number']: r['probability'] for r in out['races'][0]['models']['V7']['ranked_runners']}
+        self.assertAlmostEqual(v7['2'], 0.9 * 0.5 + 0.1)
+        self.assertAlmostEqual(v7['1'], 0.9 * 0.5)
+        self.assertEqual((summary['races_blended'], summary['v7_weight']), (1, 0.10))
 
     def test_tips_after_the_capture_or_switched_off_change_nothing(self):
         late = [tip(2, 'a', published='2026-12-14T23:00:00+00:00')]
