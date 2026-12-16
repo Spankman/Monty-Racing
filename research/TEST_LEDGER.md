@@ -135,3 +135,15 @@ Different match rates by result may bias estimates. T3 and T4 are controls. No p
 |S5|Excuse plus same/lower grade|Pending backfill|
 |S6|Adverse veterinary finding (negative)|Pending backfill|
 |S7|Excuse plus next BSP $10–$30|Pending backfill|
+
+### Study 7 amendment 1 · 2026-12-16T22:56:18.953Z · before any real join
+
+[Locked amendment](https://github.com/Spankman/Monty-Racing/commit/646799e0feba461f64a923a6505d69ba63072d7c) supersedes publication-time evidence. Same S1–S7 win/place and verified controls, development 2020–22 and validation 2023 only. Apply victim or verified own-action restrictions. Never admit cause or unclear. One shared execution, no new tuning.
+
+|Minimum calendar gap|Purpose|Sample, exclusions and results|
+|---|---|---|
+|7 days inclusive|Primary, sole decision rule|Pending, no real joins|
+|3 days inclusive|Descriptive sensitivity|Pending, no real joins|
+|14 days inclusive|Descriptive sensitivity|Pending, no real joins|
+
+Report annual timing attrition separately from matching failures. Prior tests and 2024 onward remain untouched.
