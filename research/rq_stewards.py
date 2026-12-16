@@ -21,18 +21,20 @@ AGENT = 'MontyRacing-personal-research/1.0'
 BRANCH = 'factor-research'
 STATE = 'state/rq-stewards.json'
 COVERAGE = 'coverage/rq-stewards.json'
+YEARLY = 'coverage/rq-stewards-yearly.json'
+ROBOTS_BASELINE = 'state/rq-stewards-backfill-robots.json'
 ATTRIBUTION = 'Source: Racing Queensland / Queensland Racing Integrity Commission, State of Queensland.'
 MEETING = re.compile(r'/racing/full-calendar/thoroughbred/meeting/([a-z0-9_-]+)/([0-9]{8})(?=[/?#"\s<])', re.I)
-RACE = re.compile(r'^Race\s+(\d+)\s*[:.\-–—]\s*([A-Z0-9].*\d\s*(?:m|metres?)\)?)$', re.I)
-REPORT_TITLE = re.compile(r'^(?:Queensland\s*Racing Integrity Commission\s+)?Stewards Report$', re.I)
+RACE = re.compile(r'^Race\s+(\d+)\s*[:.\-–—]\s*([$A-Z0-9].*\d\s*(?:m|metres?)\)?)$', re.I)
+REPORT_TITLE = re.compile(r'^(?:Queensland\s*Racing Integrity Commission\s+)?(?:Race Day )?Stewards[’\x27]? Report$', re.I)
 ABANDONED = re.compile(
     r'\b(?:meeting (?:was |has been |is )?(?:subsequently |officially )?(?:abandoned|postponed)|'
     r'(?:abandoned|postponed) meeting|(?:all races|racing) (?:were |was |has been )?abandoned)\b', re.I)
 NO_REPORT = re.compile(
     r'^(?:no (?:stewards? report|races?) (?:is |are )?(?:available|scheduled)|'
     r'stewards? report (?:is )?(?:not available|unavailable|not published))[.!]?$', re.I)
-NO_RACING = {'abandoned', 'no_report'}
-RUNNER = re.compile(r"^([A-Z0-9][A-Z0-9 .’'()&/\-É]+?)\s+[–—-]\s*(.+)$")
+NO_RACING = {'abandoned', 'no_report', 'trial'}
+RUNNER = re.compile(r"^([^\W_][\w .’‘'()&/\-]+?)(?:\s+[–—-]\s*|[–—-]\s+)(.+)$")
 INCIDENTS = {name: re.compile(pattern, re.I) for name, pattern in {
     'slow_or_awkward_begin': r'\b(?:slow (?:to begin|into stride)|(?:began|jumped|begun) (?:slowly|awkwardly)|awkward(?:ly)? (?:start|away|beginning))\b',
     'wide_without_cover': r'\bwide(?: [\w-]+){0,5} without cover\b',
@@ -96,7 +98,9 @@ def parse_report(raw):
     html = ReportHTML()
     html.feed(raw.decode('utf-8', 'replace'))
     page, report = lines(html.page), lines(html.body)
-    if not any(REPORT_TITLE.fullmatch(line) for line in report):
+    commission_report = any(re.fullmatch(r'Queensland\s*Racing Integrity Commission', line, re.I)
+                            for line in report[:5]) and any(RACE.fullmatch(line) for line in report)
+    if not commission_report and not any(REPORT_TITLE.fullmatch(line) for line in report):
         status, reason = meeting_notice(report or page)
         return {'header': {}, 'races': {}, 'status': status or 'parse_no_runner_rows',
                 'status_reason': reason}
@@ -161,6 +165,11 @@ def confirm_missing_report(http, meeting_path):
     if status != 200:
         return status, None, None, raw
     document = raw.decode('utf-8', 'replace')
+    return (*classify_meeting(raw, meeting_path), raw)
+
+
+def classify_meeting(raw, meeting_path):
+    document = raw.decode('utf-8', 'replace')
     html = ReportHTML()
     html.feed(document)
     canonical = any(rel == 'canonical' and urlsplit(href).path.rstrip('/') == meeting_path
@@ -168,15 +177,21 @@ def confirm_missing_report(http, meeting_path):
     race_links = any(re.fullmatch(re.escape(meeting_path) + r'/race/\d+/?', urlsplit(href).path)
                      for _, href in html.links)
     if not (canonical or race_links):
-        return 'meeting_unverified', None, None, raw
-    notice_status, reason = meeting_notice(lines(html.body) or lines(html.page))
+        return 'meeting_unverified', None, None
+    page = lines(html.body) or lines(html.page)
+    notice_status, reason = meeting_notice(page)
+    if not notice_status and any(re.search(r'\|\s*Barrier Trials?$', line, re.I) for line in page):
+        return 200, 'trial', 'official meeting classified as a barrier trial'
+    if not notice_status and any(re.search(r'(?:Turf Club|Jockey Club|Race Club|Racing Club) Abandoned$', line, re.I)
+                                 for line in page):
+        return 200, 'abandoned', 'official meeting heading marked abandoned'
     if notice_status:
-        return 200, notice_status, reason, raw
+        return 200, notice_status, reason
     report_path = meeting_path + '/stewards-report'
     if not any(urlsplit(urljoin(BASE + meeting_path + '/', href)).path.rstrip('/') == report_path
                for _, href in html.links):
-        return 200, 'no_report', 'official thoroughbred meeting page has no stewards report link', raw
-    return 200, None, None, raw
+        return 200, 'no_report', 'official thoroughbred meeting page has no stewards report link'
+    return 200, None, None
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -237,12 +252,18 @@ class QueenslandHTTP:
         except (OSError, URLError):
             return 'network_error', b''
 
-    def get(self, path):
+    def load_robots(self):
         if self.robots is None:
             status, body = self.request('/robots.txt')
             if status not in (200, 404, 410) or body.lstrip().startswith(b'<'):
-                return 'robots_unavailable', b''
+                return False
             self.robots = body.decode('utf-8-sig', 'replace')
+            self.robots_sha256 = hashlib.sha256(str(status).encode() + b'\n' + body).hexdigest()
+        return True
+
+    def get(self, path):
+        if not self.load_robots():
+            return 'robots_unavailable', b''
         if not robots_allowed(self.robots, path):
             return 'robots_skip', b''
         return self.request(path)
@@ -252,7 +273,7 @@ def encode(item):
     return json.dumps(item, ensure_ascii=False, indent=1, sort_keys=True).encode()
 
 
-def state_from_archive(token):
+def state_from_archive(token, path=STATE):
     # A fetch error prevents writes. Only a verified 404 means no existing state.
     env = dict(os.environ, GH_TOKEN=token)
     repo = 'repos/Spankman/Monty-Private-Archive'
@@ -260,7 +281,7 @@ def state_from_archive(token):
                             capture_output=True, timeout=60, check=True)
     if result.stdout.strip() != 'true':
         raise RuntimeError('Private archive required')
-    result = subprocess.run(['gh', 'api', f'{repo}/contents/{STATE}?ref={BRANCH}', '--jq', '.content'],
+    result = subprocess.run(['gh', 'api', f'{repo}/contents/{path}?ref={BRANCH}', '--jq', '.content'],
                             env=env, text=True, capture_output=True, timeout=60)
     if result.returncode:
         if 'HTTP 404' in result.stderr:
@@ -282,14 +303,27 @@ def coverage(state):
                        if entry['status'] not in {'stored', 'robots_skip'} | NO_RACING)
     # Header fractions use reports; mention fractions use identifiable comment rows.
     denominator = {key: reports if key in {'rail', 'track_rating', 'penetrometer'} else rows for key in keys}
+    counted_rows = sum(entry['rows'] for entry in items if 'flagged_rows' in entry)
+    flagged = sum(entry.get('flagged_rows', 0) for entry in items)
     return dict(rows=rows, reports=reports, robots_skips=skips, failures=failures,
+                meetings=sum(not key.startswith('calendar/') for key in state),
+                incident_rows=flagged, incident_evaluated_rows=counted_rows,
+                incident_percent=round(100 * flagged / counted_rows, 2) if counted_rows else None,
                 statuses=Counter(str(entry['status']) for entry in items),
                 fill={key: {'count': fill[key], 'denominator': denominator[key],
                             'percent': round(100 * fill[key] / denominator[key], 2) if denominator[key] else None}
                       for key in sorted(keys)})
 
 
-def collect(start, end, *, http, state, save, limit):
+def yearly_coverage(state):
+    years = {}
+    for key, entry in state.items():
+        year = key.removeprefix('calendar/').split('/', 1)[0].split('-', 1)[0]
+        years.setdefault(year, {})[key] = entry
+    return {year: coverage(items) for year, items in sorted(years.items())}
+
+
+def collect(start, end, *, http, state, save, limit, quarterly=False):
     from operations.acquire_rq_form import months
 
     files, attempted = {}, 0
@@ -297,7 +331,7 @@ def collect(start, end, *, http, state, save, limit):
     def checkpoint():
         if not files:
             return
-        files.update({STATE: encode(state), COVERAGE: encode(coverage(state))})
+        files.update({STATE: encode(state), COVERAGE: encode(coverage(state)), YEARLY: encode(yearly_coverage(state))})
         save(files)
         files.clear()
 
@@ -311,6 +345,8 @@ def collect(start, end, *, http, state, save, limit):
             files[COVERAGE] = b''
             print(f'{calendar}: {status}', flush=True)
             checkpoint()
+            if quarterly:
+                raise SystemExit(f'Quarter stopped: {calendar} {status}')
             continue
         if calendar_key in state:
             del state[calendar_key]
@@ -326,10 +362,12 @@ def collect(start, end, *, http, state, save, limit):
             day = date.fromisoformat(f'{compact[:4]}-{compact[4:6]}-{compact[6:]}').isoformat()
             key = f'{day}/{code}'
             previous = state.get(key, {})
-            if previous.get('status') == 'stored':
+            if previous.get('status') == 'stored' or (quarterly and previous.get('status') in NO_RACING):
                 continue
             if attempted >= limit:
                 checkpoint()
+                if quarterly:
+                    raise SystemExit('Quarter incomplete: report limit reached')
                 return coverage(state)
             attempted += 1
             path = f'/racing/full-calendar/thoroughbred/meeting/{code}/{compact}/stewards-report'
@@ -357,7 +395,7 @@ def collect(start, end, *, http, state, save, limit):
                     counts = Counter(mention for row in rows for mention in row['mentions'])
                     counts.update(doc['header'].keys())
                     counts['comment'] = len(rows)
-                    entry.update(status='stored', rows=len(rows), fields=counts)
+                    entry.update(status='stored', rows=len(rows), flagged_rows=sum(bool(row['mentions']) for row in rows), fields=counts)
                     doc.update(date=day, meeting=code, source_url=BASE + path, sha256=digest,
                                source_published_at=None, observed_at=datetime.now(timezone.utc).isoformat(),
                                raw_path=raw_path, attribution=ATTRIBUTION)
@@ -368,6 +406,10 @@ def collect(start, end, *, http, state, save, limit):
                 print(f"{path}: {entry['status']}", flush=True)
             state[key] = entry
             files[COVERAGE] = b''
+            if quarterly and (entry['status'] in {'robots_skip', 'robots_unavailable'}
+                              or entry.get('verification') in {'robots_skip', 'robots_unavailable'}):
+                checkpoint()
+                raise SystemExit(f"Quarter stopped: robots blocked {path}")
             if attempted % 10 == 0:
                 checkpoint()
         checkpoint()
@@ -386,11 +428,41 @@ def verify_sample(state, day):
         raise SystemExit(f'{day}: sample acceptance failed; see private coverage and checkpoint')
 
 
+def check_quarter(state, start, end):
+    scoped = {key: value for key, value in state.items() if start.isoformat() <= key[:10] <= end.isoformat()}
+    summary = coverage(scoped)
+    failures = summary['failures']
+    parsed = summary['reports']
+    unparsed = failures.get('parse_no_runner_rows', 0)
+    calendar_failures = any(
+        f'calendar/{year}/{month}' in state for year, month in calendar_months(start, end))
+    if (calendar_failures or not parsed or set(failures) - {'parse_no_runner_rows'}
+            or unparsed * 100 > 2 * (parsed + unparsed)):
+        raise SystemExit('Quarter acceptance failed; resolve coverage before the next dispatch')
+
+
+def calendar_months(start, end):
+    from operations.acquire_rq_form import months
+    return months(start, end)
+
+
+def quarter_windows():
+    from operations.acquire_rq_form import months
+    first, last = date(2020, 2, 1), date(2023, 12, 31)
+    starts = [date(year, month, 1) for year, month in months(first, last)][::3]
+    return list(zip(starts, [start - timedelta(days=1) for start in starts[1:]] + [last]))
+
+
+def quarter_receipt(start, end):
+    return f'state/rq-stewards-quarters/{start}_{end}.json'
+
+
 def main():
     from operations import acquire_rq_form
     parser = argparse.ArgumentParser()
     parser.add_argument('--start', type=date.fromisoformat)
     parser.add_argument('--end', type=date.fromisoformat)
+    parser.add_argument('--quarterly', action='store_true')
     parser.add_argument('--verify-sample', action='store_true')
     parser.add_argument('--limit', type=int, default=90)
     args = parser.parse_args()
@@ -401,16 +473,38 @@ def main():
         parser.error('Use a bounded date range starting in 2020 and a limit of 1–180 reports')
     if args.verify_sample and (start != end or start not in {date(2026, 2, 21), date(2026, 7, 25)}):
         parser.error('Sample verification is limited to the two approved dates')
+    quarters = quarter_windows() if args.quarterly else []
+    if args.quarterly and (start, end) not in quarters:
+        parser.error('Select the next consecutive backfill window beginning February 2020')
     token = os.environ['MONTY_PRIVATE_RESULTS_TOKEN']
     state = state_from_archive(token)
     acquire_rq_form.BRANCH = BRANCH
-    summary = collect(start, end, http=QueenslandHTTP(), state=state, limit=args.limit,
-                      save=lambda files: acquire_rq_form.commit(files, 'QLD stewards research checkpoint [skip ci]', token))
+    def save(files):
+        acquire_rq_form.commit(files, 'QLD stewards research checkpoint [skip ci]', token)
+
+    http = QueenslandHTTP()
+    if args.quarterly:
+        index = quarters.index((start, end))
+        if index and not state_from_archive(token, quarter_receipt(*quarters[index - 1])).get('accepted'):
+            raise SystemExit('Quarter stopped: prior window has no accepted checkpoint')
+        if not http.load_robots():
+            raise SystemExit('Quarter stopped: robots.txt unavailable')
+        baseline = state_from_archive(token, ROBOTS_BASELINE)
+        if baseline and baseline['sha256'] != http.robots_sha256:
+            raise SystemExit('Quarter stopped: robots.txt changed')
+        if not baseline:
+            save({ROBOTS_BASELINE: encode({'sha256': http.robots_sha256})})
+    summary = collect(start, end, http=http, state=state, limit=args.limit, save=save,
+                      quarterly=args.quarterly)
     selected = {key: value for key, value in state.items() if start.isoformat() <= key[:10] <= end.isoformat()}
     print(json.dumps(dict(start=start.isoformat(), end=end.isoformat(), scoped=coverage(selected),
                           cumulative=summary), sort_keys=True))
     if args.verify_sample:
         verify_sample(state, start)
+    if args.quarterly:
+        check_quarter(state, start, end)
+        save({quarter_receipt(start, end): encode(
+            {'accepted': True, 'robots_sha256': http.robots_sha256, 'coverage': coverage(selected)})})
 
 
 if __name__ == '__main__':
