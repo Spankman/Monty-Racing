@@ -32,6 +32,9 @@ SA_TRACKS = {'balaklava', 'bordertown', 'clare', 'gawler', 'halidon', 'mindarie 
 FIRST_RACE, MIN_FAV, LOW, HIGH, LAST_RUNS, TOP = 5, 2.0, 18.0, 30.0, 4, 4
 
 
+from operations.win_strategy import CONFIDENCE_LEGEND
+
+
 def _norm(text):
     return ' '.join(''.join(c if c.isalnum() else ' ' for c in str(text or '').lower()).split())
 
@@ -142,17 +145,28 @@ def best(picks):
                                      p.get('barrier') if p.get('barrier') is not None else 99))
 
 
+def arrow(p):
+    """Owner 16 Dec 11:36: confidence arrow on the AT slip. ↑ 3+ top-4s in the last 4 and V6 rates it at or above the
+    market; ↓ only 1 top-4 and V6 rates it below the market; → everything in between."""
+    top4, rated = sum(x <= TOP for x in p.get('last') or []), value(p) >= 1.0
+    if top4 >= 3 and rated:
+        return '↑'
+    if top4 <= 1 and not rated:
+        return '↓'
+    return '→'
+
+
 def text(day, ledger):
     from datetime import date
     d = date.fromisoformat(day)
     lines = ['MONTY RACING', 'ADELAIDE THEORY TIPPING SLIP', f'{d:%A} {d.day} {d:%B %Y}', '']
     for p in ledger['picks']:
         star = '  ★ main slip' if p.get('main') else ''
-        lines += [f"{p['meeting']} R{p['race']}  WIN{star}", f"  #{p['number']} {p['horse']}  ${p['odds']:.2f}"
+        lines += [f"{p['meeting']} R{p['race']}  WIN{star}", f"  #{p['number']} {p['horse']}  ${p['odds']:.2f} {arrow(p)}"
                   f"  · barrier {p.get('barrier') or '?'} · last {'-'.join(str(x) for x in p['last'])}"]
     if not ledger['picks']:
         lines.append('No qualifiers today.')
-    lines += ['', 'IN MONTY WE TRUST', '']
+    lines += ['', CONFIDENCE_LEGEND, 'IN MONTY WE TRUST', '']
     return '\n'.join(lines)
 
 
@@ -183,7 +197,7 @@ def png(day, ledger):
     y = max(y + 46, 40 + logo.height + 24)
     draw.line((margin, y, width - margin, y), fill=rule, width=2)
     y += 26
-    c_sel, c_odds = 330, width - margin - 44
+    c_sel, c_odds, c_arrow = 330, width - margin - 92, width - margin - 58
     for label, col, anchor in (('Meeting', margin, 'la'), ('Selection', c_sel, 'la'), ('Odds', c_odds, 'ra')):
         draw.text((col, y), label, font=f(bold, 26), fill=ink, anchor=anchor)
     y += 42
@@ -196,6 +210,7 @@ def png(day, ledger):
         for j, line in enumerate(wrap(f"{p['number']}. {p['horse']}", f(bold, 28), c_odds - c_sel - 120)):
             draw.text((c_sel, y + 36 * j), line, font=f(bold, 28), fill=ink)
         draw.text((c_odds, y), f"${p['odds']:.2f}", font=f(regular, 28), fill=ink, anchor='ra')
+        draw.text((c_arrow, y - 2), arrow(p), font=f(bold, 32), fill=green, anchor='ma')
         if p.get('main'):
             draw.text((width - margin - 16, y - 2), '★', font=f(bold, 30), fill=green, anchor='ma')
         y += 80
@@ -208,7 +223,7 @@ def png(day, ledger):
     y += 24
     draw.line((margin, y, width - margin, y), fill=rule, width=2)
     y += 20
-    draw.text((margin, y), '★ also on the main slip', font=f(regular, 23), fill=grey)
+    draw.text((margin, y), f'{CONFIDENCE_LEGEND}   ·   ★ also on the main slip', font=f(regular, 23), fill=grey)
     y += 56
     draw.text((width // 2, y), FOOTER, font=f(bold, 30), fill=ink, anchor='ma')
     canvas = canvas.crop((0, 0, width, y + 70))
