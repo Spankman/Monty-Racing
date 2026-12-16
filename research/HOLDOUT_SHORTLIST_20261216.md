@@ -1,3 +1,7 @@
+# WITHDRAWN · 17 December 2026. Owner cancelled this entire shortlist. No exam, no carry-over, no access to 2024–October 2026. Historical text below only.
+
+---
+
 # Single sealed exam draft · 16 December 2026
 
 Proposed frozen shortlist. Owner release required. No exam code is dispatched. One read for all three on 1 January 2024 to 31 October 2026 inclusive by local meeting date. No interim results, substitutions or retuning. Earlier tests used 2023, and past unrelated studies used aggregate results from overlapping periods. This is a reserved study window, not a claim of worldwide data blindness.
