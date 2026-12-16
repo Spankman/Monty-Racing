@@ -26,6 +26,6 @@ jobs:
         with:
           python-version: '3.12'
       - run: |
-          echo "Synthetic fixtures only. [Run $GITHUB_RUN_ID]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) · $GITHUB_SHA · require all seven tests to pass." >> "$GITHUB_STEP_SUMMARY"
+          echo "Synthetic fixtures only. [Run $GITHUB_RUN_ID]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) · $GITHUB_SHA · require all ten tests to pass including 3/7/14-day boundaries and victim-only interference." >> "$GITHUB_STEP_SUMMARY"
           python -m pip install -q numpy==2.3.5
           python -m unittest -v research.test_stewards_excuse
