@@ -1,0 +1,86 @@
+name: Study 2 favourite vulnerability
+on:
+  push:
+    branches: [research/fav-vuln-20261216]
+    paths: [.github/workflows/fav-vuln.yml]
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install -q numpy==2.3.5
+          python -m research.check_fav_vuln
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: krok-research
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          persist-credentials: false
+          path: kr
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /krok/2020-*/results*
+            /krok/2021-*/results*
+            /krok/2022-*/results*
+            /krok/2023-*/results*
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: betfair-research
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          persist-credentials: false
+          path: bf
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /betfair/ANZ_Thoroughbreds_2020_*.csv.gz
+            /betfair/ANZ_Thoroughbreds_2021_*.csv.gz
+            /betfair/ANZ_Thoroughbreds_2022_*.csv.gz
+            /betfair/ANZ_Thoroughbreds_2023_*.csv.gz
+      - name: Development freeze then single 2023 evaluation
+        env:
+          MONTY_RECOVERY_KEY: ${{ secrets.MONTY_RECOVERY_KEY }}
+          MONTY_RECOVERY_PASSPHRASE: ${{ secrets.MONTY_RECOVERY_PASSPHRASE }}
+        run: |
+          export OPENBLAS_NUM_THREADS=1
+          export KR_SHA=$(git -C kr rev-parse HEAD)
+          export BF_SHA=$(git -C bf rev-parse HEAD)
+          python -m research.fav_vuln 2> "$RUNNER_TEMP/private-audit-errors"
+          cat out/*.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fav-vuln-aggregates
+          path: out/PREDICTIVE_FAV_VULN_20261216.*
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    needs: evaluate
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: fav-vuln-aggregates
+          path: aggregate
+      - name: Record aggregate study on research branch only
+        run: |
+          for ext in md json; do
+            cp "aggregate/PREDICTIVE_FAV_VULN_20261216.$ext" research/
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/PREDICTIVE_FAV_VULN_20261216.{md,json}
+          git commit -m "Study 2 aggregate results from $GITHUB_RUN_ID [skip ci]"
+          git push origin HEAD:refs/heads/research/fav-vuln-20261216
