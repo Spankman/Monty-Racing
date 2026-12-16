@@ -19,6 +19,10 @@ from operations.black_book_slip import clock
 START = '2026-12-16'
 SHORT = 4.0
 SECOND_LEG = (4.0, 10.0)
+# Owner 17 Dec 2026 09:15: no BEST EXOTICS in small fields ("too easy": they pay next to nothing, e.g. $2.50 quinella).
+# Starters with a rating; from 17 Dec.
+MIN_FIELD = dict(QUINELLA=8, TRIFECTA=10)
+MIN_FIELD_FROM = '2026-12-17'
 
 
 def race_key(row):
@@ -68,24 +72,26 @@ def leg(r):
     return dict(number=r['number'], horse=r['horse'], odds=r.get('odds'), price_observed_at=r.get('price_observed_at'))
 
 
-def pick(fields, used):
+def pick(fields, used, day=None):
     quinellas, trifectas = [], []
+    sized = day is None or day >= MIN_FIELD_FROM
     for k, f in fields.items():
         if k in used:
             continue
+        starters = len(f['runners'])
         top = f['runners']
         if not all(priced(r) for r in top[:2]):
             continue
         base = {x: f[x] for x in ('country', 'meeting', 'race', 'scheduled_start')}
         if top[0]['odds'] < SHORT:
             second = next((r for r in top[1:] if priced(r) and SECOND_LEG[0] <= r['odds'] <= SECOND_LEG[1]), None)
-            if second:
+            if second and (not sized or starters >= MIN_FIELD['QUINELLA']):
                 quinellas.append(dict(base, kind='QUINELLA', combinations=1, legs=[leg(top[0]), leg(second)],
                                       chance=round(pair_chance(top[0]['p'], second['p']), 4)))
             # Owner 15 Dec 19:20: Monty's top two (any price) + Monty's best-rated other runner at $4 or more
             # (a Sweet Spot horse, or a roughie if Monty rates it higher). Race chosen by #1 under $4.
             third = next((r for r in top[2:] if priced(r) and r['odds'] >= SECOND_LEG[0]), None)
-            if third:
+            if third and (not sized or starters >= MIN_FIELD['TRIFECTA']):
                 legs = [top[0], top[1], third]
                 trifectas.append(dict(base, kind='TRIFECTA', combinations=6, legs=[leg(r) for r in legs],
                                       chance=round(trifecta_chance([r['p'] for r in legs]), 4)))
@@ -112,7 +118,7 @@ def attach(day, runs, now, merged, view):
     used = set()
     for row in merged.get('sweet_spot', []) + merged.get('roughies', []):
         used.add(race_key(row))
-    merged['best_exotics'] = view['best_exotics'] = pick(fields, used)
+    merged['best_exotics'] = view['best_exotics'] = pick(fields, used, day)
     for rows in (merged.get('roughies', []), view.get('daily_ruffies', [])):
         for row in rows:
             field = fields.get(race_key(row))

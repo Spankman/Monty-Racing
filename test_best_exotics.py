@@ -53,3 +53,23 @@ def test_slip_renders_section_and_pair_note():
     assert render_png(view, NOW, historical=True)[:4] == b'\x89PNG'
     view['best_exotics'] = []
     assert 'No qualifying race.' in render_text(view, NOW, historical=True)
+
+
+def test_min_field_size_from_17_dec():
+    from operations import best_exotics as be
+
+    def field(n, name):
+        odds = [2.0, 5.0, 6.0] + [20.0] * (n - 3)
+        ps = [0.4, 0.2, 0.15] + [0.25 / (n - 3)] * (n - 3)
+        return dict(country='AU', meeting=name, race='1', scheduled_start='2026-12-17T03:00:00Z',
+                    runners=[dict(number=str(i + 1), horse=f'H{i}', odds=o, p=p) for i, (o, p) in enumerate(zip(odds, ps))])
+
+    def kinds(n, day):
+        return sorted(r['kind'] for r in be.pick({('AU', 'x', '1'): field(n, 'X')}, set(), day))
+
+    assert kinds(6, '2026-12-17') == []                   # 6 starters: no exotics from 17 Dec
+    assert kinds(6, '2026-12-16') == ['QUINELLA']         # earlier days unchanged
+    assert kinds(9, '2026-12-17') == ['QUINELLA']         # 9 starters: quinella only
+    two = {('AU', 'a', '1'): field(9, 'A'), ('AU', 'b', '1'): field(12, 'B')}
+    rows = be.pick(two, set(), '2026-12-17')
+    assert [r['meeting'] for r in rows if r['kind'] == 'TRIFECTA'] == ['B']   # trifecta needs 10+
