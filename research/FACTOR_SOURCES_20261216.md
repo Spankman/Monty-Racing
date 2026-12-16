@@ -38,6 +38,19 @@ pedigree, trials.
 | S11 | RQ positional maps (tripleSdata) | via racingqueensland.com.au | Predicted position after 200m, plus post-race sectional data | Aug 2025+ | Yes | News article only, needs a URL |
 | S12 | Racing NSW Punters Intel (app) | app only | Full GPS sectionals, positions, distance travelled | Years | Post-race | Not scrapeable: an app, skip |
 
+### Second agent's leads (pasted by the owner 16 Dec 12:00): UNVERIFIED, added to the probe
+
+| # | Lead | Status |
+|---|---|---|
+| S13 | Racing Australia gear changes `racingaustralia.horse/FreeFields/GearChanges.aspx?Key=<yyyyMonDD>,<STATE>,<Track>` | Plausible (matches RA's FreeFields key style); not reachable from Claude's browser. Probe |
+| S14 | RQ sectional PDFs `racingqueensland.com.au/RacingFile.ashx?path=/Sectional/<YYYYMMDD>_<TRK>_G.pdf` | Not found by search. RQ does publish post-meeting sectional data (Aug 2025 news). Probe |
+| S15 | HoofMetrics stats hub (jockey/trainer A/E, ROI, bias) | **Not found by any search.** Treat as unconfirmed until the probe loads it |
+| S16 | Racing Australia PedigreeSearch | Plausible; probe |
+
+The pasted file also marks "Ruffy improvements" and "Dominance Index" NOT FOUND. Those are Monty's own scores, not
+public datasets, so the verdict is DERIVABLE (below). Its "tested probes" were not run from GitHub Actions; this
+probe is the test.
+
 ## Verdict per §7 factor
 
 | Factor | Verdict | How |

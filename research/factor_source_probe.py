@@ -43,6 +43,13 @@ SAMPLES = {
                            ['Barrier Trial', 'Time', ' x ']),
     'S9_breednet_results': (['https://breednet.com.au/race-results/Ascot/2025-03-01'],
                             ['Prizemoney', ' x ', 'Track']),
+    'S13_ra_gear_changes_key': (['https://www.racingaustralia.horse/FreeFields/GearChanges.aspx?Key=2026Nov15,WA,Geraldton'],
+                                ['FIRST TIME', 'Gelded', 'Blinkers']),
+    'S14_rq_sectional_pdf': (['https://www.racingqueensland.com.au/RacingFile.ashx?path=/Sectional/20241008_IPS_G.pdf',
+                              'https://www.racingqueensland.com.au/industry/thoroughbred/thoroughbred-sectionals'],
+                             ['Sectional', '600']),
+    'S15_hoofmetrics': (['https://hoofmetrics.com/', 'https://www.hoofmetrics.com/'], ['jockey', 'trainer', 'A/E']),
+    'S16_ra_pedigree': (['https://racingaustralia.horse/FreeServices/PedigreeSearch.aspx'], ['Pedigree', 'Sire', 'Dam']),
     'S10_ra_freefields': (['https://www.racingaustralia.horse/FreeFields/Calendar.aspx?State=NSW'],
                           ['GearChanges', 'Form', 'Results']),
 }
