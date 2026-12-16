@@ -1,0 +1,62 @@
+import json
+from datetime import date
+from pathlib import Path
+import unittest
+from unittest.mock import Mock, patch
+
+from research.rq_stewards import (COVERAGE, QueenslandHTTP, collect, parse_report, robots_allowed)
+
+FIXTURES = Path(__file__).with_name('fixtures')
+
+
+class QueenslandStewardsTests(unittest.TestCase):
+    def test_saved_html_shape_and_mentions(self):
+        result = parse_report((FIXTURES / 'rq_stewards.html').read_bytes())
+        self.assertEqual(result['header'], dict(track_rating='Good 4', rail='+2m Entire', penetrometer='6.05'))
+        self.assertEqual(list(result['races']), [1, 2])
+        first, second = result['races'][1]
+        self.assertEqual(first['horse'], 'TEST COMET (NZ)')
+        self.assertEqual(set(first['mentions']), {'slow_or_awkward_begin', 'wide_without_cover',
+                         'over_raced', 'held_up', 'checked_hampered_crowded', 'laid_in_out', 'vet_findings'})
+        self.assertEqual(set(second['mentions']), {'late_gear', 'gelding_mention', 'checked_hampered_crowded'})
+        self.assertEqual(len(result['races'][2]), 1)
+
+    def test_robots_precedence_and_fail_closed(self):
+        rules = """User-agent: *
+Disallow: /
+User-agent: MontyRacing-personal-research
+Disallow: /racing/*stewards-report$
+Allow: /racing/allowed/stewards-report$
+"""
+        self.assertTrue(robots_allowed(rules, '/racing/allowed/stewards-report'))
+        self.assertFalse(robots_allowed(rules, '/racing/blocked/stewards-report'))
+        client = QueenslandHTTP()
+        client.request = Mock(return_value=(503, b''))
+        self.assertEqual(client.get('/racing/allowed/stewards-report')[0], 'robots_unavailable')
+        client.request.assert_called_once_with('/robots.txt')
+
+    def test_blocked_path_never_fetched(self):
+        client = QueenslandHTTP()
+        client.request = Mock(return_value=(200, b'User-agent: *\nDisallow: /racing/'))
+        self.assertEqual(client.get('/racing/report')[0], 'robots_skip')
+        client.request.assert_called_once_with('/robots.txt')
+
+    def test_resume_uses_private_checkpoint(self):
+        http = Mock()
+        html = (FIXTURES / 'rq_stewards.html').read_bytes()
+        calendar = b'<a href="/racing/full-calendar/thoroughbred/meeting/doom/20260221">Meeting</a>'
+        http.get.side_effect = [(200, calendar), (200, html), (200, calendar)]
+        start = date(2026, 2, 21)
+        state, commits = {}, []
+        kwargs = dict(http=http, state=state, save=lambda files: commits.append(dict(files)), limit=3)
+        with patch('operations.acquire_rq_form.months', return_value=[(2026, 2)]):
+            collect(start, start, **kwargs)
+            self.assertEqual(collect(start, start, **kwargs)['reports'], 1)
+        self.assertEqual(len(commits), 1)
+        self.assertEqual(json.loads(commits[0][COVERAGE])['rows'], 3)
+        self.assertIn('stewards/2026-02-21/doom.json', commits[0])
+        self.assertTrue(any(path.startswith('raw/rq-stewards/') for path in commits[0]))
+
+
+if __name__ == '__main__':
+    unittest.main()
