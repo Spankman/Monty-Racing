@@ -81,6 +81,45 @@ class QueenslandStewardsTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             check_quarter(state, start, end)
 
+    def test_unrelated_abandonment_news_does_not_override_report(self):
+        raw = (FIXTURES / 'rq_stewards_unrelated_news.html').read_bytes()
+        doc = parse_report(raw)
+        self.assertEqual(doc['status'], 'stored')
+        self.assertFalse(doc['runner_roster'])
+        self.assertEqual([r['incidents'][0]['role'] for r in doc['races'][1]], ['victim', 'cause'])
+
+    def test_meeting_specific_status_and_full_race_list(self):
+        from research.rq_stewards import classify_meeting
+        path = '/racing/full-calendar/thoroughbred/meeting/fake/20200215'
+        page = f'<link rel="canonical" href="{path}"><nav><h1>Meeting abandoned</h1></nav>'
+        self.assertEqual(classify_meeting(page.encode(), path)[1], 'no_report')
+        page += '<div class="c-race-header__update-time">Meeting postponed</div>'
+        self.assertEqual(classify_meeting(page.encode(), path)[1], 'abandoned')
+        page = f'<link rel="canonical" href="{path}">'
+        page += ''.join(f'<a href="{path}/race/{n}">Race {n}</a>' for n in (1, 2))
+        page += '<div data-race-number="1" data-race-status="abandoned"></div>'
+        self.assertEqual(classify_meeting(page.encode(), path)[1], 'no_report')
+        page += '<div data-race-number="2" data-race-status="abandoned"></div>'
+        self.assertEqual(classify_meeting(page.encode(), path)[1], 'abandoned')
+
+    def test_attribution_marks_negations_and_distinguishes_vet_evidence(self):
+        from research.rq_stewards import incident_evidence
+        details = incident_evidence('Was not checked; over-raced. Veterinary examination found no abnormalities. '
+                                    'A later veterinary examination found lameness.')
+        self.assertTrue(details[0]['negated'])
+        self.assertEqual(details[1]['role'], 'own_action')
+        self.assertEqual([d['vet_finding'] for d in details[2:]], ['routine', 'adverse'])
+
+    def test_quarter_stops_above_five_percent_abandoned_in_a_month(self):
+        from research.rq_stewards import check_quarter
+        start, end = date(2020, 2, 1), date(2020, 4, 30)
+        state = {f'2020-02-01/{i}': {'status': 'stored'} for i in range(19)}
+        state['2020-02-02/cancelled'] = {'status': 'abandoned'}
+        check_quarter(state, start, end)
+        del state['2020-02-01/0']
+        with self.assertRaisesRegex(SystemExit, 'abandonment 1/19 exceeds 5%'):
+            check_quarter(state, start, end)
+
     def test_robots_precedence_and_fail_closed(self):
         rules = """User-agent: *
 Disallow: /

@@ -90,6 +90,93 @@ class ReportHTML(HTMLParser):
                 self.body.append(normalized)
 
 
+class MeetingHTML(HTMLParser):
+    """Read meeting-owned headers and structured race statuses, excluding site chrome."""
+    void = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link',
+            'meta', 'param', 'source', 'track', 'wbr'}
+    header = {'c-race-header__titles', 'c-race-header__update-time',
+              'c-race-header__status', 'c-meeting-status', 'meeting-status'}
+    chrome = ('c-nav', 'c-site-header', 'c-site-footer', 'c-news', 'c-banner',
+              'site-nav', 'site-header', 'site-footer', 'ticker', 'news', 'banner', 'footer')
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack = []
+        self.headers = []
+        self.race_status = {}
+
+    def handle_starttag(self, tag, attrs):
+        fields = dict(attrs)
+        classes = set((fields.get('class') or '').split())
+        excluded = bool(self.stack and self.stack[-1][1]) or tag in {
+            'nav', 'footer', 'aside', 'script', 'style'} or any(
+            item.lower().startswith(self.chrome) for item in classes)
+        active = bool(self.stack and self.stack[-1][2]) or tag == 'h1' or bool(classes & self.header)
+        if not excluded and active and tag in ReportHTML.blocks:
+            self.headers.append('\n')
+        race = fields.get('data-race-number') or ''
+        status = (fields.get('data-race-status') or '').lower()
+        if not excluded and race.isdecimal() and status:
+            self.race_status.setdefault(int(race), set()).add(status)
+        if tag not in self.void:
+            self.stack.append((tag, excluded, active))
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        if tag not in self.void:
+            self.handle_endtag(tag)
+
+    def handle_endtag(self, tag):
+        for index in range(len(self.stack) - 1, -1, -1):
+            if self.stack[index][0] == tag:
+                _, excluded, active = self.stack[index]
+                if tag in ReportHTML.blocks and active and not excluded:
+                    self.headers.append('\n')
+                del self.stack[index:]
+                return
+
+    def handle_data(self, data):
+        if self.stack and not self.stack[-1][1] and self.stack[-1][2]:
+            self.headers.append(re.sub(r'\s+', ' ', data))
+
+
+NEGATION = re.compile(r"\b(?:not|never|neither|no evidence of|denied|didn’t|didn't)\b", re.I)
+ADVERSE_VET = re.compile(r'\b(?:lame(?:ness)?|bled|injur\w+|sore(?:ness)?|abrasion\w*|'
+                         r'certificat\w+ of soundness|unfit to race|respiratory noise)\b', re.I)
+ROUTINE_VET = re.compile(r'\b(?:no (?:significant |apparent )?(?:abnormalit\w+|findings|injur\w+)'
+                         r'|no significant findings|passed fit|cleared to race|routine|swabb\w+)\b', re.I)
+
+
+def incident_evidence(comment):
+    incidents = []
+    for sentence in re.split(r'(?<=[.!?])\s+|;\s*', comment):
+        for category, pattern in INCIDENTS.items():
+            for match in pattern.finditer(sentence):
+                before = sentence[:match.start()]
+                after = sentence[match.end():]
+                words = before.lower().split()[-5:]
+                negated = bool(NEGATION.search(' '.join(words)))
+                role = 'unclear'
+                if category == 'checked_hampered_crowded' and re.search(r'\b(?:caus\w+|forc\w+)\b', before, re.I):
+                    role = 'cause'
+                elif category in {'held_up', 'checked_hampered_crowded'}:
+                    if re.search(r'^(?:\s+\w+){0,3}\s+another runner\b', after, re.I):
+                        role = 'cause'
+                    elif category == 'held_up' or re.search(r'\b(?:was|were|being|became)\b', ' '.join(words), re.I):
+                        role = 'victim'
+                elif category in {'slow_or_awkward_begin', 'over_raced', 'laid_in_out'}:
+                    role = 'own_action'
+                item = {'incident': category, 'role': role, 'negated': negated, 'evidence': sentence.strip()}
+                if category == 'vet_findings':
+                    routine = ROUTINE_VET.search(sentence)
+                    adverse = ADVERSE_VET.search(sentence)
+                    item['vet_finding'] = ('unclear' if routine and adverse else 'routine' if routine else
+                                           'adverse' if adverse and not negated else 'unclear')
+                if item not in incidents:
+                    incidents.append(item)
+    return incidents
+
+
 def lines(parts):
     return [line for value in ''.join(parts).splitlines() if (line := ' '.join(value.split()))]
 
@@ -101,8 +188,8 @@ def parse_report(raw):
     commission_report = any(re.fullmatch(r'Queensland\s*Racing Integrity Commission', line, re.I)
                             for line in report[:5]) and any(RACE.fullmatch(line) for line in report)
     if not commission_report and not any(REPORT_TITLE.fullmatch(line) for line in report):
-        status, reason = meeting_notice(report or page)
-        return {'header': {}, 'races': {}, 'status': status or 'parse_no_runner_rows',
+        status, reason = meeting_notice(report)
+        return {'header': {}, 'races': {}, 'runner_roster': False, 'status': status or 'parse_no_runner_rows',
                 'status_reason': reason}
     header = {}
     for field, label in {'track_rating': r'Track(?: Rating| Condition)?', 'rail': 'Rail',
@@ -143,9 +230,10 @@ def parse_report(raw):
         elif runner and not re.match(r'^(Race\s+\d+|GENERAL|STEWARDS)', line, re.I):
             runner['comment'] += ' ' + line
     for row in (row for race in races.values() for row in race):
-        row['mentions'] = [key for key, pattern in INCIDENTS.items() if pattern.search(row['comment'])]
+        row['incidents'] = incident_evidence(row['comment'])
+        row['mentions'] = list(dict.fromkeys(e['incident'] for e in row['incidents'] if not e['negated']))
     status, reason = meeting_notice(report) if not any(races.values()) else ('stored', None)
-    return {'header': header, 'races': races, 'status': status or 'parse_no_runner_rows',
+    return {'header': header, 'races': races, 'runner_roster': False, 'status': status or 'parse_no_runner_rows',
             'status_reason': reason}
 
 
@@ -164,7 +252,6 @@ def confirm_missing_report(http, meeting_path):
     status, raw = http.get(meeting_path)
     if status != 200:
         return status, None, None, raw
-    document = raw.decode('utf-8', 'replace')
     return (*classify_meeting(raw, meeting_path), raw)
 
 
@@ -178,8 +265,15 @@ def classify_meeting(raw, meeting_path):
                      for _, href in html.links)
     if not (canonical or race_links):
         return 'meeting_unverified', None, None
-    page = lines(html.body) or lines(html.page)
+    scoped = MeetingHTML()
+    scoped.feed(document)
+    page = lines(scoped.headers)
     notice_status, reason = meeting_notice(page)
+    declared = {int(match[1]) for _, href in html.links
+                if (match := re.fullmatch(re.escape(meeting_path) + r'/race/(\d+)/?', urlsplit(href).path))}
+    if (declared and declared == scoped.race_status.keys()
+            and all(status <= {'abandoned', 'postponed'} for status in scoped.race_status.values())):
+        return 200, 'abandoned', 'all races in the official meeting race list marked abandoned or postponed'
     if not notice_status and any(re.search(r'\|\s*Barrier Trials?$', line, re.I) for line in page):
         return 200, 'trial', 'official meeting classified as a barrier trial'
     if not notice_status and any(re.search(r'(?:Turf Club|Jockey Club|Race Club|Racing Club) Abandoned$', line, re.I)
@@ -358,6 +452,9 @@ def collect(start, end, *, http, state, save, limit, quarterly=False):
             files[COVERAGE] = b''
         meetings.sort(key=lambda pair: (
             f'{pair[0][:4]}-{pair[0][4:6]}-{pair[0][6:]}/{pair[1]}' in state, pair))
+        scheduled = {f'{compact[:4]}-{compact[4:6]}-{compact[6:]}/{code}' for compact, code in meetings}
+        if quarterly:
+            check_month_abandonment(year, month, [state.get(key, {}) for key in scheduled])
         for compact, code in meetings:
             day = date.fromisoformat(f'{compact[:4]}-{compact[4:6]}-{compact[6:]}').isoformat()
             key = f'{day}/{code}'
@@ -413,6 +510,8 @@ def collect(start, end, *, http, state, save, limit, quarterly=False):
             if attempted % 10 == 0:
                 checkpoint()
         checkpoint()
+        if quarterly:
+            check_month_abandonment(year, month, [state.get(key, {}) for key in scheduled])
     return coverage(state)
 
 
@@ -428,6 +527,12 @@ def verify_sample(state, day):
         raise SystemExit(f'{day}: sample acceptance failed; see private coverage and checkpoint')
 
 
+def check_month_abandonment(year, month, entries):
+    abandoned = sum(value.get('status') == 'abandoned' for value in entries)
+    if entries and abandoned * 100 > 5 * len(entries):
+        raise SystemExit(f'Quarter stopped: {year}-{month:02d} abandonment {abandoned}/{len(entries)} exceeds 5%')
+
+
 def check_quarter(state, start, end):
     scoped = {key: value for key, value in state.items() if start.isoformat() <= key[:10] <= end.isoformat()}
     summary = coverage(scoped)
@@ -436,6 +541,9 @@ def check_quarter(state, start, end):
     unparsed = failures.get('parse_no_runner_rows', 0)
     calendar_failures = any(
         f'calendar/{year}/{month}' in state for year, month in calendar_months(start, end))
+    for year, month in calendar_months(start, end):
+        prefix = f'{year}-{month:02d}-'
+        check_month_abandonment(year, month, [value for key, value in scoped.items() if key.startswith(prefix)])
     if (calendar_failures or not parsed or set(failures) - {'parse_no_runner_rows'}
             or unparsed * 100 > 2 * (parsed + unparsed)):
         raise SystemExit('Quarter acceptance failed; resolve coverage before the next dispatch')
