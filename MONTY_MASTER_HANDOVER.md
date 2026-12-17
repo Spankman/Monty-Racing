@@ -1,5 +1,9 @@
 # Monty master handover
 
+## Permanent credit conservation · 15 December 2026
+
+Follow the [authoritative dispatch-and-exit protocol in AGENTS.md](AGENTS.md#permanent-credit-conservation--owner-approved-15-december-2026). Reuse existing workflows and authorised compute within Actions and provider limits. After dispatch, save the exact checkpoint, direct run link and ID, expected output and acceptance criteria, then end the active session. ChatGPT checks progress. Agents resume only on owner instruction or separately authorised automation. A$0 additional expenditure.
+
 [Owner #748](https://github.com/Spankman/Monty-Racing/issues/748#issuecomment-7681852757) · Preserve standard Sweet Spot selections and fill a shortfall from genuine frozen V6 rankings within $4–$10. Protect actual published best-bet races and retained roughies. Record the relaxed tier separately.
 
 ## 14 December 2026 · Predictive research handover

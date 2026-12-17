@@ -1,3 +1,5 @@
+import unittest
+
 from operations import results_ticket as rt
 
 
@@ -38,3 +40,18 @@ def test_exotics_and_black_book_sections_and_money():
 def test_no_slip_ledger_keeps_old_ticket():
     doc = rt.build('2026-12-16', [], results())
     assert doc['sections'] == [] and 'exotics' not in doc['summary']
+
+
+class ResultsTicketFinancialTests(unittest.TestCase):
+    def test_unpublished_exotic_and_dividend_due_do_not_enter_ticket_profit(self):
+        ledger = slip()
+        extra = dict(ledger['runs'][0]['best_exotics'][0], meeting='Elsewhere')
+        ledger['runs'][1]['best_exotics'] = [extra]
+        result_rows = results()
+        result_rows[0]['dividends']['exotics'] = []
+        doc = rt.build('2026-12-16', [], result_rows, slip_ledger=ledger)
+        picks = dict(doc['sections'])['BEST EXOTICS']
+        assert [p['meeting'] for p in picks] == ['Ipswich R3', 'Mornington R3']
+        assert picks[1]['paid'] == 'div due'
+        assert ' $6 bet · $0.00 back · −$6.00' in doc['summary']
+        assert not doc['settled']

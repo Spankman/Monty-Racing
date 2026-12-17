@@ -245,7 +245,7 @@ def day_board(forecast, files, index, sink, now):
         files[prefix + 'day-board.png'] = render_png(view, now, historical=True, **render_options)
         for name, blob in board_mod.tickets(day, merged, boards, now, render_png, render_text).items():
             files[prefix + name] = blob                                   # owner 12 Dec: Sweet Spot + merged
-        ledger = board_mod.sweet_ledger(day, boards, index['run_id'], now, sink.read(f'sweet-spot/{day}.json'))
+        ledger = board_mod.sweet_ledger(day, boards, index['run_id'], now, sink.read(f'sweet-spot/{day}.json'), combined=merged)
         if ledger:
             files[f'sweet-spot/{day}.json'] = encoded(ledger)
         roughie_path = f'daily-roughies/{day}.json'
@@ -260,7 +260,7 @@ def day_board(forecast, files, index, sink, now):
         if 'black_book' in merged:
             index['board_sha256']['day-board.json'] = sha(files[prefix + 'day-board.json'])
         index['day_board'] = dict(runs=len(runs), best_bets=len(merged['best_bets']), roughies=len(merged['roughies']),
-                                  sweet_spot=len(boards['V6'].get('sweet_spot', [])),
+                                  sweet_spot=len(merged.get('sweet_spot', [])),
                                   earlier_prices=merged['earlier_prices'],
                                   v6=dict(best_bets=len(boards['V6']['best_bets']), roughies=len(boards['V6']['roughies']),
                                           races=boards['V6']['races_considered']),

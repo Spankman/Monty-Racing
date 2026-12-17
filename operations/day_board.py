@@ -353,12 +353,15 @@ def tickets(day, merged, boards, now, render_png, render_text):
             'day-board-plus-sweet.png': render_png(plus, now, historical=True, headline='BEST BETS · ROUGHIES · SWEET SPOT')}
 
 
-def sweet_ledger(day, boards, run_id, now, existing):
-    """Owner 12 Dec: Sweet Spot scorecard. The FIRST published Sweet Spot ticket of the day is the one scored
-    (later revisions are research only), so the ledger is written once and never overwritten."""
+def sweet_ledger(day, boards, run_id, now, existing, *, combined=None):
+    """Keep the first combined publication; the stand-alone render is a separate view."""
     if existing:
         return None
-    rows = boards['V6'].get('sweet_spot', []) + (v7_extras(boards)[0] if win_strategy.active(day) else [])
+    from operations.slip_runs import TOP3_COMBINED_FROM
+    if day >= TOP3_COMBINED_FROM:
+        rows = (combined or {}).get('sweet_spot', [])
+    else:
+        rows = boards['V6'].get('sweet_spot', []) + (v7_extras(boards)[0] if win_strategy.active(day) else [])
     picks = [dict(model=r.get('model_version') or 'V6', meeting=r['meeting'], race=str(r['race']),
                   primary_number=str(r['primary_number']),
                   odds=r.get('odds'), probability=r.get('probability'), qualification=r.get('qualification'),

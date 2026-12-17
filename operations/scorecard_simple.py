@@ -20,6 +20,8 @@ from operations.win_strategy import CONFIDENCE_LEVELS, active, confidence_arrow
 SETTLED = ('WIN', 'LOSE', 'HIT', 'MISS')
 PENDING = ('UNSETTLED', 'UNSUPPORTED')
 NO_DIVIDEND = 'HIT_NO_DIVIDEND'
+FINANCIAL_SOURCES = {'overlay', 'individual', 'sweet_spot', 'daily_roughie_win',
+                     'individual_win', 'explicit_exotic'}
 CHANNELS = (('daily', 'overlay', 'Daily best bets & roughies'), ('individual', 'individual', 'Individual races'),
             ('sweet_spot', 'sweet_spot', 'Sweet Spot ($4–$10 win)'),
             ('sweet_spot_standard_rules', 'sweet_spot_standard_rules', 'Sweet Spot standard'),
@@ -38,7 +40,7 @@ ROWS = (('best_bets', 'Best bets', lambda r: r['kind'] == 'best'),
 
 
 def _identity(row):
-    return (row['model'], row['kind'], str(row.get('meeting', '')).upper().replace('-', ' '),
+    return (row.get('_card_day'), row['model'], str(row.get('meeting', '')).upper().replace('-', ' '),
             str(row.get('race', '')), row['bet'], tuple(sorted(row.get('numbers') or ())))
 
 
@@ -81,14 +83,15 @@ def summarise(rows):
             picks = [r for r in mine if r['source'] == source]
             if picks:
                 out[channel][model] = _card(picks)
-        # A race pick in both lists keeps its place in each table but is counted once here.
-        seen, combined = set(), []
-        for r in daily + individual:
-            if _identity(r) not in seen:
-                seen.add(_identity(r))
-                combined.append(r)
+        # Tier rows are presentation aliases. Count each published bet once across channels.
+        published = [row for row in mine if row.get('_financial_source', row['source']) in FINANCIAL_SOURCES]
+        combined = list({_identity(row): row for row in reversed(published)}.values())
+        counts = _count(combined)
         out['consolidated'][model] = dict(total=_money(combined),
-                                          shared_selections=len(daily) + len(individual) - len(combined))
+                                          win=_money([r for r in combined if r['bet'] == 'WIN']),
+                                          exotic=_money([r for r in combined if r['bet'] != 'WIN']),
+                                          pending=counts['pending'], dividend_pending=counts['dividend_pending'],
+                                          shared_selections=len(published) - len(combined))
     return out
 
 
@@ -98,6 +101,7 @@ def build(cards):
     for day, card in sorted(cards.items()):
         iso = date.fromisoformat(day).isocalendar()
         for row in card['rows']:
+            row = dict(row, _card_day=day)
             original = row
             # Roll up first-publication qualification without changing settled daily records.
             if active(day) and row['source'] in ('sweet_spot', 'daily_roughie_win'):
@@ -105,7 +109,7 @@ def build(cards):
                 arrow = row.get('confidence_arrow') or confidence_arrow(kind, row)
                 level = dict(CONFIDENCE_LEVELS).get(arrow)
                 if level:
-                    row = dict(row, source=f"{row['source']}_{level}")
+                    row = dict(row, source=f"{row['source']}_{level}", _financial_source=row['source'])
             for period in ('lifetime', 'yearly/' + day[:4], 'monthly/' + day[:7],
                            f'weekly/{iso.year}-W{iso.week:02}', 'daily/' + day):
                 rows_by_period[period].append(row)
@@ -119,8 +123,7 @@ def build(cards):
         missing = [d for d in _days(with_rows[0], with_rows[-1]) if d not in cards]
         if missing:
             notes.append('No scorecard yet for ' + ', '.join(missing) + '.')
-    lifetime = [card for scope, _, _ in CHANNELS
-                for card in summarise(rows_by_period['lifetime'])[scope].values()]
+    lifetime = summarise(rows_by_period['lifetime'])['consolidated'].values()
     pending = sum(card['pending'] for card in lifetime)
     unpaid = sum(card['dividend_pending'] for card in lifetime)
     if pending:
