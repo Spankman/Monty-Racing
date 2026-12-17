@@ -47,6 +47,15 @@ def places_paid(race):
     return 2 if field and int(field) <= 7 else 3
 
 
+def tote_win(race, number):
+    """Owner 18 Dec 09:47 (option 3): the tote win dividend to SHOW for a winner. The feed has no TAB-only tote
+    figure, so this is the mid-dividend (average of the three totes, product MIDDIV); None if not given."""
+    for d in (race.get('dividends') or {}).get('straight') or []:
+        if d.get('market') == 'WIN' and d.get('product') == 'MIDDIV' and int(d.get('number', 0)) == int(number):
+            return float(d['amount'])
+    return None
+
+
 def settle(row, race):
     number = row['numbers'][0]
     if row['outcome'] == 'VOID':
@@ -164,8 +173,10 @@ def build(day, rows, results, *, horses=None, slip_ledger=None):
             if pair:                 # owner 17 Dec 21:05: how the "pair with" horse finished
                 where = finish(races.get(key), pair['number'])
                 extra.append(f"+ {pair['number']}. {pair['horse']}" + (f" · {where}" if where else ''))
+            tote = tote_win(races[key], number) if result == 'WON' and races.get(key) else None
             picks.append(dict(meeting=f"{row['meeting']} R{row['race']}", selection=selection, extra=extra,
-                              odds=row.get('odds'), result=result, paid=paid, arrow=row.get('confidence_arrow') or ''))
+                              odds=row.get('odds'), result=result, paid=paid, tote=tote,
+                              arrow=row.get('confidence_arrow') or ''))
         if picks:
             sections.append((title, picks))
     exotics, book = slip_extras(slip_ledger)
@@ -219,6 +230,8 @@ def text(doc):
         for p in picks:
             odds = f" ${p['odds']:.2f}" if isinstance(p['odds'], (int, float)) else ''
             paid = f" · paid {p['paid']}" if p['paid'] != '—' else ''
+            if p.get('tote'):          # owner 18 Dec: tote dividend shown; money stays on the tipped price
+                paid = f" · paid ${p['tote']:.2f} tote (tipped {p['paid']})"
             note = f" ({p['note']})" if p.get('note') else ''
             lines.append(f"{p['meeting']} {p['arrow']}".rstrip() + f" — {p['selection']}{odds}{note} · {p['result']}{paid}")
             lines += [f'    {x}' for x in p.get('extra') or []]
@@ -263,7 +276,7 @@ def png(doc):
         draw.text((margin, y), title, font=f_head, fill=gold)
         y += 62
         for label, col, anchor in (('Meeting', c_meet, 'la'), ('Selection', c_sel, 'la'),
-                                   ('Result', c_res, 'la'), ('TAB', c_paid, 'ra')):
+                                   ('Result', c_res, 'la'), ('Paid', c_paid, 'ra')):
             draw.text((col, y), label, font=f_col, fill=ink, anchor=anchor)
         y += 44
         draw.line((margin, y, width - margin, y), fill=rule, width=2)
@@ -292,7 +305,10 @@ def png(doc):
             colour = green if p['result'] in ('WON', '1st') else gold if p['result'] in ('2nd', '3rd') else \
                 red if p['result'].startswith('LOST') else grey
             draw.text((c_res, top), p['result'], font=f_cell_b, fill=colour)
-            if p['paid'] != '—':       # 18 Dec: no dash under TAB for losers (it ran into 'LOST (unplaced)')
+            if p.get('tote'):          # owner 18 Dec: show the tote dividend; the tipped price is under the meeting
+                draw.text((c_paid, top), f"${p['tote']:.2f}", font=f_cell, fill=ink, anchor='ra')
+                draw.text((c_paid, top + 36), 'tote', font=f_note, fill=grey, anchor='ra')
+            elif p['paid'] != '—':     # 18 Dec: no dash under TAB for losers (it ran into 'LOST (unplaced)')
                 draw.text((c_paid, top), p['paid'], font=f_cell, fill=ink, anchor='ra')
             if p['arrow']:
                 draw.text((width - margin - 16, top - 2), p['arrow'], font=f_arrow, fill=gold, anchor='ma')
