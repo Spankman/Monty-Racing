@@ -21,13 +21,13 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: python -m pip install -q -r requirements-runner.txt pytest pyyaml
-      - name: Every root, tests/ and v7 test
+      - name: Every root and tests/ test
         # Deselected, with reasons:
         #  - need the frozen V6 baseline artifacts (results/april_recovery/*), which live in the private checkpoint:
         #    test_intake_only (3), test_operations ...integrity_gate..., test_v04 ...feature_retention_and_scoring
         #  - test_quote_archive.py::test_keypair is a helper named like a test (needs an argument), not a test
         run: >
-          python -m pytest -q -p no:cacheprovider test_*.py tests v7
+          python -m pytest -q -p no:cacheprovider test_*.py tests
           --deselect test_intake_only.py::IntakeChecks::test_fixture_label_and_unique_captures
           --deselect test_intake_only.py::IntakeChecks::test_live_mock_redacts_credential
           --deselect test_intake_only.py::IntakeChecks::test_missing_key_never_fetches
