@@ -87,3 +87,18 @@ def test_unplaced_leg_and_roughie_pair_finish():
     assert rough_line['extra'] == ['+ 4. Seinfeld · 2nd']
     assert '    + 4. Seinfeld · 2nd' in rt.text(doc)
     assert rt.png(doc)[:4] == b'\x89PNG'
+
+
+def test_winner_shows_tote_but_money_uses_tipped_price():
+    """Owner 18 Dec 09:47: Asami tipped $13, tote ~$25. Show both; money on the tipped $13."""
+    r = race('Seymour', 4, [(11, 34.0), (7, 6.75), (12, 3.6)])
+    r['dividends']['straight'] = [dict(market='WIN', product='MIDDIV', number=11, amount=23.4),
+                                  dict(market='WIN', product='FIXED', number=11, amount=34.0)]
+    rows = [dict(source='daily_roughie_win', bet='WIN', meeting='Seymour', race='4', numbers=[11], odds=13.0,
+                 outcome='WIN')]
+    doc = rt.build('2026-12-17', rows, [r])
+    pick = dict(doc['sections'])[next(t for t, _ in doc['sections'])][0]
+    assert pick['tote'] == 23.4 and pick['paid'] == '$13.00'
+    assert '$1 bet · $13.00 back · +$12.00' in doc['summary']
+    assert 'paid $23.40 tote (tipped $13.00)' in rt.text(doc)
+    assert rt.png(doc)[:4] == b'\x89PNG'
