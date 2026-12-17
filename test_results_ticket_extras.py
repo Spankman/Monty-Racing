@@ -55,3 +55,15 @@ class ResultsTicketFinancialTests(unittest.TestCase):
         assert picks[1]['paid'] == 'div due'
         assert ' $6 bet · $0.00 back · −$6.00' in doc['summary']
         assert not doc['settled']
+
+
+def test_final_race_with_an_unplaced_leg_is_lost_not_pending():
+    """Owner 17 Dec 18:48: Gosford R7 quinella 7/2 with #2 outside the listed placings showed NO RESULT YET."""
+    q = dict(kind='QUINELLA', meeting='Gosford', race='7', combinations=1, scheduled_start='2026-12-17T05:00:00Z',
+             legs=[dict(number='7', horse='Wanda'), dict(number='2', horse='Stratafy')])
+    t = dict(kind='TRIFECTA', meeting='Gosford', race='7', combinations=6, scheduled_start='2026-12-17T05:00:00Z',
+             legs=[dict(number='7', horse='Wanda'), dict(number='6', horse='Noble'), dict(number='2', horse='Stratafy')])
+    results = [race('Gosford', 7, [(7, 2.0), (6, 5.0), (13, 9.0), (9, 12.0)], [('QN', 3.1), ('TF', 50.4)])]
+    doc = rt.build('2026-12-17', [], results, slip_ledger=dict(runs=[dict(best_exotics=[q, t], black_book=[])]))
+    assert [(p['result'], p['paid']) for p in dict(doc['sections'])['BEST EXOTICS']] == [('LOST', '—'), ('LOST', '—')]
+    assert 'exotics 0/2 hit · $7 bet · $0.00 back' in doc['summary'] and 'pending' not in doc['summary']
