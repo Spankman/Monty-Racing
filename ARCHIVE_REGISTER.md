@@ -18,3 +18,28 @@ Restore a file: `git show <commit>:<path>` or `git checkout <commit> -- <path>`.
 | **monty-formfav-probe.yml** | 17 Dec 2026 | FormFav depth probe (~13 requests, counts only) | Done 10 Dec: FormFav history collector built (monty-formfav-history.yml). Module `operations/formfav_probe.py` kept. | `10f10d2` |
 | **Schedules** of monty-daily-research.yml and monty-manual-intake.yml | 17 Dec 2026 | Legacy Krok research shadow (08:10) and Krok connection check (06:00) | Both failed every day since at least 12 Dec. Superseded by the production V7 and monty-krok-history.yml. Workflows kept, manual dispatch only. | `10f10d2` |
 | **11 unused scripts → `archive/`** (moved, not deleted): `diagnose_history.py`, `operations/audit/{betfair_place_sensitivity, candidate_identity_audit, data_cost_pilot, feature_ablation, live_quote_probe, trailing_year_comparison, verify_pr210_evidence}.py`, `operations/recovery_acceptance.py`, `research/p4_short_fav_value.py`, `v7/run_live_daily.py` | 17 Dec 2026 | One-off diagnostics and audits (Krok history diagnostic, Betfair place sensitivity, identity audit, data-cost pilot, frozen-V6 feature ablation, live quote probe, V6/V7 trailing-year comparison, PR #210 evidence check, recovery acceptance check, short-favourite exotic value, pre-PuntersEdge V7 Krok daily runner) | Nothing imports, runs or documents them any more (checked against all code, workflows and docs). Findings are in MONTY_RESEARCH_LIBRARY.md / the original PRs. | same paths under `archive/`, or `85bd196` |
+
+## Stale PRs closed (17 Dec 2026, owner 13:13)
+
+Closed, not merged: late-Nov to early-Dec staging and research PRs overtaken by later work. Closing is reversible: reopen from the PR page; the code stays at the head commit listed.
+
+| PR | Title | Branch | Head |
+|---|---|---|---|
+| #646 | Audit frozen model feature coverage from verified private traces | codex/predictive-input-trace-20261209 | `a7be147` |
+| #621 | Reconcile the permanent Monty command register | codex/permanent-command-register-20261208 | `4deae69` |
+| #616 | Stage reversible, default-off Kash PI factor | codex/kash-pi-integration | `4767238` |
+| #613 | IDEA-028: Independently audit place-overlay execution assumptions | codex/idea-028-execution-audit | `3252b9d` |
+| #612 | Stage independent IDEA-028 execution and evidence checks | codex/idea028-prospective-validation | `2ff444e` |
+| #610 | IDEA-029: Race Class Intelligence retrospective baseline | codex/idea-029-race-class | `a7b037c` |
+| #609 | Register Race Class Intelligence and independent baseline | codex/idea029-race-class-intelligence | `2c5bf11` |
+| #595 | Preregister FORM-01 and reserve November-onward evaluation | codex/form-model-preregistration | `f842e31` |
+| #355 | Stage as-of prior-start form feature recovery | research/prior-start-form-recovery-20261130 | `7f4bb63` |
+| #592 | Verify frozen V6 market benchmark and acceptance criteria | codex/v6-market-validation-20261207 | `c46d1a3` |
+| #564 | Stage publication-anchored settlement and closing-line measurement | codex/ideas-003-010-publication-scorecard | `f899457` |
+| #581 | Automatic recovery: credit-aware (owner 6 Dec 13:05) | ops/recovery-credit-aware | `f4c2201` |
+| #573 | Ideas Lab: reconcile numbering and register ideas 017–020 | docs/ideas-017-020-reconciliation | `d3b9f0a` |
+| #234 | Owner rules and Monty living development plan | docs/living-development-plan-2026-11-25 | `d5ee7dd` |
+| #235 | Staging: finite six-day PuntersEdge live acceptance trial | trial/puntersedge-acceptance-20261126 | `964a9c0` |
+| #356 | Stage first compatible form input and audit frozen feature coverage | research/form-recovery-benchmark-20261130 | `621a3c8` |
+| #250 | Stage Day 1 authority and settlement reliability repairs | fix/operational-consolidation-20261126 | `4c13869` |
+| #255 | Stage shared PuntersEdge pricing for Monty V6 and V7 | staging/monty-puntersedge-pricing | `44324f4` |
