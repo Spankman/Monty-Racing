@@ -85,6 +85,14 @@ def settle_exotic(e, race):
     outcome, stake, back = settle_bet(race, f"{e['kind']} BOXED", numbers)
     if outcome == 'VOID':
         return ('ABANDONED' if race is not None and race.get('status') == 'abandoned' else 'SCR'), '—', 0.0, 0.0
+    if outcome == 'UNSETTLED' and race is not None and race.get('status') == 'final':
+        # Owner 17 Dec 18:48: a leg that ran outside the listed placings left the box "NO RESULT YET". Once the
+        # race is final and the paying positions are known, a box missing any of them has lost (as #743 for singles).
+        k = 2 if e['kind'] == 'QUINELLA' else 3
+        top = {int(p['number']) for p in race.get('placings') or []
+               if isinstance(p.get('position'), int) and p['position'] <= k}
+        if len(top) >= k and not top <= set(numbers):
+            return 'LOST', '—', float(int(e.get('combinations') or 1)), 0.0
     if outcome in ('UNSETTLED', 'UNSUPPORTED') or race is None:
         return 'NO RESULT YET', '—', 0.0, 0.0
     if outcome == 'HIT_NO_DIVIDEND':
