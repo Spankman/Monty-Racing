@@ -28,6 +28,8 @@ def test_exotics_and_black_book_sections_and_money():
     doc = rt.build('2026-12-16', [], results(), slip_ledger=slip())
     sections = dict(doc['sections'])
     exotics = sections['BEST EXOTICS']
+    assert exotics[1]['extra'] == ['1. Ruptured · 2nd', '5. Verismo · 1st']
+    assert exotics[0]['extra'] == ['2. Epic · 1st', '6. Venus Invicta · 3rd', '3. Hand In Hand · 4th']
     assert [(p['meeting'], p['result'], p['paid']) for p in exotics] == [
         ('Ipswich R3', 'LOST', '—'), ('Mornington R3', 'WON', '$2.50')]
     assert exotics[0]['note'] == '6 × $1'
@@ -67,3 +69,21 @@ def test_final_race_with_an_unplaced_leg_is_lost_not_pending():
     doc = rt.build('2026-12-17', [], results, slip_ledger=dict(runs=[dict(best_exotics=[q, t], black_book=[])]))
     assert [(p['result'], p['paid']) for p in dict(doc['sections'])['BEST EXOTICS']] == [('LOST', '—'), ('LOST', '—')]
     assert 'exotics 0/2 hit · $7 bet · $0.00 back' in doc['summary'] and 'pending' not in doc['summary']
+
+
+def test_unplaced_leg_and_roughie_pair_finish():
+    ex = dict(kind='QUINELLA', meeting='Gosford', race='7', combinations=1, scheduled_start='2026-12-17T05:00:00Z',
+              legs=[dict(number='7', horse='Wanda'), dict(number='2', horse='Stratafy')])
+    rough = dict(meeting='Seymour', race='4', number=11, horse='Asami', paired_with=dict(number='4', horse='Seinfeld'))
+    results = [race('Gosford', 7, [(7, 2.0), (6, 5.0), (13, 9.0), (9, 12.0)], [('QN', 3.1)]),
+               race('Seymour', 4, [(11, 13.0), (4, 2.4), (1, 5.0)])]
+    rows = [dict(source='daily_roughie_win', bet='WIN', meeting='Seymour', race='4', numbers=[11], odds=13.0,
+                 outcome='WIN')]
+    doc = rt.build('2026-12-17', rows, results,
+                   slip_ledger=dict(runs=[dict(best_exotics=[ex], black_book=[], roughies=[rough])]))
+    s = dict(doc['sections'])
+    assert s['BEST EXOTICS'][0]['extra'] == ['7. Wanda · 1st', '2. Stratafy · unplaced']
+    rough_line = [p for title, ps in doc['sections'] for p in ps if title != 'BEST EXOTICS'][0]
+    assert rough_line['extra'] == ['+ 4. Seinfeld · 2nd']
+    assert '    + 4. Seinfeld · 2nd' in rt.text(doc)
+    assert rt.png(doc)[:4] == b'\x89PNG'
