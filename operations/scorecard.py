@@ -512,6 +512,12 @@ def main(argv=None):
                  'scorecards/latest.md': mobile(cumulative, str(today)).encode(),
                  f'scorecards/{day}.json': json.dumps(payload, indent=1).encode(),
                  f'scorecards/{day}.md': markdown(day, rows, groups, len(index_results(results))).encode()}
+        if not args.cached_results:
+            # Owner 17 Dec 12:07: keep each day's full results (every race, every placing) so model accuracy
+            # (V6 vs V7 vs market) can be scored on all races, not only on the picks. Private archive only.
+            files[f'results-history/{day}.json'] = json.dumps(dict(
+                schema='monty.results-history.v1', date=str(day), country='AU', truncated=truncated,
+                saved_at=datetime.now(timezone.utc).isoformat(), results=results), indent=1).encode()
         tips_doc = None
         if args.tips_root:
             # Owner 14 Dec: expert tips at 10% in V7 research, settled with these same results (no extra calls).
