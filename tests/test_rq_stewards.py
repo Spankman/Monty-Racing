@@ -93,8 +93,9 @@ class QueenslandStewardsTests(unittest.TestCase):
         path = '/racing/full-calendar/thoroughbred/meeting/fake/20200215'
         page = f'<link rel="canonical" href="{path}"><nav><h1>Meeting abandoned</h1></nav>'
         self.assertEqual(classify_meeting(page.encode(), path)[1], 'no_report')
-        page += '<div class="c-race-header__update-time">Meeting postponed</div>'
-        self.assertEqual(classify_meeting(page.encode(), path)[1], 'abandoned')
+        page += '<div class="c-race-header__update-time">Meeting postponed due to heavy rain</div>'
+        self.assertEqual(classify_meeting(page.encode(), path)[1:],
+                         ('abandoned', 'Meeting postponed due to heavy rain'))
         page = f'<link rel="canonical" href="{path}">'
         page += ''.join(f'<a href="{path}/race/{n}">Race {n}</a>' for n in (1, 2))
         page += '<div data-race-number="1" data-race-status="abandoned"></div>'
@@ -110,15 +111,40 @@ class QueenslandStewardsTests(unittest.TestCase):
         self.assertEqual(details[1]['role'], 'own_action')
         self.assertEqual([d['vet_finding'] for d in details[2:]], ['routine', 'adverse'])
 
-    def test_quarter_stops_above_five_percent_abandoned_in_a_month(self):
-        from research.rq_stewards import check_quarter
+    def test_month_stop_counts_unknowns_only_and_keeps_trials_separate(self):
+        from research.rq_stewards import check_quarter, coverage
         start, end = date(2020, 2, 1), date(2020, 4, 30)
-        state = {f'2020-02-01/{i}': {'status': 'stored'} for i in range(19)}
-        state['2020-02-02/cancelled'] = {'status': 'abandoned'}
+        state = {f'2020-02-01/{i}': {'status': 'abandoned', 'classification_verified': True}
+                 for i in range(17)}
+        state['2020-02-01/x'] = {'status': 'stored'}
+        state['2020-02-01/y'] = {'status': 'trial', 'classification_verified': True}
+        state['2020-02-02/z'] = {'status': 'no_report', 'classification_verified': True}
+        state['2020-02-02/unknown'] = {'status': 'report_link_unresolved'}
         check_quarter(state, start, end)
-        del state['2020-02-01/0']
-        with self.assertRaisesRegex(SystemExit, 'abandonment 1/19 exceeds 5%'):
+        counts = coverage(state)
+        self.assertEqual((counts['confirmed_abandoned'], counts['unverified'], counts['statuses']['trial']),
+                         (17, 1, 1))
+        state['2020-02-02/z']['classification_verified'] = False
+        with self.assertRaisesRegex(SystemExit, 'unverified 2/20 exceeds 5%'):
             check_quarter(state, start, end)
+
+    def test_retry_doomben_preserves_retained_meeting_and_only_fetches_report(self):
+        from unittest.mock import call
+        http = Mock()
+        calendar = b'<a href="/racing/full-calendar/thoroughbred/meeting/doom/20200229">Meeting</a>'
+        http.get.side_effect = [(200, calendar), (404, b'')]
+        day = date(2020, 2, 29)
+        key = '2020-02-29/doom'
+        state = {key: {'status': 'report_link_unresolved', 'evidence_path': 'retained'}}
+        with patch('operations.acquire_rq_form.months', return_value=[(2020, 2)]):
+            collect(day, day, http=http, state=state, save=lambda _: None, limit=3, quarterly=False)
+        self.assertEqual(http.get.call_args_list, [
+            call('/racing/full-calendar/2020/2'),
+            call('/racing/full-calendar/thoroughbred/meeting/doom/20200229/stewards-report'),
+        ])
+        self.assertEqual(state[key]['status'], 'report_link_unresolved')
+        self.assertEqual(state[key]['evidence_path'], 'retained')
+        self.assertEqual(state[key]['retry_http_status'], 404)
 
     def test_robots_precedence_and_fail_closed(self):
         rules = """User-agent: *

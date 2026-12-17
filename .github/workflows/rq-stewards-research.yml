@@ -24,6 +24,10 @@ on:
         description: Historical quarter with robots and two-percent acceptance gates
         type: boolean
         default: false
+      continue_quarters:
+        description: Continue sequentially after each accepted historical quarter
+        type: boolean
+        default: false
   schedule:
     - cron: '35 11 * * *' # 21:35 Brisbane
 permissions:
@@ -43,9 +47,14 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     timeout-minutes: 55
+    outputs:
+      coverage_line: ${{ steps.collect.outputs.coverage_line }}
+      next_start: ${{ steps.collect.outputs.next_start }}
+      next_end: ${{ steps.collect.outputs.next_end }}
     steps:
       - uses: actions/checkout@v4
       - name: Collect to private factor-research branch
+        id: collect
         env:
           MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
           START_DATE: ${{ inputs.start }}
@@ -66,4 +75,38 @@ jobs:
             fi
           else
             python -m research.rq_stewards
+          fi
+
+  report:
+    needs: collect
+    if: inputs.quarterly && needs.collect.outputs.coverage_line != ''
+    permissions:
+      contents: read
+      issues: write
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Post accepted coverage and optionally dispatch the next quarter
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+          START_DATE: ${{ inputs.start }}
+          END_DATE: ${{ inputs.end }}
+          COVERAGE: ${{ needs.collect.outputs.coverage_line }}
+          NEXT_START: ${{ needs.collect.outputs.next_start }}
+          NEXT_END: ${{ needs.collect.outputs.next_end }}
+          CONTINUE: ${{ inputs.continue_quarters }}
+        run: |
+          marker="<!-- rq-stewards-quarter:${START_DATE}_${END_DATE} -->"
+          matches=$(gh api --paginate "repos/$REPO/issues/260/comments?per_page=100" \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\") | .body | split(\"\\n\")[0] | select(. == \"$marker\")")
+          if [ -n "$matches" ]; then
+            exit 0
+          fi
+          printf '%s\n%s\n' "$marker" "$COVERAGE" | gh issue comment 260 --repo "$REPO" --body-file -
+          if [ "$CONTINUE" = true ] && [ -n "$NEXT_START" ]; then
+            gh workflow run rq-stewards-research.yml --repo "$REPO" --ref "$BRANCH" \
+              -f quarterly=true -f continue_quarters=true -f start="$NEXT_START" -f end="$NEXT_END"
           fi
