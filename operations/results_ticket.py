@@ -69,14 +69,14 @@ def settle(row, race):
 def slip_extras(slip_ledger):
     """Owner 16 Dec 20:48: BEST EXOTICS and BLACK BOOK from every run of the day's published slip (slips/<day>.json),
     one line per race/bet (later runs repeat earlier ones)."""
-    exotics, book = {}, {}
-    for run in (slip_ledger or {}).get('runs') or []:
-        for e in run.get('best_exotics') or []:
-            exotics.setdefault((race_key(e['meeting'], e['race']), e['kind']), e)
+    from operations.best_exotics import first_of_day
+    runs = (slip_ledger or {}).get('runs') or []
+    book = {}
+    for run in runs:
         for b in run.get('black_book') or []:
             if b.get('number') is not None:
                 book.setdefault((race_key(b['meeting'], b['race']), int(b['number'])), b)
-    return list(exotics.values()), list(book.values())
+    return first_of_day(runs), list(book.values())
 
 
 def settle_exotic(e, race):
@@ -88,7 +88,7 @@ def settle_exotic(e, race):
     if outcome in ('UNSETTLED', 'UNSUPPORTED') or race is None:
         return 'NO RESULT YET', '—', 0.0, 0.0
     if outcome == 'HIT_NO_DIVIDEND':
-        return 'WON', 'div due', stake, 0.0
+        return 'WON', 'div due', 0.0, 0.0
     if outcome == 'HIT':
         return 'WON', f'${back:.2f}' if back else '—', stake, back
     return 'LOST', '—', stake, 0.0

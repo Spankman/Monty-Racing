@@ -91,3 +91,20 @@ class DayBoard(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class CombinedPublicationLedgerTests(unittest.TestCase):
+    def test_first_ledger_uses_only_combined_ticket_rows_and_keeps_a_cutoff_tie(self):
+        from operations.slip_runs import top3_combined
+        now = datetime(2026, 12, 17, tzinfo=timezone.utc)
+        rows = [dict(meeting='Gosford', race=str(i), primary_number=1, odds=5,
+                     probability=probability, selections=[{'number': 1}],
+                     model_version='V7' if i == 2 else 'V6')
+                for i, probability in enumerate((.31, .3, .2, .20003, .19, .18), 1)]
+        standalone = {'V6': {'sweet_spot': rows}}
+        shown, _ = top3_combined(rows, [])
+        ledger = day_board.sweet_ledger('2026-12-17', standalone, 'first', now, None,
+                                       combined={'sweet_spot': shown})
+        self.assertEqual({row['race'] for row in ledger['picks']}, {'1', '2', '3', '4'})
+        self.assertIn('V7', {row['model'] for row in ledger['picks']})
+        self.assertIsNone(day_board.sweet_ledger('2026-12-17', standalone, 'later', now, ledger,
+                                                combined={'sweet_spot': []}))

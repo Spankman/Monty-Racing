@@ -19,6 +19,9 @@ Read [MONTY_MASTER_HANDOVER.md](MONTY_MASTER_HANDOVER.md) before every developme
 ## Non-negotiable safeguards
 V6 remains frozen and official; V7 is research-only. Preserve betting policy, freshness gates, NO BET, provenance and pre-race forecast integrity. Never invent data or predictions. Keep licensed raw data and secrets private. No merge, deployment, subscription purchase, billing change or model promotion without owner approval. Reading a work order does not itself authorise unrelated changes.
 
+## Permanent credit conservation · owner approved 15 December 2026
+Use existing GitHub workflows and authorised compute wherever technically practical for research, tests, data processing and validation. Before dispatch, check for duplicate runs, workflow limits and approved provider budgets. After a successful dispatch, record the run ID and direct link, expected outputs, acceptance criteria and exact development checkpoint in #260 or the assigned issue. End the active ChatGPT session immediately. Do not wait, poll or run sleep-and-check loops. Resume only on owner instruction or separately authorised automation. ChatGPT handles routine progress checks, coordination and reporting. Additional expenditure is A$0. [Owner decision](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7719795543)
+
 ## End of session
 Update the living development register with evidence-backed status and leave a concise dated handover in the relevant issue/PR or linked document. Include exact branch/commit, completed work, tests and limitations, blockers, observable credits/costs, next actionable step and required owner approvals. Link evidence rather than duplicate it. Do not mark unverified work complete.
 

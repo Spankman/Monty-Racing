@@ -107,6 +107,20 @@ class SimpleScorecard(unittest.TestCase):
         self.assertEqual(s['consolidated']['V6']['total']['staked'], 9.0)
         self.assertEqual(s['daily']['V7']['win']['net'], -1.0)          # engines never combined
 
+    def test_consolidated_counts_new_publications_once_across_tiers_and_dates(self):
+        sweet = dict(row('sweet_spot', 'best', 'WIN', 'WIN', 1, 5),
+                     confidence_arrow='→', sweet_spot_tier='STANDARD')
+        individual = row('individual_win', 'best', 'WIN', 'WIN', 1, 5)
+        exotic = row('explicit_exotic', 'best', 'QUINELLA BOXED', 'HIT_NO_DIVIDEND', 1, 0,
+                     race_no='2', numbers=(1, 2))
+        research = row('baseline', 'best', 'WIN', 'WIN', 1, 100, race_no='3')
+        cards = {'2026-12-16': {'rows': [sweet, individual, exotic, research]},
+                 '2026-12-17': {'rows': [sweet]}}
+        total = build(cards)['periods']['lifetime']['consolidated']['V6']
+        self.assertEqual(total['win'], dict(staked=2, returned=10, net=8, roi=4))
+        self.assertEqual(total['exotic']['staked'], 0)
+        self.assertEqual((total['shared_selections'], total['dividend_pending']), (1, 1))
+
     def test_hit_awaiting_dividend_is_a_winner_but_not_money(self):
         rows = [row('individual', 'best', 'TRIFECTA BOXED', 'HIT_NO_DIVIDEND', 6.0, 0.0, numbers=(1, 2, 3)),
                 row('individual', 'best', 'TRIFECTA BOXED', 'MISS', 6.0, 0.0, race_no='2', numbers=(1, 2, 3))]
