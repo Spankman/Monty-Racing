@@ -26,8 +26,6 @@ jobs:
         #  - need the frozen V6 baseline artifacts (results/april_recovery/*), which live in the private checkpoint:
         #    test_intake_only (3), test_operations ...integrity_gate..., test_v04 ...feature_retention_and_scoring
         #  - test_quote_archive.py::test_keypair is a helper named like a test (needs an argument), not a test
-        #  - test_metered ...registered_and_locked: REAL GAP (audit 17 Dec): monty-pe-backfill.yml and
-        #    monty-price-tape.yml spend PuntersEdge credits outside the shared metered lock. Owner decision pending.
         run: >
           python -m pytest -q -p no:cacheprovider test_*.py tests v7
           --deselect test_intake_only.py::IntakeChecks::test_fixture_label_and_unique_captures
@@ -36,4 +34,3 @@ jobs:
           --deselect test_operations.py::OperationsChecks::test_integrity_gate_still_rejects_missing_artifacts
           --deselect test_v04.py::Integration::test_feature_retention_and_scoring
           --deselect test_quote_archive.py::test_keypair
-          --deselect test_metered.py::Metered::test_every_metered_research_workflow_is_registered_and_locked

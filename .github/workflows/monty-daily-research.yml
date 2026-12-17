@@ -10,8 +10,10 @@ on:
         description: 'Queensland race date (YYYY-MM-DD); blank means today'
         required: false
         type: string
-  schedule:
-    - cron: '10 22 * * *' # 08:10 Australia/Brisbane, daily expert refresh before 08:30 review
+  # Schedule removed 17 Dec 2026 (repo audit): failed every day since at least 12 Dec (Krok retry deadline). This is
+  # the pre-PuntersEdge Krok research shadow; live V7 now runs in the production pipeline. Manual dispatch still works.
+  # schedule:
+  #   - cron: '10 22 * * *' # 08:10 Australia/Brisbane, daily expert refresh before 08:30 review
 permissions:
   contents: read
 jobs:
