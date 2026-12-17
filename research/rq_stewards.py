@@ -34,6 +34,8 @@ NO_REPORT = re.compile(
     r'^(?:no (?:stewards? report|races?) (?:is |are )?(?:available|scheduled)|'
     r'stewards? report (?:is )?(?:not available|unavailable|not published))[.!]?$', re.I)
 NO_RACING = {'abandoned', 'no_report', 'trial'}
+UNVERIFIED = {'unverified_abandonment', 'unverified_no_report', 'report_link_unresolved', '404', '410'}
+DOOMBEN_UNRESOLVED = '2020-02-29/doom'
 RUNNER = re.compile(r"^([^\W_][\w .’‘'()&/\-]+?)(?:\s+[–—-]\s*|[–—-]\s+)(.+)$")
 INCIDENTS = {name: re.compile(pattern, re.I) for name, pattern in {
     'slow_or_awkward_begin': r'\b(?:slow (?:to begin|into stride)|(?:began|jumped|begun) (?:slowly|awkwardly)|awkward(?:ly)? (?:start|away|beginning))\b',
@@ -239,8 +241,8 @@ def parse_report(raw):
 
 def meeting_notice(report):
     for line in report:
-        if ABANDONED.search(line):
-            return 'abandoned', 'official abandonment or postponement notice'
+        if match := ABANDONED.search(line):
+            return 'abandoned', line[match.start():].strip(' *')[:240]
         if NO_REPORT.fullmatch(line):
             return 'no_report', 'official report or racing unavailable notice'
     return None, None
@@ -276,9 +278,11 @@ def classify_meeting(raw, meeting_path):
         return 200, 'abandoned', 'all races in the official meeting race list marked abandoned or postponed'
     if not notice_status and any(re.search(r'\|\s*Barrier Trials?$', line, re.I) for line in page):
         return 200, 'trial', 'official meeting classified as a barrier trial'
-    if not notice_status and any(re.search(r'(?:Turf Club|Jockey Club|Race Club|Racing Club) Abandoned$', line, re.I)
-                                 for line in page):
-        return 200, 'abandoned', 'official meeting heading marked abandoned'
+    if not notice_status:
+        heading = next((line for line in page if re.search(
+            r'(?:Turf Club|Jockey Club|Race Club|Racing Club) (?:Abandoned|Postponed)$', line, re.I)), None)
+        if heading:
+            return 200, 'abandoned', heading[:240]
     if notice_status:
         return 200, notice_status, reason
     report_path = meeting_path + '/stewards-report'
@@ -400,6 +404,9 @@ def coverage(state):
     counted_rows = sum(entry['rows'] for entry in items if 'flagged_rows' in entry)
     flagged = sum(entry.get('flagged_rows', 0) for entry in items)
     return dict(rows=rows, reports=reports, robots_skips=skips, failures=failures,
+                confirmed_abandoned=sum(entry.get('status') == 'abandoned' and
+                                        entry.get('classification_verified') is True for entry in items),
+                unverified=sum(is_unverified(entry) for entry in items),
                 meetings=sum(not key.startswith('calendar/') for key in state),
                 incident_rows=flagged, incident_evaluated_rows=counted_rows,
                 incident_percent=round(100 * flagged / counted_rows, 2) if counted_rows else None,
@@ -454,12 +461,13 @@ def collect(start, end, *, http, state, save, limit, quarterly=False):
             f'{pair[0][:4]}-{pair[0][4:6]}-{pair[0][6:]}/{pair[1]}' in state, pair))
         scheduled = {f'{compact[:4]}-{compact[4:6]}-{compact[6:]}/{code}' for compact, code in meetings}
         if quarterly:
-            check_month_abandonment(year, month, [state.get(key, {}) for key in scheduled])
+            check_month_unverified(year, month, [state.get(key, {}) for key in scheduled])
         for compact, code in meetings:
             day = date.fromisoformat(f'{compact[:4]}-{compact[4:6]}-{compact[6:]}').isoformat()
             key = f'{day}/{code}'
             previous = state.get(key, {})
-            if previous.get('status') == 'stored' or (quarterly and previous.get('status') in NO_RACING):
+            if previous.get('status') == 'stored' or (quarterly and previous.get('status') in NO_RACING
+                                                           and previous.get('classification_verified') is True):
                 continue
             if attempted >= limit:
                 checkpoint()
@@ -470,7 +478,11 @@ def collect(start, end, *, http, state, save, limit, quarterly=False):
             path = f'/racing/full-calendar/thoroughbred/meeting/{code}/{compact}/stewards-report'
             status, raw = http.get(path)
             entry = dict(status=status, robots_skips=previous.get('robots_skips', 0) + int(status == 'robots_skip'))
-            if status == 404:
+            if status == 404 and key == DOOMBEN_UNRESOLVED and previous.get('status') == 'report_link_unresolved':
+                # The same official meeting page and advertised path were verified offline.
+                # Retain that evidence and avoid downloading the meeting page again.
+                entry = dict(previous, retry_http_status=status, robots_skips=entry['robots_skips'])
+            elif status == 404:
                 verification, classified, reason, evidence = confirm_missing_report(
                     http, path.rsplit('/', 1)[0])
                 entry.update(report_http_status=404, verification=verification)
@@ -481,7 +493,8 @@ def collect(start, end, *, http, state, save, limit, quarterly=False):
                     digest = hashlib.sha256(evidence).hexdigest()
                     evidence_path = f'raw/rq-stewards/{day}/{code}-meeting-{digest}.html.gz'
                     files[evidence_path] = gzip.compress(evidence, mtime=0)
-                    entry.update(status=classified, status_reason=reason, evidence_path=evidence_path)
+                    entry.update(status=classified, status_reason=reason, evidence_path=evidence_path,
+                                 classification_verified=classified in NO_RACING)
             if status == 200:
                 doc = parse_report(raw)
                 rows = [row for race in doc['races'].values() for row in race]
@@ -498,7 +511,11 @@ def collect(start, end, *, http, state, save, limit, quarterly=False):
                                raw_path=raw_path, attribution=ATTRIBUTION)
                     files[f'stewards/{key}.json'] = encode(doc)
                 else:
-                    entry.update(status=doc['status'], status_reason=doc['status_reason'], evidence_path=raw_path)
+                    entry.update(status=doc['status'], status_reason=doc['status_reason'], evidence_path=raw_path,
+                                 classification_verified=doc['status'] in NO_RACING)
+            if (key == DOOMBEN_UNRESOLVED and previous.get('status') == 'report_link_unresolved'
+                    and status not in {200, 404, 'robots_skip', 'robots_unavailable'}):
+                entry = dict(previous, retry_http_status=status, robots_skips=entry['robots_skips'])
             if entry['status'] in ('robots_skip', 'robots_unavailable'):
                 print(f"{path}: {entry['status']}", flush=True)
             state[key] = entry
@@ -511,7 +528,7 @@ def collect(start, end, *, http, state, save, limit, quarterly=False):
                 checkpoint()
         checkpoint()
         if quarterly:
-            check_month_abandonment(year, month, [state.get(key, {}) for key in scheduled])
+            check_month_unverified(year, month, [state.get(key, {}) for key in scheduled])
     return coverage(state)
 
 
@@ -527,10 +544,17 @@ def verify_sample(state, day):
         raise SystemExit(f'{day}: sample acceptance failed; see private coverage and checkpoint')
 
 
-def check_month_abandonment(year, month, entries):
-    abandoned = sum(value.get('status') == 'abandoned' for value in entries)
-    if entries and abandoned * 100 > 5 * len(entries):
-        raise SystemExit(f'Quarter stopped: {year}-{month:02d} abandonment {abandoned}/{len(entries)} exceeds 5%')
+def is_unverified(entry):
+    status = entry.get('status')
+    return str(status) in UNVERIFIED or (
+        status in {'abandoned', 'no_report'} and entry.get('classification_verified') is not True)
+
+
+def check_month_unverified(year, month, entries):
+    entries = [entry for entry in entries if entry.get('status') != 'trial']
+    unverified = sum(is_unverified(entry) for entry in entries)
+    if entries and unverified * 100 > 5 * len(entries):
+        raise SystemExit(f'Quarter stopped: {year}-{month:02d} unverified {unverified}/{len(entries)} exceeds 5%')
 
 
 def check_quarter(state, start, end):
@@ -543,8 +567,8 @@ def check_quarter(state, start, end):
         f'calendar/{year}/{month}' in state for year, month in calendar_months(start, end))
     for year, month in calendar_months(start, end):
         prefix = f'{year}-{month:02d}-'
-        check_month_abandonment(year, month, [value for key, value in scoped.items() if key.startswith(prefix)])
-    if (calendar_failures or not parsed or set(failures) - {'parse_no_runner_rows'}
+        check_month_unverified(year, month, [value for key, value in scoped.items() if key.startswith(prefix)])
+    if (calendar_failures or not parsed or set(failures) - {'parse_no_runner_rows'} - UNVERIFIED
             or unparsed * 100 > 2 * (parsed + unparsed)):
         raise SystemExit('Quarter acceptance failed; resolve coverage before the next dispatch')
 
@@ -563,6 +587,24 @@ def quarter_windows():
 
 def quarter_receipt(start, end):
     return f'state/rq-stewards-quarters/{start}_{end}.json'
+
+
+def publish_quarter_summary(start, end, summary):
+    percentage = summary['incident_percent']
+    flagged = f'{percentage:.2f}%' if percentage is not None else 'unavailable'
+    text = (f'RQ stewards {start} to {end} — {summary["meetings"]} meetings, '
+            f'{summary["reports"]} reports, {summary["statuses"].get("trial", 0)} trials, '
+            f'{summary["confirmed_abandoned"]} confirmed abandoned, {summary["unverified"]} unverified, '
+            f'{summary["rows"]} runner-comment rows, {flagged} with an incident flag.')
+    if output := os.environ.get('GITHUB_OUTPUT'):
+        with open(output, 'a', encoding='utf-8') as stream:
+            stream.write(f'coverage_line={text}\n')
+            windows = quarter_windows()
+            following = windows[windows.index((start, end)) + 1:]
+            if following:
+                next_start, next_end = following[0]
+                stream.write(f'next_start={next_start}\nnext_end={next_end}\n')
+    print(text)
 
 
 def main():
@@ -592,6 +634,10 @@ def main():
 
     http = QueenslandHTTP()
     if args.quarterly:
+        existing = state_from_archive(token, quarter_receipt(start, end))
+        if existing.get('accepted'):
+            publish_quarter_summary(start, end, existing['coverage'])
+            return
         index = quarters.index((start, end))
         if index and not state_from_archive(token, quarter_receipt(*quarters[index - 1])).get('accepted'):
             raise SystemExit('Quarter stopped: prior window has no accepted checkpoint')
@@ -611,8 +657,10 @@ def main():
         verify_sample(state, start)
     if args.quarterly:
         check_quarter(state, start, end)
+        quarter_summary = coverage(selected)
         save({quarter_receipt(start, end): encode(
-            {'accepted': True, 'robots_sha256': http.robots_sha256, 'coverage': coverage(selected)})})
+            {'accepted': True, 'robots_sha256': http.robots_sha256, 'coverage': quarter_summary})})
+        publish_quarter_summary(start, end, quarter_summary)
 
 
 if __name__ == '__main__':

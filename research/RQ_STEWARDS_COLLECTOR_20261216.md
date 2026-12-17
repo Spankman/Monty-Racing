@@ -33,3 +33,11 @@ The former fallback searched site-wide meeting-page text and picked up unrelated
 All 75 retained and hash-verified meeting pages were examined offline. Forty-two classifications were supported, and 33 were corrected: 23 barrier trials, nine pages with no linked report after the recorded 404, and one unresolved report link (Doomben, 29 February 2020). No full report was retained among those 75 pages. February remains over the cap at 10/60, March at 8/63, and partial April at 24/57. Do not resume the current quarter or advance subsequent quarters while the stop is active.
 
 New reports retain the original comment, conservative incident attribution (victim, cause, own_action, unclear), negation and adverse/routine vet classifications. The sparse-comment feed marks runner_roster false. A flagged mention remains research evidence. It neither verifies a causal interpretation independently nor establishes when historical text became available.
+
+## Verified abandonment stop-rule amendment · owner, 17 December
+
+This supersedes the prior monthly abandonment-rate stop. Only unverified abandonment or no-report dispositions and unresolved report links count toward the monthly 5% stop. Verified abandonments may occur at any rate. Retain the wording supplied by the meeting where a reason is stated, and count trials separately. The existing robots rules and quarterly 2% report-parse threshold still apply.
+
+Resume 1 February–30 April 2020 once the revised workflow is on the default branch. It skips stored reports and verified terminal records. Doomben on 29 February can retry its report path only after the robots check. A failed retry preserves the retained official meeting evidence and unresolved status. Previously observed coverage has one unverified case out of 51 February non-trial meetings and none in March or partial April. The partial archive is not a completed-quarter receipt.
+
+An accepted quarter posts one aggregate line to #260. The optional continue_quarters input queues the next window only after the accepted receipt and aggregate comment, sequentially through November–December 2023. Leave it off for one window only. If the continuation step errors after posting the comment, inspect the Actions runs before manually dispatching the next window to avoid duplicates.
