@@ -22,6 +22,9 @@ class Metered(unittest.TestCase):
             if 'PUNTERSEDGE_API_KEY' not in text or wf.name in ('monty-operations.yml', 'monty-scorecard.yml'):
                 continue  # production requests and nightly settlement have their own budgets
             self.assertIn(wf.name, registered, f'{wf.name} spends PuntersEdge credits but is not registered')
+            if wf.name in metered.OWN_LOCK:      # owner 17 Dec: own lock, documented reason, never cancelled mid-run
+                self.assertRegex(text, r'concurrency:\n  group: [\w-]+\n  cancel-in-progress: false')
+                continue
             self.assertRegex(text, r'concurrency:\n  group: ' + re.escape(metered.METERED_GROUP) + r'\n  cancel-in-progress: false')
 
     def test_no_second_dividend_collector(self):

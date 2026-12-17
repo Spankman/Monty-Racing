@@ -19,6 +19,16 @@ COLLECTORS = {
     'puntersedge results + exotic dividends': ('operations.acquire_pe_results', 'monty-pe-results-research.yml',
                                                'pe-results-research', 2),
     'puntersedge next-to-go price tape': ('operations.price_tape', 'monty-price-tape.yml', 'price-tape', 2),
+    # Registered 17 Dec 2026 (repo audit): runs only on a Plus+ plan, 3 credits per delivered horse, hard stop at the
+    # operations reserve (operations/pe_backfill.py).
+    'puntersedge horse form backfill': ('operations.pe_backfill', 'monty-pe-backfill.yml', 'pe-backfill', 3),
+}
+
+# Workflows that keep their OWN lock instead of METERED_GROUP (owner 17 Dec 2026: no change to how they run).
+# Each still has its own credit guard; a shared lock would make one wait behind the other.
+OWN_LOCK = {
+    'monty-price-tape.yml': 'near-jump price timing must not queue behind a multi-hour backfill',
+    'monty-pe-backfill.yml': 'collect loop runs up to 5.5 h; guarded by the Plus+ check and the credit reserve',
 }
 
 
