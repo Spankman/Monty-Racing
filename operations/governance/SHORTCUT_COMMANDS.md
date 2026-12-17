@@ -23,7 +23,6 @@
 | RM6PS | Run the V6 provisional selections. |
 | RM7PS | Run the V7 provisional research selections. |
 | RMR | In conversation, assess the available genuine Monty roughies. Native RMR remains coverage recovery under its existing policy. |
-| RM8 | V8 experimental baseline. **Currently parked.** |
 | RMA / ALL RM | Publish the private Sweet Spot & Roughies Smart Tipping Slip. All selections are standalone WIN. |
 | SS / SWEET SPOT | Owner 12 Dec 2026: the Sweet Spot ticket — today's best bets whose top-rated runner pays $4 to $10 (win), ranked by win probability with the tied-group rule (minimum three). Runs exactly like RMA (capture only when the recovery policy allows, otherwise a free rebuild from today's retained forecasts) and replies with the Sweet Spot PNG and text. GitHub issue title `SS` or `Monty command: SS`. |
 | BEST BETS | Explicit V6 traditional best bets as standalone WIN. Uses the existing daily board. |
@@ -54,7 +53,7 @@
 1. Commands are case-insensitive.
 2. V6 is the official frozen engine.
 3. V7 is research-only.
-4. V8 is parked; V9 is deferred.
+4. V8 was removed by the owner on 17 Dec 2026 (see ARCHIVE_REGISTER.md); V9 is deferred.
 5. Never fabricate selections, odds, results, research findings or model execution.
 6. Never substitute manual assessments for genuine Monty selections.
 7. Preserve all approved selection, roughie, exotic and blackbook rules.
