@@ -102,6 +102,31 @@ def settle_exotic(e, race):
     return 'LOST', '—', stake, 0.0
 
 
+def ordinal(n):
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
+def finish(race, number):
+    """Owner 17 Dec 21:05: where a horse finished (1st, 2nd, 3rd, 4th, ...), 'unplaced' when the race is final but its
+    position isn't listed, '' while there's no final result."""
+    if race is None:
+        return ''
+    for p in race.get('placings') or []:
+        if str(p.get('number')) == str(number) and isinstance(p.get('position'), int):
+            return ordinal(p['position'])
+    return 'unplaced' if race.get('status') == 'final' else ''
+
+
+def pairs(slip_ledger):
+    """{(race key, roughie number): paired_with} from every run of the day's published slip."""
+    out = {}
+    for run in (slip_ledger or {}).get('runs') or []:
+        for r in run.get('roughies') or []:
+            if r.get('paired_with') and r.get('number') is not None:
+                out.setdefault((race_key(r['meeting'], r['race']), int(r['number'])), r['paired_with'])
+    return out
+
+
 def build(day, rows, results, *, horses=None, slip_ledger=None):
     """rows: scorecard rows for the day; horses: {(meeting key, race, number): name} from the published ledgers."""
     races = index_results(results)
@@ -114,6 +139,7 @@ def build(day, rows, results, *, horses=None, slip_ledger=None):
         unique.setdefault((row['source'], race_key(row['meeting'], row['race']), tuple(row['numbers'])), row)
     rows = list(unique.values())
     sections, stake, returned, settled = [], 0.0, 0.0, True
+    paired = pairs(slip_ledger)
     from operations.ticket_png import meeting_order
     for source, title in SOURCES:
         picks = []
@@ -133,7 +159,12 @@ def build(day, rows, results, *, horses=None, slip_ledger=None):
             selection = f"{number}. {name}" if name else f'#{number}'
             if row['source'] == AT:
                 selection += ' (AT)'
-            picks.append(dict(meeting=f"{row['meeting']} R{row['race']}", selection=selection,
+            extra = []
+            pair = paired.get((key, int(number))) if row['source'] != 'sweet_spot' else None
+            if pair:                 # owner 17 Dec 21:05: how the "pair with" horse finished
+                where = finish(races.get(key), pair['number'])
+                extra.append(f"+ {pair['number']}. {pair['horse']}" + (f" · {where}" if where else ''))
+            picks.append(dict(meeting=f"{row['meeting']} R{row['race']}", selection=selection, extra=extra,
                               odds=row.get('odds'), result=result, paid=paid, arrow=row.get('confidence_arrow') or ''))
         if picks:
             sections.append((title, picks))
@@ -148,9 +179,13 @@ def build(day, rows, results, *, horses=None, slip_ledger=None):
             if result in ('WON', 'LOST'):
                 tried += 1
                 hits += result == 'WON'
-            legs = ' / '.join(f"{leg['number']}. {leg['horse']}" for leg in e.get('legs') or [])
+            race = races.get(race_key(e['meeting'], e['race']))
+            legs = []
+            for leg in e.get('legs') or []:          # owner 17 Dec 21:05: every leg's finishing position
+                where = finish(race, leg['number'])
+                legs.append(f"{leg['number']}. {leg['horse']}" + (f" · {where}" if where else ''))
             combos = int(e.get('combinations') or 1)
-            picks.append(dict(meeting=f"{e['meeting']} R{e['race']}", selection=f"{e['kind'].title()} · {legs}",
+            picks.append(dict(meeting=f"{e['meeting']} R{e['race']}", selection=e['kind'].title(), extra=legs,
                               odds=None, result=result, paid=paid, arrow='',
                               note=f'{combos} × $1' if combos > 1 else '$1'))
         sections.append(('BEST EXOTICS', picks))
@@ -186,6 +221,7 @@ def text(doc):
             paid = f" · paid {p['paid']}" if p['paid'] != '—' else ''
             note = f" ({p['note']})" if p.get('note') else ''
             lines.append(f"{p['meeting']} {p['arrow']}".rstrip() + f" — {p['selection']}{odds}{note} · {p['result']}{paid}")
+            lines += [f'    {x}' for x in p.get('extra') or []]
         lines.append('')
     lines += [doc['summary'] + ('' if doc['settled'] else ' · some results pending'), '', FOOTER, '']
     return '\n'.join(lines)
@@ -247,10 +283,17 @@ def png(doc):
             sel = wrap(p['selection'], f_cell_b, c_res - c_sel - 16)
             for j, line in enumerate(sel):
                 draw.text((c_sel, top + 36 * j), line, font=f_cell_b, fill=ink)
+            below = top + 36 * len(sel)
+            for extra in p.get('extra') or []:       # legs / pair-with, each with its finishing position
+                for line in wrap(extra, f_small, c_res - c_sel - 16 + (c_paid - c_res) - 60):
+                    draw.text((c_sel, below), line, font=f_small, fill=grey)
+                    below += 30
+            sel = sel + [''] * ((below - top - 36 * len(sel) + 35) // 36)
             colour = green if p['result'] in ('WON', '1st') else gold if p['result'] in ('2nd', '3rd') else \
                 red if p['result'].startswith('LOST') else grey
             draw.text((c_res, top), p['result'], font=f_cell_b, fill=colour)
-            draw.text((c_paid, top), p['paid'], font=f_cell, fill=ink, anchor='ra')
+            if p['paid'] != '—':       # 18 Dec: no dash under TAB for losers (it ran into 'LOST (unplaced)')
+                draw.text((c_paid, top), p['paid'], font=f_cell, fill=ink, anchor='ra')
             if p['arrow']:
                 draw.text((width - margin - 16, top - 2), p['arrow'], font=f_arrow, fill=gold, anchor='ma')
             y = max(left, top + 36 * len(sel)) + 16
