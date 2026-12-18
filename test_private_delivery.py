@@ -152,6 +152,50 @@ class PrivateDeliveryTests(unittest.TestCase):
         self.assertEqual(publish(self.f,sink=sink,now=self.now+timedelta(seconds=1)),index);sink.commit.assert_not_called()
         sink.read.return_value=b'conflicting'
         with self.assertRaisesRegex(PrivateDeliveryError,'conflict'):publish(self.f,sink=sink,now=self.now)
+
+    def test_large_bundle_compacts_without_losing_data_or_breaking_readback(self):
+        files, index = bundle(self.f, self.now)
+        cap = sum(map(len, files.values())) - 1
+        with patch('operations.private_delivery.MAX_DERIVED_BUNDLE_BYTES', cap):
+            compact, pointer = bundle(self.f, self.now)
+            self.assertLessEqual(sum(map(len, compact.values())), cap)
+            receipt = json.loads(compact[pointer['receipt_path']])
+            self.assertEqual(pointer['receipt_sha256'], sha(compact[pointer['receipt_path']]))
+            for name in ('forecast.json', 'candidate-pool.json'):
+                path = index['receipt_path'].removesuffix('receipt.json') + name
+                self.assertEqual(json.loads(compact[path]), json.loads(files[path]))
+                self.assertEqual(receipt['files'][name], sha(compact[path]))
+            self.assertEqual(pointer['forecast_sha256'], receipt['forecast_sha256'])
+            sink = unittest.mock.Mock()
+            sink.read.return_value = files[index['receipt_path']]
+            reused = publish(self.f, sink=sink, now=self.now)
+            self.assertEqual(reused['forecast_sha256'], index['forecast_sha256'])
+            self.assertEqual(reused['receipt_sha256'], index['receipt_sha256'])
+            sink.commit.assert_not_called()
+        sink.read.return_value = compact[pointer['receipt_path']]
+        self.assertEqual(publish(self.f, sink=sink, now=self.now)['forecast_sha256'], pointer['forecast_sha256'])
+        sink.commit.assert_not_called()
+
+    def test_bundle_still_rejects_data_over_the_limit_after_compaction(self):
+        with patch('operations.private_delivery.MAX_DERIVED_BUNDLE_BYTES', 1):
+            with self.assertRaisesRegex(PrivateDeliveryError, 'private_derived_bundle_bound'):
+                bundle(self.f, self.now)
+
+    def test_public_failure_reason_exposes_only_the_allowlisted_bundle_limit(self):
+        from operations.evidence.store import public_result
+        recorder = unittest.mock.Mock(policy={}, source='PuntersEdge')
+        for reason in ('private_derived_bundle_bound', 'synthetic sensitive error detail'):
+            with self.subTest(reason=reason), patch.dict('os.environ', {'MONTY_PRIVATE_RESULTS_TOKEN': 'synthetic'}), \
+                     patch('operations.private_delivery.publish', side_effect=PrivateDeliveryError(reason)):
+                result = public_result(self.f, {}, recorder)
+            self.assertEqual(result['private_delivery_error'], 'private_result_publication_failed')
+            self.assertEqual(result['races'], [])
+            if reason == 'private_derived_bundle_bound':
+                self.assertEqual(result['private_delivery_failure_reason'], reason)
+            else:
+                self.assertNotIn('private_delivery_failure_reason', result)
+                self.assertNotIn(reason, json.dumps(result))
+
     def test_public_sink_rejected_before_any_mutation(self):
         sink=Sink('synthetic-not-secret')
         with patch.object(sink,'api',return_value={'private':False}) as api:
