@@ -8,7 +8,7 @@ Does recent improvement add information over a horse's recent average and the ma
 
 ## Priority 2 • Race Predictability
 
-Does separation in recent form improve the estimated probability that the form leader wins? Rank by (L + M)/2. Index R = 100 × (first − second)/1.5, clipped to [0,100]. Ties score zero and receive no adjustment. This measures separation, not a calibrated percentage. At evaluation only, multiply the unique leader's market weight by exp(R/100) and renormalise the field. Compare full-field winner log loss to p. Show form leader actual vs expected wins by fixed R bands [0,10), [10,25), [25,100] and market favourite probability below/above 0.40. Report tied fields separately. A high hit rate alone is insufficient.
+Does separation in recent form improve the estimated probability that the form leader wins? Rank by (L + M)/2. Index R = 100 × (first − second), clipped to [0,100]. Pre-test scale correction on 18 Dec — the score is 0.75 × recent mean minus 0.25 × earlier mean, so the maximum gap is one. Ties score zero and receive no adjustment. This measures separation, not a calibrated percentage. At evaluation only, multiply the unique leader's market weight by exp(R/100) and renormalise the field. Compare full-field winner log loss to p. Show form leader actual vs expected wins by fixed R bands [0,10), [10,25), [25,100] and market favourite probability below/above 0.40. Report tied fields separately. A high hit rate alone is insufficient.
 
 ## Shared evaluation lock
 
