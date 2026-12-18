@@ -6,6 +6,10 @@ Follow the [authoritative dispatch-and-exit protocol in AGENTS.md](AGENTS.md#per
 
 [Owner #748](https://github.com/Spankman/Monty-Racing/issues/748#issuecomment-7681852757) · Preserve standard Sweet Spot selections and fill a shortfall from genuine frozen V6 rankings within $4–$10. Protect actual published best-bet races and retained roughies. Record the relaxed tier separately.
 
+## 18 December • Work coverage checkpoint
+
+[Eligibility audit](https://github.com/Spankman/Monty-Racing/commit/f22b1c895156bf8aaf3210cdacb63681d85c03c4) passed 11 synthetic checks. [Living plan](MONTY_LIVING_DEVELOPMENT_PLAN.md) records historical source gaps and pending manifest. No shared run or target outcomes.
+
 ## 18 December 2026 • Predictive intelligence under production protection
 
 Work and Cody only. [Protocol](research/PREREG_ASTRA_20261218.md) and [ledger](research/TEST_LEDGER.md) on research/astra-predictive-20261218. Main base f7a8d36ae0b9c1907e019073ecfd02ded6235033. [Prototype and tests](https://github.com/Spankman/Monty-Racing/commit/451952843347b4f1ebeca907ee56a9a40ee663eb). Five synthetic tests passed locally using python -m unittest research.test_astra_indices. No observed gains claimed.
