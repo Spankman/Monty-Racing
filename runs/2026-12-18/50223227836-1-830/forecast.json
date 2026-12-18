@@ -1,0 +1,599 @@
+{
+  "schema": "monty.operations.v1",
+  "date": "2026-12-18",
+  "timezone": "Australia/Brisbane",
+  "run_id": "50223227836-1-830",
+  "generated_at": "2026-12-18T04:15:54.604505+00:00",
+  "receipt": "runs/2026-12-18/50223227836-1-830/receipt.json",
+  "source_mode": "LIVE",
+  "status": "COMPLETED_ASSESSMENTS",
+  "models": {
+    "V6": {
+      "commit": "f7a8d36ae0b9c1907e019073ecfd02ded6235033",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "blockers": [
+    "Betting approval DATA BLOCKED: no independent field/conditions attestation, compatible as-of history or validated prospective approval evaluator",
+    "V7 remains research only"
+  ],
+  "provider": "PuntersEdge",
+  "coverage": {
+    "provider_inventory": {
+      "pages_fetched": null,
+      "meetings": [
+        {
+          "meeting": "Goulburn",
+          "country": "AU",
+          "races": 1
+        }
+      ],
+      "outside_au_nz_meetings": 0,
+      "provider_condition_observations": 1,
+      "runner_field_availability": {
+        "jockey": 7,
+        "trainer": 7,
+        "weight": 7
+      },
+      "priced_active_runners": 7,
+      "named_selected_price_runners": 7,
+      "unknown_scratching_statuses": 0,
+      "historical_feature_compatibility_verified": false,
+      "limitation": "Presence counts only; form strings, BSP and aggregates are not original V6 residual features"
+    },
+    "provider_meetings": 1,
+    "provider_races": 1,
+    "accepted_races": 1,
+    "scored_both": 1,
+    "independently_verified": 0,
+    "complete_au_nz_coverage_verified": false,
+    "provider_skips": [],
+    "jurisdictions_observed": [
+      "AU"
+    ],
+    "limitation": "Provider-only AU/NZ card; independent TAB meeting completeness unavailable"
+  },
+  "provider_acquisition_diagnostics": {
+    "board_scope": "AU rolling board; discovery horizon24h; independent TAB national completeness unverified",
+    "board_races": 4,
+    "board_at_limit": false,
+    "discovered_races": [
+      {
+        "race_id": "eb6d8515-33a3-475f-9d6d-29dc24be68a8",
+        "meeting": "Goulburn",
+        "race": 4,
+        "scheduled_start": "2026-12-18T04:20:00Z"
+      },
+      {
+        "race_id": "e6179983-a04c-4d9e-ba38-9bf8372474e9",
+        "meeting": "Yarra Valley",
+        "race": 6,
+        "scheduled_start": "2026-12-18T04:30:00Z"
+      },
+      {
+        "race_id": "a206f8ca-8e8f-4cea-ac8b-a30d535a2ad2",
+        "meeting": "Lismore",
+        "race": 5,
+        "scheduled_start": "2026-12-18T04:34:00Z"
+      },
+      {
+        "race_id": "caa3b41d-df31-49c8-b693-0268368de8cc",
+        "meeting": "Devonport",
+        "race": 5,
+        "scheduled_start": "2026-12-18T04:38:00Z"
+      },
+      {
+        "race_id": "c79c0f7d-4b30-489a-979e-f48ea670ce19",
+        "meeting": "Kilcoy",
+        "race": 3,
+        "scheduled_start": "2026-12-18T04:44:00Z"
+      },
+      {
+        "race_id": "eb043597-6cd0-46e9-8ed3-47a5745e0b78",
+        "meeting": "Oakbank",
+        "race": 2,
+        "scheduled_start": "2026-12-18T04:50:00Z"
+      },
+      {
+        "race_id": "cb37d545-ea51-42fa-9497-8cd5a2e23f88",
+        "meeting": "Goulburn",
+        "race": 5,
+        "scheduled_start": "2026-12-18T05:00:00Z"
+      },
+      {
+        "race_id": "87254cfd-be2b-44fe-a4f4-4ca905b88a0d",
+        "meeting": "Yarra Valley",
+        "race": 7,
+        "scheduled_start": "2026-12-18T05:10:00Z"
+      },
+      {
+        "race_id": "159a15b1-61b8-4912-9b05-56dbbbe1d60d",
+        "meeting": "Lismore",
+        "race": 6,
+        "scheduled_start": "2026-12-18T05:14:00Z"
+      },
+      {
+        "race_id": "a99960ba-9e4b-4a34-9ea2-ccf73aa46887",
+        "meeting": "Devonport",
+        "race": 6,
+        "scheduled_start": "2026-12-18T05:18:00Z"
+      },
+      {
+        "race_id": "88e349bd-356d-4a8b-9a57-ad6ac6f40e34",
+        "meeting": "Kilcoy",
+        "race": 4,
+        "scheduled_start": "2026-12-18T05:24:00Z"
+      },
+      {
+        "race_id": "3ba87f03-abc5-4c36-91cb-231b19d61c8d",
+        "meeting": "Oakbank",
+        "race": 3,
+        "scheduled_start": "2026-12-18T05:30:00Z"
+      },
+      {
+        "race_id": "80b076f5-ea80-4544-8623-338b0f47e533",
+        "meeting": "Goulburn",
+        "race": 6,
+        "scheduled_start": "2026-12-18T05:40:00Z"
+      },
+      {
+        "race_id": "6a9c7c46-0014-4f16-9202-6a4a23fb62d1",
+        "meeting": "Yarra Valley",
+        "race": 8,
+        "scheduled_start": "2026-12-18T05:50:00Z"
+      },
+      {
+        "race_id": "e2743831-5501-4159-b920-d1bbdb216ccf",
+        "meeting": "Lismore",
+        "race": 7,
+        "scheduled_start": "2026-12-18T05:54:00Z"
+      },
+      {
+        "race_id": "0497aad3-f696-4180-aeff-3e17f92e3209",
+        "meeting": "Devonport",
+        "race": 7,
+        "scheduled_start": "2026-12-18T05:58:00Z"
+      },
+      {
+        "race_id": "2f57284f-d54f-4d00-8923-6efde6de468c",
+        "meeting": "Kilcoy",
+        "race": 5,
+        "scheduled_start": "2026-12-18T06:04:00Z"
+      },
+      {
+        "race_id": "bbf2d754-ecf8-4a0f-94bf-3f95121763e2",
+        "meeting": "Oakbank",
+        "race": 4,
+        "scheduled_start": "2026-12-18T06:10:00Z"
+      },
+      {
+        "race_id": "33fb0bac-e5dc-4c45-b851-35bdcf7a0f64",
+        "meeting": "Goulburn",
+        "race": 7,
+        "scheduled_start": "2026-12-18T06:20:00Z"
+      },
+      {
+        "race_id": "d27443b4-d6d5-4441-93dd-c11133b52e05",
+        "meeting": "Yarra Valley",
+        "race": 9,
+        "scheduled_start": "2026-12-18T06:30:00Z"
+      },
+      {
+        "race_id": "9fbb0299-e1cf-4bc8-b4a8-afb27e6c9412",
+        "meeting": "Lismore",
+        "race": 8,
+        "scheduled_start": "2026-12-18T06:34:00Z"
+      },
+      {
+        "race_id": "60bf1e73-5688-4c64-aea1-ff694a30e307",
+        "meeting": "Devonport",
+        "race": 8,
+        "scheduled_start": "2026-12-18T06:38:00Z"
+      },
+      {
+        "race_id": "65bf0d27-6c28-4237-a6da-cdd5b024db80",
+        "meeting": "Kilcoy",
+        "race": 6,
+        "scheduled_start": "2026-12-18T06:42:00Z"
+      },
+      {
+        "race_id": "86f9073b-5e91-4045-888f-ee3599848704",
+        "meeting": "Cranbourne",
+        "race": 1,
+        "scheduled_start": "2026-12-18T06:45:00Z"
+      },
+      {
+        "race_id": "88b5ae40-e7a3-4891-8f8f-7468e7ec6110",
+        "meeting": "Oakbank",
+        "race": 5,
+        "scheduled_start": "2026-12-18T06:53:00Z"
+      },
+      {
+        "race_id": "0bbb1cbc-cdf9-4a44-9562-b1a64852f5ef",
+        "meeting": "Canterbury",
+        "race": 1,
+        "scheduled_start": "2026-12-18T07:00:00Z"
+      },
+      {
+        "race_id": "e6ba1d8b-e34d-45a3-8c08-de238cb1b72e",
+        "meeting": "Devonport",
+        "race": 9,
+        "scheduled_start": "2026-12-18T07:08:00Z"
+      },
+      {
+        "race_id": "701ad60b-57f8-4d27-8684-0e4a59bdc9ab",
+        "meeting": "Cranbourne",
+        "race": 2,
+        "scheduled_start": "2026-12-18T07:15:00Z"
+      },
+      {
+        "race_id": "77fa25cb-c0bc-4e1a-b2b3-74cbe5958562",
+        "meeting": "Kilcoy",
+        "race": 7,
+        "scheduled_start": "2026-12-18T07:19:00Z"
+      },
+      {
+        "race_id": "c1f7be1c-cde7-41fa-b44b-e5b025b54a00",
+        "meeting": "Oakbank",
+        "race": 6,
+        "scheduled_start": "2026-12-18T07:23:00Z"
+      },
+      {
+        "race_id": "8cfd6d6f-6b86-4168-9218-c8a3b1b829b0",
+        "meeting": "Canterbury",
+        "race": 2,
+        "scheduled_start": "2026-12-18T07:30:00Z"
+      },
+      {
+        "race_id": "ab26578a-9955-4729-8762-bf3c287bd072",
+        "meeting": "Gold Coast",
+        "race": 1,
+        "scheduled_start": "2026-12-18T07:38:00Z"
+      },
+      {
+        "race_id": "14c861b9-bde7-48f8-a870-3eae9ed47b08",
+        "meeting": "Cranbourne",
+        "race": 3,
+        "scheduled_start": "2026-12-18T07:45:00Z"
+      },
+      {
+        "race_id": "e67a92ec-8106-4835-80f5-b54bb9d87cd7",
+        "meeting": "Devonport",
+        "race": 10,
+        "scheduled_start": "2026-12-18T07:49:00Z"
+      },
+      {
+        "race_id": "9c9916ab-52b8-43be-bdc0-53d2cb23c1bc",
+        "meeting": "Oakbank",
+        "race": 7,
+        "scheduled_start": "2026-12-18T07:53:00Z"
+      },
+      {
+        "race_id": "bf4a242f-525d-49af-a1bc-f3c1b94a0cf0",
+        "meeting": "Canterbury",
+        "race": 3,
+        "scheduled_start": "2026-12-18T08:00:00Z"
+      },
+      {
+        "race_id": "704deca5-0ae4-4769-9547-a4bde2cd5793",
+        "meeting": "Gold Coast",
+        "race": 2,
+        "scheduled_start": "2026-12-18T08:08:00Z"
+      },
+      {
+        "race_id": "0d867185-5e76-47bd-9f52-ad4054aeefdf",
+        "meeting": "Cranbourne",
+        "race": 4,
+        "scheduled_start": "2026-12-18T08:15:00Z"
+      },
+      {
+        "race_id": "d508da14-f684-41eb-8d0c-7b4a68c3d4aa",
+        "meeting": "Oakbank",
+        "race": 8,
+        "scheduled_start": "2026-12-18T08:23:00Z"
+      },
+      {
+        "race_id": "e3b50f65-696b-4bff-bec3-050f4bf6a7dd",
+        "meeting": "Canterbury",
+        "race": 4,
+        "scheduled_start": "2026-12-18T08:30:00Z"
+      },
+      {
+        "race_id": "a0b44f03-30bb-4e2f-bef9-dc0da0300eff",
+        "meeting": "Gold Coast",
+        "race": 3,
+        "scheduled_start": "2026-12-18T08:38:00Z"
+      },
+      {
+        "race_id": "1f5a3d89-ea34-4c90-985f-646dfeae58ea",
+        "meeting": "Cranbourne",
+        "race": 5,
+        "scheduled_start": "2026-12-18T08:45:00Z"
+      },
+      {
+        "race_id": "28a9d286-e0fb-4b9c-b6ef-64c41cc8164a",
+        "meeting": "Canterbury",
+        "race": 5,
+        "scheduled_start": "2026-12-18T09:00:00Z"
+      },
+      {
+        "race_id": "dad9cb7e-76dc-428f-a12a-1e93f92b3c93",
+        "meeting": "Gold Coast",
+        "race": 4,
+        "scheduled_start": "2026-12-18T09:08:00Z"
+      },
+      {
+        "race_id": "51ce50ae-c634-4a9a-9c3f-31fca27bf3ed",
+        "meeting": "Cranbourne",
+        "race": 6,
+        "scheduled_start": "2026-12-18T09:15:00Z"
+      },
+      {
+        "race_id": "09c48deb-e2cd-4332-b7db-fb6d297837b6",
+        "meeting": "Canterbury",
+        "race": 6,
+        "scheduled_start": "2026-12-18T09:30:00Z"
+      },
+      {
+        "race_id": "728beae9-8622-4f82-a891-71cc868799a1",
+        "meeting": "Gold Coast",
+        "race": 5,
+        "scheduled_start": "2026-12-18T09:38:00Z"
+      },
+      {
+        "race_id": "18e41a18-e235-4860-a28f-9839e1443ad5",
+        "meeting": "Cranbourne",
+        "race": 7,
+        "scheduled_start": "2026-12-18T09:45:00Z"
+      },
+      {
+        "race_id": "9fe17b46-088d-4ccd-b73a-7aa6f72e9247",
+        "meeting": "Canterbury",
+        "race": 7,
+        "scheduled_start": "2026-12-18T10:00:00Z"
+      },
+      {
+        "race_id": "ab2a9c1e-6b67-4a91-a78e-3ee7b461a327",
+        "meeting": "Gold Coast",
+        "race": 6,
+        "scheduled_start": "2026-12-18T10:08:00Z"
+      },
+      {
+        "race_id": "fd8cee34-13b2-477a-9d11-6dadfbd95723",
+        "meeting": "Cranbourne",
+        "race": 8,
+        "scheduled_start": "2026-12-18T10:15:00Z"
+      },
+      {
+        "race_id": "90cf9b93-6fcc-4ddf-93ae-3b6440ad0d00",
+        "meeting": "Gold Coast",
+        "race": 7,
+        "scheduled_start": "2026-12-18T10:38:00Z"
+      },
+      {
+        "race_id": "f88b1c19-d1bc-4052-8083-bb417c7a24cb",
+        "meeting": "Cranbourne",
+        "race": 9,
+        "scheduled_start": "2026-12-18T10:45:00Z"
+      },
+      {
+        "race_id": "d10be50d-f31e-40d3-9991-45e19ea2495d",
+        "meeting": "Gold Coast",
+        "race": 8,
+        "scheduled_start": "2026-12-18T11:08:00Z"
+      }
+    ],
+    "dated_meeting_count": 9,
+    "dated_race_count": 73,
+    "dated_priced_count": 4,
+    "dated_acceptances_error": null,
+    "sponsored_meeting_aliases": [],
+    "account_usage": {
+      "plan": "plus",
+      "credits_used": 51064,
+      "credits_limit": 140000,
+      "credits_remaining": 88936,
+      "period_start": "2026-12-01T00:00:15.832435",
+      "next_reset_at": "2027-01-01T00:00:00",
+      "reset_at": "2026-12-01T00:00:15.832435"
+    },
+    "provider_duplicates_merged": [],
+    "tab_clock_counts": {
+      "live/cache-unreported-or-fresh/fresh": 4
+    },
+    "duplicate_board_races": 0,
+    "non_thoroughbred_exclusions": [],
+    "discovery_error": null,
+    "omissions": [
+      {
+        "race_id": "80f47863-0989-4ed3-939b-5ed2ea206d17",
+        "meeting": "Goulburn",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "0aa1e937-3b0e-4f2e-817f-185a4c4d9b0d",
+        "meeting": "Goulburn",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": "bb6c566f-6575-46e9-a1fc-05464a43f46d",
+        "meeting": "Goulburn",
+        "race": 3,
+        "reason": "Dated acceptance absent from priced rolling board"
+      }
+    ],
+    "complete_national_coverage_verified": false,
+    "usage_summary": {
+      "attempts": 4,
+      "measured_credits": 5,
+      "unknown_cost_attempts": 0,
+      "total_credits": 5,
+      "remaining_balance_is_not_monty_usage": true
+    }
+  },
+  "captured_at": "2026-12-18T04:15:52.880791+00:00",
+  "valid_until": "2026-12-18T04:20:52.880791+00:00",
+  "provider_snapshot_sha256": "feeb3d2a324bb0867e7720e4ce38730abeef452eab66165c89fb079b5f7a1d8d",
+  "qualifying_forecasts": 0,
+  "credit_ledger": {
+    "plan_used_month": 51064,
+    "plan_used_today_between_snapshots": 425,
+    "untracked_today": 138,
+    "today": 292,
+    "today_by_category": {
+      "routine": 0,
+      "recovery": 63,
+      "single_race": 10,
+      "historical_form": 219,
+      "research": 0,
+      "failed": 0,
+      "unmeasured": 0
+    },
+    "last_7_days": 1963,
+    "month_to_date": 3468,
+    "projected_month": 6718,
+    "allowance": 140000,
+    "allowance_verified": true,
+    "balance": 88936,
+    "balance_reset": "2027-01-01T00:00:00",
+    "soft_limit_today": 200,
+    "warnings": [
+      "today 292 credits ≥ soft limit 200",
+      "138 credits used today outside Monty's ledger"
+    ]
+  },
+  "races": [],
+  "evidence": {
+    "schema": "monty.evidence-index.v1",
+    "source": "PuntersEdge",
+    "status": "SEALED",
+    "complete": true,
+    "raw_http_pages": 3,
+    "errors": [],
+    "encrypted_checkpoints": 5,
+    "checkpoint_errors": [],
+    "cipher_sha256": "d2400a919d3ced6865c4ddc871c71c9b1d79967ecb834b8f82b5f9683d9a8fd9",
+    "manifest_sha256": "10cfd537583c08ece9146b37a4a9fcee443eeee4442075147ba88d46396fb677",
+    "prediction_sha256": "c0a30605d4b618d7e57e3e13b34f16edf0e521772f5cd50199aa9d1d4bfc0d42",
+    "policy_sha256": "cb7f6290ac49df5f2a8df01ad7bb6a9859f316f9350a69917a9efba001b58f4b",
+    "recipient_certificate_sha256": "1537670b6c016cfe1ed86ddbb46450d45b0d864265ca7cb14c3ace39e09b3468",
+    "source_code_commit": "f7a8d36ae0b9c1907e019073ecfd02ded6235033",
+    "source_checkout_clean": true,
+    "expires_at": "2026-12-25T04:15:45.704729+00:00",
+    "retention_days": 7,
+    "private_files": 31,
+    "model_diagnostics": [
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "9bc12af414cc3023f6b4009a41b53ab1e2cdecf59012e451634b3eccbdf47566",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 8.326672684688674e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 7,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "4b7c0d376dc3bd7a4f90e936b123ab725bce1e26454016d03918f015bc18f2e1",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "16ffc0c6e40d5205fe600320817f13c2e05e92e8b66bfed9a367aa5678eb19bc",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 5.551115123125783e-17,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 7,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "abff625ad8081f4932d354dd27e26be148629939b88d68be4842d9374ee0ae47",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      }
+    ],
+    "original_capture": "RAW_HTTP_PAGES_AND_CANONICAL_SNAPSHOT",
+    "artifact_name": "monty-inference-evidence-50223227836-1",
+    "artifact_file": "evidence.cms"
+  },
+  "private_assessment_count": 1,
+  "delivery_visibility": "PRIVATE_RESULTS_AVAILABLE",
+  "privacy_notice": "Owner-private detailed forecasts available in the authenticated private repository; public price display remains disabled.",
+  "private_delivery": {
+    "race_validity": [
+      {
+        "meeting": "Goulburn",
+        "race": "4",
+        "country": "AU",
+        "captured_at": "2026-12-18T04:15:52.880791+00:00",
+        "price_observed_at": "2026-12-18T04:15:36.713621+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-18T04:20:00+00:00"
+      }
+    ],
+    "schema": "monty.private-result-index.v1",
+    "repository": "Spankman/Monty-Private-Archive",
+    "ref": "monty-operational-private-results",
+    "run_id": "50223227836-1-830",
+    "date": "2026-12-18",
+    "status": "COMPLETED_ASSESSMENTS",
+    "provider": "PuntersEdge",
+    "captured_at": "2026-12-18T04:15:52.880791+00:00",
+    "valid_until": "2026-12-18T04:20:52.880791+00:00",
+    "forecast_path": "runs/2026-12-18/50223227836-1-830/forecast.json",
+    "forecast_sha256": "1ee29daa8d9da050acfb5568c2bba40368e1712875ffc18c1d3d7f853b7dedf4",
+    "receipt_path": "runs/2026-12-18/50223227836-1-830/receipt.json",
+    "receipt_sha256": "0c74eb14fdfecd8c5a402f10f132d65019212df652699f90e9d653bcf00fefa7",
+    "png_delivery_status": "AVAILABLE",
+    "png_valid_until": "2026-12-18T04:20:00+00:00",
+    "exotics_requested": false,
+    "tickets": {
+      "v6-official.txt": "runs/2026-12-18/50223227836-1-830/v6-official.txt",
+      "v6-provisional.txt": "runs/2026-12-18/50223227836-1-830/v6-provisional.txt",
+      "v7-shadow.txt": "runs/2026-12-18/50223227836-1-830/v7-shadow.txt",
+      "v7-provisional.txt": "runs/2026-12-18/50223227836-1-830/v7-provisional.txt",
+      "combined-assessments.txt": "runs/2026-12-18/50223227836-1-830/combined-assessments.txt",
+      "combined-assessments.html": "runs/2026-12-18/50223227836-1-830/combined-assessments.html",
+      "combined-qualified.txt": "runs/2026-12-18/50223227836-1-830/combined-qualified.txt",
+      "combined-assessments.png": "runs/2026-12-18/50223227836-1-830/combined-assessments.png",
+      "research-slip.txt": "runs/2026-12-18/50223227836-1-830/research-slip.txt",
+      "research-slip.png": "runs/2026-12-18/50223227836-1-830/research-slip.png"
+    },
+    "commit": "8f6ff56e9f38b27e2c674682913ae51cf9074fbd"
+  }
+}
