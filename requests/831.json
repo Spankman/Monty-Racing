@@ -1,0 +1,58 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-18",
+  "run_id": "50224451674-1-831",
+  "status": "COMPLETED_ASSESSMENTS",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-18/50224451674-1-831/receipt.json",
+  "forecast_path": "runs/2026-12-18/50224451674-1-831/forecast.json",
+  "forecast_sha256": "fc47302e2a37115748d26e410b7aa0d747fd07b8980ce3b1715c9af8729e80ff",
+  "generated_at": "2026-12-18T04:25:25.964489+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/50224451674",
+  "captured_at": "2026-12-18T04:25:23.472944+00:00",
+  "valid_until": "2026-12-18T04:30:23.472944+00:00",
+  "models": {
+    "V6": {
+      "commit": "f7a8d36ae0b9c1907e019073ecfd02ded6235033",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "forecast_integrity_verified": true,
+  "blocker_codes": [],
+  "receipt_sha256": "2c158e94322793e09568750ed3246f649e12c54ef080ac5e81cc92b8acb31a24",
+  "delivery_manifest_path": "runs/2026-12-18/50224451674-1-831/delivery-manifest.json",
+  "delivery_manifest_sha256": "ed562f91fb840c2a2ae6e0220837c938c726ce7a3e3dc240168b37fd81588d34",
+  "request": {
+    "command": "RM6 YARRA VALLEY 6",
+    "exotics_requested": false,
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-18",
+    "meeting": "Yarra Valley",
+    "race": "6",
+    "country": "AU",
+    "provisional_requested": false,
+    "requested_at": "2026-12-18T04:24:39Z"
+  },
+  "request_id": 831,
+  "request_status": "COMPLETED"
+}
