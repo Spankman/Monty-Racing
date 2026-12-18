@@ -6,6 +6,16 @@ Follow the [authoritative dispatch-and-exit protocol in AGENTS.md](AGENTS.md#per
 
 [Owner #748](https://github.com/Spankman/Monty-Racing/issues/748#issuecomment-7681852757) · Preserve standard Sweet Spot selections and fill a shortfall from genuine frozen V6 rankings within $4–$10. Protect actual published best-bet races and retained roughies. Record the relaxed tier separately.
 
+## 18 December 2026 • Predictive intelligence under production protection
+
+Work and Cody only. [Protocol](research/PREREG_ASTRA_20261218.md) and [ledger](research/TEST_LEDGER.md) on research/astra-predictive-20261218. Main base f7a8d36ae0b9c1907e019073ecfd02ded6235033. [Prototype and tests](https://github.com/Spankman/Monty-Racing/commit/451952843347b4f1ebeca907ee56a9a40ee663eb). Five synthetic tests passed locally using python -m unittest research.test_astra_indices. No observed gains claimed.
+
+1. Prioritise Form Momentum against four-run level and market, then Race Predictability from leader separation. Next gate when operations permit is a private 2020–22 coverage audit for verified ranks, timing and identities. Prior complete-field attrition makes this essential. No imputation of unplaced ranks. No outcome run or shared compute now.
+2. Continue Favourite Failure under IDEA-022, Pace Conflict under speed maps and prior sectionals, Stewards Excuses under existing Study 7, Expert Consensus under IDEA-007. No duplicate collectors or tests.
+3. Preserve main, V6, V7, all commands, scheduling, providers, settlement, publication and reserve. No 2023 validation or holdout access. A$0. Defer on operational contention.
+
+[Day 5 checkpoint](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7823306622) and successful operate jobs 50169766487 and 50172500169 support autonomous mornings. GitHub planner queues its successor and triggers primary and watchdog using repository credentials. No agent session required. A broken successor chain, unavailable Actions capacity, invalid credentials or exhausted provider allowance could still interrupt delivery. No workflow dispatched for research.
+
 ## 14 December 2026 · Predictive research handover
 
 Work #560 owns statistical analysis. Cody #561 owns point-in-time data and matched baselines. [Sweet Spot matched comparison](research/SWEET_SPOT_MATCHED_EVIDENCE_20261214.md) identifies the immediate replay/admission gap. Use #260 for decisions and avoid duplicating #727. Preserve published Monty PNG and text and the frozen live strategy.
