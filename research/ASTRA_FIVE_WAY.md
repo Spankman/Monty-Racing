@@ -1,0 +1,11 @@
+# Monty morning comparison • 18 December 2026
+Research only. No live change. Locked before scoring. Use original Brisbane primary receipts 49659962076, 49917454081 and 50169766487 for a descriptive 16–18 December pilot. Never substitute later prices. Use the existing prospective study where eligible. No sealed outcomes. The pilot cannot authorise deployment.
+
+## Common inputs
+Require receipt hashes, matching day and run IDs, complete numeric pre-start fields with unique numbers and fixed prices. Compare only the same races at the same capture. Expert evidence must precede capture by publication and observation. Check horse identity before interpreting results. Report missing or ambiguous evidence and differences from archived D. Hold V7 additions at their archived settings in combined ticket diagnostics. Show V6 separately. Retain the original fallback rankings for B–E, same exclusions and whole ties. Label unverified fallback protection.
+
+## Arms
+A uses normalised inverse prices. B uses frozen V6. C adds 10% expert share. D adds the current five percentage points shared among all runners at $6 to below $8. E shares those points only among joint shortest-priced runners if that minimum lies in band. Apply both shares simultaneously against B, returning absent weights to B. A has zero roughie advantage by construction so no ranked national A roughie control. Compare A at field level.
+
+## Analysis
+Primary D versus C, secondary E versus D, C versus B and B versus A. Count changed leaders and changed Sweet Spots and roughies by identity. Record mixed V7 and relaxed selections separately. Require D reproduction for claims about issued slips. For verified unrestricted results measure paired winner log loss (primary), multiclass Brier, strike, wins gained and lost, hypothetical $1 WIN net and ROI at original fixed quotes for both sections separately. Exclude unresolved results, scratches affecting fields, multiple winners and incomplete rosters from paired scoring and itemise losses. Require full settlement for ticket comparisons. Resample paired Brisbane days for 95% intervals once at least 30 days exist. No promotion from the pilot or a return estimate compatible with zero. No retuning on these races.
