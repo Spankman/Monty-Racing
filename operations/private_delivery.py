@@ -12,6 +12,7 @@ REPO='Spankman/Monty-Private-Archive'
 BRANCH='monty-operational-private-results'
 PERMISSION='https://puntersedge.online/terms'
 TERMS_SHA='0933f504bd267d2e4309dc0a6eb36ef1c84614143b66927aebd499ac5618a2c9'
+MAX_DERIVED_BUNDLE_BYTES = 10_000_000
 
 class PrivateDeliveryError(RuntimeError):pass
 
@@ -21,7 +22,9 @@ def _intelligence_stamp():
     return stamp(config) if config else dict(enabled=False, label='BASELINE — overlay disabled')
 
 
-def encoded(v):return (json.dumps(v,sort_keys=True,indent=2,allow_nan=False)+'\n').encode()
+def encoded(value, *, compact=False):
+    return (json.dumps(value, sort_keys=True, indent=None if compact else 2,
+                       separators=(',', ':') if compact else None, allow_nan=False) + '\n').encode()
 def sha(b):return hashlib.sha256(b).hexdigest()
 
 class RefConflict(PrivateDeliveryError):
@@ -184,13 +187,24 @@ def bundle(forecast,now=None):
     if active(day):
         receipt['publication_at'] = now.isoformat()
         receipt['publication_policy'] = 'sweet_spot_roughies_win.v1'
+    pool = None
     if not scoped:
         receipt['daily_selection_rule'] = 'best_bet_race_precedence.v1'
         from operations.day_board import pool_document
-        files['candidate-pool.json'] = encoded(pool_document(data, now))
+        pool = pool_document(data, now)
+        files['candidate-pool.json'] = encoded(pool)
         receipt['files']['candidate-pool.json'] = sha(files['candidate-pool.json'])
     files['receipt.json']=encoded(receipt)
-    if sum(map(len,files.values()))>10_000_000:raise PrivateDeliveryError('private_derived_bundle_bound')
+    if sum(map(len, files.values())) > MAX_DERIVED_BUNDLE_BYTES:
+        # Fit large cards within the existing limit without discarding ranked runners.
+        files['forecast.json'] = encoded(data, compact=True)
+        receipt['forecast_sha256'] = receipt['files']['forecast.json'] = sha(files['forecast.json'])
+        if pool is not None:
+            files['candidate-pool.json'] = encoded(pool, compact=True)
+            receipt['files']['candidate-pool.json'] = sha(files['candidate-pool.json'])
+        files['receipt.json'] = encoded(receipt)
+        if sum(map(len, files.values())) > MAX_DERIVED_BUNDLE_BYTES:
+            raise PrivateDeliveryError('private_derived_bundle_bound')
     prefix='runs/'+day+'/'+run+'/'
     from monty_operations import timestamp,MAX_AGE_SECONDS
     from datetime import timedelta
@@ -278,7 +292,14 @@ def publish(forecast, *, sink=None, now=None, advance_latest=True):
     if old is not None:
         try:saved=json.loads(old)
         except ValueError:raise PrivateDeliveryError('private_forecast_conflict') from None
-        if saved.get('forecast_sha256')!=index['forecast_sha256']:raise PrivateDeliveryError('private_forecast_conflict')
+        saved_forecast_sha = saved.get('forecast_sha256')
+        if saved_forecast_sha != index['forecast_sha256']:
+            # A retry may cross the size threshold as its rendered previews change.
+            current = files[index['forecast_path']]
+            alternate = encoded(json.loads(current), compact=current.startswith(b'{\n'))
+            if saved_forecast_sha != sha(alternate):
+                raise PrivateDeliveryError('private_forecast_conflict')
+            index['forecast_sha256'] = saved_forecast_sha
         index['receipt_sha256']=sha(old)  # Preserve the original timestamped previews.
         if not advance_latest:
             index['commit'] = sink.api(f'git/ref/heads/{BRANCH}')['object']['sha']

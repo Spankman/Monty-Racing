@@ -250,11 +250,13 @@ def public_result(prediction,index,recorder):
     # Krok terms s6.1-6.2 permit personal internal tools; the owner approved a labelled fallback (6 Dec 13:42).
     krok_fallback=prediction.get('provider')=='Krok' and (prediction.get('provider_fallback') or {}).get('outcome')=='USED'
     if os.getenv('MONTY_PRIVATE_RESULTS_TOKEN') and (prediction.get('provider')=='PuntersEdge' or krok_fallback):
+        from operations.private_delivery import PrivateDeliveryError, publish
         try:
-            from operations.private_delivery import publish
             private=publish(prediction)
             value.update(private_delivery=private,delivery_visibility='PRIVATE_RESULTS_AVAILABLE',
                 privacy_notice='Owner-private detailed forecasts available in the authenticated private repository; public price display remains disabled.')
-        except Exception:
+        except Exception as error:
             value['private_delivery_error']='private_result_publication_failed'
+            if isinstance(error, PrivateDeliveryError) and error.args == ('private_derived_bundle_bound',):
+                value['private_delivery_failure_reason'] = 'private_derived_bundle_bound'
     return value
