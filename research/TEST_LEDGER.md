@@ -172,3 +172,7 @@ No new variants of IDEA-022, pace, Study 7 or IDEA-007 authorised by this entry.
 | B2 | Conditional short-history sensitivity, two starts, level vs level plus change with market |
 
 Cody engineering checkpoint. Eighteen local synthetic tests passed. The partition reader is never invoked for a manifest containing forbidden years or paths, and admitted bytes must match the pinned hash. The coverage API excludes target outcomes, reviews prior result conflicts and scratches, and gates inference on fully matched fields and Brisbane dates. Confirmed historical dead heats are counted and excluded from rank testing, and unresolved cases are quarantined. A1, A2 and B4 calculations follow the supplement. B2 is conditional on observed B4 attrition. No real partitions opened.
+
+### 20 December · coverage authorisation checkpoint
+
+[Candidate pins and exclusions](ASTRA_COVERAGE_GATE_20261220.md). Forty-four tests passed with seeds 17 and 991. Zero admitted partitions and no historical input reads. Eligible races, dates and stratified attrition are unknown for A, B4 and B2. The final match gate cannot advance on complete form alone. Disposition: insufficient coverage evidence until a verified outcome-free manifest and isolated runner are available.

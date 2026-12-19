@@ -125,7 +125,19 @@ class Gate(unittest.TestCase):
 
     def test_gate(self):
         for n,d,want in [(500,60,True),(499,60,False),(500,59,False)]:
-            self.assertEqual(enough(dict(all=dict(eligible_fields=n,eligible_dates=d))),want)
+            self.assertEqual(enough(dict(all=dict(matched_fields=n,matched_dates=d))),want)
+
+    def test_complete_form_field_does_not_count_as_a_matched_field(self):
+        for mode in ('A', 'B4', 'B2'):
+            x = self.counts(mode)
+            self.assertEqual(x['eligible_fields'], 1)
+            self.assertEqual(x.get('matched_fields', 0), 0)
+        self.assertFalse(enough({'all': {'eligible_fields': 999, 'eligible_dates': 99}}))
+        self.f.update(benchmark_verified=True, benchmark_roster=['A', 'C'])
+        self.assertEqual(self.counts()['benchmark_unverified_or_unmatched'], 1)
+        self.f['benchmark_roster'] = ['A', 'D']
+        self.assertEqual(self.counts()['matched_dates'], 1)
+        self.assertEqual(self.counts()['matched_fields'], 1)
 
     def test_conflicting_snapshots(self):
         other = deepcopy(self.f)

@@ -10,7 +10,7 @@ from research.astra_indices import Start, features
 
 ZONE = ZoneInfo('Australia/Brisbane')
 YEARS = (2020, 2021, 2022)
-TARGET = set('race_id day starters roster verified class grade tier going distance'.split())
+TARGET = set('race_id day starters roster verified class grade tier going distance benchmark_roster benchmark_verified'.split())
 RUNNER = set('id linked scratched complete starts lifetime'.split())
 RACE = set('race_id at known starters verified rows places_verified places_known terms'.split())
 ROW = set('id verified scratched completed rank heat placed'.split())
@@ -145,7 +145,7 @@ def audit(fields, mode='A'):
     if mode not in ('A','B4','B2'):
         raise ValueError('mode')
     fields = list(fields)
-    counts, dates = defaultdict(Counter), defaultdict(set)
+    counts, dates, matched_dates = defaultdict(Counter), defaultdict(set), defaultdict(set)
     # Never use a later target's records to exclude an earlier decision.
     # Require agreement for copies in the same as-of snapshot.
     replicas, disagreements = {}, defaultdict(set)
@@ -202,13 +202,20 @@ def audit(fields, mode='A'):
                 if mode=='A':
                     features(day,list(admitted),admitted,verified=True)
                 delta['eligible_fields'] += 1
+                benchmark = f.get('benchmark_roster')
+                matched = (f.get('benchmark_verified') is True and isinstance(benchmark, list)
+                           and all(ident(h) for h in benchmark) and len(benchmark) == n
+                           and set(benchmark) == admitted.keys())
+                delta['matched_fields' if matched else 'benchmark_unverified_or_unmatched'] += 1
                 for k in keys:
                     dates[k].add(day)
+                    if matched:
+                        matched_dates[k].add(day)
             else:
                 delta['incomplete_fields'] += 1
         for k in keys:
             counts[k].update(delta)
-    return {k:dict(v,eligible_dates=len(dates[k])) for k,v in counts.items()}
+    return {k:dict(v,eligible_dates=len(dates[k]),matched_dates=len(matched_dates[k])) for k,v in counts.items()}
 
 
 def coverage(manifest, approved, reader):
@@ -220,4 +227,4 @@ def coverage(manifest, approved, reader):
 
 def enough(report):
     a = report.get('all',{})
-    return a.get('eligible_fields',0)>=500 and a.get('eligible_dates',0)>=60
+    return a.get('matched_fields',0)>=500 and a.get('matched_dates',0)>=60

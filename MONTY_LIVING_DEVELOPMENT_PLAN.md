@@ -525,3 +525,7 @@ Cody builds; Claude reviews independently. Covers: dated selection register (imm
 ## 20 December · Astra A1/A2 engineering
 
 Cody implemented the development partition gate, as-of history reconciliation, aggregate coverage and matched-field admission checks, and the comparator calculations in [Work’s pre-outcome supplement](research/PREREG_ASTRA_20261220.md). See the [test ledger](research/TEST_LEDGER.md) for the 18 synthetic checks. Work retains the independent manifest and statistical analysis. No coverage dispatch until the signed-off development-only inputs and isolated capacity are verified.
+
+## 20 December · Astra historical coverage disposition
+
+[Coverage gate checkpoint](research/ASTRA_COVERAGE_GATE_20261220.md). Forty-four tests passed twice. The registered gate now requires a verified matching benchmark roster in addition to complete form. Candidate archive metadata was pinned, but no independently pinned outcome-free target partition or isolated execution lane was verified. A1/A2 and B4/B2 coverage remain unknown. No dispatch or outcome release.
