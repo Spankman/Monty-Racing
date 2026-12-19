@@ -14,7 +14,7 @@ class KrokFallback(unittest.TestCase):
     scorer = original.RunTests.scorer
 
     def run_single(self, krok, pe=None):
-        pe = pe or dict(success=True, data=[], meta=dict(provider='PuntersEdge', has_more=False, omissions=[]))
+        pe = pe or dict(success=True, data=[], meta=dict(provider='PuntersEdge', has_more=False, omissions=[], discovered_races=[dict(meeting='Test', race=1,scheduled_start=self.payload['data'][0]['races'][0]['jump_time'])]))
         with patch.object(ops, 'KROK_FETCH', krok), patch.dict(os.environ, {'KROK_API_KEY': 'test'}):
             return ops.execute(self.day, self.root / 'single', self.v7, run_id='single', payload=pe, captured=self.now,
                                request=ops.command('RM6 Test 1', self.day), fixture=True, scorer=self.scorer)
@@ -48,6 +48,13 @@ class KrokFallback(unittest.TestCase):
         self.assertEqual(f['provider_fallback']['outcome'], 'KROK_UNAVAILABLE')
         self.assertNotEqual(f['models']['V6']['status'], 'SCORED')
 
+    def test_missing_identity_never_falls_back(self):
+        calls=[]
+        pe=dict(success=True,data=[],meta=dict(provider='PuntersEdge',has_more=False,omissions=[]))
+        f=self.run_single(lambda *a,**kw:calls.append(1),pe=pe)
+        self.assertEqual(calls,[])
+        self.assertEqual(f['provider_fallback']['outcome'],'NOT_ATTEMPTED')
+
     def test_jumped_or_closed_never_falls_back(self):
         pe = dict(success=True, data=[], meta=dict(provider='PuntersEdge', has_more=False, omissions=[
             dict(meeting='Test', race=1, reason='Race explicitly closed or in play')]))
@@ -68,3 +75,4 @@ class KrokFallback(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+

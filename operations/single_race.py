@@ -53,6 +53,11 @@ def prepare(payload,day,request):
                 ('FIELD UNAVAILABLE', 'provider_dated_race_unpriced'),
             'Discovered event absent from priced rolling board':
                 ('FIELD UNAVAILABLE', 'provider_discovered_race_unpriced'),
+            'Exact market not verified live': ('DATA BLOCKED', 'live_status_unverified_after_advertised_start'),
+            'Exact live market complete fresh named book unavailable': ('DATA BLOCKED', 'exact_live_market_quote_unverified'),
+            'Exact live market identity unverified': ('DATA BLOCKED', 'exact_live_market_identity_unverified'),
+            'Exact live market field unverified': ('DATA BLOCKED', 'exact_live_market_field_unverified'),
+            'Exact live market contract unverified': ('DATA BLOCKED', 'exact_live_market_contract_unverified'),
             'Duplicate race identity on price board':
                 ('DATA BLOCKED', 'provider_duplicate_race_identity'),
         }
@@ -155,3 +160,4 @@ def handoffs(view):
 def quote_text(row):
     value=row.get('odds')
     return '$'+format(value,'.2f') if type(value) in (int,float) and math.isfinite(value) and value>1 else 'ODDS UNAVAILABLE'
+

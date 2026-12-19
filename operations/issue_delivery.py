@@ -107,6 +107,8 @@ def result_body(request, forecast, receipt, index):
     if fallback.get('outcome') == 'USED':
         lines.append(f"**Prices: KROK FALLBACK** — PuntersEdge could not cover this race (`{fallback.get('primary_reason')}`). "
                      "Data provided by Krok Odds.")
+    elif fallback.get('outcome') == 'NOT_ATTEMPTED':
+        lines.append(f"Krok fallback not attempted ({fallback.get('reason')}).")
     elif fallback.get('outcome'):
         lines.append(f"Krok fallback tried: {fallback['outcome']} ({fallback.get('reason')}).")
     if forecast.get('provider_snapshot_sha256'):
@@ -230,3 +232,4 @@ def archived_result(req, index):
     if receipt['forecast_sha256'] != index['forecast_sha256'] or forecast['run_id'] != index['run_id']:
         raise ValueError('Stored issue result run mismatch')
     return result_body(req, forecast, receipt, index)
+

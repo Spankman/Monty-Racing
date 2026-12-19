@@ -140,12 +140,48 @@ class ProviderTests(unittest.TestCase):
                     prepare(payload, '2026-11-25', scope)
                 self.assertEqual((caught.exception.outcome, caught.exception.code), expected)
 
-    def test_delayed_start_verified_by_quotes_polled_after_start(self):
-        # market_status null (PointsBet silent); quotes polled at self.now, start 2 min earlier -> open
+    def test_delayed_start_quote_polls_alone_do_not_verify_market(self):
+        from operations.single_race import prepare, RaceUnavailable
         payload, paths, _ = self.scoped_fetch(-timedelta(minutes=2), awaiting_result=True)
-        race = payload['data'][0]['races'][0]
-        self.assertTrue(race['market_open_verified'])
-        self.assertEqual(race['live_status']['source'], 'bookmaker quote polls')
+        with self.assertRaisesRegex(RaceUnavailable, 'live_status_unverified_after_advertised_start'):
+            prepare(payload, '2026-11-25', {'meeting':'Fixture', 'race':'1', 'country':'AU'})
+
+    def exact_fetch(self, mutate=lambda raw:None, events=None):
+        from puntersedge_adapter import fetch_board
+        calls = []
+        start = (self.now-timedelta(seconds=45)).isoformat()
+        race = dict(self.race, start_time=start)
+        declaration = dict(race_id='fixture', race_number=1, runners=[dict(number=r['number'], runner_name=r['name'], emergency=False, scratched=False) for r in race['runners']] + [dict(number=4, runner_name='Withdrawn', emergency=False, scratched=True)])
+        raw = dict(race={k:race[k] for k in ('race_id','country','category','venue','race_number','start_time','race_name','distance_m','track_condition')},
+            markets=[dict(market='win',source='live',bookmakers=[dict(key='tab',runners=[dict(number=r['number'],name=r['name'],price=r['bookmakers'][0]['win_price']) for r in race['runners']])])],
+            quote_detail=[dict(bookmaker='tab',number=r['number'],name=r['name'],seen_at=self.now.isoformat()) for r in race['runners']],
+            scratchings=race['scratchings'], exotics=None)
+        mutate(raw)
+        def open(req, timeout):
+            path=req.full_url.split('?')[0].rsplit('/',1)[-1];calls.append(path)
+            values={'usage':{'credits_remaining':1000},'events':events or [],'acceptances':{'date':'2026-11-25','meetings':[dict(venue='Fixture',venue_id='fixture-slug',races=[declaration])]},'markets':raw}
+            return Response(values[path])
+        payload,_=fetch_board('2026-11-25','test-key',scope={'meeting':'Fixture','race':'1','country':'AU'},clock=lambda:self.now,client=Client('test-key',opener=open))
+        return payload,calls
+
+    def test_delayed_race_absent_from_events_uses_one_exact_live_market(self):
+        payload,calls=self.exact_fetch()
+        self.assertEqual(calls,['usage','events','acceptances','markets'])
+        race=payload['data'][0]['races'][0]
+        self.assertTrue(race['market_open_verified'] and race['assessed_after_advertised_start'])
+        self.assertEqual(race['live_status']['source'],'PuntersEdge exact live WIN market')
+
+    def test_exact_market_rejects_closes_dividends_identity_stale_and_missing_runner(self):
+        for mutate in [lambda r:r['markets'][0].update(source='closes'),lambda r:r.update(exotics={}),
+                       lambda r:r['race'].update(race_number=2),lambda r:r['race'].update(market_closed_at=self.now.isoformat()),
+                       lambda r:r['quote_detail'][0].update(seen_at=(self.now-timedelta(minutes=2)).isoformat()),
+                       lambda r:r['markets'][0]['bookmakers'][0]['runners'].pop(),
+                       lambda r:r['markets'][0]['bookmakers'][0]['runners'][0].update(name='Wrong horse')]:
+            with self.subTest(mutate=mutate):
+                payload,calls=self.exact_fetch(mutate)
+                self.assertEqual(payload['data'],[])
+                self.assertEqual(calls.count('markets'),1)
+                self.assertNotIn('next-to-go',calls)
 
     def test_delayed_start_with_quotes_from_before_start_is_blocked(self):
         from operations.single_race import prepare, RaceUnavailable
@@ -312,3 +348,4 @@ class ProviderTests(unittest.TestCase):
 
 
 if __name__=='__main__':unittest.main()
+

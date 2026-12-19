@@ -140,7 +140,7 @@ def freshness(record, now=None):
         # market was verified open at capture, and then for at most POST_START_SECONDS after capture.
         start = timestamp(record['scheduled_start'])
         if start <= now:
-            if not record.get('market_open_verified'):
+            if not record.get('market_open_verified') or timestamp(record['captured_at']) < start:
                 return 'CLOSED — JUMP TIME REACHED'
             if (now - timestamp(record['captured_at'])).total_seconds() >= POST_START_SECONDS:
                 return 'STALE — REQUEST A FRESH RUN'
@@ -158,8 +158,8 @@ def selectable(record, now=None):
         start = timestamp(record['scheduled_start'])
         if start > now:
             return True
-        return bool(record.get('market_open_verified')) and \
-            (now - timestamp(record['captured_at'])).total_seconds() < POST_START_SECONDS
+        return bool(record.get('market_open_verified')) and timestamp(record['captured_at']) >= start and \
+            0 <= (now - timestamp(record['captured_at'])).total_seconds() < POST_START_SECONDS
     except (ValueError, KeyError, TypeError):
         return False
 
@@ -286,6 +286,16 @@ def krok_fallback(day, request, result, gap_code, fetch=None):
     credits are limited; a missing key, error or a Krok-side block leaves the original PuntersEdge outcome."""
     from operations.single_race import prepare
     note = dict(primary='PuntersEdge', primary_reason=gap_code, label=KROK_LABEL, attempted_at=utcnow().isoformat())
+    inventory = (result.get('provider_acquisition_diagnostics') or {}).get('discovered_races') or []
+    candidates = [r for r in inventory if same_meeting(request.get('meeting'), r.get('meeting'))
+                  and str(r.get('race')) == str(request.get('race'))]
+    try:
+        future = len(candidates) == 1 and timestamp(candidates[0]['scheduled_start']) > utcnow()
+    except (KeyError, ValueError, TypeError):
+        future = False
+    if not future:
+        result['provider_fallback'] = dict(note, outcome='NOT_ATTEMPTED', reason='No verified future scheduled race identity')
+        return None
     key = os.environ.get('KROK_API_KEY', '').strip()
     if not key:
         result['provider_fallback'] = dict(note, outcome='NOT_ATTEMPTED', reason='Krok key not configured')
@@ -298,6 +308,8 @@ def krok_fallback(day, request, result, gap_code, fetch=None):
         payload = fetch(day, key, meter=usage, command=request['command'], country=request.get('country'))
         result.setdefault('provider_usage', []).extend(usage)
         captured = utcnow()
+        if captured >= timestamp(candidates[0]['scheduled_start']):
+            raise RaceUnavailable('DATA BLOCKED', 'fallback_crossed_advertised_start')
         source, facts = prepare(payload, day, request)
     except RaceUnavailable as exc:
         result['provider_fallback'] = dict(note, outcome='KROK_BLOCKED', reason=exc.code)
@@ -625,7 +637,7 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
                 reasons.append('named_bookmaker_fixed_win_not_available_for_entire_field')
             try:
                 # No pre-jump freeze: after the advertised start only a verified-open market may be assessed.
-                if timestamp(m['scheduled_start'])<=utcnow() and not m.get('market_open_verified'):reasons.append('race_already_due')
+                if timestamp(m['scheduled_start'])<=utcnow() and (not m.get('market_open_verified') or captured < timestamp(m['scheduled_start'])):reasons.append('race_already_due')
             except (TypeError,ValueError):reasons.append('jump_time_unverified')
             record['data_completeness']=dict(active_runners=facts['active_runners'] if single else len(runners),form_history_verified=False)
             blocked_by=['race_already_due','jump_time_unverified','complete_market_field_required_by_frozen_models']
@@ -927,3 +939,4 @@ def main():
 
 
 if __name__=='__main__':raise SystemExit(main())
+

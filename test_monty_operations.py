@@ -43,6 +43,12 @@ class CommandTests(unittest.TestCase):
         row['scheduled_start']=now.isoformat();self.assertIn('CLOSED',ops.freshness(row,now))
         self.assertIn('UNVERIFIED',ops.freshness({},now))
 
+    def test_pre_start_open_evidence_does_not_extend_beyond_advertised_start(self):
+        now=ops.utcnow(); start=now+timedelta(seconds=1)
+        row=dict(captured_at=now.isoformat(), scheduled_start=start.isoformat(), market_open_verified=True)
+        self.assertIn('CLOSED',ops.freshness(row,start))
+        self.assertFalse(ops.selectable(row,start))
+
     def test_price_ladder_and_roughies(self):
         for odds,count in [([4,5,6,7],1),([3,4,5,6],2),([3,3,4,5],3),([3,3,3,4],4)]:
             rows=[dict(number=str(i+1),horse='Horse '+str(i),odds=o,probability=p) for i,(o,p) in enumerate(zip(odds,[.4,.3,.2,.1]))]
@@ -531,3 +537,4 @@ MONTY_TIMING not-json
 
 if __name__ == '__main__':
     unittest.main()
+

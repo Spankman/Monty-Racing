@@ -80,7 +80,9 @@ class HawkesburyShadowListing(unittest.TestCase):
 
     def test_delayed_start_needs_quotes_after_start(self):
         now = self.real_start + timedelta(minutes=3)            # past the real start, quotes polled now
-        payload, _ = self.fetch(now, self.board(now))
+        board = self.board(now)
+        events = [dict(r, market_status='OPEN') for r in board]
+        payload, _ = self.fetch(now, board, events=events)
         scoped, _ = prepare(payload, DAY, dict(meeting='HAWKESBURY', race='7', country='AU'))
         card = scoped['data'][0]['races'][0]
         self.assertTrue(card['assessed_after_advertised_start'] and card['market_open_verified'])
@@ -139,3 +141,4 @@ class NoRepeatedSpend(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
