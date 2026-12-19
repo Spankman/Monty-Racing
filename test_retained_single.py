@@ -18,8 +18,8 @@ class Retained(unittest.TestCase):
     def setUp(self):
         root = Path(os.environ['MONTY_836_ROOT'])
         self.i = i = json.loads((root/'requests/836.json').read_bytes())
-        self.req = dict(i['request'], requested_at='2026-12-19T01:25:12Z')
-        self.now = timestamp(self.req['requested_at'])
+        self.req = dict(i['request'], requested_at='2026-12-19T01:24:40Z')
+        self.now = timestamp('2026-12-19T01:25:12Z')
         self.data = {i[k+'_path']: (root/i[k+'_path']).read_bytes() for k in ('forecast','receipt')}
         for k in ('forecast','receipt'):
             self.assertEqual(hashlib.sha256(self.data[i[k+'_path']]).hexdigest(), i[k+'_sha256'])
@@ -54,6 +54,24 @@ class Retained(unittest.TestCase):
         response = issue_delivery.result_body(self.req, f, r, self.i)
         self.assertEqual(response, issue_delivery.archived_result(self.req, self.i))
         self.assertIn(self.p['commit']+'/'+self.p['tickets']['combined-assessments.png'], response)
+
+    def test_new_selection_after_capture_is_never_a_hit(self):
+        later = dict(self.req, requested_at=self.now.isoformat())
+        self.assertFalse(transport.reusable(self.i, later, self.now))
+        self.assertFalse(fast.serve(later, 999))
+
+    def test_new_command_queues_while_check_only_reads(self):
+        from operations import client
+        with patch.object(transport,'requests',return_value=[(836,self.req)]), \
+             patch.object(transport,'read',return_value=self.i), \
+             patch.object(transport,'api',return_value={'status':'completed','conclusion':'success'}), \
+             patch.object(transport,'enqueue',return_value=999) as enqueue:
+            checked = client.handle('C',request_id=836,now=self.now)
+            self.assertEqual(checked['run_id'],self.i['run_id'])
+            enqueue.assert_not_called()
+            new = client.handle('RM6 Randwick 1',now=self.now,country='AU')
+            self.assertEqual(new['request_id'],999)
+            enqueue.assert_called_once()
 
     def test_intent(self):
         for change in [dict(race='2'),dict(country='NZ'),dict(meeting='Randwick K'),
