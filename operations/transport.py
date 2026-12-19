@@ -359,17 +359,36 @@ def publish(directory, run_id, day, issue=None, workflow_url=None, *, request=No
         index.update(request_id=issue, request_status=state)
         path=f'requests/{issue}.json'
     else:path=f'daily/{day}/latest.json'
-    ensure_results_branch()
-    # Pin reads and the commit parent to the same branch tip. No force pushes.
-    parent=api('git/ref/heads/'+BRANCH)['object']['sha']
-    if api('contents/'+prefix.rstrip('/')+'?ref='+parent,optional=True) is not None:
+    # Single-race publication has no dependent reads after pinning the parent.
+    single = issue is not None and request and request.get('meeting')
+    if single:
+        ref = api('git/ref/heads/'+BRANCH, optional=True)
+        if not ref:
+            ensure_results_branch()
+            ref = api('git/ref/heads/'+BRANCH)
+        parent = ref['object']['sha']
+        with ThreadPoolExecutor(3) as pool:
+            folder = pool.submit(api, 'contents/'+prefix.rstrip('/')+'?ref='+parent, optional=True)
+            previous = pool.submit(api, 'contents/'+path+'?ref='+parent, optional=True)
+            tree = api('git/commits/'+parent)['tree']['sha']
+            present, existing = folder.result(), previous.result()
+    else:
+        ensure_results_branch()
+        parent=api('git/ref/heads/'+BRANCH)['object']['sha']
+        present=api('contents/'+prefix.rstrip('/')+'?ref='+parent,optional=True)
+        existing=api('contents/'+path+'?ref='+parent,optional=True)
+    if present is not None:
         raise ValueError('Immutable forecast path already exists')
-    existing=api('contents/'+path+'?ref='+parent,optional=True)
     if issue is not None and existing:
         saved=json.loads(base64.b64decode(existing['content']))
         if request_state(saved) not in PENDING:raise ValueError('Request already settled')
-    tree=api('git/commits/'+parent)['tree']['sha']
+    if not single:
+        tree=api('git/commits/'+parent)['tree']['sha']
     entries=[dict(path=prefix+file.name,mode='100644',type='blob',content=file.read_text()) for file in files]
+    if single:
+        # Atomically replace even on a blocked run to invalidate a previous success.
+        from operations.retained_single import key
+        entries.append(dict(path=key(request), mode='100644', type='blob', content=json.dumps(index)))
     entries.append(dict(path=path,mode='100644',type='blob',content=json.dumps(index,indent=2)+'\n'))
     tree=api('git/trees','POST',dict(base_tree=tree,tree=entries))['sha']
     commit=api('git/commits','POST',dict(message='Record immutable Monty forecast and receipt [skip ci]',tree=tree,parents=[parent]))['sha']
