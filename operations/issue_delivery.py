@@ -70,7 +70,9 @@ def send(issue, phase, body):
         existing = find(issue, phase)
         if existing:
             return existing
-        return transport.api(f'issues/{issue}/comments', 'POST', {'body': marker(issue, phase) + '\n' + body})
+        # Retained tickets can expire during lookup or a lost-response retry.
+        message = body() if callable(body) else body
+        return transport.api(f'issues/{issue}/comments', 'POST', {'body': marker(issue, phase) + '\n' + message})
 
     return transport.retry(write)
 

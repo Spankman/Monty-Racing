@@ -209,6 +209,8 @@ def bundle(forecast,now=None):
     from monty_operations import timestamp,MAX_AGE_SECONDS
     from datetime import timedelta
     validity=[dict(meeting=r['meeting'],race=str(r['race']),country=r['country'],captured_at=r['captured_at'],price_observed_at=r.get('price_observed_at'),model_status={v:m['status'] for v,m in r['models'].items()},valid_until=min(timestamp(r['captured_at'])+timedelta(seconds=MAX_AGE_SECONDS),timestamp(r.get('price_observed_at') or r['captured_at'])+timedelta(seconds=MAX_AGE_SECONDS),race_expiry(r)).isoformat()) for r in data['races'] if any(m.get('status')=='SCORED' for m in r['models'].values())]
+    if scoped and len(data['races']) == len(validity) == 1:
+        validity[0]['scheduled_start'] = data['races'][0]['scheduled_start']
     displayed = {(r['country'], r['meeting'].casefold(), str(r['race'])) for r in combined['races']}
     displayed.update((r['country'], r['meeting'].casefold(), str(r['race']))
                      for r in combined.get('daily_ruffies', []))

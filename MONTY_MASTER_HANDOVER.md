@@ -1,5 +1,9 @@
 # Monty master handover
 
+## 19 December 2026 · #837 single-race performance
+
+[Branch checkpoint and rollback](operations/LATENCY_837.md) · tested code b1b145a624278eb1fea64b525bdebf9f82a31d04 · 61 offline tests passed. Owner authorised deployment on 19 December. C stays read-only. New single-race orders require current scoring. Only overlapping submissions can share a newly captured result. Hosted targets unverified. Home runner unchanged.
+
 ## Permanent credit conservation · 15 December 2026
 
 Follow the [authoritative dispatch-and-exit protocol in AGENTS.md](AGENTS.md#permanent-credit-conservation--owner-approved-15-december-2026). Reuse existing workflows and authorised compute within Actions and provider limits. After dispatch, save the exact checkpoint, direct run link and ID, expected output and acceptance criteria, then end the active session. ChatGPT checks progress. Agents resume only on owner instruction or separately authorised automation. A$0 additional expenditure.

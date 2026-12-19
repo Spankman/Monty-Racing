@@ -264,6 +264,20 @@ def handle(text, *, date=None, country=None, request_id=None, now=None):
                 result['delivery_status'] = 'REQUEST_UPDATE_TIME_UNVERIFIED'
         return with_workflow_status(result,target,now) if status_only or result['request_status'] in transport.PENDING else result
 
+    # C and explicit request readbacks have already returned. A new single
+    # selection must not return an earlier completed assessment.
+    if req.get('meeting') and not req.get('recovery'):
+        pending = next(((n, item) for n, item in transport.requests(include_processed=True)
+                        if scope(item) == scope(req)), None)
+        if pending:
+            number, item = pending
+            index = transport.read(f'requests/{number}.json')
+            if (transport.request_state(index) in transport.PENDING
+                    and item.get('command') == req['command']
+                    and item.get('exotics_requested') == req.get('exotics_requested')):
+                return with_workflow_status(retrieve(index, number, req, now), req, now)
+        return retrieve(None, transport.enqueue(req), now=now)
+
     # Reuse only the newest matching scope, never an unrelated/older request.
     # A failed/expired newest request does not fall back to earlier selections.
     match=next(((n,item) for n,item in transport.requests(include_processed=True)

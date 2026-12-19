@@ -23,6 +23,12 @@ def main():
         if not issue_delivery.report(number, 'terminal', f'**Monty FAILED — invalid request.** {reason} [Workflow]({workflow})'):
             raise RuntimeError('Unable to deliver invalid-command diagnostic')
         return
+    if request.get('meeting') and os.environ.get('GITHUB_EVENT_NAME') == 'issues':
+        from operations.retained_single import serve
+        from operations.timing import timed
+        with timed('retained_single', str(number)):
+            if serve(request, number):
+                return
     # A comment outage must not prevent a valid request from reaching scoring.
     with Path(os.environ['GITHUB_OUTPUT']).open('a') as output:
         output.write('route=true\n')
