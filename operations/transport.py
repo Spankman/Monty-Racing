@@ -225,6 +225,14 @@ def blocked_reusable(index, req, now):
 
 def reusable(index, req, now):
     captured = index.get('captured_at')
+    # A new single-race selection requires a capture made for or after its
+    # submission. Only concurrent requests can share that acquisition.
+    if req.get('meeting') and not req.get('recovery'):
+        try:
+            if timestamp(captured) < timestamp(req.get('requested_at')):
+                return False
+        except (TypeError, ValueError):
+            return False
     return bool(index.get('request_status') == 'COMPLETED' and index.get('source_mode') == 'LIVE'
                 and index.get('provider') == os.getenv('MONTY_PRICE_PROVIDER','PuntersEdge')
                 and index.get('forecast_path') and captured
