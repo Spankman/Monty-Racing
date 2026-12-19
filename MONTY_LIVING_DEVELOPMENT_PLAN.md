@@ -1,5 +1,10 @@
 # Monty Racing — Living Development Plan
 
+### Work inventory supplement • 20 December 2026
+
+[Source calendar and attrition](research/ASTRA_GATE_20261220.md) complements Cody's checkpoint. Confirmed 1,096 Krok result dates and 36 Betfair monthly source digest declarations at the prior matching pins. All 36 alternative Betfair digests match. Repeated combined suite with Cody's latest changes, 44 passed at seeds 17 and 991. Insufficient coverage evidence, no authorised outcome-free partitions. Eligibility unknown. No dispatch.
+
+
 ## 20 December 2026 • Form Momentum and Race Predictability
 
 [Coverage and evidence](research/ASTRA_COVERAGE_20261220.md) · [preregistration](research/PREREG_ASTRA_20261220.md) · tested code af35a4995bc9a1b3948956e21b0475697adfaccd. 36 synthetic tests passed twice. Earlier 2020–22 matching had 31,779 fully linked fields of 51,016. Final eligibility unmeasured. A1, A2, B4 and B2 await independently pinned prior-start snapshots and confirmed isolated capacity. No outcome access, dispatch, spend or promotion.
