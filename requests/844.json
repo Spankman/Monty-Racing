@@ -1,0 +1,50 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-19",
+  "run_id": "50437077061-1-844",
+  "status": "DATA_BLOCKED",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-19/50437077061-1-844/receipt.json",
+  "forecast_path": "runs/2026-12-19/50437077061-1-844/forecast.json",
+  "forecast_sha256": "75d1669af2a9dfbcad3d26056dc2b73f378831fc167dc48f0f6ff000ad2e69df",
+  "generated_at": "2026-12-19T03:22:01.805699+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/50437077061",
+  "captured_at": "2026-12-19T03:22:01.756878+00:00",
+  "valid_until": "2026-12-19T03:27:01.756878+00:00",
+  "models": {
+    "V6": {
+      "commit": "03ef3d5eefd030b2d4ea1e7b126e8c7c9eca9ff8",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "NOT_RUN",
+      "research_only": false
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "NOT_RUN",
+      "research_only": true
+    }
+  },
+  "forecast_integrity_verified": true,
+  "blocker_codes": [
+    "provider_market_closed_or_in_play"
+  ],
+  "receipt_sha256": "0a5270ad3b551ef59f8d89c04e23772b9d3b729628d39c8157573e7974e49b36",
+  "delivery_manifest_path": "runs/2026-12-19/50437077061-1-844/delivery-manifest.json",
+  "delivery_manifest_sha256": "6cf1e00079ff5ede62720102a04f36f7cde6c0ddbffb1b39f072101d406a649c",
+  "request": {
+    "command": "RM6 RANDWICK 4",
+    "exotics_requested": false,
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-19",
+    "meeting": "Randwick",
+    "race": "4",
+    "country": "AU",
+    "provisional_requested": false,
+    "requested_at": "2026-12-19T03:21:17Z"
+  },
+  "request_id": 844,
+  "request_status": "COMPLETED"
+}
