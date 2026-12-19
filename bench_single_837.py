@@ -50,7 +50,7 @@ def run():
         with patch.object(transport, 'request_for_issue',new=lambda n:req), \
              patch.object(delivery,'find',new=lambda *a:None), \
              patch.object(transport,'write_index',new=lambda *a,**kw:None), \
-             patch.object(delivery,'report',new=lambda n,k,b:'combined-assessments.png' in b):
+             patch.object(delivery,'report',new=lambda n,k,b:'combined-assessments.png' in b()):
             def answer():
                 assert fast.serve(req,999)
             measure('warm stubbed handler',answer,1000)
