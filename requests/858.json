@@ -1,0 +1,58 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-19",
+  "run_id": "50448378454-1-858",
+  "status": "COMPLETED_ASSESSMENTS",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-19/50448378454-1-858/receipt.json",
+  "forecast_path": "runs/2026-12-19/50448378454-1-858/forecast.json",
+  "forecast_sha256": "2460b417d72332b8e27415f9b8cc184e2037dade628269a83768bab05f7e5bcf",
+  "generated_at": "2026-12-19T05:22:14.230310+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/50448378454",
+  "captured_at": "2026-12-19T05:22:12.247283+00:00",
+  "valid_until": "2026-12-19T05:27:12.247283+00:00",
+  "models": {
+    "V6": {
+      "commit": "03ef3d5eefd030b2d4ea1e7b126e8c7c9eca9ff8",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "forecast_integrity_verified": true,
+  "blocker_codes": [],
+  "receipt_sha256": "16be1de72051fa250ece9c20b5f54de03dc76f367c60fed7899e4a1644bdc4f1",
+  "delivery_manifest_path": "runs/2026-12-19/50448378454-1-858/delivery-manifest.json",
+  "delivery_manifest_sha256": "41a9c396a22f1507ab36427f3f14e83d86dd4ad3af2b476ca4215bb3c43e7a7c",
+  "request": {
+    "command": "RM6 SANDOWN 8",
+    "exotics_requested": false,
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-19",
+    "meeting": "Sandown",
+    "race": "8",
+    "country": "AU",
+    "provisional_requested": false,
+    "requested_at": "2026-12-19T05:21:24Z"
+  },
+  "request_id": 858,
+  "request_status": "COMPLETED"
+}
