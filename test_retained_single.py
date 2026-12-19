@@ -114,6 +114,18 @@ class Retained(unittest.TestCase):
             self.assertTrue(fast.serve(self.req,999))
         self.assertEqual(events,['save','send'])
 
+    def test_expired_after_write(self):
+        sent = []
+        def save(*args, **kwargs):
+            fast.utcnow.return_value = timestamp(self.v['valid_until'])
+        with patch.object(transport,'request_for_issue',return_value=self.req), \
+             patch.object(issue_delivery,'find',return_value=None), \
+             patch.object(transport,'write_index',side_effect=save), \
+             patch.object(transport,'api',side_effect=lambda path,method,obj: sent.append(obj['body']) or True):
+            self.assertTrue(fast.serve(self.req,999))
+        self.assertIn('expired',sent[0])
+        self.assertNotIn('.png',sent[0])
+
     def test_failed_save(self):
         with patch.object(transport,'request_for_issue',return_value=self.req), \
              patch.object(issue_delivery,'find',return_value=None), \
