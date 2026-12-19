@@ -181,3 +181,12 @@ Cody engineering checkpoint. Eighteen local synthetic tests passed. The partitio
 ### Work inventory supplement • 20 December 2026
 
 [Source calendar and attrition](ASTRA_GATE_20261220.md) complements Cody's checkpoint. Confirmed 1,096 Krok result dates and 36 Betfair monthly source digest declarations at the prior matching pins. All 36 alternative Betfair digests match. Repeated combined suite with Cody's latest changes, 44 passed at seeds 17 and 991. Insufficient coverage evidence, no authorised outcome-free partitions. Eligibility unknown. No dispatch.
+
+
+## Owner amendment • 20 December 2026 • prior results only
+
+Registered before target outcome access. Supersedes the earlier mandatory publication and observation timestamp requirement solely for verified official results of genuine completed prior starts in A1/A2 and B4/B2. Assume availability if the prior race calendar date precedes the target date, using the existing Brisbane day convention for the combined gate. A retrospective archive retrieval date is neither a publication time nor a reason to exclude an otherwise verified official result. No observation times are imputed. Explicit non-official, unresolved or incomplete records remain inadmissible.
+
+Primary minimum gap is one calendar day. Repeat at three and seven calendar days inclusive for descriptive sensitivity only. Freeze the same last four starts (two for B2) first. Exclude if the latest fails the gap. Never skip forward or substitute an older start. Report attrition and matched races and days separately. No threshold decision or model choice from sensitivities.
+
+No change to stable identity, official starter/scratch and field verification, rank reconciliation, independent three-place terms, history completeness or benchmark matching. Strictly prior starts only. No target outcomes or subsequent starts for eligibility. No assumptions for prices, odds, tips or other inputs. Development 2020–22 only. Require 500 matched races and 60 dates and separate owner approval before any inference.
