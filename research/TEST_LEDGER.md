@@ -159,3 +159,14 @@ Earlier entries copied from research/trainer-intent-20261216. Reconcile with tha
 | A2 leader separation vs market, descriptive bands as registered | development 2020–22 | 0 | registered, synthetic only |
 
 No new variants of IDEA-022, pace, Study 7 or IDEA-007 authorised by this entry.
+
+## 20 December 2026 • pre-outcome register
+
+[Supplement](PREREG_ASTRA_20261220.md). Each entry below is 2020–22 only, zero real outcomes, pending coverage. No changes to primary decisions.
+
+| Series | Locked variants |
+|---|---|
+| A1 | Market, level, latest two, level plus momentum, each of three form scores with market |
+| A2 | Original gap tilt, fixed leader tilt and conditional gap diagnostic |
+| B4 | Verified three-place residual, four starts, same seven comparisons |
+| B2 | Conditional short-history sensitivity, two starts, level vs level plus change with market |
