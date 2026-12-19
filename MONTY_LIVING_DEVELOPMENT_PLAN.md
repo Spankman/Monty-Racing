@@ -2,7 +2,7 @@
 
 ## 19 December 2026 · #837 single-race performance
 
-[Branch checkpoint and rollback](operations/LATENCY_837.md) · tested code 08e4410f3af51e83b0cb6054ce463a61af693673 · 59 offline tests passed. Retained owner requests can bypass provisioning. Hosted end-to-end targets unverified. No deployment or home runner change. Owner approval required.
+[Branch checkpoint and rollback](operations/LATENCY_837.md) · tested code b1b145a624278eb1fea64b525bdebf9f82a31d04 · 61 offline tests passed. Owner authorised deployment on 19 December. C stays read-only. New single-race orders require current scoring. Only overlapping submissions can share a newly captured result. Hosted targets unverified. Home runner unchanged.
 
 ## Permanent credit conservation · 15 December 2026
 
