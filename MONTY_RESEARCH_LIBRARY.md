@@ -1,5 +1,10 @@
 # Monty research library — initial evidence register
 
+## 20 December 2026 • Form Momentum and Race Predictability
+
+[Coverage and evidence](research/ASTRA_COVERAGE_20261220.md) · [preregistration](research/PREREG_ASTRA_20261220.md) · tested code af35a4995bc9a1b3948956e21b0475697adfaccd. 36 synthetic tests passed twice. Earlier 2020–22 matching had 31,779 fully linked fields of 51,016. Final eligibility unmeasured. A1, A2, B4 and B2 await independently pinned prior-start snapshots and confirmed isolated capacity. No outcome access, dispatch, spend or promotion.
+
+
 ## 14 December 2026 · Sweet Spot benchmark evidence
 
 [Sweet Spot matched comparison](research/SWEET_SPOT_MATCHED_EVIDENCE_20261214.md). Existing #727 aggregates were independently reconciled. Both top-ranked arms picked 616/1,772 winners; the separately filtered price-band rows are not a paired contrast. Keep scheduled-off replay separate from published morning execution. No new model fit or holdout access.
