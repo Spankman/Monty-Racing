@@ -76,7 +76,7 @@ def slip(view, now, *, historical=False):
         if not historical and race.get('single_race_assessment') and freshness(race, now) != 'FRESH AT CHECK TIME':
             seen_at = race.get('price_observed_at') or race.get('captured_at')
             try:
-                note += f"  (older price {timestamp(seen_at).astimezone(BRISBANE):%-I:%M} — latest unavailable)"
+                note += f"  (older price {timestamp(seen_at).astimezone(BRISBANE).strftime('%I:%M').lstrip('0')} — latest unavailable)"
             except (TypeError, ValueError):
                 note += '  (older price — latest unavailable)'
         if runners and bet_type:
