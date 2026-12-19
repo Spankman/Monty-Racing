@@ -112,14 +112,14 @@ def markdown(index, now=None):
              'Prices older than 5 minutes are EXPIRED: recheck before betting. Read-only; no provider calls.', '']
     slots = sorted(index['races'].values(), key=lambda s: (s.get('scheduled_start') or 'z', s['meeting']))
     for slot in slots:
-        start = _ts(slot['scheduled_start']).astimezone(tz).strftime('%-I:%M %p') if slot.get('scheduled_start') else '?'
+        start = _ts(slot['scheduled_start']).astimezone(tz).strftime('%I:%M %p').lstrip('0') if slot.get('scheduled_start') else '?'
         lines.append(f"## {slot['meeting']} R{slot['race']} · {start}")
         for model in ('V6', 'V7'):
             a = lookup(index, slot['meeting'], slot['race'], model=model, now=now)
             if a is None:
                 lines.append(f'- {model}: not assessed')
                 continue
-            cap = _ts(a['captured_at']).astimezone(tz).strftime('%-I:%M %p') if a.get('captured_at') else '?'
+            cap = _ts(a['captured_at']).astimezone(tz).strftime('%I:%M %p').lstrip('0') if a.get('captured_at') else '?'
             lines.append(f"- {model}{' (research)' if model == 'V7' else ''}: **{a.get('bet_type') or 'NO BET'}** "
                          f"{_fmt(a['selections'])} · roughie {_fmt(a['roughies'])} · captured {cap} · "
                          f"prices {a['prices']} · run `{a['run_id']}`"
