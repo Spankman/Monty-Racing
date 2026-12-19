@@ -1,5 +1,9 @@
 # Monty Racing — Living Development Plan
 
+## 19 December 2026 · #837 single-race performance
+
+[Branch checkpoint and rollback](operations/LATENCY_837.md) · tested code 08e4410f3af51e83b0cb6054ce463a61af693673 · 59 offline tests passed. Retained owner requests can bypass provisioning. Hosted end-to-end targets unverified. No deployment or home runner change. Owner approval required.
+
 ## Permanent credit conservation · 15 December 2026
 
 Follow the [authoritative dispatch-and-exit protocol in AGENTS.md](AGENTS.md#permanent-credit-conservation--owner-approved-15-december-2026). Reuse existing workflows and authorised compute within Actions and provider limits. After dispatch, save the exact checkpoint, direct run link and ID, expected output and acceptance criteria, then end the active session. ChatGPT checks progress. Agents resume only on owner instruction or separately authorised automation. A$0 additional expenditure.
