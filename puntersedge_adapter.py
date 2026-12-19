@@ -35,7 +35,7 @@ class Client:
         self.open=opener or build_opener(NoRedirect()).open
         self.observer=observer;self.observer_errors=[];self.sleep=sleeper;self.budget=budget;self.reserved=0;self.budget_lock=Lock();self.usage=[];self.responses=[]
 
-    def get(self,path,params=None,*,command='STAGING'):
+    def get(self,path,params=None,*,command='STAGING',retry=True):
         from operations.live_priority import wait_for_live
         wait_for_live()
         if command.strip().upper()=='C':raise ProviderError('C cannot acquire data')
@@ -46,7 +46,7 @@ class Client:
             if not 1<=requested<=200:raise ProviderError('Unsupported requested race count')
             estimated_cost=2 if requested<=20 else 3 if requested<=60 else 4
         url=BASE+path+('?' + urlencode(params) if params else '')
-        for attempt in range(2):
+        for attempt in range(2 if retry else 1):
             with self.budget_lock:
                 if self.reserved+estimated_cost>self.budget:raise ProviderError('Staging request budget reached')
                 self.reserved+=estimated_cost
@@ -68,14 +68,14 @@ class Client:
                 return value
             except HTTPError as exc:
                 record_usage(self.usage,url,exc.code,exc.headers,command,started)
-                if attempt==0 and exc.code in (429,500,502,503,504):
+                if retry and attempt==0 and exc.code in (429,500,502,503,504):
                     try:delay=max(.5,float(exc.headers.get('Retry-After','1')))
                     except ValueError:delay=1
                     if delay<=30:self.sleep(delay);continue
                 raise ProviderError('PuntersEdge HTTP '+str(exc.code)) from None
             except (URLError,TimeoutError,OSError):
                 record_usage(self.usage,url,None,{},command,started)
-                if attempt==0:self.sleep(.5);continue
+                if retry and attempt==0:self.sleep(.5);continue
                 raise ProviderError('PuntersEdge transport failure') from None
             except (ValueError,TypeError):raise ProviderError('PuntersEdge JSON contract failure') from None
 
@@ -206,13 +206,16 @@ def live_state(event, board_race, now, advertised_start):
     it, only an OPEN race may."""
     event = event if isinstance(event, dict) else {}
     board_race = board_race if isinstance(board_race, dict) else {}
-    status = str(event.get('market_status') or '').upper() or None
+    status = str(event.get('market_status') or board_race.get('market_status') or '').upper() or None
+    board_status = str(board_race.get('market_status') or '').upper()
+    terminal = {'closed', 'jumped', 'running', 'resulted', 'final', 'abandoned', 'cancelled', 'canceled'}
     closed = event.get('market_closed_at') or board_race.get('market_closed_at')
     inplay = (event.get('inplay') is True or board_race.get('inplay') is True
               or event.get('inplay_at') or board_race.get('inplay_at'))
-    base = dict(market_status=status, market_closed_at=closed, source=event.get('market_state_source'),
+    base = dict(market_status=status, market_closed_at=closed, source=event.get('market_state_source') or board_race.get('market_state_source'),
                 checked_at=now.isoformat(), advertised_start=advertised_start)
-    if closed or inplay or status in SHUT_MARKET or str(event.get('status') or '').casefold() == 'abandoned':
+    if (closed or inplay or status in SHUT_MARKET or board_status in SHUT_MARKET
+            or any(str(row.get('status') or '').casefold() in terminal for row in (event, board_race))):
         return dict(base, state='CLOSED', reason='Race explicitly closed or in play')
     if status == OPEN_MARKET:
         return dict(base, state='OPEN', reason='Market verified open')
@@ -266,20 +269,6 @@ def merge_provider_duplicates(board):
 
 
 POST_START_QUOTE_SECONDS = 90
-
-
-def quotes_after_start(state, clocks, advertised_start, now):
-    """Bookmakers suspend win markets at the off. If EVERY runner's price used here was polled after the
-    advertised start, and the oldest of them is under 90 s old with no closure stamp, the book was still
-    taking bets after the advertised start: the start is delayed and the market verified open."""
-    if not clocks:
-        return state
-    oldest = min(clocks)
-    from operations.market_integrity import timestamp
-    if oldest > timestamp(advertised_start) and (now - oldest).total_seconds() <= POST_START_QUOTE_SECONDS:
-        return dict(state, state='OPEN', reason='Bookmakers still pricing after the advertised start',
-                    source='bookmaker quote polls', verified_by_quote_at=oldest.isoformat())
-    return state
 
 
 def resolve_sponsored_meetings(declarations, acceptance_ids, board, *, threshold=0.8):
@@ -419,12 +408,102 @@ def board_quote_clocks(source, card, now, cutoff, clock_counts, allow_expired=Fa
 
 
 
+def same_day(start, day):
+    from operations.market_integrity import timestamp
+    from zoneinfo import ZoneInfo
+    try:
+        return timestamp(start).astimezone(ZoneInfo('Australia/Brisbane')).date().isoformat() == day
+    except (ValueError, TypeError, AttributeError):
+        return False
+
+
+def exact_live_market(payload, declaration, venue, day, race_number, now, event=None):
+    """Convert only a documented live WIN market, never stored closes/dividends.
+
+    Quote_detail.seen_at is the book poll, not a price-change timestamp. Require
+    an exact dated field and a complete single book with recent polls. Any
+    unknown response contract fails closed (no fallback capture).
+    """
+    from operations.market_integrity import timestamp, MAX_AGE_SECONDS
+    from operations.meeting_names import normal
+    head = payload.get('race') or {}
+    if (normal(head.get('venue')) != normal(venue) or str(head.get('race_number')) != str(race_number)
+            or head.get('country') != 'AU' or head.get('category') != 'horse'
+            or not same_day(head.get('start_time'), day)):
+        raise ProviderError('Exact live market identity unverified')
+    if payload.get('exotics') is not None or live_state(event, head, now, head['start_time'])['state'] == 'CLOSED':
+        raise ProviderError('Race explicitly closed or in play')
+    if event and same_day(event.get('start_time'), day):
+        head = dict(head, start_time=min(head['start_time'], event['start_time'], key=timestamp))
+    if declaration.get('acceptance_as_of') and timestamp(declaration['acceptance_as_of']) > now:
+        raise ProviderError('Exact live market field unverified')
+    expected_id = declaration.get('race_id')
+    ids = {head.get('race_id'), *(payload.get('twin_race_ids') or [])}
+    if expected_id and expected_id not in ids:
+        raise ProviderError('Exact live market identity unverified')
+    wins = [m for m in payload.get('markets', []) if m.get('market') == 'win']
+    if len(wins) != 1:
+        raise ProviderError('Exact market not verified live')
+    if (head.get('source') != 'live' or head.get('status') != 'upcoming'
+            or payload.get('source') not in (None, 'live') or wins[0].get('source') not in (None, 'live')):
+        raise ProviderError('Exact market not verified live')
+    declared = {str(r['number']): r for r in declaration.get('runners', [])}
+    if not declared or len(declared) != len(declaration.get('runners', [])) or declaration.get('runner_set_status') == 'gap_detected':
+        raise ProviderError('Exact live market field unverified')
+    scratched = {str(r['number']): r for r in payload.get('scratchings', [])}
+    if any(n not in declared or identity_name(r.get('name')) != identity_name(declared[n].get('runner_name')) for n,r in scratched.items()):
+        raise ProviderError('Exact live market field unverified')
+    if any(r.get('scratched') is True and n not in scratched for n,r in declared.items()):
+        raise ProviderError('Exact live market field unverified')
+    active = {n for n,r in declared.items() if n not in scratched and r.get('emergency') is False and r.get('scratched') is False}
+    if len(active) < 2:
+        raise ProviderError('Exact live market field unverified')
+    for book in BOOK_ORDER:
+        books = [b for b in wins[0].get('bookmakers', []) if b.get('key') == book]
+        # The provider marks suspect prices but leaves them in bookmaker rows.
+        # Do not infer a complete fresh book from a known suspect quote.
+        if (len(books) != 1 or books[0].get('source') not in (None, 'live')
+                or any(q.get('bookmaker') == book for q in wins[0].get('suspect', []))):
+            continue
+        rows = books[0].get('runners') or []
+        if {str(r.get('number')) for r in rows} != active or len(rows) != len(active):
+            continue
+        details = [d for d in payload.get('quote_detail', []) if d.get('bookmaker') == book]
+        by_number = {str(d.get('number')): d for d in details}
+        if len(by_number) != len(details):
+            continue
+        runners = []
+        for row in rows:
+            n = str(row['number']); decl = declared[n]; detail = by_number.get(n, {})
+            name = decl.get('runner_name'); price = row.get('price')
+            if not name or identity_name(row.get('name')) != identity_name(name) or identity_name(detail.get('name')) != identity_name(name):
+                break
+            try:
+                seen = timestamp(detail['seen_at'])
+                if not 0 <= (now-seen).total_seconds() < MAX_AGE_SECONDS:
+                    break
+                if timestamp(head['start_time']) <= now and (seen <= timestamp(head['start_time']) or (now-seen).total_seconds() > POST_START_QUOTE_SECONDS):
+                    break
+            except (KeyError, ValueError, TypeError, AttributeError):
+                break
+            if type(price) not in (float,int) or not 1 < price < float('inf'):
+                break
+            runners.append(dict(number=row['number'], name=name, barrier=decl.get('barrier'), weight=decl.get('weight'),
+                                jockey=decl.get('jockey'), trainer=decl.get('trainer'), bookmakers=[dict(key=book, win_price=price, last_update=detail['seen_at'], age_basis='poll')]))
+        if len(runners) == len(active):
+            return dict(head, runners=runners, scratchings=list(scratched.values()), market_status='OPEN',
+                        market_state_source='PuntersEdge exact live WIN market')
+    raise ProviderError('Exact live market complete fresh named book unavailable')
+
+
 def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, command='MONTY_LIVE', observer=None, client=None, venue=None, early=False):
     """One bounded live AU board plus independent discovery inventory.
 
     Missing/bad races are accounted for individually; no automatic provider or
     best-book fallback. A rolling board never proves national TAB completeness.
     """
+    global LAST_BOARD
+    LAST_BOARD = None
     from collections import Counter
     from datetime import timedelta
     from operations.market_integrity import MAX_AGE_SECONDS, timestamp
@@ -466,7 +545,8 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
     from operations.meeting_names import matching
     candidates = inventory + [dict(race_id=e.get('race_id'), meeting=e.get('venue'), race=e.get('race_number'),
                                    scheduled_start=e.get('start_time')) for e in live_events.values()
-                              if e.get('awaiting_result') and e.get('country') == 'AU' and e.get('category') == 'horse']
+                              if e.get('awaiting_result') and e.get('country') == 'AU' and e.get('category') == 'horse'
+                              and same_day(e.get('start_time'), day)]
     names = matching(scope['meeting'], {str(e.get('meeting') or '') for e in candidates}) if scope else []
     scoped_events = [event for event in candidates if scope
                      and str(event.get('meeting') or '') in names
@@ -486,11 +566,9 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
     if scoped_event is not None:
         now = clock()
         state = live_state(live_events.get(scoped_event['race_id']), None, now, scoped_event['scheduled_start'])
-        # PointsBet's market_status is often null; a passed start with no closure signal goes on to the
-        # price board, where bookmakers still re-pricing after the advertised start can verify it open.
+        # A null market status is not proof of open. Exact live-market retrieval handles delayed starts.
         if state['state'] == 'CLOSED':
-            # No pre-jump freeze (owner 5 Dec): only a confirmed closure, or a passed advertised start
-            # without a verified open market, stops the request -- before any priced board is bought.
+            # A confirmed closure stops the request before any priced board is bought.
             from operations.data_acquisition import usage_summary
             return dict(success=True, data=[], meta=dict(
                 provider='PuntersEdge', has_more=False, board_races=0, eligible_races=0,
@@ -507,9 +585,31 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
     query = dict(num_races=200, categories='horse', country='AU', include_unresolved='true')
     if scoped_venue is not None:
         query.update(venue=scoped_venue, num_races=20)
-    board=client.get('/v1/racing/next-to-go',query,command=command)
-    global LAST_BOARD
-    LAST_BOARD = dict(read_at=clock().isoformat(), board=board if isinstance(board, list) else [])   # private quote archive
+    # A delayed race may have left the rolling window. Use the exact race route
+    # INSTEAD of the venue board (same 2-credit price request), not a retry.
+    scoped_declarations = [(name, decl) for name, decl in declarations.values()
+                           if scope and str(decl.get('race_number')) == str(scope['race'])
+                           and name in matching(scope['meeting'], {n for n, _ in declarations.values()})] if scope else []
+    exact = len(scoped_declarations) == 1 and (not scoped_events or
+            (scoped_event and timestamp(scoped_event['scheduled_start']) <= clock()))
+    if exact:
+        name, decl = scoped_declarations[0]
+        try:
+            raw = client.get('/v1/racing/markets', dict(venue=name, meeting_date=day, race_number=scope['race'],
+                             country='AU', category='horse', markets='win'), command=command, retry=False)
+            board = [exact_live_market(raw, decl, name, day, scope['race'], clock(),
+                                       live_events.get(scoped_event['race_id']) if scoped_event else None)]
+        except (ProviderError, ValueError, TypeError, KeyError, AttributeError) as exc:
+            from operations.data_acquisition import usage_summary
+            reason = str(exc) if isinstance(exc, ProviderError) else 'Exact live market contract unverified'
+            if reason not in {'Race explicitly closed or in play','Exact live market identity unverified','Exact live market field unverified','Exact market not verified live','Exact live market complete fresh named book unavailable'}:
+                reason = 'Exact live market contract unverified'
+            return dict(success=True,data=[],meta=dict(provider='PuntersEdge',has_more=False,board_races=0,
+                discovered_races=inventory, omissions=[dict(meeting=name,race=scope['race'],reason=reason)],
+                usage_summary=usage_summary(client.usage[before:]))), clock()
+    else:
+        board=client.get('/v1/racing/next-to-go',query,command=command)
+    LAST_BOARD = dict(read_at=clock().isoformat(), board=board if isinstance(board, list) and not exact else [])   # private quote archive
     if not isinstance(board,list):raise ProviderError('Unexpected PuntersEdge board')
     board_count = len(board)
 
@@ -574,11 +674,12 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
             card = converted['races'][0]
             if key in declarations:
                 reconcile_field(card, declarations[key][1], captured_at=now)
-            clocks = board_quote_clocks(source, card, now, cutoff, clock_counts, allow_expired=early)
+            clocks = board_quote_clocks(source, card, now, cutoff, clock_counts, allow_expired=early and timestamp(card['jump_time']) > now)
             state = live_state(live_events.get(identity['race_id']), source, now, card['jump_time'])
             past_start = timestamp(card['jump_time']) <= now
-            if past_start and state['state'] == 'UNVERIFIED':
-                state = quotes_after_start(state, clocks, card['jump_time'], now)
+            if past_start and state['state'] == 'OPEN' and (min(clocks) <= timestamp(card['jump_time'])
+                    or (now-min(clocks)).total_seconds() > POST_START_QUOTE_SECONDS):
+                state = dict(state, state='UNVERIFIED', reason='Live race status unverified after advertised start')
             if state['state'] == 'CLOSED' or (past_start and state['state'] != 'OPEN'):
                 raise ProviderError(state['reason'])
             card['live_status'] = state
@@ -598,7 +699,7 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
 
     omitted_ids = set()
     for key, (meeting, race) in declarations.items():
-        if scoped_venue is not None and key[0] != str(scoped_venue).strip().casefold():
+        if scoped_venue is not None and not matching(scoped_venue, [meeting]):
             continue
         race_id = race.get('race_id')
         if key not in seen_keys and race_id not in seen_ids:
@@ -607,7 +708,7 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
             if race_id:
                 omitted_ids.add(race_id)
     absent = [dict(race, reason='Discovered event absent from priced rolling board')
-              for race in inventory if race['race_id'] and race['race_id'] not in seen_ids | omitted_ids
+              for race in candidates if race['race_id'] and race['race_id'] not in seen_ids | omitted_ids
               and (scoped_venue is None or race['meeting'] == scoped_venue)]
     payload=dict(success=True,data=list(meetings.values()),meta=dict(has_more=False,provider='PuntersEdge',
         board_scope='AU rolling board; discovery horizon24h; independent TAB national completeness unverified',
@@ -620,3 +721,4 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
         usage_summary=__import__('operations.data_acquisition',fromlist=['usage_summary']).usage_summary(client.usage[before:])))
     # Empty priced cards retain diagnostics; normalisation reports DATA BLOCKED.
     return payload,now
+
