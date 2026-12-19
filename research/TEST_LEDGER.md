@@ -176,3 +176,8 @@ Cody engineering checkpoint. Eighteen local synthetic tests passed. The partitio
 ### 20 December · coverage authorisation checkpoint
 
 [Candidate pins and exclusions](ASTRA_COVERAGE_GATE_20261220.md). Forty-four tests passed with seeds 17 and 991. Zero admitted partitions and no historical input reads. Eligible races, dates and stratified attrition are unknown for A, B4 and B2. The final match gate cannot advance on complete form alone. Disposition: insufficient coverage evidence until a verified outcome-free manifest and isolated runner are available.
+
+
+### Work inventory supplement • 20 December 2026
+
+[Source calendar and attrition](ASTRA_GATE_20261220.md) complements Cody's checkpoint. Confirmed 1,096 Krok result dates and 36 Betfair monthly source digest declarations at the prior matching pins. All 36 alternative Betfair digests match. Repeated combined suite with Cody's latest changes, 44 passed at seeds 17 and 991. Insufficient coverage evidence, no authorised outcome-free partitions. Eligibility unknown. No dispatch.
