@@ -107,11 +107,13 @@ def serve(req, number):
             return False
         # The source is immutable. Reserve this request before any terminal comment.
         transport.write_index(f'requests/{number}.json', reused, immutable_terminal=True)
-        if utcnow() >= until:
-            body = 'Monty retained slip expired before delivery. No live ticket issued.'
-        else:
-            body = issue_delivery.result_body(req, forecast, receipt, reused)
-        return bool(issue_delivery.report(number, 'terminal', body))
+
+        def message():
+            if utcnow() >= until:
+                return 'Monty retained slip expired before delivery. No live ticket issued.'
+            return issue_delivery.result_body(req, forecast, receipt, reused)
+
+        return bool(issue_delivery.report(number, 'terminal', message))
     except (AttributeError, OverflowError, *issue_delivery.DELIVERY_ERRORS) as exc:
         print(json.dumps(dict(stage='retained_single_deferred', error=type(exc).__name__)))
         return False
