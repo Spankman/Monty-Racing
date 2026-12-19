@@ -1,0 +1,749 @@
+{
+  "schema": "monty.operations.v1",
+  "date": "2026-12-19",
+  "timezone": "Australia/Brisbane",
+  "run_id": "50439943916-1-847",
+  "generated_at": "2026-12-19T03:52:04.742904+00:00",
+  "receipt": "runs/2026-12-19/50439943916-1-847/receipt.json",
+  "source_mode": "LIVE",
+  "status": "COMPLETED_ASSESSMENTS",
+  "models": {
+    "V6": {
+      "commit": "03ef3d5eefd030b2d4ea1e7b126e8c7c9eca9ff8",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "SCORED",
+      "research_only": false,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "SCORED",
+      "research_only": true,
+      "scored_races": 1,
+      "failed_races": 0,
+      "blocked_races": 0,
+      "expired_races": 0,
+      "delivery_status": "SCORED"
+    }
+  },
+  "blockers": [
+    "Betting approval DATA BLOCKED: no independent field/conditions attestation, compatible as-of history or validated prospective approval evaluator",
+    "V7 remains research only"
+  ],
+  "provider": "PuntersEdge",
+  "coverage": {
+    "provider_inventory": {
+      "pages_fetched": null,
+      "meetings": [
+        {
+          "meeting": "Randwick",
+          "country": "AU",
+          "races": 1
+        }
+      ],
+      "outside_au_nz_meetings": 0,
+      "provider_condition_observations": 1,
+      "runner_field_availability": {
+        "jockey": 10,
+        "trainer": 10,
+        "weight": 10
+      },
+      "priced_active_runners": 10,
+      "named_selected_price_runners": 10,
+      "unknown_scratching_statuses": 0,
+      "historical_feature_compatibility_verified": false,
+      "limitation": "Presence counts only; form strings, BSP and aggregates are not original V6 residual features"
+    },
+    "provider_meetings": 1,
+    "provider_races": 1,
+    "accepted_races": 1,
+    "scored_both": 1,
+    "independently_verified": 0,
+    "complete_au_nz_coverage_verified": false,
+    "provider_skips": [],
+    "jurisdictions_observed": [
+      "AU"
+    ],
+    "limitation": "Provider-only AU/NZ card; independent TAB meeting completeness unavailable"
+  },
+  "provider_acquisition_diagnostics": {
+    "board_scope": "AU rolling board; discovery horizon24h; independent TAB national completeness unverified",
+    "board_races": 6,
+    "board_at_limit": false,
+    "discovered_races": [
+      {
+        "race_id": "e6f542be-79fb-477b-b000-faca77072e19",
+        "meeting": "Randwick",
+        "race": 5,
+        "scheduled_start": "2026-12-19T03:55:00Z"
+      },
+      {
+        "race_id": "fd2abde2-1e38-4b91-901c-2d0291d9065c",
+        "meeting": "Chinchilla",
+        "race": 1,
+        "scheduled_start": "2026-12-19T03:57:00Z"
+      },
+      {
+        "race_id": "ff8488fc-c5fa-4a56-8eb5-839cfeaad479",
+        "meeting": "Ascot",
+        "race": 1,
+        "scheduled_start": "2026-12-19T03:59:00Z"
+      },
+      {
+        "race_id": "7745028e-3573-4a61-95f0-456439b6373f",
+        "meeting": "Alice Springs",
+        "race": 7,
+        "scheduled_start": "2026-12-19T04:01:00Z"
+      },
+      {
+        "race_id": "30ecb8f6-389a-4cd3-a821-f4db009161a7",
+        "meeting": "Eagle Farm",
+        "race": 4,
+        "scheduled_start": "2026-12-19T04:03:00Z"
+      },
+      {
+        "race_id": "f8b7eee1-465e-4dbf-903e-7e93dac6d4d1",
+        "meeting": "Dubbo",
+        "race": 2,
+        "scheduled_start": "2026-12-19T04:06:00Z"
+      },
+      {
+        "race_id": "8f67e46f-4752-43ef-bde3-996fadf31303",
+        "meeting": "Sandown",
+        "race": 6,
+        "scheduled_start": "2026-12-19T04:10:00Z"
+      },
+      {
+        "race_id": "adaf2a60-589e-4b0e-a9e9-675c19bee576",
+        "meeting": "Wyong",
+        "race": 4,
+        "scheduled_start": "2026-12-19T04:15:00Z"
+      },
+      {
+        "race_id": "6c021a62-b726-49a8-87cf-21b9cd9ac755",
+        "meeting": "Sunshine Coast",
+        "race": 4,
+        "scheduled_start": "2026-12-19T04:19:00Z"
+      },
+      {
+        "race_id": "fce41863-9e77-4c09-9371-ecba0ec84800",
+        "meeting": "Moree",
+        "race": 3,
+        "scheduled_start": "2026-12-19T04:21:00Z"
+      },
+      {
+        "race_id": "c2241c8c-0ff4-437f-93db-925a8bd6526e",
+        "meeting": "Murray Bridge",
+        "race": 4,
+        "scheduled_start": "2026-12-19T04:22:00Z"
+      },
+      {
+        "race_id": "87eecf78-b832-48cf-9627-b2486559982b",
+        "meeting": "Colac",
+        "race": 4,
+        "scheduled_start": "2026-12-19T04:26:00Z"
+      },
+      {
+        "race_id": "c9657cf5-c85f-41fd-862c-4d12d3190ce2",
+        "meeting": "Randwick",
+        "race": 6,
+        "scheduled_start": "2026-12-19T04:30:00Z"
+      },
+      {
+        "race_id": "1ff5e710-5160-489d-9d4e-149e6d9404fe",
+        "meeting": "Chinchilla",
+        "race": 2,
+        "scheduled_start": "2026-12-19T04:32:00Z"
+      },
+      {
+        "race_id": "12a3dfc5-8a32-4e7a-9672-e6c2f2390f7f",
+        "meeting": "Ascot",
+        "race": 2,
+        "scheduled_start": "2026-12-19T04:34:00Z"
+      },
+      {
+        "race_id": "6263b6f8-5993-413f-95c3-8c38113bfa7a",
+        "meeting": "Eagle Farm",
+        "race": 5,
+        "scheduled_start": "2026-12-19T04:38:00Z"
+      },
+      {
+        "race_id": "d4bbe225-c7cb-4ef6-ab67-1b465aec2765",
+        "meeting": "Dubbo",
+        "race": 3,
+        "scheduled_start": "2026-12-19T04:41:00Z"
+      },
+      {
+        "race_id": "d057af43-8402-4719-bc08-c43fb29cd64d",
+        "meeting": "Sandown",
+        "race": 7,
+        "scheduled_start": "2026-12-19T04:45:00Z"
+      },
+      {
+        "race_id": "670f2255-e60b-487d-b50a-6cdd2fd68727",
+        "meeting": "Wyong",
+        "race": 5,
+        "scheduled_start": "2026-12-19T04:50:00Z"
+      },
+      {
+        "race_id": "2eaba6fb-8d2c-43c6-b265-de4c961c2421",
+        "meeting": "Sunshine Coast",
+        "race": 5,
+        "scheduled_start": "2026-12-19T04:54:00Z"
+      },
+      {
+        "race_id": "f9fdb10e-506b-4f2a-aeda-3adb967bd732",
+        "meeting": "Moree",
+        "race": 4,
+        "scheduled_start": "2026-12-19T04:56:00Z"
+      },
+      {
+        "race_id": "3ec86f77-aa77-4e98-a58b-5731b22206cf",
+        "meeting": "Murray Bridge",
+        "race": 5,
+        "scheduled_start": "2026-12-19T04:57:00Z"
+      },
+      {
+        "race_id": "822efc57-ae6f-40be-90cb-9ed1348c8323",
+        "meeting": "Colac",
+        "race": 5,
+        "scheduled_start": "2026-12-19T05:01:00Z"
+      },
+      {
+        "race_id": "7bc8818d-b98e-4eca-b6f3-3ecfd50b6d81",
+        "meeting": "Randwick",
+        "race": 7,
+        "scheduled_start": "2026-12-19T05:05:00Z"
+      },
+      {
+        "race_id": "88e0626c-4066-40d6-9650-a3abaa72fb06",
+        "meeting": "Chinchilla",
+        "race": 3,
+        "scheduled_start": "2026-12-19T05:09:00Z"
+      },
+      {
+        "race_id": "cf65b52e-9c9c-44b9-80eb-eb8527c5d73f",
+        "meeting": "Ascot",
+        "race": 3,
+        "scheduled_start": "2026-12-19T05:11:00Z"
+      },
+      {
+        "race_id": "04c15a2d-9657-4448-b7b1-25757a1c93c8",
+        "meeting": "Eagle Farm",
+        "race": 6,
+        "scheduled_start": "2026-12-19T05:17:00Z"
+      },
+      {
+        "race_id": "8ae6e0fe-06e8-4307-9d0c-2595990623a8",
+        "meeting": "Dubbo",
+        "race": 4,
+        "scheduled_start": "2026-12-19T05:20:00Z"
+      },
+      {
+        "race_id": "c6dfd057-87b0-4bd9-8986-d66be495ef33",
+        "meeting": "Sandown",
+        "race": 8,
+        "scheduled_start": "2026-12-19T05:25:00Z"
+      },
+      {
+        "race_id": "18dc6f66-6bff-4d2f-9ac3-1257697d2796",
+        "meeting": "Wyong",
+        "race": 6,
+        "scheduled_start": "2026-12-19T05:30:00Z"
+      },
+      {
+        "race_id": "7b08213c-dbb9-41a7-b043-be6fd43a2f5f",
+        "meeting": "Narrogin",
+        "race": 1,
+        "scheduled_start": "2026-12-19T05:32:00Z"
+      },
+      {
+        "race_id": "7c30d6ff-4665-43f8-9aad-5a837328bbd9",
+        "meeting": "Sunshine Coast",
+        "race": 6,
+        "scheduled_start": "2026-12-19T05:34:00Z"
+      },
+      {
+        "race_id": "e96cfa08-0a15-4803-a0fc-5a997b3d321a",
+        "meeting": "Moree",
+        "race": 5,
+        "scheduled_start": "2026-12-19T05:36:00Z"
+      },
+      {
+        "race_id": "b1b84695-03ca-4df4-bca5-370e65e19e3e",
+        "meeting": "Murray Bridge",
+        "race": 6,
+        "scheduled_start": "2026-12-19T05:37:00Z"
+      },
+      {
+        "race_id": "ed87db65-381f-4f56-87ba-84e60a6c3ab0",
+        "meeting": "Colac",
+        "race": 6,
+        "scheduled_start": "2026-12-19T05:41:00Z"
+      },
+      {
+        "race_id": "4eb6a0c0-d7bf-4255-8047-118a95560226",
+        "meeting": "Randwick",
+        "race": 8,
+        "scheduled_start": "2026-12-19T05:45:00Z"
+      },
+      {
+        "race_id": "12392bf0-35f8-4b1e-a213-8baca4285773",
+        "meeting": "Chinchilla",
+        "race": 4,
+        "scheduled_start": "2026-12-19T05:48:00Z"
+      },
+      {
+        "race_id": "65864466-1fcc-4a57-926a-2b0afa45d969",
+        "meeting": "Ascot",
+        "race": 4,
+        "scheduled_start": "2026-12-19T05:51:00Z"
+      },
+      {
+        "race_id": "fbd252f9-14c0-49bf-8671-a25849329695",
+        "meeting": "Eagle Farm",
+        "race": 7,
+        "scheduled_start": "2026-12-19T05:57:00Z"
+      },
+      {
+        "race_id": "2454584a-3f07-4753-8c3a-41e7c6b079cc",
+        "meeting": "Dubbo",
+        "race": 5,
+        "scheduled_start": "2026-12-19T06:00:00Z"
+      },
+      {
+        "race_id": "9977915c-2f40-45d0-be80-6c21ee43d437",
+        "meeting": "Sandown",
+        "race": 9,
+        "scheduled_start": "2026-12-19T06:05:00Z"
+      },
+      {
+        "race_id": "642758a2-b4de-41a9-b20f-b1586cbf1252",
+        "meeting": "Wyong",
+        "race": 7,
+        "scheduled_start": "2026-12-19T06:09:00Z"
+      },
+      {
+        "race_id": "9a4ed7ff-03bb-4535-90b3-31fa00767afd",
+        "meeting": "Narrogin",
+        "race": 2,
+        "scheduled_start": "2026-12-19T06:11:00Z"
+      },
+      {
+        "race_id": "1b51d5a1-e50c-4cfc-aec1-369b349575e3",
+        "meeting": "Sunshine Coast",
+        "race": 7,
+        "scheduled_start": "2026-12-19T06:13:00Z"
+      },
+      {
+        "race_id": "6079fc6d-10f5-43b6-a139-6d4a5c6ff582",
+        "meeting": "Moree",
+        "race": 6,
+        "scheduled_start": "2026-12-19T06:15:00Z"
+      },
+      {
+        "race_id": "16509af6-ba76-4795-87fb-ae8aa8b46d59",
+        "meeting": "Murray Bridge",
+        "race": 7,
+        "scheduled_start": "2026-12-19T06:16:00Z"
+      },
+      {
+        "race_id": "bf0b4db6-b3d9-4d76-9ecc-21f12f90b32d",
+        "meeting": "Randwick",
+        "race": 9,
+        "scheduled_start": "2026-12-19T06:20:00Z"
+      },
+      {
+        "race_id": "1539cd79-efa1-40ea-b6bf-a8157d17926c",
+        "meeting": "Chinchilla",
+        "race": 5,
+        "scheduled_start": "2026-12-19T06:22:00Z"
+      },
+      {
+        "race_id": "31b4bf7a-c010-48cc-8062-f233e87f0ce4",
+        "meeting": "Colac",
+        "race": 7,
+        "scheduled_start": "2026-12-19T06:24:00Z"
+      },
+      {
+        "race_id": "c6e98e50-9344-4077-a562-2bb3a7323729",
+        "meeting": "Ascot",
+        "race": 5,
+        "scheduled_start": "2026-12-19T06:28:00Z"
+      },
+      {
+        "race_id": "8fca2c91-d7e9-42ef-84e7-1a42b3aa4b51",
+        "meeting": "Eagle Farm",
+        "race": 8,
+        "scheduled_start": "2026-12-19T06:32:00Z"
+      },
+      {
+        "race_id": "404e5d98-dd6f-4889-b349-386d1c15caa6",
+        "meeting": "Sandown",
+        "race": 10,
+        "scheduled_start": "2026-12-19T06:40:00Z"
+      },
+      {
+        "race_id": "f88dd465-67d4-418e-b3dc-4f9300fda623",
+        "meeting": "Dubbo",
+        "race": 6,
+        "scheduled_start": "2026-12-19T06:44:00Z"
+      },
+      {
+        "race_id": "6e24cc3d-a9f4-4b74-a50d-f26c5a728c15",
+        "meeting": "Narrogin",
+        "race": 3,
+        "scheduled_start": "2026-12-19T06:46:00Z"
+      },
+      {
+        "race_id": "989a36a3-f8b2-4cad-875f-d93856840fdb",
+        "meeting": "Sunshine Coast",
+        "race": 8,
+        "scheduled_start": "2026-12-19T06:49:00Z"
+      },
+      {
+        "race_id": "cb769d02-d504-4d8e-8037-7992c203c483",
+        "meeting": "Randwick",
+        "race": 10,
+        "scheduled_start": "2026-12-19T06:55:00Z"
+      },
+      {
+        "race_id": "f657ebac-90ad-4d61-beda-58badcd65247",
+        "meeting": "Chinchilla",
+        "race": 6,
+        "scheduled_start": "2026-12-19T06:57:00Z"
+      },
+      {
+        "race_id": "96ffbcdb-fc5b-43b3-8ee6-b8cd5544b1e1",
+        "meeting": "Murray Bridge",
+        "race": 8,
+        "scheduled_start": "2026-12-19T06:59:00Z"
+      },
+      {
+        "race_id": "d14b158c-43b6-4ae6-b58e-85fe705b8ae5",
+        "meeting": "Ascot",
+        "race": 6,
+        "scheduled_start": "2026-12-19T07:05:00Z"
+      },
+      {
+        "race_id": "7448d396-fab3-445d-a019-ee757741adfd",
+        "meeting": "Eagle Farm",
+        "race": 9,
+        "scheduled_start": "2026-12-19T07:10:00Z"
+      },
+      {
+        "race_id": "5b6c0bad-4592-412d-aa2d-24e1613e5ff2",
+        "meeting": "Narrogin",
+        "race": 4,
+        "scheduled_start": "2026-12-19T07:17:00Z"
+      },
+      {
+        "race_id": "41f647fb-ebe5-4755-b5a7-ce5cf723addf",
+        "meeting": "Sunshine Coast",
+        "race": 9,
+        "scheduled_start": "2026-12-19T07:24:00Z"
+      },
+      {
+        "race_id": "ecd3aa53-060d-433b-b372-dc1408f3976e",
+        "meeting": "Toowoomba",
+        "race": 1,
+        "scheduled_start": "2026-12-19T07:33:00Z"
+      },
+      {
+        "race_id": "7742554b-b43e-470b-8647-18b0fb348c22",
+        "meeting": "Eagle Farm",
+        "race": 10,
+        "scheduled_start": "2026-12-19T07:45:00Z"
+      },
+      {
+        "race_id": "7ff2e3d1-ba57-4fd6-9e29-66f7cc426791",
+        "meeting": "Ascot",
+        "race": 7,
+        "scheduled_start": "2026-12-19T07:49:00Z"
+      },
+      {
+        "race_id": "153b1fc9-3e68-4b71-9c93-c36b4d1ab045",
+        "meeting": "Narrogin",
+        "race": 5,
+        "scheduled_start": "2026-12-19T08:01:00Z"
+      },
+      {
+        "race_id": "8268c9f0-e53f-4b2e-b345-dc96885b87c0",
+        "meeting": "Toowoomba",
+        "race": 2,
+        "scheduled_start": "2026-12-19T08:06:00Z"
+      },
+      {
+        "race_id": "8324a1a0-3cc5-4103-8d22-7cd7ea05a51d",
+        "meeting": "Ascot",
+        "race": 8,
+        "scheduled_start": "2026-12-19T08:20:00Z"
+      },
+      {
+        "race_id": "db11cf7b-d022-4ea2-9d38-40b7619a2a7e",
+        "meeting": "Narrogin",
+        "race": 6,
+        "scheduled_start": "2026-12-19T08:36:00Z"
+      },
+      {
+        "race_id": "5ffe7a5f-b540-4e36-8943-9e5fd3788291",
+        "meeting": "Toowoomba",
+        "race": 3,
+        "scheduled_start": "2026-12-19T08:42:00Z"
+      },
+      {
+        "race_id": "d32a902e-bfbb-4d6d-95b7-445980fdbe23",
+        "meeting": "Ascot",
+        "race": 9,
+        "scheduled_start": "2026-12-19T09:02:00Z"
+      },
+      {
+        "race_id": "bab404bc-986f-433f-8002-1dca24917dab",
+        "meeting": "Narrogin",
+        "race": 7,
+        "scheduled_start": "2026-12-19T09:16:00Z"
+      },
+      {
+        "race_id": "37d77858-4a58-4794-8eda-8eb3e9cc9af5",
+        "meeting": "Toowoomba",
+        "race": 4,
+        "scheduled_start": "2026-12-19T09:26:00Z"
+      },
+      {
+        "race_id": "1c7a45d2-8bd5-4f47-9a26-7b2b6baa8ba5",
+        "meeting": "Ascot",
+        "race": 10,
+        "scheduled_start": "2026-12-19T09:41:00Z"
+      },
+      {
+        "race_id": "d920073f-1a02-4b7b-93a7-ca98fe53c45f",
+        "meeting": "Toowoomba",
+        "race": 5,
+        "scheduled_start": "2026-12-19T10:04:00Z"
+      },
+      {
+        "race_id": "c7b7084a-46d0-4396-a093-7bf936cd6bd9",
+        "meeting": "Toowoomba",
+        "race": 6,
+        "scheduled_start": "2026-12-19T10:37:00Z"
+      },
+      {
+        "race_id": "f80942fe-252d-4743-8664-0d72a94aec8d",
+        "meeting": "Toowoomba",
+        "race": 7,
+        "scheduled_start": "2026-12-19T11:08:00Z"
+      }
+    ],
+    "dated_meeting_count": 15,
+    "dated_race_count": 116,
+    "dated_priced_count": 6,
+    "dated_acceptances_error": null,
+    "sponsored_meeting_aliases": [
+      {
+        "sponsored": "Royal Randwick",
+        "canonical": "randwick",
+        "race": "1",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Royal Randwick",
+        "canonical": "randwick",
+        "race": "2",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Royal Randwick",
+        "canonical": "randwick",
+        "race": "3",
+        "verified": false,
+        "reason": "no board race with that number"
+      },
+      {
+        "sponsored": "Royal Randwick",
+        "canonical": "randwick",
+        "race": "4",
+        "verified": false,
+        "reason": "no board race with that number"
+      }
+    ],
+    "account_usage": {
+      "plan": "plus",
+      "credits_used": 51584,
+      "credits_limit": 140000,
+      "credits_remaining": 88416,
+      "period_start": "2026-12-01T00:00:15.832435",
+      "next_reset_at": "2027-01-01T00:00:00",
+      "reset_at": "2026-12-01T00:00:15.832435"
+    },
+    "provider_duplicates_merged": [],
+    "tab_clock_counts": {
+      "live/cache-unreported-or-fresh/fresh": 5,
+      "card/cache-unreported-or-fresh/fresh": 1
+    },
+    "duplicate_board_races": 0,
+    "non_thoroughbred_exclusions": [],
+    "discovery_error": null,
+    "omissions": [],
+    "complete_national_coverage_verified": false,
+    "usage_summary": {
+      "attempts": 4,
+      "measured_credits": 5,
+      "unknown_cost_attempts": 0,
+      "total_credits": 5,
+      "remaining_balance_is_not_monty_usage": true
+    }
+  },
+  "captured_at": "2026-12-19T03:52:02.933026+00:00",
+  "valid_until": "2026-12-19T03:57:02.933026+00:00",
+  "provider_snapshot_sha256": "f3558e2f0b1455fb2b1b6e6cb47d6f2053884b069253aee5b25e24fbe849c42f",
+  "qualifying_forecasts": 0,
+  "credit_ledger": {
+    "plan_used_month": 51584,
+    "plan_used_today_between_snapshots": 463,
+    "untracked_today": 22,
+    "today": 447,
+    "today_by_category": {
+      "routine": 0,
+      "recovery": 77,
+      "single_race": 40,
+      "historical_form": 324,
+      "research": 0,
+      "failed": 6,
+      "unmeasured": 0
+    },
+    "last_7_days": 1906,
+    "month_to_date": 3973,
+    "projected_month": 6857,
+    "allowance": 140000,
+    "allowance_verified": true,
+    "balance": 88416,
+    "balance_reset": "2027-01-01T00:00:00",
+    "soft_limit_today": 300,
+    "warnings": [
+      "today 447 credits ≥ soft limit 300",
+      "22 credits used today outside Monty's ledger"
+    ]
+  },
+  "races": [],
+  "evidence": {
+    "schema": "monty.evidence-index.v1",
+    "source": "PuntersEdge",
+    "status": "SEALED",
+    "complete": true,
+    "raw_http_pages": 3,
+    "errors": [],
+    "encrypted_checkpoints": 5,
+    "checkpoint_errors": [],
+    "cipher_sha256": "e9da58c94ee3dbebe7deb024b78d82c2508058d3917bf5ff6217b8d0654dea0d",
+    "manifest_sha256": "750f97cb9bc22923107726612ae23fd8a7f5176c7ab19a08e8a9b1de58f6b93c",
+    "prediction_sha256": "47d67d53f2c150f25e8e2a769e864848743184fb646fb5b293f13518dfb8523b",
+    "policy_sha256": "cb7f6290ac49df5f2a8df01ad7bb6a9859f316f9350a69917a9efba001b58f4b",
+    "recipient_certificate_sha256": "1537670b6c016cfe1ed86ddbb46450d45b0d864265ca7cb14c3ace39e09b3468",
+    "source_code_commit": "03ef3d5eefd030b2d4ea1e7b126e8c7c9eca9ff8",
+    "source_checkout_clean": true,
+    "expires_at": "2026-12-26T03:51:55.177607+00:00",
+    "retention_days": 7,
+    "private_files": 31,
+    "model_diagnostics": [
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 1.0,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "d2ba81be5258deb8c2d80b14fa4f60e7bfb761badaef81f00fa76d1a612c12ee",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 1.0,
+        "maximum_reconstruction_error": 9.020562075079397e-17,
+        "model": "V6",
+        "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+        "model_vs_expert_weight": 1.0,
+        "rows": 10,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "cbc46077913c8f48865b977bc1c21f21b7cb290b1a1931c51e43a21e6fbadffe",
+        "temperature": 1.0,
+        "terms": 86
+      },
+      {
+        "adaptive_weighting": false,
+        "correction_logit_coefficient": 0.9415385608897094,
+        "correction_only_warning": "Counterfactual score component of a model trained conditional on market, not independent form-only predictions",
+        "expert_weight": 0.0,
+        "feature_audit_sha256": "91413793a9c5fd5a8fc831973ac7dd28e034f3c15a044f8dc0fe315ee479303e",
+        "features": 55,
+        "independent_form_model": false,
+        "interpretation": "Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution",
+        "market_logit_coefficient": 0.9415385608897094,
+        "maximum_reconstruction_error": 9.020562075079397e-17,
+        "model": "V7",
+        "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+        "model_vs_expert_weight": 1.0,
+        "rows": 10,
+        "schema": "monty.feature-audit.v1",
+        "source_input_sha256": "a75c4480c700fa03c9f64ec9ee16506f2e0974f587594a53f619523e59622b81",
+        "temperature": 1.0620913911959668,
+        "terms": 84
+      }
+    ],
+    "original_capture": "RAW_HTTP_PAGES_AND_CANONICAL_SNAPSHOT",
+    "artifact_name": "monty-inference-evidence-50439943916-1",
+    "artifact_file": "evidence.cms"
+  },
+  "private_assessment_count": 1,
+  "delivery_visibility": "PRIVATE_RESULTS_AVAILABLE",
+  "privacy_notice": "Owner-private detailed forecasts available in the authenticated private repository; public price display remains disabled.",
+  "private_delivery": {
+    "race_validity": [
+      {
+        "meeting": "Randwick",
+        "race": "5",
+        "country": "AU",
+        "captured_at": "2026-12-19T03:52:02.933026+00:00",
+        "price_observed_at": "2026-12-19T03:51:47.566244+00:00",
+        "model_status": {
+          "V6": "SCORED",
+          "V7": "SCORED"
+        },
+        "valid_until": "2026-12-19T03:55:00+00:00",
+        "scheduled_start": "2026-12-19T03:55:00Z"
+      }
+    ],
+    "schema": "monty.private-result-index.v1",
+    "repository": "Spankman/Monty-Private-Archive",
+    "ref": "monty-operational-private-results",
+    "run_id": "50439943916-1-847",
+    "date": "2026-12-19",
+    "status": "COMPLETED_ASSESSMENTS",
+    "provider": "PuntersEdge",
+    "captured_at": "2026-12-19T03:52:02.933026+00:00",
+    "valid_until": "2026-12-19T03:57:02.933026+00:00",
+    "forecast_path": "runs/2026-12-19/50439943916-1-847/forecast.json",
+    "forecast_sha256": "1e610714a85fdad5704c3c6481754990828ba52a1f7053a4456562494afbf339",
+    "receipt_path": "runs/2026-12-19/50439943916-1-847/receipt.json",
+    "receipt_sha256": "21d714863b080b242b567308c49bb9d01a4b45a52da905c7297aa8f409f581c3",
+    "png_delivery_status": "AVAILABLE",
+    "png_valid_until": "2026-12-19T03:55:00+00:00",
+    "exotics_requested": false,
+    "tickets": {
+      "v6-official.txt": "runs/2026-12-19/50439943916-1-847/v6-official.txt",
+      "v6-provisional.txt": "runs/2026-12-19/50439943916-1-847/v6-provisional.txt",
+      "v7-shadow.txt": "runs/2026-12-19/50439943916-1-847/v7-shadow.txt",
+      "v7-provisional.txt": "runs/2026-12-19/50439943916-1-847/v7-provisional.txt",
+      "combined-assessments.txt": "runs/2026-12-19/50439943916-1-847/combined-assessments.txt",
+      "combined-assessments.html": "runs/2026-12-19/50439943916-1-847/combined-assessments.html",
+      "combined-qualified.txt": "runs/2026-12-19/50439943916-1-847/combined-qualified.txt",
+      "combined-assessments.png": "runs/2026-12-19/50439943916-1-847/combined-assessments.png",
+      "research-slip.txt": "runs/2026-12-19/50439943916-1-847/research-slip.txt",
+      "research-slip.png": "runs/2026-12-19/50439943916-1-847/research-slip.png"
+    },
+    "commit": "fefae117007a40a180ac6af0a0d07aa8977595ad"
+  }
+}
