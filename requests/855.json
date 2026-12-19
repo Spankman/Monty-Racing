@@ -1,0 +1,50 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-19",
+  "run_id": "50445827562-1-855",
+  "status": "DATA_BLOCKED",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-19/50445827562-1-855/receipt.json",
+  "forecast_path": "runs/2026-12-19/50445827562-1-855/forecast.json",
+  "forecast_sha256": "8436b0df9d2524796cc9c4cb57927c95c9b625baadb5ce53d0eda68ce048bda6",
+  "generated_at": "2026-12-19T04:55:27.043164+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/50445827562",
+  "captured_at": "2026-12-19T04:55:26.035726+00:00",
+  "valid_until": "2026-12-19T05:00:26.035726+00:00",
+  "models": {
+    "V6": {
+      "commit": "03ef3d5eefd030b2d4ea1e7b126e8c7c9eca9ff8",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "NOT_RUN",
+      "research_only": false
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "NOT_RUN",
+      "research_only": true
+    }
+  },
+  "forecast_integrity_verified": true,
+  "blocker_codes": [
+    "race_absent_from_provider_snapshot"
+  ],
+  "receipt_sha256": "56af08805c3548eb97cce45f15e6207a02a71739771df1c916f8aea97e02fc52",
+  "delivery_manifest_path": "runs/2026-12-19/50445827562-1-855/delivery-manifest.json",
+  "delivery_manifest_sha256": "127f1d6750cd3043e57f9ebb82fb6fb62e096032ae00bbf0fc509e55916358db",
+  "request": {
+    "command": "RM6 SUNSHINE COAST 5",
+    "exotics_requested": false,
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-19",
+    "meeting": "Sunshine Coast",
+    "race": "5",
+    "country": "AU",
+    "provisional_requested": false,
+    "requested_at": "2026-12-19T04:54:22Z"
+  },
+  "request_id": 855,
+  "request_status": "COMPLETED"
+}
