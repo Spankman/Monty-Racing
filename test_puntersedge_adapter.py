@@ -153,9 +153,10 @@ class ProviderTests(unittest.TestCase):
         race = dict(self.race, start_time=start)
         declaration = dict(race_id='fixture', race_number=1, runners=[dict(number=r['number'], runner_name=r['name'], emergency=False, scratched=False) for r in race['runners']] + [dict(number=4, runner_name='Withdrawn', emergency=False, scratched=True)])
         raw = dict(race={k:race[k] for k in ('race_id','country','category','venue','race_number','start_time','race_name','distance_m','track_condition')},
-            markets=[dict(market='win',source='live',bookmakers=[dict(key='tab',runners=[dict(number=r['number'],name=r['name'],price=r['bookmakers'][0]['win_price']) for r in race['runners']])])],
+            markets=[dict(market='win',bookmakers=[dict(key='tab',runners_quoted=len(race['runners']),runners=[dict(number=r['number'],name=r['name'],price=r['bookmakers'][0]['win_price']) for r in race['runners']])])],
             quote_detail=[dict(bookmaker='tab',number=r['number'],name=r['name'],seen_at=self.now.isoformat()) for r in race['runners']],
             scratchings=race['scratchings'], exotics=None)
+        raw['race'].update(source='live', status='upcoming')
         mutate(raw)
         def open(req, timeout):
             path=req.full_url.split('?')[0].rsplit('/',1)[-1];calls.append(path)
@@ -172,7 +173,11 @@ class ProviderTests(unittest.TestCase):
         self.assertEqual(race['live_status']['source'],'PuntersEdge exact live WIN market')
 
     def test_exact_market_rejects_closes_dividends_identity_stale_and_missing_runner(self):
-        for mutate in [lambda r:r['markets'][0].update(source='closes'),lambda r:r.update(exotics={}),
+        for mutate in [lambda r:r['race'].update(source='closes'),lambda r:r['race'].pop('source'),
+                       lambda r:r['race'].update(status='jumped'),lambda r:r['race'].pop('status'),
+                       lambda r:r['markets'][0].update(source='closes'),
+                       lambda r:r['markets'][0].update(suspect=[dict(bookmaker='tab',number=1)]),
+                       lambda r:r.update(exotics={}),
                        lambda r:r['race'].update(race_number=2),lambda r:r['race'].update(market_closed_at=self.now.isoformat()),
                        lambda r:r['quote_detail'][0].update(seen_at=(self.now-timedelta(minutes=2)).isoformat()),
                        lambda r:r['markets'][0]['bookmakers'][0]['runners'].pop(),

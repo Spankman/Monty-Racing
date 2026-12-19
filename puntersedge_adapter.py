@@ -444,7 +444,8 @@ def exact_live_market(payload, declaration, venue, day, race_number, now, event=
     wins = [m for m in payload.get('markets', []) if m.get('market') == 'win']
     if len(wins) != 1:
         raise ProviderError('Exact market not verified live')
-    if payload.get('source') not in (None, 'live') or wins[0].get('source') not in (None, 'live'):
+    if (head.get('source') != 'live' or head.get('status') != 'upcoming'
+            or payload.get('source') not in (None, 'live') or wins[0].get('source') not in (None, 'live')):
         raise ProviderError('Exact market not verified live')
     declared = {str(r['number']): r for r in declaration.get('runners', [])}
     if not declared or len(declared) != len(declaration.get('runners', [])) or declaration.get('runner_set_status') == 'gap_detected':
@@ -459,8 +460,10 @@ def exact_live_market(payload, declaration, venue, day, race_number, now, event=
         raise ProviderError('Exact live market field unverified')
     for book in BOOK_ORDER:
         books = [b for b in wins[0].get('bookmakers', []) if b.get('key') == book]
+        # The provider marks suspect prices but leaves them in bookmaker rows.
+        # Do not infer a complete fresh book from a known suspect quote.
         if (len(books) != 1 or books[0].get('source') not in (None, 'live')
-                or 'live' not in (payload.get('source'), wins[0].get('source'), books[0].get('source'))):
+                or any(q.get('bookmaker') == book for q in wins[0].get('suspect', []))):
             continue
         rows = books[0].get('runners') or []
         if {str(r.get('number')) for r in rows} != active or len(rows) != len(active):

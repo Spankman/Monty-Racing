@@ -138,10 +138,13 @@ class IngressContracts(unittest.TestCase):
         self.assertIsNone(transport.parse_request(opened('RM6 Tamworth 7', author='external')))
 
     def test_recent_reuse_requires_live_scoring_and_fresh_capture(self):
-        req = command('RM7 Tamworth 7')
+        req = dict(command('RM7 Tamworth 7', '2026-11-24'), requested_at='2026-11-24T02:59:58Z')
         index = dict(request_status='COMPLETED', source_mode='LIVE', provider='PuntersEdge', forecast_path='path',
                      captured_at='2026-11-24T03:00:00Z', models={'V7': {'scored_races': 1}})
         self.assertTrue(transport.reusable(index, req, timestamp('2026-11-24T03:01:00Z')))
+        # #837: a new submission after capture must not be served an older live result.
+        self.assertFalse(transport.reusable(index, dict(req, requested_at='2026-11-24T03:00:01Z'), timestamp('2026-11-24T03:01:00Z')))
+        self.assertFalse(transport.reusable(index, command('RM7 Tamworth 7', '2026-11-24'), timestamp('2026-11-24T03:01:00Z')))
         self.assertFalse(transport.reusable(dict(index,provider='Krok'), req, timestamp('2026-11-24T03:01:00Z')))
         self.assertFalse(transport.reusable(index, req, timestamp('2026-11-24T03:01:31Z')))
         self.assertFalse(transport.reusable(dict(index, models={}), req, timestamp('2026-11-24T03:01:00Z')))
@@ -150,3 +153,4 @@ class IngressContracts(unittest.TestCase):
         self.assertFalse(transport.reusable(shared, req, timestamp('2026-11-24T03:05:01Z')))
         longer = dict(index, valid_until='2026-11-24T03:30:00Z')   # never more than 5 minutes
         self.assertFalse(transport.reusable(longer, req, timestamp('2026-11-24T03:05:01Z')))
+

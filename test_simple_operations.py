@@ -111,9 +111,14 @@ class AtomicPublicationTests(unittest.TestCase):
         from operations.failure import failed
         with TemporaryDirectory() as d:
             failed(d,'unit-run','2026-11-23','controlled_test_failure')
-            with patch.object(transport,'ensure_results_branch'),patch.object(transport,'api',side_effect=[{'object':{'sha':'parent'}},{}]) as api:
+            with patch.object(transport,'ensure_results_branch'),patch.object(transport,'api',side_effect=[{'object':{'sha':'parent'}},{},None]) as api:
                 with self.assertRaisesRegex(ValueError,'Immutable'):transport.publish(Path(d)/'public','unit-run','2026-11-23')
+            self.assertEqual([c.args[0] for c in api.call_args_list], [
+                'git/ref/heads/'+transport.BRANCH,
+                'contents/runs/2026-11-23/unit-run?ref=parent',
+                'contents/daily/2026-11-23/latest.json?ref=parent'])
             self.assertFalse(any(c.args[1:] for c in api.call_args_list))
+            self.assertFalse(any(c.kwargs.get('method', 'GET') != 'GET' for c in api.call_args_list))
 
 
 class QueueRecoveryTests(unittest.TestCase):
@@ -222,3 +227,4 @@ class ProviderRetryTests(unittest.TestCase):
             self.assertEqual(call.call_count,3)
 
 if __name__=='__main__':unittest.main()
+
