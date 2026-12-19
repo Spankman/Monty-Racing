@@ -57,3 +57,27 @@ class Checks(unittest.TestCase):
             with self.assertRaises(ValueError):
                 benchmarks(f, bad)
 
+
+
+class AddedComparators(unittest.TestCase):
+    def test_controls_and_plan_b_leave_registered_features_unchanged(self):
+        from research.astra_indices import comparator_forecasts, feature_controls, place_momentum, predictability_controls
+        day = date(2022, 6, 1)
+        history = {h: [Start(date(2022, m, 1), date(2022, m, 2), p, 8)
+                       for m, p in enumerate(positions, 1)]
+                   for h, positions in {'A': (8, 8, 1, 1), 'B': (3, 3, 3, 3)}.items()}
+        frozen, latest = feature_controls(day, ['A', 'B'], history, verified=True)
+        self.assertEqual(frozen, features(day, ['A', 'B'], history, verified=True))
+        self.assertEqual(latest['A'], 1)
+        market = {'A': 3, 'B': 2}
+        for probabilities in comparator_forecasts(frozen, latest, market).values():
+            self.assertAlmostEqual(sum(probabilities.values()), 1)
+        controls = predictability_controls(frozen, market, race_class='BM64', benchmark_grade=64,
+                                          meeting_tier='country', lightly_raced_count=0)
+        self.assertEqual(controls['index'], frozen[-1])
+        self.assertAlmostEqual(controls['market_probability'], .4)
+        starts = [dict(placed=p, starters=8, starters_verified=True, three_place_verified=True, standard_distinct_places_verified=True)
+                  for p in (False, False, True, True)]
+        self.assertEqual(place_momentum(starts), 1)
+        starts[0]['placed'] = None
+        self.assertIsNone(place_momentum(starts))
