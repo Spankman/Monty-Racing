@@ -120,6 +120,16 @@ class FinalTests(unittest.TestCase):
                  patch('research.astra_extract.read_day',side_effect=lambda root,d,*args:docs.get(d,([],[]))):
                 out=StringIO()
                 extract(Path(folder),out)
+                from research.astra_recover import Recovery
+                row=docs[min(docs)][0][0]['runners'][0]
+                row['finish_position']='1st'
+                recovered=StringIO()
+                extract(Path(folder),recovered,Recovery({}))
+                pair=json.loads(recovered.getvalue())
+                self.assertEqual(pair['final_starters']['reconstructed']['coverage']['A']['1']['all']['matched_fields'],0)
+                self.assertEqual(pair['recovery']['reconstructed']['coverage']['A']['1']['all']['matched_fields'],1)
+                self.assertEqual(pair['recovery']['evidence']['2020']['ranks_recovered'],1)
+                row['finish_position']=1
                 duplicate=dict(docs[d][0][0],id='duplicate',track='OTHER')
                 docs[d][0].append(duplicate)
                 disputed=StringIO()
