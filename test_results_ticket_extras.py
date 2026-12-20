@@ -102,3 +102,39 @@ def test_winner_shows_tote_but_money_uses_tipped_price():
     assert '$1 bet · $13.00 back · +$12.00' in doc['summary']
     assert 'paid $23.40 tote (tipped $13.00)' in rt.text(doc)
     assert rt.png(doc)[:4] == b'\x89PNG'
+
+
+def _roughie_doc(placings, exotics, odds=10.0, outcome='LOSE'):
+    rough = dict(meeting='Alice Springs', race='2', number=2, horse='Shujinko',
+                 paired_with=dict(number='3', horse='Secret Hell'))
+    rows = [dict(source='daily_roughie_win', bet='WIN', meeting='Alice Springs', race='2', numbers=[2], odds=odds,
+                 outcome=outcome)]
+    return rt.build('2026-12-19', rows, [race('Alice Springs', 2, placings, exotics)],
+                    slip_ledger=dict(runs=[dict(best_exotics=[], black_book=[], roughies=[rough])]))
+
+
+def _pick(doc):
+    return [p for title, ps in doc['sections'] for p in ps][0]
+
+
+def test_roughie_second_pair_won_quinella_with_dividend():
+    """Owner 20 Dec: Shujinko 2nd, pair Secret Hell won -> QUINELLA! $31.50; win bet unchanged."""
+    doc = _roughie_doc([(3, 3.0), (2, 10.0), (5, 6.0)], [('QN', 31.5)])
+    p = _pick(doc)
+    assert p['result'] == '2nd' and p['quinella'] == 'QUINELLA! $31.50'
+    assert '· 1 quinella ·' in doc['summary'] and '$1 bet · $0.00 back' in doc['summary']
+    assert '    QUINELLA! $31.50' in rt.text(doc)
+    assert rt.png(doc)[:4] == b'\x89PNG'
+
+
+def test_roughie_won_pair_second_quinella_without_dividend():
+    doc = _roughie_doc([(2, 10.0), (3, 3.0), (5, 6.0)], [], outcome='WIN')
+    p = _pick(doc)
+    assert p['result'] == 'WON' and p['paid'] == '$10.00' and p['quinella'] == 'QUINELLA!'
+    assert '$1 bet · $10.00 back · +$9.00' in doc['summary'] and '1 quinella' in doc['summary']
+
+
+def test_pair_third_is_no_quinella():
+    doc = _roughie_doc([(2, 10.0), (5, 6.0), (3, 3.0)], [('QN', 20.0)], outcome='WIN')
+    assert _pick(doc)['quinella'] is None
+    assert 'quinella' not in doc['summary'] and 'QUINELLA' not in rt.text(doc)

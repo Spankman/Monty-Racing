@@ -149,6 +149,7 @@ def build(day, rows, results, *, horses=None, slip_ledger=None):
     rows = list(unique.values())
     sections, stake, returned, settled = [], 0.0, 0.0, True
     paired = pairs(slip_ledger)
+    quinellas = 0
     from operations.ticket_png import meeting_order
     for source, title in SOURCES:
         picks = []
@@ -168,14 +169,24 @@ def build(day, rows, results, *, horses=None, slip_ledger=None):
             selection = f"{number}. {name}" if name else f'#{number}'
             if row['source'] == AT:
                 selection += ' (AT)'
-            extra = []
+            extra, quinella = [], None
             pair = paired.get((key, int(number))) if row['source'] != 'sweet_spot' else None
             if pair:                 # owner 17 Dec 21:05: how the "pair with" horse finished
                 where = finish(races.get(key), pair['number'])
                 extra.append(f"+ {pair['number']}. {pair['horse']}" + (f" · {where}" if where else ''))
+                # Owner 20 Dec: roughie and its pair ran 1st-2nd -> mark the quinella (win bet unchanged).
+                if (result, where) in (('WON', '2nd'), ('2nd', '1st')):
+                    quinella = 'QUINELLA!'
+                    try:
+                        outcome, _, back = settle_bet(races.get(key), 'QUINELLA BOXED', [int(number), int(pair['number'])])
+                    except Exception:
+                        outcome, back = None, 0.0
+                    if outcome == 'HIT' and back:
+                        quinella += f' ${back:.2f}'
+                    quinellas += 1
             tote = tote_win(races[key], number) if result == 'WON' and races.get(key) else None
             picks.append(dict(meeting=f"{row['meeting']} R{row['race']}", selection=selection, extra=extra,
-                              odds=row.get('odds'), result=result, paid=paid, tote=tote,
+                              odds=row.get('odds'), result=result, paid=paid, tote=tote, quinella=quinella,
                               arrow=row.get('confidence_arrow') or ''))
         if picks:
             sections.append((title, picks))
@@ -217,6 +228,8 @@ def build(day, rows, results, *, horses=None, slip_ledger=None):
     profit = returned - stake
     # Owner 13 Dec 11:46: $1 on each settled pick -> amount bet, amount back, profit (e.g. $6 bet · $15.00 back · +$9.00).
     exotic_part = f' · exotics {hits}/{tried} hit' if tried else ''
+    if quinellas:            # owner 20 Dec: count only; $ figures stay win-only
+        exotic_part += f" · {quinellas} quinella{'s' if quinellas > 1 else ''}"
     summary = (f'{winners} won · {placed} placed · from {total}{exotic_part} · ${stake:.0f} bet · ${returned:.2f} back · '
                f"{'+' if profit >= 0 else '−'}${abs(profit):.2f}")
     return dict(date=str(day), sections=sections, summary=summary, settled=settled)
@@ -235,6 +248,8 @@ def text(doc):
             note = f" ({p['note']})" if p.get('note') else ''
             lines.append(f"{p['meeting']} {p['arrow']}".rstrip() + f" — {p['selection']}{odds}{note} · {p['result']}{paid}")
             lines += [f'    {x}' for x in p.get('extra') or []]
+            if p.get('quinella'):
+                lines.append(f"    {p['quinella']}")
         lines.append('')
     lines += [doc['summary'] + ('' if doc['settled'] else ' · some results pending'), '', FOOTER, '']
     return '\n'.join(lines)
@@ -301,6 +316,9 @@ def png(doc):
                 for line in wrap(extra, f_small, c_res - c_sel - 16 + (c_paid - c_res) - 60):
                     draw.text((c_sel, below), line, font=f_small, fill=grey)
                     below += 30
+            if p.get('quinella'):                    # owner 20 Dec: green bold under the pair line
+                draw.text((c_sel, below), p['quinella'], font=font(bold, 23), fill=green)
+                below += 30
             sel = sel + [''] * ((below - top - 36 * len(sel) + 35) // 36)
             colour = green if p['result'] in ('WON', '1st') else gold if p['result'] in ('2nd', '3rd') else \
                 red if p['result'].startswith('LOST') else grey
