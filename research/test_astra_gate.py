@@ -15,7 +15,7 @@ def fixture():
         rows = [dict(id=h,rank=order.index(h)+1,verified=True,completed=True,scratched=False,
                      placed=order.index(h)<3) for h in 'ABCD']
         time = f'2021-0{i}-01T04:00:00Z'
-        starts.append(dict(at=time,known=time.replace('04:','05:'),race_id=str(i),verified=True,
+        starts.append(dict(at=time,official=True,known=time.replace('04:','05:'),race_id=str(i),verified=True,
                            starters=4,rows=rows,terms='exactly_three',places_verified=True,
                            places_known=time.replace('04:','05:')))
     return dict(day='2021-06-01T04:00:00Z',race_id='T',verified=True,starters=2,
@@ -206,3 +206,33 @@ class Gate(unittest.TestCase):
         self.assertEqual(len(place_arms(values('B2'),odds,'B2')),2)
         for x in arms.values():
             self.assertAlmostEqual(sum(x.values()),1)
+
+    def test_official_result_required(self):
+        for x in (False,None,1):
+            self.a['starts'][-1]['official']=x
+            for mode in ('A','B4','B2'):
+                self.assertEqual(self.counts(mode)['unverified_official'],2)
+
+
+    def test_calendar_gaps(self):
+        for mode in ('A','B4','B2'):
+            for days in (1,2,3,6,7):
+                self.f['day']=f'2021-04-{days+1:02d}T03:00:00Z'
+                for gap in (1,3,7):
+                    c=audit([self.f],mode,minimum_gap=gap)['all']
+                    self.assertEqual(c.get('eligible_fields',0),int(days>=gap))
+                    self.assertEqual(c.get('minimum_gap',0),2*int(days<gap))
+
+
+    def test_newest_start_cannot_be_skipped(self):
+        recent=deepcopy(self.r)
+        recent.update(at='2021-05-31T12:00:00Z',race_id='late')
+        self.a['starts'].append(recent)
+        self.assertEqual(audit([self.f],'A',minimum_gap=3)['all']['minimum_gap'],2)
+
+
+    def test_no_odds_or_tips(self):
+        for key in ('odds','expert_tips'):
+            with self.assertRaises(ValueError):
+                audit([dict(self.f,**{key:1})])
+
