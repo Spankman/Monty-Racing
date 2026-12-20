@@ -1,5 +1,5 @@
 """Isolated archive side. Only aggregate counts leave this process."""
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date, timedelta, datetime
 import csv
 import gzip
@@ -127,7 +127,7 @@ def roster(key, members, race, meetings):
         other,country = name(k.get('name'))
         if not nm or nm!=other or (origin and country and origin!=country):
             return 'runner_identity', []
-        selected.append(dict(tab=tab,name=nm,horse=ident(k.get('horse_id')),selection=sid,origin=origin or country))
+        selected.append(dict(tab=tab,name=nm,horse=ident(k.get('horse_id')),selection=sid,origin=origin or country,trainer=k.get('trainer') if isinstance(k.get('trainer'),str) else ''))
     if len({x['name'] for x in selected})!=len(live):
         return 'runner_identity', []
     # Only explicit, independently dated declarations. No inferred field from finishes.
@@ -288,6 +288,16 @@ def extract(root,output):
                                 for r in meeting.get('races',[]):
                                     meetings[ident(r.get('id') or r.get('race_id'))].append(r)
                 cache.pop(day-timedelta(days=1),None)
+                # Check all same-day Krok records, even when a competing race
+                # does not appear on the Betfair card. No target results queried.
+                race_ids=Counter()
+                active_names=Counter()
+                for group in index.values():
+                    for card in group:
+                        race_ids[ident(card.get('id'))]+=1
+                        for entrant in card.get('runners') or []:
+                            if entrant.get('is_scratched') not in (True,1):
+                                active_names[name(entrant.get('name'))[0]]+=1
                 fields = []
                 linked = set()
                 for key,group in data.get(str(day),{}).items():
@@ -309,6 +319,8 @@ def extract(root,output):
                                  if grade.startswith(s)),'OTHER' if grade else 'UNKNOWN')
                     fields.append(dict(status=status,market=key[0],track=key[1],number=key[2],
                                        race_id=ident(race.get('id')),kind=kind,roster=horses,
+                                       ambiguous_source=(race_ids[ident(race.get('id'))]!=1 or
+                                           any(active_names[a['name']]!=1 for a in horses)),
                                        distance=number(race.get('distance')),going=normal(race.get('track_condition') or ''),
                                        size=sum(not x[2] for x in group)))
                 # Keep the raw history on this side. Finalise day D before converting
