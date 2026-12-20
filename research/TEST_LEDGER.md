@@ -192,3 +192,12 @@ Primary minimum gap is one calendar day. Repeat at three and seven calendar days
 No change to stable identity, official starter/scratch and field verification, rank reconciliation, independent three-place terms, history completeness or benchmark matching. Strictly prior starts only. No target outcomes or subsequent starts for eligibility. No assumptions for prices, odds, tips or other inputs. Development 2020–22 only. Require 500 matched races and 60 dates and separate owner approval before any inference.
 
 Cody implementation check. The registered availability/gap amendment is applied in the authoritative coverage gate. Forty-five synthetic tests passed under each of two hash seeds (17 and 991), including successful prior rank/place checks without publication timestamps and rejection of subsequent result rows before reconciliation reads them. Historical preflight had no admitted outcome-free partitions and made zero reader calls. Observed eligibility and 3-/7-day sensitivity counts are unmeasured. No workflow dispatch.
+
+
+### Work and Cody • official prior-date gate • 20 December 2026
+
+[Amendment](https://github.com/Spankman/Monty-Racing/commit/1171efd7c44b01ae09e59f53ca1133e65127aecf) before any outcome access. [Combined implementation](https://github.com/Spankman/Monty-Racing/commit/bec06ae163f1491ed68f1ac62fb2b215379e215d). Official completed starts on prior calendar dates need no publication or retrieval timestamp. Mark official explicitly. No invented timestamps. Gaps 1, 3 and 7 days apply to the same starts. Only one day controls eligibility. No price or expert-tip assumption.
+
+The calendar reader accepts paired, independently pinned declarations and prior-only JSON exports under astra-development/YYYY, with filenames declarations-YYYY-MM-DD.json and prior-YYYY-MM-DD.json. Each date requires both SHA-256 pins before any read. Existing result-conditioned exports are excluded. Betfair's previous matching code reads WIN_RESULT to remove scratchings. The form-blend export also selects on winner information. A fresh roster-only projection with independent active membership and benchmark verification is required. For place variants retain verified exactly-three terms.
+
+54 synthetic tests passed with seeds 17 and 991. No admissible manifest located at the checked paths. Empty manifest rejected before historical reader invocation. A1/A2, B4 and B2 real matched fields, dates and gap attrition by class and size remain unknown. No 500/60 pass. No dispatch, production change, expenditure or outcome test.
