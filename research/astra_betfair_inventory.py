@@ -1,0 +1,198 @@
+"""Astra historical inventory only; no prices, downloads, orders or results.
+
+Run only on the owner-approved Australian home runner with existing Betfair
+credentials injected into the process environment. No credentials or session
+tokens are written or emitted. The only historical endpoint is the documented
+GetAdvBasketDataSize. No retries, redirect following, or fallback host.
+"""
+import calendar
+import datetime as dt
+import json
+import math
+import os
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import unittest
+
+LOGIN = "https://identitysso.betfair.com.au/api/login"
+COUNT = "https://historicdata.betfair.com/api/GetAdvBasketDataSize"
+FIRST = dt.date(2020, 1, 1)
+LAST = dt.date(2022, 12, 31)
+ANCHORS = {"2020-01": 2749, "2020-02": 2750, "2020-03": 2731}
+PREVIOUS_TOTAL = 98648
+CREDENTIALS = ("BETFAIR_APP_KEY", "BETFAIR_USERNAME", "BETFAIR_PASSWORD")
+
+
+class InventoryError(Exception):
+    pass
+
+
+class RejectRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise InventoryError("REDIRECT_REJECTED")
+
+
+def request_json(url, body, headers):
+    if url not in (LOGIN, COUNT):
+        raise InventoryError("ENDPOINT_REJECTED")
+    request = urllib.request.Request(url, data=body, method="POST",
+                                     headers={"Accept": "application/json", **headers})
+    opener = urllib.request.build_opener(RejectRedirect())
+    with opener.open(request, timeout=15) as response:
+        if response.geturl() != url:
+            raise InventoryError("ENDPOINT_REJECTED")
+        if response.headers.get_content_type() != "application/json":
+            raise InventoryError("CONTENT_TYPE_REJECTED")
+        data = response.read(65537)
+    if len(data) > 65536:
+        raise InventoryError("RESPONSE_TOO_LARGE")
+    return json.loads(data)
+
+
+def filters(start, end):
+    if type(start) is not dt.date or type(end) is not dt.date or not FIRST <= start <= end <= LAST:
+        raise InventoryError("DATE_RANGE_REJECTED")
+    return {"sport": "Horse Racing", "plan": "Basic Plan",
+            "fromDay": start.day, "fromMonth": start.month, "fromYear": start.year,
+            "toDay": end.day, "toMonth": end.month, "toYear": end.year,
+            "eventId": None, "eventName": None, "marketTypesCollection": ["PLACE"],
+            "countriesCollection": ["AU"], "fileTypeCollection": ["M"]}
+
+
+def count(token, start, end, post=request_json):
+    if not isinstance(token, str) or not token:
+        raise InventoryError("NO_SESSION")
+    response = post(COUNT, json.dumps(filters(start, end)).encode("utf-8"),
+                    {"Content-Type": "application/json", "ssoid": token})
+    if not isinstance(response, dict) or set(response) != {"fileCount", "totalSizeMB"}:
+        raise InventoryError("COUNT_SCHEMA_REJECTED")
+    n, mb = response["fileCount"], response["totalSizeMB"]
+    if type(n) is not int or not 0 <= n <= 1_000_000 or type(mb) not in (int, float) or not math.isfinite(mb) or not 0 <= mb <= 100_000:
+        raise InventoryError("COUNT_VALUE_REJECTED")
+    return {"file_count": n, "size_mb": mb}
+
+
+def login(credentials, post=request_json):
+    key, username, password = credentials
+    if not all(isinstance(v, str) and v for v in credentials):
+        raise InventoryError("CREDENTIALS_MISSING")
+    response = post(LOGIN, urllib.parse.urlencode({"username": username, "password": password}).encode(),
+                    {"X-Application": key, "Content-Type": "application/x-www-form-urlencoded"})
+    if not isinstance(response, dict) or response.get("status") != "SUCCESS" or not isinstance(response.get("token"), str) or not response["token"]:
+        raise InventoryError("LOGIN_FAILED")
+    return response["token"]
+
+
+def inventory(token, post=request_json, pace=time.sleep):
+    # One cross-channel canary, then only the 33 previously unmeasured months.
+    march = count(token, dt.date(2020, 3, 1), dt.date(2020, 3, 31), post)
+    if march["file_count"] != ANCHORS["2020-03"]:
+        raise InventoryError("MARCH_ANCHOR_MISMATCH")
+    result = {m: {"file_count": n, "source": "previous portal"} for m, n in ANCHORS.items()}
+    result["2020-03"] = {**march, "source": "API cross-check"}
+    for year in range(2020, 2023):
+        for month in range(1, 13):
+            key = f"{year}-{month:02}"
+            if key in result:
+                continue
+            pace(0.5)
+            result[key] = {**count(token, dt.date(year, month, 1),
+                                  dt.date(year, month, calendar.monthrange(year, month)[1]), post),
+                           "source": "API"}
+    pace(0.5)
+    full = count(token, FIRST, LAST, post)
+    total = sum(row["file_count"] for row in result.values())
+    return {"status": "RECONCILED" if total == full["file_count"] == PREVIOUS_TOTAL else "COUNT_MISMATCH",
+            "months": result, "sum_months": total, "full_period_api": full,
+            "previous_full_portal_count": PREVIOUS_TOTAL,
+            "difference_sum_api": total - full["file_count"],
+            "difference_api_portal": full["file_count"] - PREVIOUS_TOTAL,
+            "qualified_research_fields": None}
+
+
+class Tests(unittest.TestCase):
+    def test_filter_leap(self):
+        p = filters(dt.date(2020, 2, 1), dt.date(2020, 2, 29))
+        self.assertEqual(p["toDay"], 29)
+        self.assertEqual(p["countriesCollection"], ["AU"])
+        self.assertEqual(p["marketTypesCollection"], ["PLACE"])
+        self.assertEqual(p["fileTypeCollection"], ["M"])
+
+    def test_locked_dates(self):
+        for a, b in [(dt.date(2019,12,31), FIRST), (LAST,dt.date(2023,1,1)), (LAST,FIRST)]:
+            with self.assertRaises(InventoryError):
+                filters(a,b)
+
+    def test_endpoint_lock(self):
+        with self.assertRaises(InventoryError):
+            request_json("https://example.com", b"", {})
+
+    def test_redirect(self):
+        with self.assertRaises(InventoryError):
+            RejectRedirect().redirect_request(None,None,302,"",{}, "https://example.com")
+
+    def test_invalid_count(self):
+        for response in ([], {"fileCount": True, "totalSizeMB": 2}, {"fileCount": 1, "totalSizeMB": -1},
+                         {"fileCount": 1, "totalSizeMB": 2, "data": "unexpected"}):
+            with self.assertRaises(InventoryError):
+                count("synthetic", FIRST, LAST, lambda *a: response)
+
+    def test_missing_login(self):
+        with self.assertRaises(InventoryError):
+            login(("","",""), lambda *a: self.fail("request not allowed"))
+
+    def test_canary_stops(self):
+        calls = []
+        def fake(*args):
+            calls.append(args[0])
+            return {"fileCount": 1, "totalSizeMB": 1}
+        with self.assertRaisesRegex(InventoryError, "MARCH_ANCHOR_MISMATCH"):
+            inventory("synthetic", fake, lambda s: None)
+        self.assertEqual(calls, [COUNT])
+
+    def test_full_inventory(self):
+        calls = []
+        def fake(url, body, headers):
+            self.assertEqual(url, COUNT)
+            self.assertEqual(headers["ssoid"], "synthetic")
+            p = json.loads(body)
+            calls.append(p)
+            self.assertEqual(p["marketTypesCollection"], ["PLACE"])
+            self.assertEqual(p["countriesCollection"], ["AU"])
+            self.assertEqual(p["fileTypeCollection"], ["M"])
+            n = 2731 if p["fromMonth"] == 3 and p["fromYear"] == 2020 else 2740
+            if p["fromYear"] != p["toYear"]:
+                n = 8230 + 33 * 2740
+            return {"fileCount": n, "totalSizeMB": 5}
+        out = inventory("synthetic", fake, lambda s: None)
+        self.assertEqual(len(calls), 35)
+        self.assertEqual(len(out["months"]), 36)
+        self.assertEqual(out["difference_sum_api"], 0)
+        self.assertEqual(out["status"], "COUNT_MISMATCH")
+        self.assertIsNone(out["qualified_research_fields"])
+
+
+def main():
+    if sys.argv[1:] == ["--self-test"]:
+        unittest.main(argv=[sys.argv[0]])
+        return
+    if sys.argv[1:] or os.environ.get("MONTY_ASTRA_METADATA") != "on" or sys.platform != "win32":
+        print(json.dumps({"status": "NOT_AUTHORISED_HOME_RUNNER"}))
+        raise SystemExit(1)
+    try:
+        token = login(tuple(os.environ.get(k, "") for k in CREDENTIALS))
+        report = inventory(token)
+        print(json.dumps(report, sort_keys=True))
+        raise SystemExit(0 if report["status"] == "RECONCILED" else 2)
+    except Exception as exc:
+        # Do not print exception messages, response bodies, headers or credentials.
+        status = exc.args[0] if type(exc) is InventoryError else type(exc).__name__
+        print(json.dumps({"status": "BLOCKED", "reason": status}))
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()
