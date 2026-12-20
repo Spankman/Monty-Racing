@@ -8,9 +8,10 @@ from fractions import Fraction
 @dataclass(frozen=True)
 class Start:
     day: date
-    known: date
+    known: date | None
     rank: int
     starters: int
+    official_completed: bool = False
 
 
 def features(day, roster, history, *, verified=False):
@@ -32,7 +33,8 @@ def feature_controls(day, roster, history, *, verified=False):
             raise ValueError("insufficient or ambiguous history")
         values = []
         for x in recent[-4:]:
-            if (not x.known or not x.day <= x.known < day or type(x.rank) is not int
+            if ((x.official_completed is not True and (not x.known or not x.day <= x.known < day))
+                    or type(x.rank) is not int
                     or type(x.starters) is not int or not 1 <= x.rank <= x.starters
                     or x.starters < 2):
                 raise ValueError("unknown or invalid result")
