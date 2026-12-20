@@ -20,7 +20,7 @@ import urllib.request
 import unittest
 
 LOGIN = "https://identitysso.betfair.com.au/api/login"
-COUNT = "https://historicdata.betfair.com/api/GetAdvBasketDataSize"
+COUNT = "https://historicdata.betfair.com.au/api/GetAdvBasketDataSize"
 FIRST = dt.date(2020, 1, 1)
 LAST = dt.date(2022, 12, 31)
 ANCHORS = {"2020-01": 2749, "2020-02": 2750, "2020-03": 2731}
@@ -266,8 +266,13 @@ class Tests(unittest.TestCase):
                 filters(a,b)
 
     def test_endpoint_lock(self):
-        with self.assertRaises(InventoryError):
-            request_json("https://example.com", b"", {})
+        self.assertEqual(COUNT, "https://historicdata.betfair.com.au/api/GetAdvBasketDataSize")
+        for url in ("https://example.com",
+                    "https://historicdata.betfair.com/api/GetAdvBasketDataSize",
+                    "https://historicdata.betfair.com.au/api/DownloadFile",
+                    "https://historicdata.betfair.com.au/api/DownloadListOfFiles"):
+            with self.assertRaises(InventoryError):
+                request_json(url, b"", {})
 
     def test_redirect(self):
         with self.assertRaises(InventoryError):
