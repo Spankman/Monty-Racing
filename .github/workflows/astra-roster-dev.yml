@@ -1,4 +1,4 @@
-name: Astra identity and status coverage 2020-22
+name: Astra reconstructed identity coverage 2020-22
 on:
   push:
     branches: [research/astra-predictive-20261218]
@@ -18,11 +18,11 @@ jobs:
           test "$RUNNER_ARCH" = ARM64
       - uses: actions/checkout@v4
         with:
-          ref: 47ef89cc33a86b55104dc45e62da8e983f73bd5b
+          ref: 0611c4da5acb06844ff268dc8b37ec9289b6f9a1
           persist-credentials: false
       - name: Synthetic gate before private checkout
         run: |
-          test "$(git rev-parse HEAD)" = 47ef89cc33a86b55104dc45e62da8e983f73bd5b
+          test "$(git rev-parse HEAD)" = 0611c4da5acb06844ff268dc8b37ec9289b6f9a1
           for seed in 17 991; do
             PYTHONHASHSEED=$seed python3 -m unittest discover -s research -p 'test_astra*.py'
           done
@@ -74,7 +74,7 @@ jobs:
           if count:
               print('Blocked at',count[1])
               raise SystemExit
-          for msg in ('source revision','calendar','csv manifest','source file','csv digest','csv bytes','csv width','empty csv','csv syntax','input schema','row count','off partition','decryption failed','krok digest','history chronology','identity reconciliation','roster reconciliation'):
+          for msg in ('source revision','calendar','csv manifest','source file','csv digest','csv bytes','csv width','empty csv','csv syntax','input schema','row count','off partition','decryption failed','krok digest','history chronology','identity reconciliation','roster reconciliation','linkage reconciliation'):
               if s.rstrip().endswith('ValueError: '+msg):
                   print('Blocked at',msg)
                   break
@@ -90,7 +90,7 @@ jobs:
           import json, os, pathlib
           data=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'counts.json').read_text())
           print('## Roster recovery • coverage only')
-          print('Run',os.environ['GITHUB_RUN_ID'],' • code 47ef89cc33a86b55104dc45e62da8e983f73bd5b')
+          print('Run',os.environ['GITHUB_RUN_ID'],' • code 0611c4da5acb06844ff268dc8b37ec9289b6f9a1')
           print('~~~')
           for name in ('sources','rosters','size_pass'):
               print(name,data[name].get('all',data[name]))
@@ -106,11 +106,17 @@ jobs:
           for mode,gaps in final['coverage'].items():
               for gap,table in gaps.items():
                   print('FS',mode,gap,table['all'])
+          ir=final['reconstructed']
+          print('IR diagnostics',ir['diagnostics'])
+          print('IR size check',ir['size_pass'])
+          for mode,gaps in ir['coverage'].items():
+              for gap,table in gaps.items():
+                  print('IR',mode,gap,table['all'])
           print('~~~')
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: astra-evidence-aggregates
+          name: astra-linkage-aggregates
           path: ${{ runner.temp }}/counts.json
           if-no-files-found: error
           retention-days: 7
