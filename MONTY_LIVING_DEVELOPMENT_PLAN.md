@@ -602,3 +602,10 @@ Four-start first exclusions across 308,184 runner entries were 274,762 identity 
 Correction to prior zero official count. Diagnostic result_status=official occurred 19,608 / 20,084 / 21,078 times in 2020/21/22 (60,770 total). The official gate reads official and status, missing result_status. Validate flag semantics and conflicts before adoption. Betfair selection ID and place result headers present all 36 months, no explicit three-place terms among tested headers. Krok horse_id absent in matched 2020–21 rows. 6,543 of 6,572 mismatches in 2022 had larger Krok rosters.
 
 Next isolate name-to-many-ID vs ID-to-many-name conflicts by source and time, verify Betfair ID persistence, and test official status mapping with counterexamples. No name-only fallback, change to threshold, new dispatch or outcome approval.
+
+
+### Work • Prior status and identity repair • 20 December 2026
+
+Owner Y after run 50583190785. [Verified code](https://github.com/Spankman/Monty-Racing/commit/47ef89cc33a86b55104dc45e62da8e983f73bd5b). Recognise explicit Krok result_status official for prior starts only, rejecting contradictory status, false official flags and scratch conflicts. No automatic completion from status alone. Separate Betfair (b) and Krok (k) name-to-many-ID and ID-to-many-name conflicts in mutually exclusive combinations. Compare Betfair ID persistence for repeated normalised names by same versus changed saddlecloth within 365 days, including returns to earlier numbers. These name-based comparisons are diagnostic only. Monthly field mismatches distinguish Krok extras absent from Betfair and explicit removals, with separate identity checks. Reconcile counts against the gate. Check independent place-term headers without inferring terms from result counts or field size. No identity or three-place fallback.
+
+91 tests passed under each of seeds 17 and 991. One public hosted ARM coverage job on existing 2020–22 pins. Original and final fields remain distinct, one day primary and three/seven descriptive. Require 500 matched fields and 60 dates. No predictive testing. Run checkpoint on #260.
