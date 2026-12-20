@@ -559,3 +559,30 @@ The isolated extractor compares the REMOVED marker with explicit Krok scratch fl
 ### Work • 20 December 2026 • Betfair count reconciliation
 
 Run 50581888661 stopped at row count. [Original writer](https://github.com/Spankman/Monty-Racing/blob/87f762c06aeed6b6e53f97cce924564baf197454/operations/acquire_betfair_monthly.py) counts LF bytes including header terminator. Earlier inventory ANZ source rows are LF totals, not verified record counts. [Repair and tests](https://github.com/Spankman/Monty-Racing/commit/7275bdacea9dba1ac503edba210088da8b8782dc) compare exact LF bytes, uncompressed length and SHA-256 before parsing. Separately count logical records and reject malformed CSV. All 70 synthetic tests passed per seed 17 and 991. One isolated outcome-free rerun on unchanged 2020–22 pins, aggregate diagnostics only. No change to declarations, gap rules or 500 matched races and 60 dates. Await run evidence on #260. No outcome approval.
+
+
+### Work • Historical roster recovery results • 20 December 2026
+
+[Run 50582614102](https://github.com/Spankman/Monty-Racing/actions/runs/50582614102) • workflow 546ca562b335d83d0f69249c3f3171486867f3e0 • code 7275bdacea9dba1ac503edba210088da8b8782dc • [aggregates](https://github.com/Spankman/Monty-Racing/actions/runs/50582614102/artifacts/17348710418). Isolated projection, summary and upload succeeded. Both 70-test passes confirmed. Same Krok and Betfair pins. All 36 monthly inputs verified, 568,055 LF bytes and 568,019 ANZ data records. AU target population 496,317 runners in 51,016 fields over 1,091 dates.
+
+**INSUFFICIENT COVERAGE**. A1/A2, B4 and B2 each matched zero fields and dates at 1, 3 and 7 days. No dated declarations matched. Final-only fields never counted toward 500/60. Each row reconciles across final-only and four exclusion reasons. Class labels follow extractor prefixes. Dates overlap across groups.
+
+|Group|Fields|Final only|Final dates|Field mismatch|Race ID|Runner ID|Tab missing/duplicate|
+|---|---:|---:|---:|---:|---:|---:|---:|
+|2020|16904|11928|364|2821|1779|337|39|
+|2021|16971|12238|362|2597|1751|349|36|
+|2022|17141|7938|355|6572|1275|1323|33|
+|all|51016|32104|1081|11990|4805|2009|108|
+|class/BENCHMARK|12817|7812|992|4455|0|528|22|
+|class/BM|1532|1319|350|142|0|70|1|
+|class/CLASS|7692|6339|1000|1181|0|161|11|
+|class/MAIDEN|11871|7843|1012|3662|0|337|29|
+|class/OTHER|7198|4713|856|2117|0|333|35|
+|class/UNKNOWN|9906|4078|551|433|4805|580|10|
+|size/12+|12099|7178|976|3174|1178|466|103|
+|size/2-7|9526|6407|982|2038|783|296|2|
+|size/8-11|29391|18519|1077|6778|2844|1247|3|
+
+308,184 name and saddlecloth matches, 25,758 stable links. Among those name matches 112,339 had fewer than four prior starts by name and 59,999 fewer than two. Of 600,623 prior runner records, 274,729 lacked ranks and 524,810 lacked IDs. No official prior field or verified exactly-three terms recognised. No meeting race IDs matched and no field-form manifest entries found. These are extractor findings, not proof of source absence. The final-only path does not populate declared history counts. Do not treat its missing counts as independent evidence of absent histories.
+
+Next examine source keys and status definitions using schema-only diagnostics, especially meeting IDs and 2022 field mismatches. Final-only research would require separate owner approval and independent history checks. No outcome testing or new dispatch.
