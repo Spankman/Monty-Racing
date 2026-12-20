@@ -10,6 +10,8 @@ import datetime as dt
 import json
 import math
 import os
+import socket
+import ssl
 import sys
 import time
 import urllib.error
@@ -30,6 +32,38 @@ class InventoryError(Exception):
     pass
 
 
+class TransportError(InventoryError):
+    """Sanitized phase + category; never stores the underlying exception."""
+    def __init__(self, phase, category, detail=None):
+        super().__init__("TRANSPORT_BLOCKED")
+        self.phase = phase
+        self.category = category
+        self.detail = detail
+
+
+def transport_category(exc):
+    # Never stringify exceptions, response bodies, headers, hostnames or credentials.
+    if isinstance(exc, urllib.error.HTTPError):
+        return "HTTP_STATUS", exc.code
+    if isinstance(exc, urllib.error.URLError):
+        exc = exc.reason
+    if isinstance(exc, ssl.SSLCertVerificationError):
+        return "TLS_CERTIFICATE", getattr(exc, "verify_code", None)
+    if isinstance(exc, ssl.SSLError):
+        return "TLS_PROTOCOL", getattr(exc, "errno", None)
+    if isinstance(exc, socket.gaierror):
+        return "DNS", exc.errno
+    if isinstance(exc, TimeoutError):
+        return "TIMEOUT", None
+    if isinstance(exc, ConnectionRefusedError):
+        return "CONNECTION_REFUSED", exc.errno
+    if isinstance(exc, ConnectionResetError):
+        return "CONNECTION_RESET", exc.errno
+    if isinstance(exc, OSError):
+        return "OS_NETWORK", getattr(exc, "winerror", None) or exc.errno
+    return "UNCLASSIFIED_TRANSPORT", None
+
+
 class RejectRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         raise InventoryError("REDIRECT_REJECTED")
@@ -41,15 +75,24 @@ def request_json(url, body, headers):
     request = urllib.request.Request(url, data=body, method="POST",
                                      headers={"Accept": "application/json", **headers})
     opener = urllib.request.build_opener(RejectRedirect())
-    with opener.open(request, timeout=15) as response:
-        if response.geturl() != url:
-            raise InventoryError("ENDPOINT_REJECTED")
-        if response.headers.get_content_type() != "application/json":
-            raise InventoryError("CONTENT_TYPE_REJECTED")
-        data = response.read(65537)
-    if len(data) > 65536:
-        raise InventoryError("RESPONSE_TOO_LARGE")
-    return json.loads(data)
+    phase = "AU_SSO_LOGIN" if url == LOGIN else "HISTORICAL_COUNT"
+    try:
+        with opener.open(request, timeout=15) as response:
+            if response.geturl() != url:
+                raise InventoryError("ENDPOINT_REJECTED")
+            if response.headers.get_content_type() != "application/json":
+                raise InventoryError("CONTENT_TYPE_REJECTED")
+            data = response.read(65537)
+        if len(data) > 65536:
+            raise InventoryError("RESPONSE_TOO_LARGE")
+        return json.loads(data)
+    except (urllib.error.URLError, OSError) as error:
+        category, detail = transport_category(error)
+        raise TransportError(phase, category, detail) from None
+    except InventoryError as error:
+        raise TransportError(phase, error.args[0]) from None
+    except (ValueError, UnicodeError):
+        raise TransportError(phase, "INVALID_JSON") from None
 
 
 def filters(start, end):
@@ -114,6 +157,30 @@ def inventory(token, post=request_json, pace=time.sleep):
 
 
 class Tests(unittest.TestCase):
+    def test_transport_category(self):
+        cases = [
+            (urllib.error.URLError(socket.gaierror(11001, "secret")), ("DNS", 11001)),
+            (urllib.error.URLError(TimeoutError("secret")), ("TIMEOUT", None)),
+            (urllib.error.URLError(ssl.SSLCertVerificationError(1, "secret")), ("TLS_CERTIFICATE", None)),
+            (urllib.error.HTTPError("https://example.com/secret", 403, "secret", {}, None), ("HTTP_STATUS", 403)),
+            (urllib.error.URLError(ConnectionRefusedError(10061, "secret")), ("CONNECTION_REFUSED", 10061)),
+            (urllib.error.URLError("secret"), ("UNCLASSIFIED_TRANSPORT", None)),
+        ]
+        for failure, expected in cases:
+            self.assertEqual(transport_category(failure), expected)
+
+    def test_transport_reports_fixed_phase(self):
+        from unittest.mock import patch, Mock
+        for url, phase in ((LOGIN, "AU_SSO_LOGIN"), (COUNT, "HISTORICAL_COUNT")):
+            opener = Mock()
+            opener.open.side_effect = urllib.error.URLError(socket.gaierror(11001, "secret"))
+            with patch("urllib.request.build_opener", return_value=opener):
+                with self.assertRaises(TransportError) as caught:
+                    request_json(url, b"", {})
+            self.assertEqual(caught.exception.phase, phase)
+            self.assertEqual(caught.exception.category, "DNS")
+            self.assertNotIn("secret", str(caught.exception))
+
     def test_filter_leap(self):
         p = filters(dt.date(2020, 2, 1), dt.date(2020, 2, 29))
         self.assertEqual(p["toDay"], 29)
@@ -184,9 +251,14 @@ def main():
         raise SystemExit(1)
     try:
         token = login(tuple(os.environ.get(k, "") for k in CREDENTIALS))
+        print(json.dumps({"phase": "AU_SSO_LOGIN", "status": "SUCCESS"}), flush=True)
         report = inventory(token)
         print(json.dumps(report, sort_keys=True))
         raise SystemExit(0 if report["status"] == "RECONCILED" else 2)
+    except TransportError as exc:
+        print(json.dumps({"status": "BLOCKED", "phase": exc.phase,
+                          "category": exc.category, "detail": exc.detail}))
+        raise SystemExit(1)
     except Exception as exc:
         # Do not print exception messages, response bodies, headers or credentials.
         status = exc.args[0] if type(exc) is InventoryError else type(exc).__name__
