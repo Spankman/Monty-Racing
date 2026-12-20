@@ -1,4 +1,4 @@
-name: Astra roster coverage 2020-22
+name: Astra final-starter coverage 2020-22
 on:
   push:
     branches: [research/astra-predictive-20261218]
@@ -18,11 +18,11 @@ jobs:
           test "$RUNNER_ARCH" = ARM64
       - uses: actions/checkout@v4
         with:
-          ref: 7275bdacea9dba1ac503edba210088da8b8782dc
+          ref: 94a5cb90d7f2f10311aacf7236a4af83b7460926
           persist-credentials: false
       - name: Synthetic gate before private checkout
         run: |
-          test "$(git rev-parse HEAD)" = 7275bdacea9dba1ac503edba210088da8b8782dc
+          test "$(git rev-parse HEAD)" = 94a5cb90d7f2f10311aacf7236a4af83b7460926
           for seed in 17 991; do
             PYTHONHASHSEED=$seed python3 -m unittest discover -s research -p 'test_astra*.py'
           done
@@ -90,18 +90,24 @@ jobs:
           import json, os, pathlib
           data=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'counts.json').read_text())
           print('## Roster recovery • coverage only')
-          print('Run',os.environ['GITHUB_RUN_ID'],' • code 7275bdacea9dba1ac503edba210088da8b8782dc')
+          print('Run',os.environ['GITHUB_RUN_ID'],' • code 94a5cb90d7f2f10311aacf7236a4af83b7460926')
           print('~~~')
           for name in ('sources','rosters','size_pass'):
               print(name,data[name].get('all',data[name]))
           for mode,gaps in data['coverage'].items():
               for gap,table in gaps.items():
                   print(mode,gap,table['all'])
+          final=data['final_starters']
+          print('Final starter schema',final['schema'])
+          print('Final starter size check',final['size_pass'])
+          for mode,gaps in final['coverage'].items():
+              for gap,table in gaps.items():
+                  print('FS',mode,gap,table['all'])
           print('~~~')
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: astra-roster-aggregates
+          name: astra-final-aggregates
           path: ${{ runner.temp }}/counts.json
           if-no-files-found: error
           retention-days: 7
