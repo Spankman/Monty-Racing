@@ -2,6 +2,7 @@
 from collections import Counter, defaultdict, deque
 from datetime import timedelta
 from research.astra_gate import history, enough
+from research.astra_evidence import Evidence
 from research.astra_roster import GAPS, MODES, label
 
 
@@ -47,6 +48,7 @@ def inspect_prior(stats,day,r):
 class Final:
     def __init__(self):
         self.schema = cells()
+        self.evidence = Evidence()
         self.by_name = defaultdict(lambda: deque(maxlen=5))
         self.by_market = defaultdict(lambda: deque(maxlen=5))
         self.identities = defaultdict(set)
@@ -74,6 +76,9 @@ class Final:
                 self.bind(nm,'k',ident(x.get('horse_id')),origin)
                 self.by_name[nm].append((d,'','',None))
             return
+        observe(self.schema,d.year,'verified_official_prior',int(p['official']))
+        observe(self.schema,d.year,'official_flag_rejected',int(not p['official'] and
+            str(raw.get('result_status') or '').strip().lower()=='official'))
         rows=p['rows']
         record=dict(race_id=p['race_id'],at=label(d),verified=accepted,official=p['official'],
                     starters=len(rows),places_verified=p['place_terms'],
@@ -118,6 +123,7 @@ class Final:
         if d.year not in (2020,2021,2022) or (self.last and d!=self.last+timedelta(days=1)):
             raise ValueError('calendar')
         self.last=d
+        self.evidence.market(d,fields)
         counts=Counter()
         for f in fields:
             for _,(nm,origin),removed,sid in f['members']:
@@ -140,6 +146,7 @@ class Final:
             if any(counts[a['name']]!=1 for a in f['roster']):
                 observe(self.schema,d.year,'ambiguous_target')
                 continue
+            self.evidence.conflicts(d,f['roster'],self)
             good.add(rid)
             size='2-7' if f['size']<8 else '8-11' if f['size']<12 else '12+'
             keys=('all',str(d.year),'class/'+f['kind'],'size/'+size,f"{d.year}/{f['kind']}/{size}")
@@ -178,11 +185,14 @@ class Final:
         return good
 
     def summary(self):
+        conflicts=sum(c['conflict_total'] for c in self.evidence.years.values())
+        if any(table[1]['all']['id_conflict']!=conflicts for table in self.results.values()):
+            raise ValueError('identity reconciliation')
         for tables in self.results.values():
             for g,table in tables.items():
                 for key in set(table)|{'all'}:
                     table[key]['minimum_gap_days']=g
                     for k in ('matched_fields','matched_dates'):
                         table[key].setdefault(k,0)
-        return dict(schema=self.schema,coverage=self.results,
+        return dict(schema=self.schema,coverage=self.results,evidence=self.evidence.summary(),
                     size_pass={m:enough(self.results[m][1]) for m in MODES})
