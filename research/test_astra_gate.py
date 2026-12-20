@@ -3,7 +3,7 @@ import json
 from copy import deepcopy
 from hashlib import sha256
 from unittest.mock import Mock
-from research.astra_gate import load, audit, enough, history
+from research.astra_gate import load, audit, coverage, enough, history
 from research.astra_indices import features
 from research.astra_contrasts import rank_arms, place_arms, controls
 
@@ -56,10 +56,13 @@ class Gate(unittest.TestCase):
         self.r['race_id']='T'
         self.assertEqual(self.counts()['target_leak'],2)
 
-    def test_late(self):
-        for x in ('2021-03-04','2021-06-01T01:00:00Z','2020-12-31T00:00:00Z',None):
-            self.r['known']=x
-            self.assertEqual(self.counts()['timestamp'],2)
+    def test_missing_prior_publication_timestamp_is_allowed(self):
+        self.r.pop('known')
+        self.r.pop('places_known')
+        for mode in ('A', 'B4', 'B2'):
+            self.assertEqual(self.counts(mode)['eligible_fields'], 1)
+        self.r['verified'] = False
+        self.assertEqual(self.counts()['identity'], 2)
 
     def test_same_day(self):
         self.r['at']=self.f['day']
@@ -151,14 +154,32 @@ class Gate(unittest.TestCase):
         self.r['verified']=False
         self.assertEqual(self.counts()['identity'],2)
 
-    def test_independent_place_clock(self):
-        self.r['places_known']=self.f['day']
-        self.assertEqual(self.counts('B4')['timestamp'],2)
-        self.assertEqual(self.counts()['eligible_fields'],1)
+    def test_optional_publication_metadata_does_not_change_replicated_result(self):
+        self.a['starts'] = deepcopy(self.a['starts'])
+        self.a['starts'][-1]['known'] = None
+        self.a['starts'][-1]['places_known'] = None
+        self.assertEqual(self.counts()['eligible_fields'], 1)
+        self.assertEqual(self.counts('B4')['eligible_fields'], 1)
 
-    def test_same_instant_is_not_result(self):
-        self.r['known']=self.r['at']
-        self.assertEqual(self.counts()['timestamp'],2)
+    def test_minimum_gaps_use_same_history_and_are_inclusive(self):
+        self.f['day'] = '2021-04-03T04:00:00Z'
+        self.f.update(benchmark_verified=True, benchmark_roster=['A', 'D'])
+        raw = json.dumps([self.f]).encode()
+        manifest = {'asof/2021.json': sha256(raw).hexdigest()}
+        output = coverage(manifest, manifest, lambda _: raw)
+        for mode in ('A', 'B4', 'B2'):
+            self.assertEqual(output[mode]['all']['matched_fields'], 1)
+            self.assertEqual(output['sensitivity']['gap_3_days'][mode]['all']['minimum_gap'], 2)
+            self.assertEqual(output['sensitivity']['gap_7_days'][mode]['all']['minimum_gap'], 2)
+        self.f['day'] = '2021-04-04T04:00:00Z'
+        self.assertEqual(audit([self.f], minimum_gap=3)['all']['matched_fields'], 1)
+        self.f['day'] = '2021-04-08T04:00:00Z'
+        self.assertEqual(audit([self.f], minimum_gap=7)['all']['matched_fields'], 1)
+
+    def test_subsequent_result_is_rejected_before_its_rows_are_read(self):
+        self.r['at'] = '2021-06-02T04:00:00Z'
+        self.r.pop('rows')
+        self.assertEqual(self.counts()['timestamp'], 2)
 
     def test_missing_place_never_extrapolated(self):
         self.rows[0]['placed']=None

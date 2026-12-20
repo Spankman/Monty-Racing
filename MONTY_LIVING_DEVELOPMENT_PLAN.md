@@ -534,3 +534,7 @@ Cody implemented the development partition gate, as-of history reconciliation, a
 ## 20 December · Astra historical coverage disposition
 
 [Coverage gate checkpoint](research/ASTRA_COVERAGE_GATE_20261220.md). Forty-four tests passed twice. The registered gate now requires a verified matching benchmark roster in addition to complete form. Candidate archive metadata was pinned, but no independently pinned outcome-free target partition or isolated execution lane was verified. A1/A2 and B4/B2 coverage remain unknown. No dispatch or outcome release.
+
+## 20 December · Astra prior-result availability amendment
+
+[Owner amendment](research/PREREG_ASTRA_20261220.md) and [test ledger](research/TEST_LEDGER.md). Earlier completed official results no longer require a separate publication timestamp for A1/A2 or B4/B2. The registered coverage gate reports descriptive three- and seven-day exclusions without replacing prior starts. Forty-five local checks passed twice. An independently pinned outcome-free target/benchmark manifest and isolated runner remain required to admit real data.

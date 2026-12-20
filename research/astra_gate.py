@@ -54,8 +54,7 @@ def race_value(r, horse, target, day, place):
         return 'target_leak', None
     try:
         t = stamp(r['at'])
-        known = stamp(r['places_known' if place else 'known'])
-        if t.year not in YEARS or not t < known or known.date() >= day:
+        if t.year not in YEARS or t.date() >= day:
             return 'timestamp', None
     except (KeyError, ValueError, TypeError):
         return 'timestamp', None
@@ -104,10 +103,11 @@ def race_value(r, horse, target, day, place):
         return 'verified_heat_excluded', None
     if active[horse].get('rank') is None:
         return 'missing_rank', None
-    return None, Start(t.date(), known.date(), active[horse]['rank'], n)
+    # The earlier race date is an assumed availability date, not a publication timestamp.
+    return None, Start(t.date(), t.date(), active[horse]['rank'], n)
 
 
-def history(a, f, mode, conflicts):
+def history(a, f, mode, conflicts, *, minimum_gap=1):
     if a.get('linked') is not True or not ident(a.get('id')):
         return 'unlinked', None
     if a.get('complete') is not True:
@@ -131,17 +131,22 @@ def history(a, f, mode, conflicts):
     if len(rows) < n:
         return 'short_history', None
     values = []
-    for _,r in sorted(rows)[-n:]:
+    selected = sorted(rows)[-n:]
+    for _,r in selected:
         if r['race_id'] in conflicts:
             return 'race_conflict', None
         reason, x = race_value(r,a['id'],f['race_id'],day,mode!='A')
         if reason:
             return reason, None
         values.append(x)
+    if (day - selected[-1][0]).days < minimum_gap:
+        return 'minimum_gap', None
     return 'eligible', values
 
 
-def audit(fields, mode='A'):
+def audit(fields, mode='A', *, minimum_gap=1):
+    if minimum_gap not in (1, 3, 7):
+        raise ValueError('minimum_gap')
     if mode not in ('A','B4','B2'):
         raise ValueError('mode')
     fields = list(fields)
@@ -162,8 +167,16 @@ def audit(fields, mode='A'):
                 rid = r['race_id']
                 if rid == f['race_id']:
                     continue
+                try:
+                    prior_day = stamp(r['at']).date()
+                except (ValueError, TypeError, KeyError):
+                    continue
+                if prior_day.year not in YEARS or not 1 <= (snapshot.date() - prior_day).days <= 365:
+                    continue
                 skip = {'placed'} if mode=='A' else {'rank','heat'}
-                omit = {'places_known','places_verified','terms'} if mode=='A' else {'known'}
+                omit = {'known', 'places_known'}
+                if mode == 'A':
+                    omit.update({'places_verified', 'terms'})
                 body = {k:v for k,v in r.items() if k not in omit}
                 body['rows'] = sorted(({k:v for k,v in x.items() if k not in skip}
                                       for x in r['rows']),key=lambda x:str(x.get('id')))
@@ -193,7 +206,7 @@ def audit(fields, mode='A'):
             conflicts = disagreements[stamp(f['day'])]
             admitted = {}
             for a in active:
-                reason, vals = history(a,f,mode,conflicts)
+                reason, vals = history(a,f,mode,conflicts,minimum_gap=minimum_gap)
                 delta['linked'] += int(reason!='unlinked')
                 delta[reason] += 1
                 if vals is not None:
@@ -222,7 +235,11 @@ def coverage(manifest, approved, reader):
     # Only public entry for real audit jobs. The original 18 Dec audit was
     # a synthetic prototype and cannot certify a real population.
     fields = load(manifest, approved, reader)
-    return {mode:audit(fields, mode) for mode in ('A','B4','B2')}
+    modes = ('A', 'B4', 'B2')
+    report = {mode: audit(fields, mode) for mode in modes}
+    report['sensitivity'] = {f'gap_{gap}_days': {mode: audit(fields, mode, minimum_gap=gap)
+                                              for mode in modes} for gap in (3, 7)}
+    return report
 
 
 def enough(report):
