@@ -665,3 +665,7 @@ The [Australian historical portal](https://historicdata.betfair.com.au/) quoted 
 The [feed specification](https://historicdata.betfair.com/files/Betfair-Historical-Data-Feed-Specification.pdf) lists marketDefinition.numberOfWinners under all pricing plans. The [Australian guide](https://betfair-datascientists.github.io/data/usingHistoricDataSite/) explains the account and My Data filters. The portal restricts use to personal internal purposes and prohibits onward distribution without written agreement. Keep raw files private under owner control, check permitted processing before use.
 
 Next verify existing My Data entitlements before any authorised free acquisition. Check AU horse PLACE market file counts month by month using metadata only. Validate a private pre-off-only projection by exact market ID, country, date, roster and stable three-place terms before any B4/B2 eligibility change. Terms cannot certify a completed start. Original B2 contingency, 500/60 and outcome approval gates stand. No workflow, outcomes, production change or expenditure.
+
+## 20 December 2026 — Astra historical access (#260)
+
+[Inventory evidence](https://github.com/Spankman/Monty-Racing/blob/00a8b685bd4ad6b04a5bf5e3bc4307c6e403343c/research/TEST_LEDGER.md) records the confirmed A$0 BASIC order and 98,648 AU PLACE market files (179 MB) listed for 2020–22. Reconcile monthly boundaries, then verify three-place terms and completed starts independently before counting B4/B2 fields. No download, outcome test, operational change or predictive claim.
