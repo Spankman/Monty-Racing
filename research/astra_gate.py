@@ -12,7 +12,7 @@ ZONE = ZoneInfo('Australia/Brisbane')
 YEARS = (2020, 2021, 2022)
 TARGET = set('race_id day starters roster verified class grade tier going distance benchmark_roster benchmark_verified'.split())
 RUNNER = set('id linked scratched complete starts lifetime'.split())
-RACE = set('race_id at known starters verified rows places_verified places_known terms'.split())
+RACE = set('race_id at known official starters verified rows places_verified places_known terms'.split())
 ROW = set('id verified scratched completed rank heat placed'.split())
 
 
@@ -48,6 +48,8 @@ def ident(x):
 
 
 def race_value(r, horse, target, day, place):
+    if r.get('official') is not True:
+        return 'unverified_official', None
     if set(r)-RACE or r['verified'] is not True or not ident(r['race_id']):
         return 'identity', None
     if r['race_id'] == target:
@@ -104,7 +106,7 @@ def race_value(r, horse, target, day, place):
     if active[horse].get('rank') is None:
         return 'missing_rank', None
     # The earlier race date is an assumed availability date, not a publication timestamp.
-    return None, Start(t.date(), t.date(), active[horse]['rank'], n)
+    return None, Start(t.date(), None, active[horse]['rank'], n, official_completed=True)
 
 
 def history(a, f, mode, conflicts, *, minimum_gap=1):
@@ -228,7 +230,7 @@ def audit(fields, mode='A', *, minimum_gap=1):
                 delta['incomplete_fields'] += 1
         for k in keys:
             counts[k].update(delta)
-    return {k:dict(v,eligible_dates=len(dates[k]),matched_dates=len(matched_dates[k])) for k,v in counts.items()}
+    return {k:dict(v,minimum_gap_days=minimum_gap,eligible_dates=len(dates[k]),matched_dates=len(matched_dates[k])) for k,v in counts.items()}
 
 
 def coverage(manifest, approved, reader):
@@ -244,4 +246,4 @@ def coverage(manifest, approved, reader):
 
 def enough(report):
     a = report.get('all',{})
-    return a.get('matched_fields',0)>=500 and a.get('matched_dates',0)>=60
+    return a.get('minimum_gap_days',1)==1 and a.get('matched_fields',0)>=500 and a.get('matched_dates',0)>=60
