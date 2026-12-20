@@ -13,6 +13,7 @@ import subprocess
 
 from research.form_blend_dataset import AU, TB_KINDS, iso, horse_name, normal, krok_race
 from research.astra_inventory import digest
+from research.astra_evidence import official_status, terms_schema, field_difference
 from operations.recovery_check import decryptor
 
 ROOT = Path(__file__).resolve().parent
@@ -159,8 +160,7 @@ def previous(race,day,cutoff):
     rows = active_rows(original)
     if not rows:
         return None
-    official = (race.get('official', str(race.get('status','')).lower()=='official') is True
-                and str(race.get('status') or 'official').lower() in ('official','final','resulted')
+    official = (official_status(race)
                 and not any(x.get('is_scratched') and (x.get('finish_position') is not None
                             or x.get('completed') is True or x.get('placed') is True) for x in original))
     result = []
@@ -220,6 +220,7 @@ def verified_month(raw, meta, year, month, stats):
     columns = reader.fieldnames or []
     if not required<=set(columns) or len(set(columns))!=len(columns):
         raise ValueError('input schema')
+    terms_schema(columns,stats)
     for col in ('SELECTION_ID','WIN_SELECTION_ID','RUNNER_ID','PLACE_RESULT','PLACE_MARKET_ID',
                 'NUMBER_OF_PLACES','PLACE_TERMS','NUM_PLACES','PLACES_PAID','NUMBER_OF_WINNERS'):
         stats['months_with_'+col] += int(col in columns)
@@ -293,6 +294,8 @@ def extract(root,output):
                     race = krok_race(index,key[1],str(key[2])) or {}
                     status, horses = roster(key,group,race,meetings)
                     inspect_field(final.schema,day,group,race,status)
+                    if status=='field_mismatch':
+                        field_difference(final.evidence.months[str(day)[:7]],group,race.get('runners') or [])
                     diag['venue_number_matches']+=int(key[1:] in alternative)
                     gate.sources['matched_race_ids'] += int(bool(race.get('id')))
                     gate.sources['meeting_race_ids'] += int(bool(meetings.get(ident(race.get('id')))))
@@ -320,6 +323,9 @@ def extract(root,output):
                             prior=previous(r,day,day+timedelta(days=1))
                             gate.remember(day,prior,id(r) in linked)
                             final.remember(day,prior,r,id(r) in linked and ident(r.get('id')) in accepted)
+        if sum(c['mismatch_fields'] for c in final.evidence.months.values()) != sum(
+                c['krok_larger']+c['market_larger']+c['tab_set_diff'] for c in final.schema.values()):
+            raise ValueError('roster reconciliation')
         json.dump(dict(gate.summary(),final_starters=final.summary()),output,sort_keys=True)
     finally:
         cleanup()
