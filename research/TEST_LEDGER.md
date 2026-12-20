@@ -303,3 +303,10 @@ Upper bounds with current identity checks and before result requirements, not el
 ### Work • Alternative evidence investigation • 20 December 2026
 
 [Source review](https://github.com/Spankman/Monty-Racing/blob/a265dbfb099f9b9578b7d4b0f014e0f7ce99b108/research/ASTRA_SOURCE_REVIEW_20261220.md). Betfair pre-off PLACE market definitions are a conditional lead. Verify AU Basic 2020–22 entitlement and price before any acquisition. No verified free full national rank archive identified. No order or data capture. Code b99ef54e35e9e3848bcee5092503daa5d886c81d passed 118 tests at each of seeds 17 and 991. One isolated XML tag structure diagnostic only on 31 pinned RQ ZIPs. Report context counts and rejects, no automatic admission. No outcomes, no gate changes, no production work. Check #260 for trigger.
+
+
+### Work • Queensland Rank structure findings • 20 December 2026
+
+[Run 50611335927](https://github.com/Spankman/Monty-Racing/actions/runs/50611335927/job/156168152924) succeeded. Trigger f9eb08ea0141ffef4b85d15d353fcd47ec5d7e79, code b99ef54e35e9e3848bcee5092503daa5d886c81d. 118 tests passed twice. All 31 pinned ZIPs verified. 226 XML members parsed, one rejected. All 19,104 Rank elements were in sectional structures with timing siblings. 17,568 under runner sections and 1,536 under race sections. No independent official finish field was established. Do not admit these tags as verified finishing positions. The earlier 18,878 count came from a different parser. This audit counted 226 more nodes, not recovered ranks. Exact difference is unresolved without a paired parser comparison.
+
+No outcomes read into research, no new coverage run. Last verified count remains zero complete fields. Prioritise checking A$0 access to Betfair AU historical PLACE market definitions before any acquisition. Terms alone cannot verify completion and B2 remains conditional.
