@@ -357,3 +357,7 @@ The missing V6 inputs are mainly a **Hobby credit cap and ingestion gaps**, not 
 ## 20 December · Astra data-integrity checkpoint
 
 [Work’s preregistered supplement](research/PREREG_ASTRA_20261220.md) preserves the four-start A1 and original A2. Cody’s code adds latest two, the fixed leader control, A2 covariates and the B4 calculation from independently verified standard three-place records. Six-start research remains separate. Synthetic checks passed. Historical finishing-rank availability reported previously was approximately 48%, 48%, 66% for 2020–22. Final same-field match rates, qualifying dates and place-source feasibility are unverified. No predictive return measured and no outcome or sealed data accessed.
+
+## 20 December 2026 — Astra historical access (#260)
+
+[Inventory evidence](https://github.com/Spankman/Monty-Racing/blob/00a8b685bd4ad6b04a5bf5e3bc4307c6e403343c/research/TEST_LEDGER.md) records the confirmed A$0 BASIC order and 98,648 AU PLACE market files (179 MB) listed for 2020–22. Reconcile monthly boundaries, then verify three-place terms and completed starts independently before counting B4/B2 fields. No download, outcome test, operational change or predictive claim.
