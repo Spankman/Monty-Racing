@@ -1,0 +1,74 @@
+name: Astra XML structure audit
+on:
+  push:
+    branches: [research/astra-predictive-20261218]
+    paths: [.github/workflows/astra-rank-schema.yml]
+permissions:
+  contents: read
+concurrency: astra-roster-dev-20261220
+jobs:
+  coverage:
+    if: github.run_attempt == 1 && github.repository == 'Spankman/Monty-Racing' && github.event.repository.private == false
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - name: Require isolated standard hosted ARM
+        run: |
+          test "${{ runner.environment }}" = github-hosted
+          test "$RUNNER_ARCH" = ARM64
+      - uses: actions/checkout@v4
+        with:
+          ref: b99ef54e35e9e3848bcee5092503daa5d886c81d
+          persist-credentials: false
+      - name: Synthetic gate before private checkout
+        run: |
+          test "$(git rev-parse HEAD)" = b99ef54e35e9e3848bcee5092503daa5d886c81d
+          for seed in 17 991; do
+            PYTHONHASHSEED=$seed python3 -m unittest discover -s research -p 'test_astra*.py'
+          done
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: 8c61da725b0c6c57b2dee95b88b7f062f893dcbf
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          persist-credentials: false
+          path: rq
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /raw/rq-sectionals/2022-10-29/Toowoomba.zip.gz
+            /raw/rq-sectionals/2022-11-01/Sunshine_Coast.zip.gz
+            /raw/rq-sectionals/2022-11-03/Ipswich.zip.gz
+            /raw/rq-sectionals/2022-11-05/Toowoomba.zip.gz
+            /raw/rq-sectionals/2022-11-06/Sunshine_Coast.zip.gz
+            /raw/rq-sectionals/2022-11-09/Ipswich.zip.gz
+            /raw/rq-sectionals/2022-11-11/Sunshine_Coast.zip.gz
+            /raw/rq-sectionals/2022-11-12/Toowoomba.zip.gz
+            /raw/rq-sectionals/2022-11-18/Ipswich.zip.gz
+            /raw/rq-sectionals/2022-11-19/Sunshine_Coast.zip.gz
+            /raw/rq-sectionals/2022-11-19/Toowoomba.zip.gz
+            /raw/rq-sectionals/2022-11-25/Sunshine_Coast.zip.gz
+            /raw/rq-sectionals/2022-11-26/Ipswich.zip.gz
+            /raw/rq-sectionals/2022-11-26/Toowoomba.zip.gz
+            /raw/rq-sectionals/2022-11-27/Sunshine_Coast.zip.gz
+            /raw/rq-sectionals/2022-12-02/Ipswich.zip.gz
+            /raw/rq-sectionals/2022-12-02/Sunshine_Coast.zip.gz
+            /raw/rq-sectionals/2022-12-03/Toowoomba.zip.gz
+            /raw/rq-sectionals/2022-12-04/Sunshine_Coast.zip.gz
+            /raw/rq-sectionals/2022-12-07/Ipswich.zip.gz
+            /raw/rq-sectionals/2022-12-10/Toowoomba.zip.gz
+            /raw/rq-sectionals/2022-12-11/Sunshine_Coast.zip.gz
+            /raw/rq-sectionals/2022-12-15/Ipswich.zip.gz
+            /raw/rq-sectionals/2022-12-16/Sunshine_Coast.zip.gz
+            /raw/rq-sectionals/2022-12-17/Toowoomba.zip.gz
+            /raw/rq-sectionals/2022-12-18/Sunshine_Coast.zip.gz
+            /raw/rq-sectionals/2022-12-22/Ipswich.zip.gz
+            /raw/rq-sectionals/2022-12-23/Sunshine_Coast.zip.gz
+            /raw/rq-sectionals/2022-12-24/Toowoomba.zip.gz
+            /raw/rq-sectionals/2022-12-26/Sunshine_Coast.zip.gz
+            /raw/rq-sectionals/2022-12-30/Ipswich.zip.gz
+      - name: Count tag categories only
+        run: |
+          umask 077
+          trap 'rm -rf -- rq' EXIT
+          python3 -m research.astra_rank_schema > "$RUNNER_TEMP/structure.json" 2>"$RUNNER_TEMP/private.err"
+          cat "$RUNNER_TEMP/structure.json" | tee -a "$GITHUB_STEP_SUMMARY"
