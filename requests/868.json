@@ -1,0 +1,50 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-20",
+  "run_id": "50573513879-1-868",
+  "status": "DATA_BLOCKED",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-20/50573513879-1-868/receipt.json",
+  "forecast_path": "runs/2026-12-20/50573513879-1-868/forecast.json",
+  "forecast_sha256": "5bac9505ae6394df4aa224e23f76b81e09ad668c81900cfb885b514def9cb470",
+  "generated_at": "2026-12-20T03:04:20.519937+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/50573513879",
+  "captured_at": "2026-12-20T03:04:19.576306+00:00",
+  "valid_until": "2026-12-20T03:09:19.576306+00:00",
+  "models": {
+    "V6": {
+      "commit": "839965b7acafcb29f54ce80956637f04cd720967",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "NOT_RUN",
+      "research_only": false
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "NOT_RUN",
+      "research_only": true
+    }
+  },
+  "forecast_integrity_verified": true,
+  "blocker_codes": [
+    "race_absent_from_provider_snapshot"
+  ],
+  "receipt_sha256": "1f1519b430c1b94f2fa7bebdf99ec5185a7fc76496f9d008e12feffbf6ccd21a",
+  "delivery_manifest_path": "runs/2026-12-20/50573513879-1-868/delivery-manifest.json",
+  "delivery_manifest_sha256": "c9183077ab963ac0eccb80ac9612e60cd8003e239d5d3fa4c9acc32b9926e869",
+  "request": {
+    "command": "RM6 MOUNT GAMBIER 2",
+    "exotics_requested": false,
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-20",
+    "meeting": "Mount Gambier",
+    "race": "2",
+    "country": "AU",
+    "provisional_requested": false,
+    "requested_at": "2026-12-20T03:03:11Z"
+  },
+  "request_id": 868,
+  "request_status": "COMPLETED"
+}

@@ -1,0 +1,470 @@
+{
+  "schema": "monty.operations.v1",
+  "date": "2026-12-20",
+  "timezone": "Australia/Brisbane",
+  "run_id": "50573513879-1-868",
+  "generated_at": "2026-12-20T03:04:20.519937+00:00",
+  "receipt": "runs/2026-12-20/50573513879-1-868/receipt.json",
+  "source_mode": "LIVE",
+  "status": "DATA_BLOCKED",
+  "models": {
+    "V6": {
+      "commit": "839965b7acafcb29f54ce80956637f04cd720967",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "NOT_RUN",
+      "research_only": false
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "NOT_RUN",
+      "research_only": true
+    }
+  },
+  "blockers": [
+    "RACE NOT FOUND — race_absent_from_provider_snapshot"
+  ],
+  "provider": "PuntersEdge",
+  "provider_fallback": {
+    "primary": "PuntersEdge",
+    "primary_reason": "race_absent_from_provider_snapshot",
+    "label": "Krok fallback · Data provided by Krok Odds",
+    "attempted_at": "2026-12-20T03:04:19.767314+00:00",
+    "outcome": "KROK_UNAVAILABLE",
+    "reason": "ValueError"
+  },
+  "coverage": {},
+  "provider_acquisition_diagnostics": {
+    "board_scope": "AU rolling board; discovery horizon24h; independent TAB national completeness unverified",
+    "board_races": 6,
+    "board_at_limit": false,
+    "discovered_races": [
+      {
+        "race_id": "8aa271f3-be97-4486-a8aa-063259f71c72",
+        "meeting": "Moruya",
+        "race": 3,
+        "scheduled_start": "2026-12-20T03:11:00Z"
+      },
+      {
+        "race_id": "f17532fa-ae9a-44e5-9231-40296c202774",
+        "meeting": "Horsham",
+        "race": 2,
+        "scheduled_start": "2026-12-20T03:15:00Z"
+      },
+      {
+        "race_id": "59f98e90-2927-47c9-aa6d-833d71b485a9",
+        "meeting": "Taree",
+        "race": 1,
+        "scheduled_start": "2026-12-20T03:25:00Z"
+      },
+      {
+        "race_id": "9099d211-00cc-4eb7-8723-f2e0b66deb85",
+        "meeting": "Taree",
+        "race": 2,
+        "scheduled_start": "2026-12-20T03:25:00Z"
+      },
+      {
+        "race_id": "600ffa8c-9baa-447a-8c8c-ddc448345a39",
+        "meeting": "Moe",
+        "race": 3,
+        "scheduled_start": "2026-12-20T03:30:00Z"
+      },
+      {
+        "race_id": "8a2dd423-9822-472d-a1c4-f4f39eef2411",
+        "meeting": "Cairns",
+        "race": 2,
+        "scheduled_start": "2026-12-20T03:34:00Z"
+      },
+      {
+        "race_id": "f03c16f2-0d54-4107-bac2-b88213e3efeb",
+        "meeting": "Mount Gambier",
+        "race": 3,
+        "scheduled_start": "2026-12-20T03:38:00Z"
+      },
+      {
+        "race_id": "aaca44d0-feda-4edf-a1dc-dbafddde536a",
+        "meeting": "Moruya",
+        "race": 4,
+        "scheduled_start": "2026-12-20T03:46:00Z"
+      },
+      {
+        "race_id": "8fa6caf9-18a8-49f9-8380-2257c8e2911f",
+        "meeting": "Horsham",
+        "race": 3,
+        "scheduled_start": "2026-12-20T03:50:00Z"
+      },
+      {
+        "race_id": "afd77b21-19f0-4441-80d3-85c0edfd9529",
+        "meeting": "Taree",
+        "race": 3,
+        "scheduled_start": "2026-12-20T04:00:00Z"
+      },
+      {
+        "race_id": "98fdb7b5-aaec-46a7-9fb7-32948dda1306",
+        "meeting": "Taree",
+        "race": 2,
+        "scheduled_start": "2026-12-20T04:00:00Z"
+      },
+      {
+        "race_id": "950c403b-ce09-4ff8-b972-e3d53d235e72",
+        "meeting": "Moe",
+        "race": 4,
+        "scheduled_start": "2026-12-20T04:05:00Z"
+      },
+      {
+        "race_id": "d7833f19-98ae-4747-8cd0-36d75929a58f",
+        "meeting": "Cairns",
+        "race": 3,
+        "scheduled_start": "2026-12-20T04:09:00Z"
+      },
+      {
+        "race_id": "91f7518c-db62-49f5-8e73-fa60ed3cf112",
+        "meeting": "Mount Gambier",
+        "race": 4,
+        "scheduled_start": "2026-12-20T04:13:00Z"
+      },
+      {
+        "race_id": "58536e37-f9f1-475b-baa9-c80822db04be",
+        "meeting": "Horsham",
+        "race": 4,
+        "scheduled_start": "2026-12-20T04:20:00Z"
+      },
+      {
+        "race_id": "4ca89609-865b-4ae8-b02c-cc29eda72582",
+        "meeting": "Moruya",
+        "race": 5,
+        "scheduled_start": "2026-12-20T04:25:00Z"
+      },
+      {
+        "race_id": "322c4328-9d63-4fed-89a0-47acdbe5d40e",
+        "meeting": "Taree",
+        "race": 2,
+        "scheduled_start": "2026-12-20T04:35:00Z"
+      },
+      {
+        "race_id": "0b80a3c9-54b2-4a08-8bb2-626f7541d8d9",
+        "meeting": "Taree",
+        "race": 3,
+        "scheduled_start": "2026-12-20T04:35:00Z"
+      },
+      {
+        "race_id": "a12ea659-ad88-4760-bff5-7a7ba0d852ae",
+        "meeting": "Taree",
+        "race": 3,
+        "scheduled_start": "2026-12-20T04:35:00Z"
+      },
+      {
+        "race_id": "cff8054d-7049-40f8-b875-5ec080c70cb3",
+        "meeting": "Moe",
+        "race": 5,
+        "scheduled_start": "2026-12-20T04:40:00Z"
+      },
+      {
+        "race_id": "0a96686d-98df-4c50-b7d6-7f77f062a26e",
+        "meeting": "Cairns",
+        "race": 4,
+        "scheduled_start": "2026-12-20T04:44:00Z"
+      },
+      {
+        "race_id": "68129656-6d94-4d30-bdcf-d60cf04156d9",
+        "meeting": "Mount Gambier",
+        "race": 5,
+        "scheduled_start": "2026-12-20T04:48:00Z"
+      },
+      {
+        "race_id": "c26f5fab-1849-4fd9-839d-cb21b8fb2041",
+        "meeting": "Horsham",
+        "race": 5,
+        "scheduled_start": "2026-12-20T04:55:00Z"
+      },
+      {
+        "race_id": "d023a4ac-48b8-414e-abd2-8ebc115bf5e9",
+        "meeting": "Moruya",
+        "race": 6,
+        "scheduled_start": "2026-12-20T05:00:00Z"
+      },
+      {
+        "race_id": "319f4cce-6fec-43d7-90aa-14271323a1f3",
+        "meeting": "Taree",
+        "race": 4,
+        "scheduled_start": "2026-12-20T05:10:00Z"
+      },
+      {
+        "race_id": "fee29d71-a3b9-48aa-bf12-1e1e8227a3f3",
+        "meeting": "Moe",
+        "race": 6,
+        "scheduled_start": "2026-12-20T05:15:00Z"
+      },
+      {
+        "race_id": "12455219-6c35-4ccc-abc2-f72cc734fbdd",
+        "meeting": "Cairns",
+        "race": 5,
+        "scheduled_start": "2026-12-20T05:19:00Z"
+      },
+      {
+        "race_id": "840d1cf7-bd45-47fc-b9d5-3f03a55b60a9",
+        "meeting": "Mount Gambier",
+        "race": 6,
+        "scheduled_start": "2026-12-20T05:23:00Z"
+      },
+      {
+        "race_id": "110c440e-c0d8-4d03-b14e-12bf5b54b96a",
+        "meeting": "Bunbury",
+        "race": 1,
+        "scheduled_start": "2026-12-20T05:27:00Z"
+      },
+      {
+        "race_id": "cd460ae9-ff7d-4df2-8c91-887591daea81",
+        "meeting": "Moruya",
+        "race": 7,
+        "scheduled_start": "2026-12-20T05:31:00Z"
+      },
+      {
+        "race_id": "7b7e8245-1f67-415c-a235-b6ef5547ab99",
+        "meeting": "Horsham",
+        "race": 6,
+        "scheduled_start": "2026-12-20T05:35:00Z"
+      },
+      {
+        "race_id": "a70c5fd3-9032-497a-bcfe-798639b210a4",
+        "meeting": "Taree",
+        "race": 5,
+        "scheduled_start": "2026-12-20T05:45:00Z"
+      },
+      {
+        "race_id": "2e551e98-09dc-4127-af04-4d41ce62abac",
+        "meeting": "Taree",
+        "race": 6,
+        "scheduled_start": "2026-12-20T05:45:00Z"
+      },
+      {
+        "race_id": "45fdaea3-d6b5-4831-9ce0-6f9c57c6c924",
+        "meeting": "Moe",
+        "race": 7,
+        "scheduled_start": "2026-12-20T05:50:00Z"
+      },
+      {
+        "race_id": "9981912a-f5a5-47d1-bed2-5e6e994e89fa",
+        "meeting": "Cairns",
+        "race": 6,
+        "scheduled_start": "2026-12-20T05:54:00Z"
+      },
+      {
+        "race_id": "98a7ef8a-1b7b-44a6-9708-5e833f2be774",
+        "meeting": "Mount Gambier",
+        "race": 7,
+        "scheduled_start": "2026-12-20T05:58:00Z"
+      },
+      {
+        "race_id": "cbd5ca32-a3c7-4414-b7eb-605a482d16fa",
+        "meeting": "Bunbury",
+        "race": 2,
+        "scheduled_start": "2026-12-20T06:02:00Z"
+      },
+      {
+        "race_id": "37d67560-ceaf-4313-8085-5b61d79c7e13",
+        "meeting": "Moruya",
+        "race": 8,
+        "scheduled_start": "2026-12-20T06:06:00Z"
+      },
+      {
+        "race_id": "22cffa5e-68dc-4334-9f8c-6b2801cc0672",
+        "meeting": "Horsham",
+        "race": 7,
+        "scheduled_start": "2026-12-20T06:10:00Z"
+      },
+      {
+        "race_id": "d5d26975-6edd-47d1-acad-570e37258ce9",
+        "meeting": "Taree",
+        "race": 6,
+        "scheduled_start": "2026-12-20T06:20:00Z"
+      },
+      {
+        "race_id": "e1aa5e58-3b51-40f9-b1fa-c7b7acc2ef2c",
+        "meeting": "Taree",
+        "race": 7,
+        "scheduled_start": "2026-12-20T06:20:00Z"
+      },
+      {
+        "race_id": "104ffc40-2814-4709-96f7-94350b6f3d2e",
+        "meeting": "Moe",
+        "race": 8,
+        "scheduled_start": "2026-12-20T06:25:00Z"
+      },
+      {
+        "race_id": "d335f445-a571-4cff-9e20-c3e136ec138c",
+        "meeting": "Cairns",
+        "race": 7,
+        "scheduled_start": "2026-12-20T06:30:00Z"
+      },
+      {
+        "race_id": "9a3ee979-cf81-435c-b881-f90f17cc768d",
+        "meeting": "Bunbury",
+        "race": 3,
+        "scheduled_start": "2026-12-20T06:35:00Z"
+      },
+      {
+        "race_id": "f9a43686-6212-4713-ba38-64fe662dd475",
+        "meeting": "Mount Gambier",
+        "race": 8,
+        "scheduled_start": "2026-12-20T06:40:00Z"
+      },
+      {
+        "race_id": "e0932785-6c7f-4d44-954b-0fc951c05a13",
+        "meeting": "Taree",
+        "race": 7,
+        "scheduled_start": "2026-12-20T06:55:00Z"
+      },
+      {
+        "race_id": "c4029fc8-988d-49a2-bca1-fbf6e3c98ffb",
+        "meeting": "Bunbury",
+        "race": 4,
+        "scheduled_start": "2026-12-20T07:15:00Z"
+      },
+      {
+        "race_id": "c912360f-2590-4d89-8eb1-6103929259ab",
+        "meeting": "Bunbury",
+        "race": 5,
+        "scheduled_start": "2026-12-20T07:55:00Z"
+      },
+      {
+        "race_id": "3dfd8332-7ded-4a3d-8c07-3a644b0893e4",
+        "meeting": "Bunbury",
+        "race": 6,
+        "scheduled_start": "2026-12-20T08:25:00Z"
+      },
+      {
+        "race_id": "dec5fff5-f2f1-4eb7-82e4-6ad2391914b4",
+        "meeting": "Bunbury",
+        "race": 7,
+        "scheduled_start": "2026-12-20T09:00:00Z"
+      },
+      {
+        "race_id": "7b430a11-a45a-4e3c-bf7f-823aa49bd601",
+        "meeting": "Bunbury",
+        "race": 8,
+        "scheduled_start": "2026-12-20T09:30:00Z"
+      }
+    ],
+    "dated_meeting_count": 7,
+    "dated_race_count": 53,
+    "dated_priced_count": 6,
+    "dated_acceptances_error": null,
+    "sponsored_meeting_aliases": [],
+    "account_usage": {
+      "plan": "plus",
+      "credits_used": 52069,
+      "credits_limit": 140000,
+      "credits_remaining": 87931,
+      "period_start": "2026-12-01T00:00:15.832435",
+      "next_reset_at": "2027-01-01T00:00:00",
+      "reset_at": "2026-12-01T00:00:15.832435"
+    },
+    "provider_duplicates_merged": [],
+    "tab_clock_counts": {
+      "live/cache-unreported-or-fresh/fresh": 5,
+      "card/cache-unreported-or-fresh/fresh": 1
+    },
+    "duplicate_board_races": 0,
+    "non_thoroughbred_exclusions": [],
+    "discovery_error": null,
+    "omissions": [],
+    "complete_national_coverage_verified": false,
+    "usage_summary": {
+      "attempts": 4,
+      "measured_credits": 5,
+      "unknown_cost_attempts": 0,
+      "total_credits": 5,
+      "remaining_balance_is_not_monty_usage": true
+    }
+  },
+  "captured_at": "2026-12-20T03:04:19.576306+00:00",
+  "valid_until": "2026-12-20T03:09:19.576306+00:00",
+  "provider_snapshot_sha256": "2f25c944c6f157de262123a15416f5b77a20a003c098bb992787f2502e7263f6",
+  "operational_outcome": "RACE NOT FOUND",
+  "operational_reason": "race_absent_from_provider_snapshot",
+  "qualifying_forecasts": 0,
+  "credit_ledger": {
+    "plan_used_month": 52069,
+    "plan_used_today_between_snapshots": 153,
+    "untracked_today": 8,
+    "today": 150,
+    "today_by_category": {
+      "routine": 0,
+      "recovery": 7,
+      "single_race": 0,
+      "historical_form": 138,
+      "research": 0,
+      "failed": 5,
+      "unmeasured": 0
+    },
+    "last_7_days": 1772,
+    "month_to_date": 4292,
+    "projected_month": 6954,
+    "allowance": 140000,
+    "allowance_verified": true,
+    "balance": 87931,
+    "balance_reset": "2027-01-01T00:00:00",
+    "soft_limit_today": 200,
+    "warnings": [
+      "8 credits used today outside Monty's ledger"
+    ]
+  },
+  "races": [],
+  "evidence": {
+    "schema": "monty.evidence-index.v1",
+    "source": "PuntersEdge",
+    "status": "SEALED",
+    "complete": true,
+    "raw_http_pages": 3,
+    "errors": [],
+    "encrypted_checkpoints": 4,
+    "checkpoint_errors": [],
+    "cipher_sha256": "6cbaafc6c92d792107f5e43a0000acc126f3effeb8167da2977db33c2339b3a7",
+    "manifest_sha256": "57470ae0a0a7e323b845841c3a909c9d5e145c7e2eeabb33dc6ed3b024a6dad3",
+    "prediction_sha256": "b940e1027757770ddb297a305e26a6bfd750aeb89bd179a684bf66f5008977d4",
+    "policy_sha256": "cb7f6290ac49df5f2a8df01ad7bb6a9859f316f9350a69917a9efba001b58f4b",
+    "recipient_certificate_sha256": "1537670b6c016cfe1ed86ddbb46450d45b0d864265ca7cb14c3ace39e09b3468",
+    "source_code_commit": "839965b7acafcb29f54ce80956637f04cd720967",
+    "source_checkout_clean": true,
+    "expires_at": "2026-12-27T03:04:13.881348+00:00",
+    "retention_days": 7,
+    "private_files": 11,
+    "model_diagnostics": [],
+    "original_capture": "RAW_HTTP_PAGES_AND_CANONICAL_SNAPSHOT",
+    "artifact_name": "monty-inference-evidence-50573513879-1",
+    "artifact_file": "evidence.cms"
+  },
+  "private_assessment_count": 0,
+  "delivery_visibility": "PRIVATE_RESULTS_AVAILABLE",
+  "privacy_notice": "Owner-private detailed forecasts available in the authenticated private repository; public price display remains disabled.",
+  "private_delivery": {
+    "race_validity": [],
+    "schema": "monty.private-result-index.v1",
+    "repository": "Spankman/Monty-Private-Archive",
+    "ref": "monty-operational-private-results",
+    "run_id": "50573513879-1-868",
+    "date": "2026-12-20",
+    "status": "DATA_BLOCKED",
+    "provider": "PuntersEdge",
+    "captured_at": "2026-12-20T03:04:19.576306+00:00",
+    "valid_until": "2026-12-20T03:09:19.576306+00:00",
+    "forecast_path": "runs/2026-12-20/50573513879-1-868/forecast.json",
+    "forecast_sha256": "545abdd114552ee7930aab997f6f8c473fecac0e3180442cf63bae5c961289a4",
+    "receipt_path": "runs/2026-12-20/50573513879-1-868/receipt.json",
+    "receipt_sha256": "9ecac7c5dc2596f2080ca72da8c8214ecd32bec545e1f0776abca9130079fe81",
+    "png_delivery_status": "NOT_APPLICABLE",
+    "png_valid_until": null,
+    "exotics_requested": false,
+    "tickets": {
+      "v6-official.txt": "runs/2026-12-20/50573513879-1-868/v6-official.txt",
+      "v6-provisional.txt": "runs/2026-12-20/50573513879-1-868/v6-provisional.txt",
+      "v7-shadow.txt": "runs/2026-12-20/50573513879-1-868/v7-shadow.txt",
+      "v7-provisional.txt": "runs/2026-12-20/50573513879-1-868/v7-provisional.txt",
+      "combined-assessments.txt": "runs/2026-12-20/50573513879-1-868/combined-assessments.txt",
+      "combined-assessments.html": "runs/2026-12-20/50573513879-1-868/combined-assessments.html",
+      "combined-qualified.txt": "runs/2026-12-20/50573513879-1-868/combined-qualified.txt"
+    },
+    "commit": "6b1b428e65553002fb3f45a2783e529b15ffe414"
+  }
+}
