@@ -120,7 +120,15 @@ class FinalTests(unittest.TestCase):
                  patch('research.astra_extract.read_day',side_effect=lambda root,d,*args:docs.get(d,([],[]))):
                 out=StringIO()
                 extract(Path(folder),out)
+                duplicate=dict(docs[d][0][0],id='duplicate',track='OTHER')
+                docs[d][0].append(duplicate)
+                disputed=StringIO()
+                extract(Path(folder),disputed)
+        collision=json.loads(disputed.getvalue())['final_starters']['reconstructed']
+        self.assertEqual(collision['coverage']['A']['1']['all']['ambiguous_source'],4)
+        self.assertEqual(collision['coverage']['A']['1']['all']['matched_fields'],0)
         result=json.loads(out.getvalue())
+        self.assertEqual(result['final_starters']['reconstructed']['coverage']['A']['1']['all']['matched_fields'],1)
         self.assertEqual(result['rosters']['all']['final_only'],5)
         self.assertEqual(result['coverage']['A']['1']['all']['matched_fields'],0)
         self.assertEqual(result['final_starters']['coverage']['A']['1']['all']['matched_fields'],1)
