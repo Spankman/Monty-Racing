@@ -24,7 +24,7 @@ class Partition:
     schema: str = 'astra-outcome-free.v1'
 
 
-def audit_partitions(partitions, reader, *, verified_manifest=False):
+def audit_partitions(partitions, reader, *, verified_manifest=False, gap=1):
     """Validate the entire manifest before the first reader call, then verify each byte digest."""
     if verified_manifest is not True:
         raise ValueError('Independently verified development manifest required')
@@ -58,7 +58,7 @@ def audit_partitions(partitions, reader, *, verified_manifest=False):
                     raise ValueError('Target date disagrees with admitted partition')
                 for starts in field['history'].values():
                     for row in starts or ():
-                        for name in ('started_at', 'observed_at'):
+                        for name in ('started_at',):
                             if isinstance(row.get(name), str):
                                 row[name] = datetime.fromisoformat(row[name])
                 decision = field.get('decision_at')
@@ -66,7 +66,7 @@ def audit_partitions(partitions, reader, *, verified_manifest=False):
                     decision = datetime.fromisoformat(decision)
                 yield dict(field, day=day, decision_at=decision)
 
-    return audit(fields(), verified_manifest=True)
+    return audit(fields(), verified_manifest=True, gap=gap)
 
 
 def target_schema(field):
@@ -89,10 +89,9 @@ def reconcile(fields):
             for row in history or ():
                 race = row.get('race_id')
                 when = local_day(row.get('started_at'), zone)
-                known = local_day(row.get('observed_at'), zone)
-                if (not race or race == field['race_id'] or when is None or known is None
-                        or when >= field['day'] or known >= field['day']
-                        or row['observed_at'] < row['started_at'] or (field['day'] - when).days > 365
+                if (not race or race == field['race_id'] or when is None
+                        or when >= field['day']
+                        or (field['day'] - when).days > 365
                         or row.get('horse_id') != horse or row.get('identity_verified') is not True
                         or row.get('race_verified') is not True or row.get('result_verified') is not True
                         or row.get('starters_verified') is not True or row.get('ran') is not True
@@ -134,7 +133,7 @@ def reconcile(fields):
     return conflicts
 
 
-def inspect_runner(horse, starts, day, zone, target, conflicts):
+def inspect_runner(horse, starts, day, zone, target, conflicts, gap=1):
     if starts is None:
         return 'missing_link', []
     recent, seen = [], set()
@@ -160,11 +159,12 @@ def inspect_runner(horse, starts, day, zone, target, conflicts):
         return 'ambiguous_day', []
     if len(recent) < 4:
         return 'short_history', []
+    if (day-max(d for d,_ in recent)).days < gap:
+        return 'minimum_gap', []
     selected = []
     for when, row in sorted(recent, key=lambda pair: pair[0])[-4:]:
-        known = local_day(row.get('observed_at'), zone)
-        if known is None or known >= day or row['observed_at'] < row['started_at']:
-            return 'availability', []
+        if row.get('official') is not True or row.get('completed') is not True:
+            return 'unverified_official_completion', []
         if row['race_id'] in conflicts:
             return 'conflicting_result', []
         if row.get('dead_heat') is True:
@@ -175,12 +175,14 @@ def inspect_runner(horse, starts, day, zone, target, conflicts):
         if (row.get('result_verified') is not True or row.get('starters_verified') is not True
                 or type(pos) is not int or type(n) is not int or n < 2 or not 1 <= pos <= n):
             return 'rank_or_size', []
-        selected.append(Start(when, known, pos, n))
+        selected.append(Start(when, None, pos, n, official_completed=True))
     return 'eligible', selected
 
 
-def audit(fields, *, verified_manifest=False):
+def audit(fields, *, verified_manifest=False, gap=1):
     """Aggregate only. Manifest must certify a complete, independently verified starter roster."""
+    if type(gap) is not int or gap not in (1,3,7):
+        raise ValueError('unregistered gap')
     if verified_manifest is not True:
         raise ValueError('Development manifest required')
     prepared, seen = [], set()
@@ -212,7 +214,7 @@ def audit(fields, *, verified_manifest=False):
             admitted = {}
             for horse in roster:
                 starts = field['history'].get(horse)
-                reason, prior = inspect_runner(horse, starts, day, zone, race, conflicts)
+                reason, prior = inspect_runner(horse, starts, day, zone, race, conflicts, gap)
                 counts['runner_' + reason] += 1
                 if starts is not None and reason not in {'identity', 'missing_link', 'target_history'}:
                     completed = [row for row in starts if row.get('ran') is True]
@@ -254,4 +256,4 @@ def audit(fields, *, verified_manifest=False):
     days = len(set().union(*(dates for key, dates in matched_dates.items() if key[1] == 'all')))
     return dict(years, gate=dict(eligible_races=races, eligible_days=days,
                                  conflicting_historical_races=len(all_conflicts),
-                                 ready=races >= 500 and days >= 60))
+                                 ready=gap == 1 and races >= 500 and days >= 60))
