@@ -245,12 +245,13 @@ def verified_month(raw, meta, year, month, stats):
     return data
 
 
-def extract(root,output):
+def extract(root,output,recovery=None):
     jobs = inventory(root,json.loads((ROOT/'ASTRA_GATE_20261220.json').read_text()))
     decrypt,cleanup = decryptor(os.environ['MONTY_RECOVERY_KEY'],os.environ['MONTY_RECOVERY_PASSPHRASE'])
     from research.astra_roster import Gate
     from research.astra_final import Final, inspect_field
     final = Final()
+    shadow = Final() if recovery else None
     gate = Gate()
     cache = {}
     try:
@@ -329,16 +330,27 @@ def extract(root,output):
                 for f,group in zip(fields,data.get(str(day),{}).values()):
                     f['members']=group
                 accepted=final.day(day,fields)
+                if shadow and shadow.day(day,fields)!=accepted:
+                    raise ValueError('roster drift')
                 if day < date(2022,12,31):
+                    if recovery:
+                        recovery.close(day)
                     for group in index.values():
                         for r in group:
                             prior=previous(r,day,day+timedelta(days=1))
                             gate.remember(day,prior,id(r) in linked)
-                            final.remember(day,prior,r,id(r) in linked and ident(r.get('id')) in accepted)
+                            matched=id(r) in linked and ident(r.get('id')) in accepted
+                            final.remember(day,prior,r,matched)
+                            if shadow:
+                                updated=recovery.recover(day,r,prior,matched)
+                                shadow.remember(day,updated,r,matched)
         if sum(c['mismatch_fields'] for c in final.evidence.months.values()) != sum(
                 c['krok_larger']+c['market_larger']+c['tab_set_diff'] for c in final.schema.values()):
             raise ValueError('roster reconciliation')
-        json.dump(dict(gate.summary(),final_starters=final.summary()),output,sort_keys=True)
+        report=dict(gate.summary(),final_starters=final.summary())
+        if recovery:
+            report['recovery']=dict(evidence=recovery.stats,reconstructed=shadow.ir.summary())
+        json.dump(report,output,sort_keys=True)
     finally:
         cleanup()
 
