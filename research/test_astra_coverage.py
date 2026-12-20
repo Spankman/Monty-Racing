@@ -10,7 +10,7 @@ from research.astra_coverage import Partition, audit, audit_partitions
 class Coverage(unittest.TestCase):
     def setUp(self):
         self.hist = {h: [dict(horse_id=h, race_id=h + str(i), ran=True, scratched=False, dead_heat=False,
-                    race_verified=True, starters_verified=True,
+                    official=True, completed=True, race_verified=True, starters_verified=True,
                     identity_verified=True, result_verified=True, finish=2, starters=8,
                     started_at=datetime(2022,i,1,2,tzinfo=timezone.utc),
                     observed_at=datetime(2022,i,1,3,tzinfo=timezone.utc))
@@ -30,12 +30,17 @@ class Coverage(unittest.TestCase):
 
     def test_local_midnight(self):
         row = self.hist["A"][-1]
-        row["observed_at"] = datetime(2022,5,31,14,tzinfo=timezone.utc)
-        self.assertEqual(self.count()["runner_availability"], 1)
-        row["observed_at"] = datetime(2022,5,31,13,59,tzinfo=timezone.utc)
+        row.pop("observed_at")
+        row["started_at"] = datetime(2022,5,31,14,tzinfo=timezone.utc)
+        self.assertEqual(self.count()["runner_date"], 1)
+        row["started_at"] = datetime(2022,5,31,13,59,tzinfo=timezone.utc)
         self.assertEqual(self.count()["eligible_days"], 1)
-        row["observed_at"] = row["started_at"].replace(hour=1)
-        self.assertEqual(self.count()["runner_availability"], 1)
+        for gap in (3,7):
+            result=audit([self.field],verified_manifest=True,gap=gap)
+            self.assertEqual(result[2022]['runner_minimum_gap'],1)
+            self.assertFalse(result['gate']['ready'])
+        row['completed']=False
+        self.assertEqual(self.count()['runner_unverified_official_completion'],1)
 
     def test_identity(self):
         self.hist["A"][1]["horse_id"] = "B"
