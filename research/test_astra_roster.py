@@ -103,3 +103,49 @@ class TestProjection(unittest.TestCase):
         c=replay(lambda i,r,m,dec:r.update(paid_places=2))
         self.assertEqual(c['coverage']['B2'][1]['all']['matched_fields'],0)
         self.assertEqual(c['coverage']['A'][1]['all']['matched_fields'],1)
+
+
+class MonthlyArchiveContract(unittest.TestCase):
+    header = b'WIN_RESULT,WIN_MARKET_ID,LOCAL_MEETING_DATE,TRACK,RACE_NO,STATE_CODE,SELECTION_NAME,TAB_NUMBER'
+    row = b'REMOVED,m,2020-01-10,Test,1,QLD,Example,1'
+
+    def check(self,raw,**changes):
+        from collections import Counter
+        from hashlib import sha256
+        from research.astra_extract import verified_month
+        meta=dict(sha256=sha256(raw).hexdigest(),bytes=len(raw),rows=raw.count(b'\n'))
+        meta.update(changes)
+        stats=Counter()
+        verified_month(raw,meta,2020,1,stats)
+        return stats
+
+    def test_header_and_endings(self):
+        for sep in (b'\n',b'\r\n'):
+            for end in (b'',sep):
+                raw=sep.join([self.header,self.row,self.row])+end
+                stats=self.check(raw)
+                self.assertEqual(stats['manifest_lf_bytes'],2+bool(end))
+                self.assertEqual(stats['parsed_anz_records'],2)
+
+    def test_quote_blank_bom(self):
+        raw=b'\xef\xbb\xbf'+self.header+b'\n\n'+self.row.replace(b'Example',b'"Ex,\nample"')+b'\n'
+        stats=self.check(raw)
+        self.assertEqual(stats['manifest_lf_bytes'],4)
+        self.assertEqual(stats['parsed_anz_records'],1)
+
+    def test_count_corruption_before_parser(self):
+        raw=self.header+b'\n'+self.row+b'\n'
+        with patch('research.astra_extract.csv.DictReader') as parser:
+            for bad in [dict(rows=1),dict(rows=3),dict(rows=True),dict(bytes=1),dict(sha256='0'*64)]:
+                with self.assertRaises(ValueError):
+                    self.check(raw,**bad)
+            parser.assert_not_called()
+
+    def test_invalid_records(self):
+        for bad in (b'',self.row+b',extra',self.row[:-2],b'"unclosed',self.row.replace(b'2020',b'2023')):
+            with self.assertRaises(ValueError):
+                self.check(self.header+b'\n'+bad)
+
+    def test_duplicate_column(self):
+        with self.assertRaisesRegex(ValueError,'input schema'):
+            self.check(self.header+b',TRACK\n'+self.row+b',Test')
