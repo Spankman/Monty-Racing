@@ -6,6 +6,12 @@
 
 Applies to all repository development sessions, including Codex, ChatGPT Work and other agents. Owner instructions and existing safety policies take precedence.
 
+## Every visit: shared ledger (owner 20 Dec 2026)
+Applies to every agent on every visit: Claude, Codex/Cody, ChatGPT Work, Astra, Grok and any other.
+1. **Before touching anything**, read the last 20 comments on [issue #260](https://github.com/Spankman/Monty-Racing/issues/260) and `git log` on main since your last visit, so you know what has changed.
+2. **When you finish**, post one line on #260: agent name, what you did, what changed (PR/commit/branch), and anything left open. Post it even if you changed nothing ("reviewed only").
+3. Read-only assignments stay read-only: no branches, pushes or dispatches unless the owner asked.
+
 ## Mandatory startup
 Read [MONTY_MASTER_HANDOVER.md](MONTY_MASTER_HANDOVER.md) before every development assignment. It is the permanent shared entry point; follow its authoritative references and inspect current GitHub heads. Update it after significant development, with exact evidence/commit references.
 
