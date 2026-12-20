@@ -126,7 +126,7 @@ def roster(key, members, race, meetings):
         other,country = name(k.get('name'))
         if not nm or nm!=other or (origin and country and origin!=country):
             return 'runner_identity', []
-        selected.append(dict(tab=tab,name=nm,horse=ident(k.get('horse_id')),selection=sid))
+        selected.append(dict(tab=tab,name=nm,horse=ident(k.get('horse_id')),selection=sid,origin=origin or country))
     if len({x['name'] for x in selected})!=len(live):
         return 'runner_identity', []
     # Only explicit, independently dated declarations. No inferred field from finishes.
@@ -166,7 +166,7 @@ def previous(race,day,cutoff):
     result = []
     for tab,x in rows.items():
         pos = number(x.get('finish_position'))
-        result.append(dict(id=ident(x.get('horse_id')),name=name(x.get('name'))[0],tab=tab,
+        result.append(dict(id=ident(x.get('horse_id')),name=name(x.get('name'))[0],origin=name(x.get('name'))[1],tab=tab,
                            rank=pos,completed=x.get('completed',pos is not None and official) is True,
                            placed=x.get('placed') if type(x.get('placed')) is bool else None,
                            heat=ident(x.get('dead_heat_group')) or None))
@@ -220,6 +220,9 @@ def verified_month(raw, meta, year, month, stats):
     columns = reader.fieldnames or []
     if not required<=set(columns) or len(set(columns))!=len(columns):
         raise ValueError('input schema')
+    for col in ('SELECTION_ID','WIN_SELECTION_ID','RUNNER_ID','PLACE_RESULT','PLACE_MARKET_ID',
+                'NUMBER_OF_PLACES','PLACE_TERMS','NUM_PLACES','PLACES_PAID','NUMBER_OF_WINNERS'):
+        stats['months_with_'+col] += int(col in columns)
     records = 0
     def checked():
         nonlocal records
@@ -245,6 +248,8 @@ def extract(root,output):
     jobs = inventory(root,json.loads((ROOT/'ASTRA_GATE_20261220.json').read_text()))
     decrypt,cleanup = decryptor(os.environ['MONTY_RECOVERY_KEY'],os.environ['MONTY_RECOVERY_PASSPHRASE'])
     from research.astra_roster import Gate
+    from research.astra_final import Final, inspect_field
+    final = Final()
     gate = Gate()
     cache = {}
     try:
@@ -253,6 +258,8 @@ def extract(root,output):
             data = verified_month(raw,meta,y,m,gate.sources)
             for day in days:
                 index,meetings = defaultdict(list),defaultdict(list)
+                alternative=set()
+                diag=final.schema[str(day.year)]
                 for offset in (-1,0,1):
                     d = day+timedelta(days=offset)
                     if d.year not in YEARS:
@@ -265,7 +272,17 @@ def extract(root,output):
                                 and str(race.get('race_type')).lower() in TB_KINDS):
                             index[normal(race.get('track'))].append(race)
                     if d==day:
+                        diag['meeting_docs']+=len(decl)
                         for meeting in decl:
+                            for candidate in meeting.get('races') or []:
+                                diag['meeting_races']+=1
+                                diag['meeting_runner_lists']+=int(bool(candidate.get('runners')))
+                                diag['meeting_start_lists']+=int(bool(candidate.get('starters')))
+                                diag['meeting_declaration_times']+=int(bool(candidate.get('declared_at')))
+                                venue=normal(meeting.get('venue') or meeting.get('track') or '')
+                                num=number(candidate.get('number') or candidate.get('race_no'))
+                                if venue and num:
+                                    alternative.add((venue,num))
                             if meeting.get('country')=='AU' and meeting.get('type') in ('T',None):
                                 for r in meeting.get('races',[]):
                                     meetings[ident(r.get('id') or r.get('race_id'))].append(r)
@@ -275,6 +292,8 @@ def extract(root,output):
                 for key,group in data.get(str(day),{}).items():
                     race = krok_race(index,key[1],str(key[2])) or {}
                     status, horses = roster(key,group,race,meetings)
+                    inspect_field(final.schema,day,group,race,status)
+                    diag['venue_number_matches']+=int(key[1:] in alternative)
                     gate.sources['matched_race_ids'] += int(bool(race.get('id')))
                     gate.sources['meeting_race_ids'] += int(bool(meetings.get(ident(race.get('id')))))
                     gate.sources['meeting_rosters'] += int(any(x.get('runners') for x in meetings.get(ident(race.get('id')),[])))
@@ -292,11 +311,16 @@ def extract(root,output):
                 # Keep the raw history on this side. Finalise day D before converting
                 # any of its positions, even when D is the last date in a month.
                 gate.day(day,fields)
+                for f,group in zip(fields,data.get(str(day),{}).values()):
+                    f['members']=group
+                accepted=final.day(day,fields)
                 if day < date(2022,12,31):
                     for group in index.values():
                         for r in group:
-                            gate.remember(day,previous(r,day,day+timedelta(days=1)),id(r) in linked)
-        json.dump(gate.summary(),output,sort_keys=True)
+                            prior=previous(r,day,day+timedelta(days=1))
+                            gate.remember(day,prior,id(r) in linked)
+                            final.remember(day,prior,r,id(r) in linked and ident(r.get('id')) in accepted)
+        json.dump(dict(gate.summary(),final_starters=final.summary()),output,sort_keys=True)
     finally:
         cleanup()
 
