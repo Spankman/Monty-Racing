@@ -17,3 +17,12 @@ The [Exchange rules](https://www.betfair.com.au/AUS_NZL/aboutUs/Rules.and.Regula
 ## Structural diagnostic only
 
 [Code](https://github.com/Spankman/Monty-Racing/commit/b99ef54e35e9e3848bcee5092503daa5d886c81d) passed 118 synthetic tests on each of seeds 17 and 991. Use 31 literal paths and frozen digests at factor-research 8c61da725b0c6c57b2dee95b88b7f062f893dcbf. Only count XML tag contexts in fixed categories. No character data handler or extraction of attributes, names, positions or times. Report rejected members separately. Reconcile against 18,878 Rank occurrences in the previous parser, allowing different treatment of malformed files, skipped subtrees and attributes. Tag context alone cannot authorise an official rank. No change to eligibility or the sealed periods.
+
+
+### Work • Betfair BASIC access review • 20 December 2026
+
+The [Australian historical portal](https://historicdata.betfair.com.au/) quoted £0.00 total for Horse Racing BASIC, January 2020 through December 2022, 2,366 MB and 731,450 markets. Observed in the unsigned public selection before Purchase. These are whole-package figures. AU PLACE availability by month, existing account entitlements and matched count remain unverified. No order, terms acceptance or download.
+
+The [feed specification](https://historicdata.betfair.com/files/Betfair-Historical-Data-Feed-Specification.pdf) lists marketDefinition.numberOfWinners under all pricing plans. The [Australian guide](https://betfair-datascientists.github.io/data/usingHistoricDataSite/) explains the account and My Data filters. The portal restricts use to personal internal purposes and prohibits onward distribution without written agreement. Keep raw files private under owner control, check permitted processing before use.
+
+Next verify existing My Data entitlements before any authorised free acquisition. Check AU horse PLACE market file counts month by month using metadata only. Validate a private pre-off-only projection by exact market ID, country, date, roster and stable three-place terms before any B4/B2 eligibility change. Terms cannot certify a completed start. Original B2 contingency, 500/60 and outcome approval gates stand. No workflow, outcomes, production change or expenditure.
