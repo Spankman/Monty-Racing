@@ -200,6 +200,47 @@ def read_day(root,d,decrypt,stats):
     return read('results'),read('meetings')
 
 
+def verified_month(raw, meta, year, month, stats):
+    """Mirror operations/acquire_betfair_monthly.py. Manifest rows count LF bytes."""
+    if year not in YEARS or month not in range(1,13):
+        raise ValueError('off partition')
+    if hashlib.sha256(raw).hexdigest()!=meta['sha256']:
+        raise ValueError('csv digest')
+    if type(meta.get('bytes')) is not int or len(raw)!=meta['bytes']:
+        raise ValueError('csv bytes')
+    expected = meta.get('rows')
+    if type(expected) is not int or expected<=0:
+        raise ValueError('csv manifest')
+    lf = raw.count(b'\n')
+    if lf!=expected:
+        raise ValueError(f'row count {year}-{month:02} expected={expected} observed={lf}')
+    reader = csv.DictReader(io.StringIO(raw.decode('utf-8-sig'),newline=''), strict=True)
+    required = {'WIN_RESULT','WIN_MARKET_ID','LOCAL_MEETING_DATE','TRACK','RACE_NO',
+                'STATE_CODE','SELECTION_NAME','TAB_NUMBER'}
+    columns = reader.fieldnames or []
+    if not required<=set(columns) or len(set(columns))!=len(columns):
+        raise ValueError('input schema')
+    records = 0
+    def checked():
+        nonlocal records
+        for row in reader:
+            if None in row or None in row.values():
+                raise ValueError('csv width')
+            records += 1
+            yield row
+    try:
+        data = markets(checked(),year,month)
+    except csv.Error:
+        raise ValueError('csv syntax') from None
+    if not records:
+        raise ValueError('empty csv')
+    stats['verified_months'] += 1
+    stats['manifest_lf_bytes'] += lf
+    stats['parsed_anz_records'] += records
+    stats[f'{year}_parsed_anz_records'] += records
+    return data
+
+
 def extract(root,output):
     jobs = inventory(root,json.loads((ROOT/'ASTRA_GATE_20261220.json').read_text()))
     decrypt,cleanup = decryptor(os.environ['MONTY_RECOVERY_KEY'],os.environ['MONTY_RECOVERY_PASSPHRASE'])
@@ -209,15 +250,7 @@ def extract(root,output):
     try:
         for y,m,path,meta,days in jobs:
             raw = gzip.decompress(path.read_bytes())
-            if hashlib.sha256(raw).hexdigest()!=meta['sha256']:
-                raise ValueError('csv digest')
-            reader = csv.DictReader(io.StringIO(raw.decode('utf-8-sig')))
-            if not {'WIN_RESULT','WIN_MARKET_ID','LOCAL_MEETING_DATE','TRACK','RACE_NO',
-                    'STATE_CODE','SELECTION_NAME','TAB_NUMBER'} <= set(reader.fieldnames or []):
-                raise ValueError('input schema')
-            data = markets(reader,y,m)
-            if reader.line_num-1!=meta['rows']:
-                raise ValueError('row count')
+            data = verified_month(raw,meta,y,m,gate.sources)
             for day in days:
                 index,meetings = defaultdict(list),defaultdict(list)
                 for offset in (-1,0,1):
