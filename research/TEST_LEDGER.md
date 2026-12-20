@@ -298,3 +298,8 @@ Owner approved rank and place evidence recovery. [Protocol](https://github.com/S
 The 193,057 missing positions in matched official prior records were blank. All 31 eligible RQ files passed integrity checks. One could not be parsed. XML exposed a generic Rank key 18,878 times. Its meaning and runner linkage remain unverified. Never substitute intermediate ranks for official finishes.
 
 Upper bounds with current identity checks and before result requirements, not eligible counts. Four starts 120/322/120 fields (2020/21/22), total 562 over 354 dates. Two starts 882/1,470/551, total 2,903 over 741 dates. The 500-race floor would require 89% of four-start candidates. Late-2022 RQ files alone cannot supply the missing earlier years, and only 120 four-start fields are possible in 2022. Prioritise independently documented historical place terms and completion evidence for B2 feasibility, preserving B2 contingency and owner approval. Seek broader official rank coverage for A. No further dispatch or predictive testing.
+
+
+### Work • Alternative evidence investigation • 20 December 2026
+
+[Source review](https://github.com/Spankman/Monty-Racing/blob/a265dbfb099f9b9578b7d4b0f014e0f7ce99b108/research/ASTRA_SOURCE_REVIEW_20261220.md). Betfair pre-off PLACE market definitions are a conditional lead. Verify AU Basic 2020–22 entitlement and price before any acquisition. No verified free full national rank archive identified. No order or data capture. Code b99ef54e35e9e3848bcee5092503daa5d886c81d passed 118 tests at each of seeds 17 and 991. One isolated XML tag structure diagnostic only on 31 pinned RQ ZIPs. Report context counts and rejects, no automatic admission. No outcomes, no gate changes, no production work. Check #260 for trigger.
