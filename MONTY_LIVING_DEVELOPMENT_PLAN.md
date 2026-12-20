@@ -538,3 +538,12 @@ Cody implemented the development partition gate, as-of history reconciliation, a
 ## 20 December · Astra prior-result availability amendment
 
 [Owner amendment](research/PREREG_ASTRA_20261220.md) and [test ledger](research/TEST_LEDGER.md). Earlier completed official results no longer require a separate publication timestamp for A1/A2 or B4/B2. The registered coverage gate reports descriptive three- and seven-day exclusions without replacing prior starts. Forty-five local checks passed twice. An independently pinned outcome-free target/benchmark manifest and isolated runner remain required to admit real data.
+
+
+### Work and Cody • official prior-date gate • 20 December 2026
+
+[Amendment](https://github.com/Spankman/Monty-Racing/commit/1171efd7c44b01ae09e59f53ca1133e65127aecf) before any outcome access. [Combined implementation](https://github.com/Spankman/Monty-Racing/commit/bec06ae163f1491ed68f1ac62fb2b215379e215d). Official completed starts on prior calendar dates need no publication or retrieval timestamp. Mark official explicitly. No invented timestamps. Gaps 1, 3 and 7 days apply to the same starts. Only one day controls eligibility. No price or expert-tip assumption.
+
+The calendar reader accepts paired, independently pinned declarations and prior-only JSON exports under astra-development/YYYY, with filenames declarations-YYYY-MM-DD.json and prior-YYYY-MM-DD.json. Each date requires both SHA-256 pins before any read. Existing result-conditioned exports are excluded. Betfair's previous matching code reads WIN_RESULT to remove scratchings. The form-blend export also selects on winner information. A fresh roster-only projection with independent active membership and benchmark verification is required. For place variants retain verified exactly-three terms.
+
+54 synthetic tests passed with seeds 17 and 991. No admissible manifest located at the checked paths. Empty manifest rejected before historical reader invocation. A1/A2, B4 and B2 real matched fields, dates and gap attrition by class and size remain unknown. No 500/60 pass. No dispatch, production change, expenditure or outcome test.
