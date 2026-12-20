@@ -18,11 +18,11 @@ jobs:
           test "$RUNNER_ARCH" = ARM64
       - uses: actions/checkout@v4
         with:
-          ref: f5f8de12793ec51cda744ad2ca5b062adcf87146
+          ref: 7275bdacea9dba1ac503edba210088da8b8782dc
           persist-credentials: false
       - name: Synthetic gate before private checkout
         run: |
-          test "$(git rev-parse HEAD)" = f5f8de12793ec51cda744ad2ca5b062adcf87146
+          test "$(git rev-parse HEAD)" = 7275bdacea9dba1ac503edba210088da8b8782dc
           for seed in 17 991; do
             PYTHONHASHSEED=$seed python3 -m unittest discover -s research -p 'test_astra*.py'
           done
@@ -68,9 +68,13 @@ jobs:
           trap 'rm -rf -- kr bf' EXIT
           if ! python3 -m research.astra_extract > "$RUNNER_TEMP/counts.json" 2>"$RUNNER_TEMP/private.err"; then
             python3 - <<'PY'
-          import os, pathlib
+          import os, pathlib, re
           s=(pathlib.Path(os.environ['RUNNER_TEMP'])/'private.err').read_text()
-          for msg in ('source revision','calendar','csv manifest','source file','csv digest','input schema','row count','off partition','decryption failed','krok digest','history chronology'):
+          count = re.search(r'ValueError: (row count 202[012]-[0-9]{2} expected=[0-9]+ observed=[0-9]+)\s*$',s)
+          if count:
+              print('Blocked at',count[1])
+              raise SystemExit
+          for msg in ('source revision','calendar','csv manifest','source file','csv digest','csv bytes','csv width','empty csv','csv syntax','input schema','row count','off partition','decryption failed','krok digest','history chronology'):
               if s.rstrip().endswith('ValueError: '+msg):
                   print('Blocked at',msg)
                   break
@@ -81,11 +85,12 @@ jobs:
           fi
       - name: Report aggregate evidence
         run: |
-          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          set -o pipefail
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
           import json, os, pathlib
           data=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'counts.json').read_text())
           print('## Roster recovery • coverage only')
-          print('Run',os.environ['GITHUB_RUN_ID'],' • code f5f8de12793ec51cda744ad2ca5b062adcf87146')
+          print('Run',os.environ['GITHUB_RUN_ID'],' • code 7275bdacea9dba1ac503edba210088da8b8782dc')
           print('~~~')
           for name in ('sources','rosters','size_pass'):
               print(name,data[name].get('all',data[name]))
