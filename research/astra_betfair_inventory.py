@@ -64,9 +64,48 @@ def transport_category(exc):
     return "UNCLASSIFIED_TRANSPORT", None
 
 
+# Only reveal exact known Betfair hostnames and non-account-specific routes.
+_REDIRECT_HOSTS = frozenset({
+    "historicdata.betfair.com", "historicdata.betfair.com.au", "identitysso.betfair.com",
+    "identitysso.betfair.com.au", "www.betfair.com", "www.betfair.com.au",
+    "betfair.com", "betfair.com.au", "myaccount.betfair.com", "myaccount.betfair.com.au",
+})
+_REDIRECT_PATHS = frozenset({
+    "/", "/home", "/login", "/mydata", "/apidocs", "/api/login",
+    "/api/GetAdvBasketSize", "/api/GetAdvBasketDataSize",
+    "/ExchangeHistoricalStore/v1.0/api/GetAdvBasketSize",
+    "/ExchangeHistoricalStore/v1.0/api/GetAdvBasketDataSize",
+})
+
+
+def redirect_metadata(original, status, location):
+    # Parse only. Never follow redirects or disclose an arbitrary path/hostname.
+    try:
+        target = urllib.parse.urlsplit(urllib.parse.urljoin(original, location))
+        host = target.hostname
+        known = host in _REDIRECT_HOSTS
+        path = target.path or "/"
+        return {
+            "http_status": status if status in (301, 302, 303, 307, 308) else None,
+            "scheme": target.scheme if target.scheme in ("http", "https") else "OTHER",
+            "host": host if known else "OTHER_HOST",
+            "path": path if known and path in _REDIRECT_PATHS else "OTHER_PATH",
+            "query_present": bool(target.query),
+            "fragment_present": bool(target.fragment),
+            "userinfo_present": target.username is not None or target.password is not None,
+        }
+    except (TypeError, ValueError):
+        return {"http_status": status if status in (301, 302, 303, 307, 308) else None,
+                "destination": "UNPARSEABLE"}
+
+
 class RejectRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        raise InventoryError("REDIRECT_REJECTED")
+        original = req.full_url if req is not None else ""
+        phase = ("AU_SSO_LOGIN" if original == LOGIN else "HISTORICAL_COUNT"
+                 if original == COUNT else "UNKNOWN")
+        raise TransportError(phase, "REDIRECT_REJECTED",
+                             redirect_metadata(original, code, newurl))
 
 
 def request_json(url, body, headers):
@@ -89,6 +128,8 @@ def request_json(url, body, headers):
     except (urllib.error.URLError, OSError) as error:
         category, detail = transport_category(error)
         raise TransportError(phase, category, detail) from None
+    except TransportError:
+        raise
     except InventoryError as error:
         raise TransportError(phase, error.args[0]) from None
     except (ValueError, UnicodeError):
@@ -180,6 +221,37 @@ class Tests(unittest.TestCase):
             self.assertEqual(caught.exception.phase, phase)
             self.assertEqual(caught.exception.category, "DNS")
             self.assertNotIn("secret", str(caught.exception))
+
+    def test_redirect_destination_redaction(self):
+        data = redirect_metadata(COUNT, 302, "https://historicdata.betfair.com.au/api/GetAdvBasketDataSize?secret=value#private")
+        self.assertEqual(data["host"], "historicdata.betfair.com.au")
+        self.assertEqual(data["path"], "/api/GetAdvBasketDataSize")
+        self.assertTrue(data["query_present"])
+        self.assertTrue(data["fragment_present"])
+        self.assertNotIn("secret", json.dumps(data))
+        data = redirect_metadata(COUNT, 307, "https://name:password@random-account.example/private/1234?token=abc")
+        self.assertEqual(data["host"], "OTHER_HOST")
+        self.assertEqual(data["path"], "OTHER_PATH")
+        self.assertTrue(data["userinfo_present"])
+        self.assertNotIn("random-account", json.dumps(data))
+        self.assertNotIn("password", json.dumps(data))
+        self.assertNotIn("1234", json.dumps(data))
+
+    def test_redirect_no_follow_and_phase(self):
+        from unittest.mock import patch, Mock
+        request = urllib.request.Request(COUNT)
+        handler = RejectRedirect()
+        with self.assertRaises(TransportError) as direct:
+            handler.redirect_request(request, None, 307, "", {}, "https://historicdata.betfair.com.au/api/GetAdvBasketDataSize")
+        self.assertEqual(direct.exception.phase, "HISTORICAL_COUNT")
+        self.assertEqual(direct.exception.detail["http_status"], 307)
+        opener = Mock()
+        opener.open.side_effect = direct.exception
+        with patch("urllib.request.build_opener", return_value=opener):
+            with self.assertRaises(TransportError) as caught:
+                request_json(COUNT, b"", {})
+        self.assertEqual(opener.open.call_count, 1)
+        self.assertEqual(caught.exception.detail["host"], "historicdata.betfair.com.au")
 
     def test_filter_leap(self):
         p = filters(dt.date(2020, 2, 1), dt.date(2020, 2, 29))
