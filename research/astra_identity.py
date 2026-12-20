@@ -49,6 +49,7 @@ class Reconstruction:
         self.diag=defaultdict(Counter)
         self.dates=set()
         self.current=None
+        self.ceiling_days=defaultdict(set)
         self.ambiguous=set()
 
     def begin(self,d,fields):
@@ -124,6 +125,9 @@ class Reconstruction:
         for item in items:
             if isinstance(item,dict):
                 diag[item['method']]+=1
+        if len(items)==f['size'] and len(items)>=2 and all(isinstance(x,dict) for x in items):
+            diag['identity_complete_fields']+=1
+            self.ceiling_days[str(d.year)+'_'+str(n)].add(d)
         stable=all(isinstance(x,dict) and x['method']=='horse_id' for x in items)
         for mode in modes:
             reasons=[x if isinstance(x,str) else history(x,target,mode,set())[0] for x in items]
@@ -155,5 +159,8 @@ class Reconstruction:
                     if (v['matched_fields']!=v['all_horse_id_fields']+v['trainer_supported_fields']
                             or v['eligible']!=v['eligible_horse_id']+v['eligible_trainer_supported']):
                         raise ValueError('linkage reconciliation')
+        for key,c in self.diag.items():
+            c['identity_complete_dates']=len(self.ceiling_days[key])
+            c.setdefault('identity_complete_fields',0)
         return dict(coverage=self.results,diagnostics=self.diag,
                     size_pass={m:enough(self.results[m][1]) for m in MODES})
