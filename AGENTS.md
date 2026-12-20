@@ -22,6 +22,15 @@ Read [MONTY_MASTER_HANDOVER.md](MONTY_MASTER_HANDOVER.md) before every developme
 3. Reconcile conflicting or superseded instructions against explicit owner decisions. Identify blockers and the highest-priority authorised task; do not expand scope without approval.
 4. Reuse existing evidence and datasets. Avoid repeated audits of unchanged commits; use scripts for repetitive work, checkpoint long tasks and bound retries. Report observable resource consumption and never guess credit balances.
 
+## Owner directive — automatic V7 development weighting · 21 December 2026
+
+V7 is Monty's live **development** model, run prospectively alongside official frozen V6 for daily and single-race selections. Work and Cody are permanently authorised to incorporate any evidence-positive predictive influence discovered through modelling (form factors, speed maps/pace, expert consensus, Astra indicators and other permitted inputs), however small or inconclusive, into **versioned experimental V7 weighting** without seeking separate approval for each factor. This supersedes prior per-factor approval requirements for V7 prospective research only.
+
+- Admit repeatable or directionally positive chronological development evidence as an experimental hypothesis; record the comparator, sample, estimated gain, uncertainty, missingness and any negative results. Positive predictive evidence is not proof of net betting profit. Do not assign arbitrary weights or treat incompatible features as equivalent.
+- Fit or derive bounded weights from the actual evidence; verify the live point-in-time feature contract, complete-field identity and data rights, and test the candidate before prospective scoring. Keep unsupported or unavailable inputs inactive rather than inventing them. Label inconclusive signals experimental; track their contribution and remove or reduce them when evidence deteriorates.
+- Once these checks pass, automatically include the candidate in the existing parallel V7 daily/single-race selection and scorecard path, with versioned weights, immutable pre-race receipts, coverage, calibration, strike rate and net hypothetical ROI against V6 and market. Retain frozen V7 as an independent baseline; no extra paid captures. No separate owner Y for each compatible, tested V7 weighting update.
+- V6 remains frozen and official. No V7 promotion to official engine, alteration of approved betting rules, sealed historical outcome access, licensing/retention breach, spending increase or bypass of live safety gates. Additional expenditure A$0; Work and Cody only. Preserve live operations and record each change in #260 and the research register. Do not restart completed experiments.
+
 ## Non-negotiable safeguards
 V6 remains frozen and official; V7 is research-only. Preserve betting policy, freshness gates, NO BET, provenance and pre-race forecast integrity. Never invent data or predictions. Keep licensed raw data and secrets private. No merge, deployment, subscription purchase, billing change or model promotion without owner approval. Reading a work order does not itself authorise unrelated changes.
 
