@@ -310,3 +310,12 @@ Upper bounds with current identity checks and before result requirements, not el
 [Run 50611335927](https://github.com/Spankman/Monty-Racing/actions/runs/50611335927/job/156168152924) succeeded. Trigger f9eb08ea0141ffef4b85d15d353fcd47ec5d7e79, code b99ef54e35e9e3848bcee5092503daa5d886c81d. 118 tests passed twice. All 31 pinned ZIPs verified. 226 XML members parsed, one rejected. All 19,104 Rank elements were in sectional structures with timing siblings. 17,568 under runner sections and 1,536 under race sections. No independent official finish field was established. Do not admit these tags as verified finishing positions. The earlier 18,878 count came from a different parser. This audit counted 226 more nodes, not recovered ranks. Exact difference is unresolved without a paired parser comparison.
 
 No outcomes read into research, no new coverage run. Last verified count remains zero complete fields. Prioritise checking A$0 access to Betfair AU historical PLACE market definitions before any acquisition. Terms alone cannot verify completion and B2 remains conditional.
+
+
+### Work • Betfair BASIC access review • 20 December 2026
+
+The [Australian historical portal](https://historicdata.betfair.com.au/) quoted £0.00 total for Horse Racing BASIC, January 2020 through December 2022, 2,366 MB and 731,450 markets. Observed in the unsigned public selection before Purchase. These are whole-package figures. AU PLACE availability by month, existing account entitlements and matched count remain unverified. No order, terms acceptance or download.
+
+The [feed specification](https://historicdata.betfair.com/files/Betfair-Historical-Data-Feed-Specification.pdf) lists marketDefinition.numberOfWinners under all pricing plans. The [Australian guide](https://betfair-datascientists.github.io/data/usingHistoricDataSite/) explains the account and My Data filters. The portal restricts use to personal internal purposes and prohibits onward distribution without written agreement. Keep raw files private under owner control, check permitted processing before use.
+
+Next verify existing My Data entitlements before any authorised free acquisition. Check AU horse PLACE market file counts month by month using metadata only. Validate a private pre-off-only projection by exact market ID, country, date, roster and stable three-place terms before any B4/B2 eligibility change. Terms cannot certify a completed start. Original B2 contingency, 500/60 and outcome approval gates stand. No workflow, outcomes, production change or expenditure.
