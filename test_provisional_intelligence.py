@@ -193,3 +193,22 @@ class ProvisionalIntelligence(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class V7WeightedSweetSpot(unittest.TestCase):
+    def test_top_rated_v7_honours_overlay_even_for_standard_leader(self):
+        from operations.daily_best_bets import candidate_pool
+        fixture=exclusion.DailyRaceExclusion();fixture.setUp()
+        race=fixture.race(1,.45,.095)
+        for version in ('V6','V7'):
+            race['models'][version]['best_bets']=[{'number':'1'}]
+        forecast=fixture.forecast([race]); original=deepcopy(forecast)
+        config=pi.load_config()
+        override={str(n):{'pi_probability':p,'signals':[]} for n,p in [('1',.2),('2',.5),('3',.2),('4',.1)]}
+        with patch.object(pi,'active_config',return_value=config),patch.object(pi,'adjust',return_value=override):
+            old=list(candidate_pool(forecast,'V6',fixture.now,top_rated=True).values())[0]
+            new=list(candidate_pool(forecast,'V7',fixture.now,top_rated=True).values())[0]
+        self.assertEqual(old['primary_number'],'1')
+        self.assertEqual(new['primary_number'],'2')
+        self.assertEqual(new['provisional_intelligence']['baseline_primary_number'],'1')
+        self.assertEqual(forecast,original)
