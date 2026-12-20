@@ -1,0 +1,102 @@
+name: Astra roster coverage 2020-22
+on:
+  push:
+    branches: [research/astra-predictive-20261218]
+    paths: [.github/workflows/astra-roster-dev.yml]
+permissions:
+  contents: read
+concurrency: astra-roster-dev-20261220
+jobs:
+  coverage:
+    if: github.run_attempt == 1 && github.repository == 'Spankman/Monty-Racing' && github.event.repository.private == false
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - name: Require isolated standard hosted ARM
+        run: |
+          test "${{ runner.environment }}" = github-hosted
+          test "$RUNNER_ARCH" = ARM64
+      - uses: actions/checkout@v4
+        with:
+          ref: f5f8de12793ec51cda744ad2ca5b062adcf87146
+          persist-credentials: false
+      - name: Synthetic gate before private checkout
+        run: |
+          test "$(git rev-parse HEAD)" = f5f8de12793ec51cda744ad2ca5b062adcf87146
+          for seed in 17 991; do
+            PYTHONHASHSEED=$seed python3 -m unittest discover -s research -p 'test_astra*.py'
+          done
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: 46bab9ea8b27ee78ebcecda5d630415249b9d00f
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          persist-credentials: false
+          path: kr
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /krok/2020-*/results.json.gz.cms
+            /krok/2020-*/meetings.json.gz.cms
+            /krok/2020-*/manifest-*.json
+            /krok/2021-*/results.json.gz.cms
+            /krok/2021-*/meetings.json.gz.cms
+            /krok/2021-*/manifest-*.json
+            /krok/2022-*/results.json.gz.cms
+            /krok/2022-*/meetings.json.gz.cms
+            /krok/2022-*/manifest-*.json
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: c5a6aa27b90c3ae295473e848b2eba597f8e13ee
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          persist-credentials: false
+          path: bf
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /betfair/ANZ_Thoroughbreds_2020_*.csv.gz
+            /betfair/manifest/2020-*.json
+            /betfair/ANZ_Thoroughbreds_2021_*.csv.gz
+            /betfair/manifest/2021-*.json
+            /betfair/ANZ_Thoroughbreds_2022_*.csv.gz
+            /betfair/manifest/2022-*.json
+      - name: Isolated projection and streaming coverage
+        env:
+          MONTY_RECOVERY_KEY: ${{ secrets.MONTY_RECOVERY_KEY }}
+          MONTY_RECOVERY_PASSPHRASE: ${{ secrets.MONTY_RECOVERY_PASSPHRASE }}
+        run: |
+          umask 077
+          trap 'rm -rf -- kr bf' EXIT
+          if ! python3 -m research.astra_extract > "$RUNNER_TEMP/counts.json" 2>"$RUNNER_TEMP/private.err"; then
+            python3 - <<'PY'
+          import os, pathlib
+          s=(pathlib.Path(os.environ['RUNNER_TEMP'])/'private.err').read_text()
+          for msg in ('source revision','calendar','csv manifest','source file','csv digest','input schema','row count','off partition','decryption failed','krok digest','history chronology'):
+              if s.rstrip().endswith('ValueError: '+msg):
+                  print('Blocked at',msg)
+                  break
+          else:
+              print('Private extraction failed. No partial counts released.')
+          PY
+            exit 1
+          fi
+      - name: Report aggregate evidence
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, os, pathlib
+          data=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'counts.json').read_text())
+          print('## Roster recovery • coverage only')
+          print('Run',os.environ['GITHUB_RUN_ID'],' • code f5f8de12793ec51cda744ad2ca5b062adcf87146')
+          print('~~~')
+          for name in ('sources','rosters','size_pass'):
+              print(name,data[name].get('all',data[name]))
+          for mode,gaps in data['coverage'].items():
+              for gap,table in gaps.items():
+                  print(mode,gap,table['all'])
+          print('~~~')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: astra-roster-aggregates
+          path: ${{ runner.temp }}/counts.json
+          if-no-files-found: error
+          retention-days: 7
