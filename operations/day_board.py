@@ -55,6 +55,13 @@ def pool_document(forecast, now):
             best_bets=list(candidate_pool(forecast, version, now).values()),
             roughies=[_slim(r) for r in roughie_pool(races, version, now).values()])
         if version == 'V7' and win_strategy.active(forecast.get('date')):
+            # Record candidate generation separately from the immutable V7 engine identity.
+            import os, re
+            runtime_sha = os.environ.get('GITHUB_SHA', '')
+            out['engines'][version]['daily_weighting'] = dict(
+                revision='V7-DAILY-PI-20261221.1',
+                workflow_commit=runtime_sha if re.fullmatch(r'[0-9a-f]{40}', runtime_sha) else None,
+                assessed_races=len(scored))
             # Owner 15 Dec 08:35: V7 runs the same Sweet Spot rule; its picks join the slip in races V6 doesn't use.
             out['engines'][version]['sweet_candidates'] = list(
                 candidate_pool(forecast, version, now, intelligence=True, top_rated=True).values())

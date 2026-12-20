@@ -129,7 +129,10 @@ class V7WeightedDailySelection(unittest.TestCase):
         from unittest.mock import patch
         forecast={'date':'2026-12-21','races':[]}
         with patch('operations.tips_blend.apply',return_value=(forecast,{'races_blended':0})), patch('operations.daily_best_bets.candidate_pool',return_value={}) as pool, patch('operations.ruffies.roughie_pool',return_value={}):
-            day_board.pool_document(forecast,NOW)
+            with patch.dict('os.environ', {'GITHUB_SHA': 'a'*40}):
+                document=day_board.pool_document(forecast,NOW)
+        self.assertEqual(document['engines']['V7']['daily_weighting'], {'revision':'V7-DAILY-PI-20261221.1','workflow_commit':'a'*40,'assessed_races':0})
+        self.assertNotIn('daily_weighting',document['engines']['V6'])
         calls=[(c.args[1],c.kwargs.get('intelligence')) for c in pool.call_args_list if c.kwargs.get('top_rated')]
         self.assertIn(('V7',True),calls)
         self.assertIn(('V6',False),calls)

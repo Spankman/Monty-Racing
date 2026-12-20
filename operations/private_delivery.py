@@ -194,6 +194,9 @@ def bundle(forecast,now=None):
         pool = pool_document(data, now)
         files['candidate-pool.json'] = encoded(pool)
         receipt['files']['candidate-pool.json'] = sha(files['candidate-pool.json'])
+        weighting = pool.get('engines', {}).get('V7', {}).get('daily_weighting')
+        if weighting is not None:
+            receipt['v7_daily_weighting'] = weighting
     files['receipt.json']=encoded(receipt)
     if sum(map(len, files.values())) > MAX_DERIVED_BUNDLE_BYTES:
         # Fit large cards within the existing limit without discarding ranked runners.
