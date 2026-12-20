@@ -3,6 +3,7 @@ from collections import Counter, defaultdict, deque
 from datetime import timedelta
 from research.astra_gate import history, enough
 from research.astra_evidence import Evidence
+from research.astra_identity import Reconstruction
 from research.astra_roster import GAPS, MODES, label
 
 
@@ -47,6 +48,7 @@ def inspect_prior(stats,day,r):
 
 class Final:
     def __init__(self):
+        self.ir = Reconstruction()
         self.schema = cells()
         self.evidence = Evidence()
         self.by_name = defaultdict(lambda: deque(maxlen=5))
@@ -123,6 +125,7 @@ class Final:
         if d.year not in (2020,2021,2022) or (self.last and d!=self.last+timedelta(days=1)):
             raise ValueError('calendar')
         self.last=d
+        self.ir.begin(d,fields)
         self.evidence.market(d,fields)
         counts=Counter()
         for f in fields:
@@ -152,6 +155,7 @@ class Final:
             keys=('all',str(d.year),'class/'+f['kind'],'size/'+size,f"{d.year}/{f['kind']}/{size}")
             target=dict(day=label(d),race_id=rid)
             for n,modes in ((4,('A','B4')),(2,('B2',))):
+                self.ir.field(self,d,f,target,keys,n,modes)
                 checks=[self.check(a,d,f,n) for a in f['roster']]
                 tag='last_'+str(n)+'_'
                 aligned=[x for x in checks if isinstance(x,dict)]
@@ -181,6 +185,7 @@ class Final:
             for _,(nm,_),removed,sid in f['members']:
                 if removed is not True:
                     self.by_market[nm].append((d,f['race_id'] if f['race_id'] in good else '',sid))
+        self.ir.close(d,fields,good)
         self.used.update(f['race_id'] for f in fields if f['race_id'])
         return good
 
@@ -194,5 +199,5 @@ class Final:
                     table[key]['minimum_gap_days']=g
                     for k in ('matched_fields','matched_dates'):
                         table[key].setdefault(k,0)
-        return dict(schema=self.schema,coverage=self.results,evidence=self.evidence.summary(),
+        return dict(reconstructed=self.ir.summary(),schema=self.schema,coverage=self.results,evidence=self.evidence.summary(),
                     size_pass={m:enough(self.results[m][1]) for m in MODES})
