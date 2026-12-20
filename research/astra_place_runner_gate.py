@@ -1,4 +1,4 @@
-"""Status-only after-hours Windows home-runner wrapper for pinned source preflight.
+"""Status-only bounded morning Windows home-runner wrapper for pinned source preflight.
 No new Betfair calls, raw archives in logs or external reports. The inactive
 workflow template establishes restricted ACLs on NEW dedicated directories.
 """
@@ -13,6 +13,9 @@ from research.astra_place_source_preflight import DAYS
 
 ZONE = timezone(timedelta(hours=10))
 RUN_DATE = date(2026,12,21)
+# The owner approved daytime sharing; this specific run must start by 07:20,
+# leaving a large margin before the protected 08:10 morning capture.
+START_MINUTE, LAST_START_MINUTE = 410, 440
 COUNTS = frozenset(("result_race_candidates","result_clock_key_present",
     "meeting_race_candidates","meeting_clock_key_present","meeting_dated_roster_key_present",
     "place_market_candidates","ambiguous_market_or_race","missing_or_ambiguous_race",
@@ -24,7 +27,8 @@ ZERO = frozenset(("verified_actual_off","verified_market_event_rosters","eligibl
 def gate(env, now, platform):
     name=env.get("MONTY_ASTRA_EXPECTED_RUNNER")
     return (platform=="win32" and now.tzinfo is not None
-        and now.astimezone(ZONE).date()==RUN_DATE and 21<=now.astimezone(ZONE).hour<=23
+        and now.astimezone(ZONE).date()==RUN_DATE
+        and START_MINUTE<=now.astimezone(ZONE).hour*60+now.astimezone(ZONE).minute<=LAST_START_MINUTE
         and env.get("GITHUB_ACTIONS")=="true"
         and env.get("GITHUB_REPOSITORY")=="Spankman/Monty-Private-Archive"
         and env.get("GITHUB_RUN_ATTEMPT")=="1" and env.get("RUNNER_OS")=="Windows"
@@ -56,7 +60,7 @@ def safe_report(report):
 def main():
     env=os.environ
     if len(sys.argv)!=2 or not gate(env,datetime.now(ZONE),sys.platform):
-        print("BLOCKED: PRIVATE_AFTER_HOURS_GUARD")
+        print("BLOCKED: PRIVATE_MORNING_WINDOW_GUARD")
         return 1
     try:
         root=Path(sys.argv[1]).resolve()
@@ -87,7 +91,7 @@ class Tests(unittest.TestCase):
             GITHUB_RUN_ATTEMPT="1",RUNNER_OS="Windows",RUNNER_ENVIRONMENT="self-hosted",
             RUNNER_NAME="synthetic",MONTY_ASTRA_EXPECTED_RUNNER="synthetic",
             MONTY_ASTRA_OWNER_LOCAL="on",MONTY_ASTRA_LOCAL_ACL_VERIFIED="on",GITHUB_RUN_ID="1")
-        self.now=datetime(2026,12,21,21,15,tzinfo=ZONE)
+        self.now=datetime(2026,12,21,7,0,tzinfo=ZONE)
     def test_authorised_shape(self):
         self.assertTrue(gate(self.env,self.now,"win32"))
     def test_other_runner_or_no_consent(self):
@@ -99,8 +103,9 @@ class Tests(unittest.TestCase):
             self.assertFalse(gate(dict(self.env,**{key:value}),self.now,"win32"))
         self.assertFalse(gate(self.env,self.now,"linux"))
     def test_brisbane_window(self):
-        for now in (datetime(2026,12,21,20,59,tzinfo=ZONE),
-                    datetime(2026,12,22,21,0,tzinfo=ZONE)):
+        for now in (datetime(2026,12,21,6,49,tzinfo=ZONE),
+                    datetime(2026,12,21,7,21,tzinfo=ZONE),
+                    datetime(2026,12,22,7,0,tzinfo=ZONE)):
             self.assertFalse(gate(self.env,now,"win32"))
     def test_report_allowlist(self):
         row=dict(verified_actual_off=0,verified_market_event_rosters=0,
