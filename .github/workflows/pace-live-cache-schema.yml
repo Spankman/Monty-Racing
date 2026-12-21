@@ -1,0 +1,38 @@
+name: Monty retained pre-off pace schema audit
+on:
+  push:
+    branches: [research/pace-position-20261221]
+    paths: ['.github/workflows/pace-live-cache-schema.yml']
+permissions:
+  contents: read
+concurrency:
+  group: monty-pace-position-20261221
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.run_attempt == 1 && github.repository == 'Spankman/Monty-Racing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: d136af6790eb19e92f36ebfbb5da3b835d9efa0a
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          persist-credentials: false
+          path: private-cache
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /pe-form-cache/2026-12-21/
+      - name: Schema-only prior run audit
+        run: |
+          umask 077
+          trap 'rm -rf -- private-cache' EXIT
+          test "$(git -C private-cache rev-parse HEAD)" = 'd136af6790eb19e92f36ebfbb5da3b835d9efa0a'
+          rc=0
+          python -m research.pace_live_cache_schema > "$RUNNER_TEMP/pace-schema.json" 2>"$RUNNER_TEMP/pace-private.err" || rc=$?
+          cat "$RUNNER_TEMP/pace-schema.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "$rc"
