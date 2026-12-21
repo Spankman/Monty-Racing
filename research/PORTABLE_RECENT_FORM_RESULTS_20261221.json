@@ -1,0 +1,409 @@
+{
+  "development_days": 1090,
+  "development_races": 20770,
+  "features": [
+    "last3_win_fraction",
+    "log_days_since_capped_730"
+  ],
+  "final_fits": {
+    "combined": {
+      "coefficients": [
+        0.03642000280196385,
+        0.012164465804275654
+      ],
+      "columns": [
+        0,
+        1
+      ]
+    },
+    "days_since": {
+      "coefficients": [
+        0.012368685796047649
+      ],
+      "columns": [
+        1
+      ]
+    },
+    "last3_wins": {
+      "coefficients": [
+        0.037273804014560444
+      ],
+      "columns": [
+        0
+      ]
+    }
+  },
+  "folds": {
+    "2022": {
+      "combined": {
+        "brier": 0.78831458,
+        "coefficients": [
+          0.11044363065887697,
+          0.005565337102903167
+        ],
+        "days": 364,
+        "gain_ci95": [
+          -0.00042,
+          0.00054
+        ],
+        "gain_vs_calibrated_market": 5.592e-05,
+        "logloss": 1.82323617,
+        "races": 7198,
+        "roughie": {
+          "n": 7134,
+          "net": -574.975,
+          "wins": 527
+        },
+        "sweet": {
+          "n": 6917,
+          "net": -427.78,
+          "wins": 1295
+        },
+        "tiers": {
+          "country": {
+            "gain": -1.09e-06,
+            "n": 1855
+          },
+          "metro": {
+            "gain": -0.00056256,
+            "n": 1598
+          },
+          "provincial": {
+            "gain": 0.00046881,
+            "n": 3319
+          },
+          "remote": {
+            "gain": -0.00059263,
+            "n": 426
+          }
+        },
+        "top": {
+          "n": 7198,
+          "net": -79.9415,
+          "wins": 2418
+        }
+      },
+      "days_since": {
+        "brier": 0.78830541,
+        "coefficients": [
+          0.006339202596127046
+        ],
+        "days": 364,
+        "gain_ci95": [
+          -5e-05,
+          0.00016
+        ],
+        "gain_vs_calibrated_market": 4.863e-05,
+        "logloss": 1.82324347,
+        "races": 7198,
+        "roughie": {
+          "n": 7134,
+          "net": -605.475,
+          "wins": 525
+        },
+        "sweet": {
+          "n": 6917,
+          "net": -444.27,
+          "wins": 1292
+        },
+        "tiers": {
+          "country": {
+            "gain": -3.58e-05,
+            "n": 1855
+          },
+          "metro": {
+            "gain": 4.648e-05,
+            "n": 1598
+          },
+          "provincial": {
+            "gain": 9.206e-05,
+            "n": 3319
+          },
+          "remote": {
+            "gain": 8.593e-05,
+            "n": 426
+          }
+        },
+        "top": {
+          "n": 7198,
+          "net": -69.0565,
+          "wins": 2421
+        }
+      },
+      "last3_wins": {
+        "brier": 0.78831528,
+        "coefficients": [
+          0.110919245871796
+        ],
+        "days": 364,
+        "gain_ci95": [
+          -0.00045,
+          0.00049
+        ],
+        "gain_vs_calibrated_market": 1.328e-05,
+        "logloss": 1.82327881,
+        "races": 7198,
+        "roughie": {
+          "n": 7134,
+          "net": -463.425,
+          "wins": 535
+        },
+        "sweet": {
+          "n": 6917,
+          "net": -417.28,
+          "wins": 1296
+        },
+        "tiers": {
+          "country": {
+            "gain": 2.97e-05,
+            "n": 1855
+          },
+          "metro": {
+            "gain": -0.00060531,
+            "n": 1598
+          },
+          "provincial": {
+            "gain": 0.00039003,
+            "n": 3319
+          },
+          "remote": {
+            "gain": -0.00067312,
+            "n": 426
+          }
+        },
+        "top": {
+          "n": 7198,
+          "net": -85.853,
+          "wins": 2417
+        }
+      },
+      "market": {
+        "brier": 0.78830585,
+        "days": 364,
+        "gain_vs_calibrated_market": 0.0,
+        "logloss": 1.82329209,
+        "races": 7198,
+        "roughie": {
+          "n": 7134,
+          "net": -481.0,
+          "wins": 535
+        },
+        "sweet": {
+          "n": 6917,
+          "net": -414.335,
+          "wins": 1296
+        },
+        "tiers": {
+          "country": {
+            "gain": 0.0,
+            "n": 1855
+          },
+          "metro": {
+            "gain": 0.0,
+            "n": 1598
+          },
+          "provincial": {
+            "gain": 0.0,
+            "n": 3319
+          },
+          "remote": {
+            "gain": 0.0,
+            "n": 426
+          }
+        },
+        "top": {
+          "n": 7198,
+          "net": -91.964,
+          "wins": 2416
+        }
+      }
+    },
+    "2023": {
+      "combined": {
+        "brier": 0.79370336,
+        "coefficients": [
+          0.07845242389149379,
+          0.013563091322063448
+        ],
+        "days": 364,
+        "gain_ci95": [
+          -0.00066,
+          0.00013
+        ],
+        "gain_vs_calibrated_market": -0.00028132,
+        "logloss": 1.84482895,
+        "races": 7307,
+        "roughie": {
+          "n": 7265,
+          "net": -616.8,
+          "wins": 534
+        },
+        "sweet": {
+          "n": 7020,
+          "net": -307.47,
+          "wins": 1357
+        },
+        "tiers": {
+          "country": {
+            "gain": 0.00020245,
+            "n": 2079
+          },
+          "metro": {
+            "gain": -0.00064357,
+            "n": 1593
+          },
+          "provincial": {
+            "gain": -0.00019408,
+            "n": 3212
+          },
+          "remote": {
+            "gain": -0.00195734,
+            "n": 423
+          }
+        },
+        "top": {
+          "n": 7307,
+          "net": -391.5255,
+          "wins": 2370
+        }
+      },
+      "days_since": {
+        "brier": 0.79359804,
+        "coefficients": [
+          0.014091249248970036
+        ],
+        "days": 364,
+        "gain_ci95": [
+          -0.00017,
+          0.00026
+        ],
+        "gain_vs_calibrated_market": 3.845e-05,
+        "logloss": 1.84450918,
+        "races": 7307,
+        "roughie": {
+          "n": 7265,
+          "net": -563.45,
+          "wins": 537
+        },
+        "sweet": {
+          "n": 7020,
+          "net": -301.435,
+          "wins": 1358
+        },
+        "tiers": {
+          "country": {
+            "gain": 0.00033112,
+            "n": 2079
+          },
+          "metro": {
+            "gain": -0.00022903,
+            "n": 1593
+          },
+          "provincial": {
+            "gain": 9.107e-05,
+            "n": 3212
+          },
+          "remote": {
+            "gain": -0.00079236,
+            "n": 423
+          }
+        },
+        "top": {
+          "n": 7307,
+          "net": -363.884,
+          "wins": 2380
+        }
+      },
+      "last3_wins": {
+        "brier": 0.79372855,
+        "coefficients": [
+          0.07962755944834793
+        ],
+        "days": 364,
+        "gain_ci95": [
+          -0.00065,
+          -1e-05
+        ],
+        "gain_vs_calibrated_market": -0.00032442,
+        "logloss": 1.84487204,
+        "races": 7307,
+        "roughie": {
+          "n": 7265,
+          "net": -648.725,
+          "wins": 532
+        },
+        "sweet": {
+          "n": 7020,
+          "net": -335.845,
+          "wins": 1350
+        },
+        "tiers": {
+          "country": {
+            "gain": -0.00012033,
+            "n": 2079
+          },
+          "metro": {
+            "gain": -0.000431,
+            "n": 1593
+          },
+          "provincial": {
+            "gain": -0.00028602,
+            "n": 3212
+          },
+          "remote": {
+            "gain": -0.00121772,
+            "n": 423
+          }
+        },
+        "top": {
+          "n": 7307,
+          "net": -408.056,
+          "wins": 2366
+        }
+      },
+      "market": {
+        "brier": 0.79362191,
+        "days": 364,
+        "gain_vs_calibrated_market": 0.0,
+        "logloss": 1.84454762,
+        "races": 7307,
+        "roughie": {
+          "n": 7265,
+          "net": -654.525,
+          "wins": 530
+        },
+        "sweet": {
+          "n": 7020,
+          "net": -319.21,
+          "wins": 1354
+        },
+        "tiers": {
+          "country": {
+            "gain": 0.0,
+            "n": 2079
+          },
+          "metro": {
+            "gain": 0.0,
+            "n": 1593
+          },
+          "provincial": {
+            "gain": 0.0,
+            "n": 3212
+          },
+          "remote": {
+            "gain": 0.0,
+            "n": 423
+          }
+        },
+        "top": {
+          "n": 7307,
+          "net": -377.973,
+          "wins": 2376
+        }
+      }
+    }
+  },
+  "market_temperature": 1.0171447667354045,
+  "schema": "monty.portable_recent_form.exploratory.v1",
+  "warning": "Previously exposed folds; exchange-price trained, bookmaker transfer unverified; no production deployment. Eligible complete-field only; source history match requires verification."
+}
