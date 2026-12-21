@@ -5,7 +5,8 @@ names ephemeral. Exact name+bib match only; not final-starter certification.
 import argparse
 from collections import Counter
 from pathlib import Path
-import json,re,subprocess,tempfile,hashlib
+import json,re,subprocess,tempfile,hashlib,shutil
+STAGE='startup'
 from research.pace_identity_crosswalk import source
 from research.pace_identity_diagnose import source_name,suffix,norm
 from research.pace_roster_probe import exact_value
@@ -41,6 +42,8 @@ def exact_name_prefix(text,name):
     return bool(re.match(r'^'+re.escape(candidate)+country+r'\s*\(',text))
 
 def main():
+    global STAGE
+    STAGE='manifest'
     a=argparse.ArgumentParser()
     a.add_argument('--manifest',type=Path,required=True)
     ns=a.parse_args()
@@ -49,23 +52,30 @@ def main():
     rows=[r for r in m['files'] if r['day']=='2023-08-05' and r['venue']=='Eagle_Farm' and r['kind']=='zip']
     if len(rows)!=1:raise ValueError('sample')
     c=Counter()
+    STAGE='pinned_source'
     src=source(rows[0],Path.cwd()/'rq',c)
+    STAGE='pdf_fetch'
     status,body=QueenslandFiles().get(PATH)
     c['pdf_status_'+str(status)]+=1
     if status!=200 or not body.startswith(b'%PDF-') or len(body)>5_000_000:
         print(json.dumps(dict(c),sort_keys=True))
         return
     digest=hashlib.sha256(body).hexdigest()
+    STAGE='pdf_tool'
+    if not shutil.which('pdftotext'):
+        raise RuntimeError('missing PDF extractor')
     with tempfile.TemporaryDirectory() as td:
         p=Path(td)/'fields.pdf'
         p.write_bytes(body)
         # Try raw and layout extraction without another network call.
         parses=[]
         for mode in ('-raw','-layout'):
+            STAGE='pdf_extract_'+mode[1:]
             raw=subprocess.run(['pdftotext',mode,str(p),'-'],capture_output=True,check=True,timeout=30).stdout
             text=raw.decode('utf-8','replace')
             if not re.search(r'Eagle Farm\s+Saturday\s+5 August,\s*2023',text,re.I):
                 continue
+            STAGE='pdf_parse_'+mode[1:]
             parsed=blocks(text)
             c['parsed_races_'+mode[1:]]=len(parsed)
             parses.append(parsed)
@@ -73,6 +83,7 @@ def main():
         print(json.dumps(dict(c,pdf_sha256=digest),sort_keys=True))
         return
     # Prefer greater structural coverage, then raw order; no outcome selection.
+    STAGE='exact_roster_join'
     official=max(parses,key=len)
     for nr,field in official.items():
         matches=[]
@@ -94,4 +105,9 @@ def main():
             if src[matches[0]]['early_complete']:c['unique_early_complete_rosters']+=1
     print(json.dumps(dict(c,pdf_sha256=digest,independently_verified_starter_rosters=0),sort_keys=True))
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    try:
+        main()
+    except Exception as e:
+        print(json.dumps(dict(failed_stage=STAGE,error_class=type(e).__name__),sort_keys=True))
+        raise SystemExit(1)
