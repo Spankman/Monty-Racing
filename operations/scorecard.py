@@ -34,6 +34,9 @@ EXOTIC = {'QUINELLA': ('QN', 2, False), 'TRIFECTA': ('TF', 3, True), 'FIRST FOUR
           'FIRST 4': ('FF', 4, True)}
 
 
+SLIP_HASH_FROM = '2026-12-22'     # earlier cards are not re-settled just because this hash is new
+
+
 def race_key(meeting, race):
     return rq_form.fold(str(meeting)), str(int(race))
 
@@ -47,7 +50,34 @@ def index_results(results):
         if key in out and race != out[key]:
             conflicts.add(key)
         out[key] = race
-    return {key: race for key, race in out.items() if key not in conflicts}
+    out = {key: race for key, race in out.items() if key not in conflicts}
+    # 18 Dec (Stone Cold Stunner): the main feed named the meeting "Devonport Synthetic" while the slip said
+    # "Devonport", so the ticket settled on a FormFav backup copy with no dividends. A surface-suffixed primary
+    # result also serves the plain name, when that slot is empty or holds only a backup copy with the same winner.
+    for key, race in list(out.items()):
+        base = _surface_base(key[0])
+        if not base or race.get('source') not in PRIMARY_SOURCES:
+            continue
+        plain = (base, key[1])
+        other = out.get(plain)
+        if other is None or (other.get('source') not in PRIMARY_SOURCES and _winners(other) == _winners(race)):
+            out[plain] = race
+    return out
+
+
+PRIMARY_SOURCES = (None, 'puntersedge', 'PuntersEdge')
+SURFACE_SUFFIXES = ('SYNTHETIC', 'POLYTRACK')     # race_key folds to upper case, no spaces
+
+
+def _surface_base(folded):
+    for suffix in SURFACE_SUFFIXES:
+        if folded.endswith(suffix) and len(folded) > len(suffix):
+            return folded[:-len(suffix)]
+    return None
+
+
+def _winners(race):
+    return {int(p['number']) for p in race.get('placings') or [] if p.get('position') == 1}
 
 
 def placings(race):
@@ -98,20 +128,34 @@ def settle_bet(race, kind, numbers):
     numbers = [n for n in numbers if n not in scratched]
     if len(numbers) < legs:
         return 'VOID', 0.0, 0.0
-    if len(winner) != 1 or any(n not in place and n not in unplaced for n in numbers):
+    if not winner or any(n not in place and n not in unplaced for n in numbers):
         return 'UNSETTLED', 0.0, 0.0
     k = len(numbers)
     stake = math.perm(k, legs) if ordered else math.comb(k, legs)
-    top = {n for n, p in place.items() if p <= legs}
-    if len(top) != legs or {place[n] for n in top} != set(range(1, legs + 1)):
+    hit = exotic_hit(race, numbers, legs)
+    if hit is None:
         return 'UNSETTLED', 0.0, 0.0
-    hit = top <= set(numbers)
     dividends = {float(d['amount']) for d in (race.get('dividends') or {}).get('exotics') or []
                  if d.get('code') == code and d.get('amount') is not None}
     dividend = next(iter(dividends)) if len(dividends) == 1 else None
     if hit and dividend is None:
         return 'HIT_NO_DIVIDEND', float(stake), 0.0
     return ('HIT' if hit else 'MISS'), float(stake), (dividend if hit else 0.0)
+
+
+def exotic_hit(race, numbers, legs):
+    """Astra audit #11: does a box of `numbers` cover a paying combination, dead heats included? True / False, or
+    None while the placings don't reach the last paying position. Horses placed above the last paying position
+    must all be in the box; enough of those dead-heating AT it must be too."""
+    place = placings(race) if race else {}
+    positions = sorted(place.values())
+    if len(positions) < legs:
+        return None
+    cutoff = positions[legs - 1]
+    box = {int(n) for n in numbers}
+    must = {n for n, p in place.items() if p < cutoff}
+    tied = {n for n, p in place.items() if p == cutoff}
+    return must <= box and len(tied & box) >= legs - len(must)
 
 
 def selections(receipt):
@@ -382,6 +426,9 @@ def main(argv=None):
         runs = sorted((root / 'runs' / str(day)).glob('*/receipt.json'))
         saved = cards.get(str(day))
         pending = any(row['outcome'] in ('UNSETTLED', 'HIT_NO_DIVIDEND') for row in (saved or {}).get('rows', []))
+        # Astra audit #14: a published exotic still waiting on its dividend keeps the day open (for 3 days).
+        if saved and saved.get('ticket_settled') is False and (today - day).days <= 3:
+            pending = True
         if not runs:
             continue
         receipt_hashes = {p.parent.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in runs}
@@ -400,6 +447,9 @@ def main(argv=None):
             if ledger.get('date') == str(day) and ledger.get('schema') == 'monty.daily-roughies-ledger.v1':
                 roughies = [(ledger['run_id'], pick) for pick in ledger.get('picks', [])]
             receipt_hashes['daily-roughies-ledger'] = hashlib.sha256(roughie_path.read_bytes()).hexdigest()
+        slip_path = root / 'slips' / f'{day}.json'
+        if slip_path.is_file() and str(day) >= SLIP_HASH_FROM:     # #14: new slip runs re-settle the day
+            receipt_hashes['slip-ledger'] = hashlib.sha256(slip_path.read_bytes()).hexdigest()
         owner_path = root / 'owner-system' / f'{day}.json'
         owner = []
         if owner_path.is_file():          # owner 16 Dec: the owner's private system, its own scorecard lines
@@ -565,6 +615,9 @@ def main(argv=None):
                 ticket = None
                 files.pop(f'results/{day}.txt', None)
                 print(json.dumps(dict(stage='results_ticket', error=type(exc).__name__)), file=sys.stderr)
+        if ticket is not None:
+            payload['ticket_settled'] = bool(ticket['settled'])
+            files[f'scorecards/{day}.json'] = json.dumps(payload, indent=1).encode()
         sink = Sink()
         sink.commit(files, message=f'Monty scorecard {day} [skip ci]')
         if ticket and args.results_issue:

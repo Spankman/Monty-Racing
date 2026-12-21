@@ -622,7 +622,9 @@ def main():
         from operations import slip_runs
         for number, day in manual_runs:
             try:
-                if issue_delivery.find(number, 'terminal'):     # only once the request has been answered
+                answer = issue_delivery.find(number, 'terminal')   # only once the request has been answered
+                # Astra audit #7: a FAILED answer must not publish a new slip from an older board.
+                if answer and 'FAILED' not in (answer.get('body') or '')[:400]:
                     slip_runs.record_run(day, number)
             except issue_delivery.DELIVERY_ERRORS as exc:
                 print(json.dumps(dict(request_id=number, stage='slip_run', error=type(exc).__name__)), file=sys.stderr)

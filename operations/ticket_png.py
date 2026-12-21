@@ -331,11 +331,17 @@ def render_table_png(view, now, *, historical=False, headline=HEADLINE):
                 for line in wrap(row['note'], f_note, w_meeting):
                     draw.text((col_meeting, left + 2), line, font=f_note, fill=grey)
                     left += 30
-            selection = [part for line in row['selection'].split('\n') for part in wrap(line, f_cell_b, w_select)]
+            # Astra audit #9: each runner and its price are one unit; a wrapped long name pushes the next
+            # runner (and its price) down instead of letting the prices drift beside the wrong horse.
+            selection, starts = [], []
+            for line in row['selection'].split('\n'):
+                starts.append(len(selection))
+                selection += wrap(line, f_cell_b, w_select)
             for j, line in enumerate(selection):
                 draw.text((col_select, top + 38 * j), line, font=f_cell_b, fill=ink)
             for j, line in enumerate(row['odds'].split('\n')):
-                draw.text((col_odds, top + 38 * j), line, font=f_cell, fill=ink, anchor='ra')
+                at = starts[j] if j < len(starts) else len(selection) + j - len(starts)
+                draw.text((col_odds, top + 38 * at), line, font=f_cell, fill=ink, anchor='ra')
             if row['arrow']:
                 draw.text((col_arrow, top - 2), row['arrow'], font=f_arrow, fill=gold, anchor='ma')
             y = max(left, top + 38 * len(selection)) + 16
