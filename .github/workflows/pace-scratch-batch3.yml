@@ -1,0 +1,63 @@
+name: Monty twenty-four-meeting official scratch recovery
+on:
+  push:
+    branches: [research/pace-position-20261221]
+    paths: ['.github/workflows/pace-scratch-batch3.yml']
+permissions:
+  contents: read
+concurrency:
+  group: monty-pace-position-20261221
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.run_attempt == 1 && github.repository == 'Spankman/Monty-Racing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m unittest research.test_pace_scratch_crosswalk research.test_pace_position_pilot
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: d465c22030871c52851570191b2ff9693bb4fb16
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          persist-credentials: false
+          path: rq
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /raw/rq-sectionals/2023-01-01/Sunshine_Coast.zip.gz
+            /raw/rq-sectionals/2023-01-28/Sunshine_Coast.zip.gz
+            /raw/rq-sectionals/2023-02-04/Toowoomba.zip.gz
+            /raw/rq-sectionals/2023-03-03/Sunshine_Coast.zip.gz
+            /raw/rq-sectionals/2023-03-11/Toowoomba.zip.gz
+            /raw/rq-sectionals/2023-03-19/Sunshine_Coast.zip.gz
+            /raw/rq-sectionals/2023-04-05/Ipswich.zip.gz
+            /raw/rq-sectionals/2023-04-09/Sunshine_Coast.zip.gz
+            /raw/rq-sectionals/2023-04-23/Sunshine_Coast.zip.gz
+            /raw/rq-sectionals/2023-04-26/Toowoomba.zip.gz
+            /raw/rq-sectionals/2023-05-06/Toowoomba.zip.gz
+            /raw/rq-sectionals/2023-05-17/Ipswich.zip.gz
+            /raw/rq-sectionals/2023-05-20/Toowoomba.zip.gz
+            /raw/rq-sectionals/2023-06-03/Toowoomba.zip.gz
+            /raw/rq-sectionals/2023-07-01/Sunshine_Coast.zip.gz
+            /raw/rq-sectionals/2023-07-15/Toowoomba.zip.gz
+            /raw/rq-sectionals/2023-07-23/Sunshine_Coast.zip.gz
+            /raw/rq-sectionals/2023-07-29/Toowoomba.zip.gz
+            /raw/rq-sectionals/2023-08-26/Toowoomba.zip.gz
+            /raw/rq-sectionals/2023-09-15/Ipswich.zip.gz
+            /raw/rq-sectionals/2023-09-24/Sunshine_Coast.zip.gz
+            /raw/rq-sectionals/2023-09-30/Toowoomba.zip.gz
+            /raw/rq-sectionals/2023-11-18/Toowoomba.zip.gz
+            /raw/rq-sectionals/2023-12-02/Toowoomba.zip.gz
+            /research/pace-fields/2023-batch3-hashes.json
+      - name: Exact batch scratch filtering and early-position verification
+        run: |
+          umask 077
+          trap 'rm -rf -- rq' EXIT
+          test "$(git -C rq rev-parse HEAD)" = 'd465c22030871c52851570191b2ff9693bb4fb16'
+          rc=0
+          python -m research.pace_scratch_batch3 > "$RUNNER_TEMP/field-agg.json" 2>"$RUNNER_TEMP/field-private.err" || rc=$?
+          cat "$RUNNER_TEMP/field-agg.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "$rc"
