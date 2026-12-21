@@ -18,7 +18,7 @@ from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
 
-from operations.scorecard import index_results, placings, race_key, settle_bet, win_price
+from operations.scorecard import exotic_hit, index_results, placings, race_key, settle_bet, win_price
 from operations.ticket_png import MASTER_SHA256, SUBTITLE, TITLE, FOOTER, wrap
 from operations.win_strategy import CONFIDENCE_LEGEND
 
@@ -66,6 +66,9 @@ def settle(row, race):
     position = placings(race).get(number)
     if position == 1:
         price = row.get('odds') if isinstance(row.get('odds'), (int, float)) else win_price(race, number)
+        heat = sum(1 for p in placings(race).values() if p == 1)
+        if price and heat > 1:          # Astra #11: dead heat for first pays the dividend divided, as the scorecard
+            return 'WON', f'${price / heat:.2f}'
         return 'WON', f'${price:.2f}' if price else '—'
     if position and position <= places_paid(race):
         price = place_price(race, number)
@@ -98,9 +101,7 @@ def settle_exotic(e, race):
         # Owner 17 Dec 18:48: a leg that ran outside the listed placings left the box "NO RESULT YET". Once the
         # race is final and the paying positions are known, a box missing any of them has lost (as #743 for singles).
         k = 2 if e['kind'] == 'QUINELLA' else 3
-        top = {int(p['number']) for p in race.get('placings') or []
-               if isinstance(p.get('position'), int) and p['position'] <= k}
-        if len(top) >= k and not top <= set(numbers):
+        if exotic_hit(race, numbers, k) is False:        # Astra #11: dead heats at a paying place handled
             return 'LOST', '—', float(int(e.get('combinations') or 1)), 0.0
     if outcome in ('UNSETTLED', 'UNSUPPORTED') or race is None:
         return 'NO RESULT YET', '—', 0.0, 0.0

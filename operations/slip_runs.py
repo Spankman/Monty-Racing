@@ -12,6 +12,7 @@ pick from every run. Picks keep the price and time they were published with. No 
 Private files: slips/<day>.json (the run ledger) and slips/<day>/<n>R.{png,txt}.
 """
 import json
+from datetime import datetime
 from hashlib import sha256
 
 def _key(row):
@@ -52,12 +53,17 @@ def add_run(ledger, board, issue, now):
     used = {_key(p) for run in runs for p in run['sweet'] + run['roughies']}
     run_no = len(runs) + 1
     sweet, roughies = [], []
+    def open_(row):          # Astra audit #7: a new run never adds a race that has already started
+        try:
+            return datetime.fromisoformat(str(row['scheduled_start']).replace('Z', '+00:00')) > now
+        except (KeyError, TypeError, ValueError):
+            return True
     for row in board['sweet']:
-        if _key(row) not in used:
+        if _key(row) not in used and open_(row):
             sweet.append(dict(row, run_no=run_no))
             used.add(_key(row))
     for row in board['roughies']:
-        if _key(row) not in used:
+        if _key(row) not in used and open_(row):
             roughies.append(dict(row, run_no=run_no))
             used.add(_key(row))
     runs.append(dict(run_no=run_no, issue=issue, published_at=now.isoformat(), board=board['path'],
