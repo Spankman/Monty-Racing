@@ -1,0 +1,39 @@
+name: Monty private published field hash crosswalk
+on:
+  push:
+    branches: [research/pace-position-20261221]
+    paths: ['.github/workflows/pace-fields-hash-crosswalk.yml']
+permissions:
+  contents: read
+concurrency:
+  group: monty-pace-position-20261221
+  cancel-in-progress: false
+jobs:
+  crosswalk:
+    if: github.run_attempt == 1 && github.repository == 'Spankman/Monty-Racing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: 8aedaa1b48c3860a391708346fad54ed88c17630
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          persist-credentials: false
+          path: rq
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /raw/rq-sectionals/2023-08-05/Eagle_Farm.zip.gz
+            /research/pace-fields/eagle-farm-20230805-hashes.json
+      - name: Exact roster hash comparison
+        run: |
+          umask 077
+          trap 'rm -rf -- rq' EXIT
+          test "$(git -C rq rev-parse HEAD)" = '8aedaa1b48c3860a391708346fad54ed88c17630'
+          rc=0
+          python -m research.pace_fields_hash_crosswalk > "$RUNNER_TEMP/field-agg.json" 2>"$RUNNER_TEMP/field-private.err" || rc=$?
+          cat "$RUNNER_TEMP/field-agg.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "$rc"
