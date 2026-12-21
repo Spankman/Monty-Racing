@@ -80,7 +80,7 @@ def evaluate(fields, evaluation_start=None):
         n=counts[mode+'_runners'];out[mode+'_mae']=dict(zip(['history','uniform','barrier'],[round(v/n,6) for v in vals]))
     out.update({k+'_dates':len(v) for k,v in days.items()})
     return out
-def run(root, jobs=None, evaluation_start=None, evaluator=evaluate):
+def run(root, jobs=None, evaluation_start=None, evaluator=evaluate, extractor=extract):
     jobs=inventory(root) if jobs is None else jobs; fields=defaultdict(list);c=Counter();seen=set()
     for day,items in sorted(jobs.items()):
         for path,venue,size,digest in items:
@@ -92,7 +92,7 @@ def run(root, jobs=None, evaluation_start=None, evaluator=evaluate):
                 for item in z.infolist():
                     if item.is_dir() or not item.filename.lower().endswith('.xml'):continue
                     c['xml_members']+=1
-                    try: row=extract(z.read(item),day)
+                    try: row=extractor(z.read(item),day)
                     except (ValueError,ET.ParseError,RecursionError): c['rejected_xml']+=1;continue
                     if row is None:c['incomplete_source_fields']+=1;continue
                     k=(day,row[0])
