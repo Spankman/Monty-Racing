@@ -25,7 +25,16 @@ def inspect(raw):
         if len(path)>100: raise ValueError('depth')
         here=tagname(node)
         kids=list(node)
-        if here in SECTION:
+        # Only names with known structural vocabulary are emitted; never XML values or attributes.
+        rawtag=key(node.tag)
+        positional=any(t in rawtag for t in ('section','split','interval','checkpoint','sector','callpoint','segment'))
+        ranks=[x for x in kids if key(x.tag)=='rank']
+        if ranks and positional:
+            c['section_parent_tag_'+rawtag[:64]]+=len(ranks)
+            for candidate in {key(k.tag) for k in kids}:
+                if any(t in candidate for t in ('distance','metre','meter','rank','section','split','time','speed','position','point')) and re.fullmatch(r'[a-z0-9]{1,64}',candidate):
+                    c['section_sibling_tag_'+candidate]+=len(ranks)
+        if here in SECTION or positional:
             ranks=[x for x in kids if key(x.tag)=='rank']
             if ranks:
                 c['section_rank_parents']+=1

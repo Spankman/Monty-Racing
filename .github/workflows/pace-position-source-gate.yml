@@ -65,7 +65,7 @@ jobs:
             /raw/rq-sectionals/2022-12-24/Toowoomba.zip.gz
             /raw/rq-sectionals/2022-12-26/Sunshine_Coast.zip.gz
             /raw/rq-sectionals/2022-12-30/Ipswich.zip.gz
-      - name: Validate explicit early rank coordinates only
+      - name: Validate explicit early coordinates and actual semantic tag variants
         run: |
           umask 077
           trap 'rm -rf -- rq' EXIT
