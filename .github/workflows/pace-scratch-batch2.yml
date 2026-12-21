@@ -1,0 +1,52 @@
+name: Monty thirteen-meeting official scratch recovery
+on:
+  push:
+    branches: [research/pace-position-20261221]
+    paths: ['.github/workflows/pace-scratch-batch2.yml']
+permissions:
+  contents: read
+concurrency:
+  group: monty-pace-position-20261221
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.run_attempt == 1 && github.repository == 'Spankman/Monty-Racing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m unittest research.test_pace_scratch_crosswalk research.test_pace_position_pilot
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: e444f24967f953807f2d4aa858241833e070a174
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          persist-credentials: false
+          path: rq
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /raw/rq-sectionals/2023-06-03/Eagle_Farm.zip.gz
+            /raw/rq-sectionals/2023-03-11/Eagle_Farm.zip.gz
+            /raw/rq-sectionals/2023-03-25/Eagle_Farm.zip.gz
+            /raw/rq-sectionals/2023-06-28/Eagle_Farm.zip.gz
+            /raw/rq-sectionals/2023-10-14/Eagle_Farm.zip.gz
+            /raw/rq-sectionals/2023-12-23/Eagle_Farm.zip.gz
+            /raw/rq-sectionals/2023-03-08/Doomben.zip.gz
+            /raw/rq-sectionals/2023-01-11/Doomben.zip.gz
+            /raw/rq-sectionals/2023-07-12/Doomben.zip.gz
+            /raw/rq-sectionals/2023-06-14/Doomben.zip.gz
+            /raw/rq-sectionals/2023-04-22/Doomben.zip.gz
+            /raw/rq-sectionals/2023-08-06/Townsville.zip.gz
+            /raw/rq-sectionals/2023-07-21/Townsville.zip.gz
+            /research/pace-fields/2023-batch2-hashes.json
+      - name: Exact batch scratch filtering and early-position verification
+        run: |
+          umask 077
+          trap 'rm -rf -- rq' EXIT
+          test "$(git -C rq rev-parse HEAD)" = 'e444f24967f953807f2d4aa858241833e070a174'
+          rc=0
+          python -m research.pace_scratch_batch2 > "$RUNNER_TEMP/field-agg.json" 2>"$RUNNER_TEMP/field-private.err" || rc=$?
+          cat "$RUNNER_TEMP/field-agg.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "$rc"
