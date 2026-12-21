@@ -1,0 +1,37 @@
+name: Monty pace roster name mismatch diagnosis
+on:
+  push:
+    branches: [research/pace-position-20261221]
+    paths: ['.github/workflows/pace-identity-diagnose.yml']
+permissions:
+  contents: read
+concurrency:
+  group: monty-pace-position-20261221
+  cancel-in-progress: false
+jobs:
+  crosswalk:
+    if: github.run_attempt == 1 && github.repository == 'Spankman/Monty-Racing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m unittest research.test_pace_position_nearby research.test_pace_identity_diagnose
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: aae370ded1e15d5339a3c33b6d5fcb2b9fd947fd
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          persist-credentials: false
+          path: rq
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /raw/rq-sectionals/2023-08-05/Eagle_Farm.zip.gz
+      - name: Diagnose ephemeral individual name overlaps
+        run: |
+          umask 077
+          trap 'rm -rf -- rq' EXIT
+          test "$(git -C rq rev-parse HEAD)" = 'aae370ded1e15d5339a3c33b6d5fcb2b9fd947fd'
+          python -m research.pace_identity_diagnose > "$RUNNER_TEMP/identity-agg.json" 2>"$RUNNER_TEMP/identity-private.err"
+          cat "$RUNNER_TEMP/identity-agg.json" | tee -a "$GITHUB_STEP_SUMMARY"
