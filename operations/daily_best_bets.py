@@ -93,8 +93,8 @@ def candidate_pool(forecast, version, now, *, intelligence=True, top_rated=False
         primary = ranked[0] if top_rated else next((row for row in ranked if str(row['number']) in standard), ranked[0])
         overlay = adjust(race, ranked, config) if config else None
         baseline_primary = str(primary['number'])
-        if overlay and str(primary['number']) not in standard:
-            # Standard qualifiers are never displaced; relaxed leaders may be.
+        if overlay and (str(primary['number']) not in standard or (version == 'V7' and top_rated)):
+            # V7 prospective Sweet Spot ranks the weighted field; V6 standard protection unchanged.
             primary = max(ranked, key=lambda row: (overlay[str(row['number'])]['pi_probability'], row['probability']))
         ladder = (dict(bet_type='WIN', selections=[primary]) if top_rated else
                   price_ladder([primary] + [row for row in ranked if row is not primary], short_price=4.0))

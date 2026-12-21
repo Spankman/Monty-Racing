@@ -108,3 +108,31 @@ class CombinedPublicationLedgerTests(unittest.TestCase):
         self.assertIn('V7', {row['model'] for row in ledger['picks']})
         self.assertIsNone(day_board.sweet_ledger('2026-12-17', standalone, 'later', now, ledger,
                                                 combined={'sweet_spot': []}))
+
+
+class V7WeightedDailySelection(unittest.TestCase):
+    def test_roughie_pi_rank_changes_v7_only_and_preserves_price_and_race_exclusion(self):
+        rows=[ro('A',1,.4,number='1'),ro('A',1,.1,number='2'),ro('B',1,.3),ro('C',1,.2),ro('D',1,.15),ro('E',1,.9,odds=9)]
+        rows[0]['favourite_odds']=4.; rows[1]['favourite_odds']=4.
+        for row in rows: row['favourite_odds']=4.
+        rows[1]['provisional_intelligence']={'pi_ruffy_score':.5}
+        base=day_board.strategy_roughies(rows,[],national_rule=True,today='2026-12-21')
+        live=day_board.strategy_roughies(rows,[],national_rule=True,today='2026-12-21',intelligence=True)
+        self.assertEqual(base[0]['number'],'1')
+        self.assertEqual(live[0]['number'],'2')
+        self.assertEqual(live[0]['ruffy_score'],.1)
+        self.assertEqual(len({(r['meeting'],r['race']) for r in live}),len(live))
+        self.assertNotIn('E',[r['meeting'] for r in live])
+        self.assertNotIn('A',[r['meeting'] for r in day_board.strategy_roughies(rows,[bb('A',1,.4)],national_rule=True,today='2026-12-21',intelligence=True)])
+
+    def test_v7_sweet_pool_enables_intelligence_v6_does_not(self):
+        from unittest.mock import patch
+        forecast={'date':'2026-12-21','races':[]}
+        with patch('operations.tips_blend.apply',return_value=(forecast,{'races_blended':0})), patch('operations.daily_best_bets.candidate_pool',return_value={}) as pool, patch('operations.ruffies.roughie_pool',return_value={}):
+            with patch.dict('os.environ', {'GITHUB_SHA': 'a'*40}):
+                document=day_board.pool_document(forecast,NOW)
+        self.assertEqual(document['engines']['V7']['daily_weighting'], {'revision':'V7-DAILY-PI-20261221.1','workflow_commit':'a'*40,'assessed_races':0})
+        self.assertNotIn('daily_weighting',document['engines']['V6'])
+        calls=[(c.args[1],c.kwargs.get('intelligence')) for c in pool.call_args_list if c.kwargs.get('top_rated')]
+        self.assertIn(('V7',True),calls)
+        self.assertIn(('V6',False),calls)

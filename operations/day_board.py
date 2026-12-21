@@ -55,9 +55,16 @@ def pool_document(forecast, now):
             best_bets=list(candidate_pool(forecast, version, now).values()),
             roughies=[_slim(r) for r in roughie_pool(races, version, now).values()])
         if version == 'V7' and win_strategy.active(forecast.get('date')):
+            # Record candidate generation separately from the immutable V7 engine identity.
+            import os, re
+            runtime_sha = os.environ.get('GITHUB_SHA', '')
+            out['engines'][version]['daily_weighting'] = dict(
+                revision='V7-DAILY-PI-20261221.1',
+                workflow_commit=runtime_sha if re.fullmatch(r'[0-9a-f]{40}', runtime_sha) else None,
+                assessed_races=len(scored))
             # Owner 15 Dec 08:35: V7 runs the same Sweet Spot rule; its picks join the slip in races V6 doesn't use.
             out['engines'][version]['sweet_candidates'] = list(
-                candidate_pool(forecast, version, now, intelligence=False, top_rated=True).values())
+                candidate_pool(forecast, version, now, intelligence=True, top_rated=True).values())
         if version == 'V6' and win_strategy.active(forecast.get('date')):
             from operations.sweet_fallback import ENABLED, relaxed_rows
             leaders = candidate_pool(forecast, version, now, intelligence=False, top_rated=True)
@@ -96,13 +103,13 @@ def _legacy(receipt, version, starts):
     return dict(assessed_races=list(assessed.values()), best_bets=best, roughies=rough)
 
 
-def strategy_roughies(rows, sweet_spot, *, national_rule=False, today=None):
+def strategy_roughies(rows, sweet_spot, *, national_rule=False, today=None, intelligence=False):
     from operations.daily_best_bets import tied_groups
     from operations.ruffies import roughie_rank
 
     used = {_key(row) for row in sweet_spot}
     def genuine_rank(row):
-        return roughie_rank(dict(row, provisional_intelligence={}))
+        return roughie_rank(row if intelligence else dict(row, provisional_intelligence={}))
 
     from operations.ruffies import roughie_price_ok
     ranked = sorted((row for row in rows if roughie_price_ok(row['odds'], today, row.get('favourite_odds'))), key=genuine_rank)
@@ -114,7 +121,7 @@ def strategy_roughies(rows, sweet_spot, *, national_rule=False, today=None):
             if _key(row) not in used:
                 best.append(row)
                 used.add(_key(row))
-        return tied_groups(best, lambda row: row['ruffy_score'])
+        return tied_groups(best, lambda row: -genuine_rank(row)[0])
     standard = []
     for row in ranked:
         if _key(row) not in used and row.get('qualification') == 'STANDARD':
@@ -127,7 +134,7 @@ def strategy_roughies(rows, sweet_spot, *, national_rule=False, today=None):
         if _key(row) not in used and row.get('qualification') == 'RELAXED':
             relaxed.append(row)
             used.add(_key(row))
-    return sorted(standard + tied_groups(relaxed, lambda row: row['ruffy_score'],
+    return sorted(standard + tied_groups(relaxed, lambda row: -genuine_rank(row)[0],
                                          minimum=3 - len(standard)), key=genuine_rank)
 
 
@@ -174,7 +181,7 @@ def board(runs, now, version='V6', current_run=None, *, sweet_protected=None):
         sweet_rows = pick_sweet_spot(sweet_candidates)
     national = any(r.get('captured_at') and _ts(r['captured_at']).astimezone(BRISBANE).date().isoformat() >= '2026-12-15'
                    for r in runs)
-    default_roughies = strategy_roughies(rough, sweet_rows, national_rule=national, today=now.astimezone(__import__('zoneinfo').ZoneInfo('Australia/Brisbane')).date().isoformat())   # V7 too (owner 15 Dec)
+    default_roughies = strategy_roughies(rough, sweet_rows, national_rule=national, today=now.astimezone(__import__('zoneinfo').ZoneInfo('Australia/Brisbane')).date().isoformat(), intelligence=version == 'V7')   # V7 uses existing evidence-weighted PI; V6 unchanged
     if version == 'V6' and sweet_protected is not None:
         from operations.sweet_fallback import fill, protection_key
         sweet_rows = fill(sweet_rows, sweet_alternatives,
