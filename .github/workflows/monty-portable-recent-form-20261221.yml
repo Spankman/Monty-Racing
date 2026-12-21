@@ -1,0 +1,59 @@
+name: Monty portable recent form fit (2020-2023 only)
+on:
+  push:
+    branches: [research/factor-matrix-20261221]
+    paths: ['.github/workflows/monty-portable-recent-form-20261221.yml']
+permissions:
+  contents: read
+concurrency:
+  group: monty-portable-recent-form-20261221
+  cancel-in-progress: false
+jobs:
+  fit:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -q numpy pandas scipy
+      - run: python -m research.form_factor_matrix --self-test
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: 1bc2f74afd75f215a0209c43462ee1e2507fd15a
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: private-fb
+          persist-credentials: false
+          sparse-checkout: |
+            form-blend/49438779018/rows-2020.csv.gz.cms
+            form-blend/49438779018/rows-2021.csv.gz.cms
+            form-blend/49438779018/rows-2022.csv.gz.cms
+            form-blend/49438779018/rows-2023.csv.gz.cms
+          sparse-checkout-cone-mode: false
+      - name: Confirm only development rows checked out
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('private-fb/form-blend/49438779018')
+          assert {x.name for x in p.iterdir()}=={f'rows-{y}.csv.gz.cms' for y in range(2020,2024)}
+          PY
+      - name: Fit three portable recent-form candidates
+        env:
+          MONTY_RECOVERY_KEY: ${{ secrets.MONTY_RECOVERY_KEY }}
+          MONTY_RECOVERY_PASSPHRASE: ${{ secrets.MONTY_RECOVERY_PASSPHRASE }}
+        run: python -m research.form_portable_recent --rows private-fb/form-blend/49438779018 --out portable-recent-form-aggregates.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: development-portable-recent-form-aggregates
+          path: portable-recent-form-aggregates.json
+          if-no-files-found: error
+          retention-days: 14
