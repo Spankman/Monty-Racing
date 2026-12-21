@@ -111,7 +111,7 @@ class AtomicPublicationTests(unittest.TestCase):
         from operations.failure import failed
         with TemporaryDirectory() as d:
             failed(d,'unit-run','2026-11-23','controlled_test_failure')
-            with patch.object(transport,'ensure_results_branch'),patch.object(transport,'api',side_effect=[{'object':{'sha':'parent'}},{}]) as api:
+            with patch.object(transport,'ensure_results_branch'),patch.object(transport,'api',side_effect=[{'object':{'sha':'parent'}},{},None]) as api:   # #838 also reads the request index first
                 with self.assertRaisesRegex(ValueError,'Immutable'):transport.publish(Path(d)/'public','unit-run','2026-11-23')
             self.assertFalse(any(c.args[1:] for c in api.call_args_list))
 

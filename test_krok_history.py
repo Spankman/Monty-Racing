@@ -16,6 +16,7 @@ class KrokHistory(unittest.TestCase):
              patch.object(krok, 'read_state', return_value=state or {}), \
              patch.object(krok, 'commit_branch', side_effect=lambda f, m, t: commits.append(f)), \
              patch.object(krok.time, 'sleep'), \
+             patch.object(krok, 'PLAN_ENDS', date(2099, 1, 1)), \
              patch.dict('os.environ', KROK_API_KEY='k', MONTY_PRIVATE_RESULTS_TOKEN='t'):
             krok.main(['--max-calls', str(max_calls), '--delay', '0'])
         return commits

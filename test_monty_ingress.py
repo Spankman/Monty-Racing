@@ -138,7 +138,8 @@ class IngressContracts(unittest.TestCase):
         self.assertIsNone(transport.parse_request(opened('RM6 Tamworth 7', author='external')))
 
     def test_recent_reuse_requires_live_scoring_and_fresh_capture(self):
-        req = command('RM7 Tamworth 7')
+        # Pin the request time (it defaulted to "now", so the 24 Nov capture became older than the request).
+        req = dict(command('RM7 Tamworth 7'), requested_at='2026-11-24T02:59:00Z')
         index = dict(request_status='COMPLETED', source_mode='LIVE', provider='PuntersEdge', forecast_path='path',
                      captured_at='2026-11-24T03:00:00Z', models={'V7': {'scored_races': 1}})
         self.assertTrue(transport.reusable(index, req, timestamp('2026-11-24T03:01:00Z')))
