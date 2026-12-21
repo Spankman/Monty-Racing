@@ -1,0 +1,28 @@
+name: Monty pre-off RQ 800m form guide pilot
+on:
+  push:
+    branches: [research/pace-position-20261221]
+    paths: ['.github/workflows/pace-rq-live-form-pilot.yml']
+permissions:
+  contents: read
+concurrency:
+  group: monty-pace-position-20261221
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.run_attempt == 1 && github.repository == 'Spankman/Monty-Racing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: PDF text tool
+        run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
+      - name: Strict prior-start-only schema pilot
+        run: |
+          umask 077
+          rc=0
+          python -m research.pace_rq_live_form_pilot > "$RUNNER_TEMP/pace-guide-agg.json" 2>"$RUNNER_TEMP/pace-guide-private.err" || rc=$?
+          cat "$RUNNER_TEMP/pace-guide-agg.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "$rc"
