@@ -797,7 +797,7 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
     return result
 
 
-PI_INPUTS=('beaten_fav_step_up','drifter','exchange_discount')
+PI_INPUTS=('beaten_fav_step_up','drifter','exchange_discount','portable_recent')
 
 
 def start_prefetch(day):

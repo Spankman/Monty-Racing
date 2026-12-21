@@ -248,6 +248,8 @@ def roughie_pool(races, version, now, *, excluded_races=(), intelligence=True):
             continue
         model = race['models'].get(version, {})
         overlay = adjust(race, model.get('ranked_runners') or [], config) if config else None
+        from operations.v7_portable_recent import augment
+        overlay = augment(race, model.get('ranked_runners') or [], overlay, version, 'roughie')
         for row in audit(race, model, version, now)['rows']:
             # 12 Dec: the audit still applies the 5-minute price age, so every candidate became DATA BLOCKED once the
             # slip was built >5 minutes after capture and the day board showed no roughies. Owner 11 Dec: daily

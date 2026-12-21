@@ -193,6 +193,12 @@ def enrich(snapshot, day, discovered, *, fetch=None, cache=None, board_usage=Non
                                      if r.get('status') == 'ran' and r.get('date') and r['date'] < str(day)]
                 row['_pe_jockey'] = runner.get('jockey') or ''
                 row['_pe_trainer'] = runner.get('trainer') or ''
+                from operations.v7_portable_recent import prior_input
+                identity=(str(row['number']),rq_form.fold(row['horse']))
+                if sum((str(s.get('number')),rq_form.fold(s.get('name','')))==identity for s in form.get('runners',[]))==1:
+                    recent=prior_input(day,runner,row)
+                    if recent is not None:
+                        row['pi_portable_recent']=recent
                 if 'pi_beaten_fav_step_up' not in row:
                     flag = beaten_fav_step_up(day, distance, runner)
                     if flag is not None:
