@@ -94,6 +94,8 @@ def candidate_pool(forecast, version, now, *, intelligence=True, top_rated=False
         overlay = adjust(race, ranked, config) if config else None
         from operations.v7_portable_recent import augment
         overlay = augment(race, ranked, overlay, version, 'top')
+        from operations.v7_negative_factors import augment as ablate
+        overlay = ablate(race, ranked, overlay, version, 'top')
         baseline_primary = str(primary['number'])
         if overlay and (str(primary['number']) not in standard or (version == 'V7' and top_rated)):
             # V7 prospective Sweet Spot ranks the weighted field; V6 standard protection unchanged.

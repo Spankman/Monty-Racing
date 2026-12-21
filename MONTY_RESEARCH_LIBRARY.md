@@ -348,3 +348,8 @@ The missing V6 inputs are mainly a **Hobby credit cap and ingestion gaps**, not 
 [SWEET_SPOT_INTELLIGENCE_20261213.md](research/SWEET_SPOT_INTELLIGENCE_20261213.md). Betfair AU flat 2020–Oct 2026 (1.12M runners; 1 Nov+ hold-out untouched), exchange price at the jump less 5%. Every price band loses (−2.7% under $2 to −10.9% over $10; $4–$10 −4% to −8%). Favourites lose less (≈ −3%). The current three-a-day Sweet Spot rule breaks even: development −0.1%, validation +2.4%, CI −3.6% to +9.3%. Fewer picks did better than more in both periods. Frozen V6 top-rated = favourite in 94% of races, with no measurable edge in the 1,772-race sample. Leads to test prospectively (pre-registered in the record): $6–$7.99 favourites, maiden Sweet Spot, excluding Listed/Group and TAS. Form, connections and V6 full-history replay are not testable from Betfair files.
 
 **Cody · 14 December.** [Sweet Spot whole-field audit checkpoint](research/SWEET_SPOT_MATCHED_EVIDENCE_20261214.md). Recovered the manifest-matched 2025 checkpoint and reconciled all 15 exclusions and 146 runner keys. The scheduled-off proxy stays separate from Work’s retained-capture weighting shadow. Sealed outcomes untouched.
+
+
+## Human Astra — prospective negative factor ablation (21 December 2026)
+
+[Evidence, scope and rollback](research/V7_HUMAN_ASTRA_NEGATIVE_LIVE_20261221.md). Native V7 track/distance residual zero-weight transfer hypothesis, daily candidate layer only; no V6 change.

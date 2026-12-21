@@ -400,6 +400,7 @@ def invoke(version, snapshot_path, meta, directory, v7_root):
                  odds=float(r['odds'] if version=='V6' else r['fixed_win_odds']),
                  probability=float(r['monty_prob'] if version=='V6' else r['v7_win_probability']),
                  score_trace=component_trace[str(r['number'] if version=='V6' else r['runner_id'])],
+                 **({'negative_factor_counterfactual':component_trace[str(r['runner_id'])].get('negative_factor_counterfactual',{})} if version=='V7' else {}),
                  feature_coverage=float(r['feature_coverage']) if version=='V6' else None,
                  known_feature_count=int(r['known_feature_count']) if version=='V7' else None,
                  research_category=r.get('research_category'),

@@ -131,7 +131,7 @@ class V7WeightedDailySelection(unittest.TestCase):
         with patch('operations.tips_blend.apply',return_value=(forecast,{'races_blended':0})), patch('operations.daily_best_bets.candidate_pool',return_value={}) as pool, patch('operations.ruffies.roughie_pool',return_value={}):
             with patch.dict('os.environ', {'GITHUB_SHA': 'a'*40}):
                 document=day_board.pool_document(forecast,NOW)
-        self.assertEqual(document['engines']['V7']['daily_weighting'], {'revision':'V7-DAILY-PI-20261221.2','workflow_commit':'a'*40,'assessed_races':0})
+        self.assertEqual(document['engines']['V7']['daily_weighting'], {'revision':'V7-DAILY-PI-20261221.3','workflow_commit':'a'*40,'assessed_races':0})
         self.assertNotIn('daily_weighting',document['engines']['V6'])
         calls=[(c.args[1],c.kwargs.get('intelligence')) for c in pool.call_args_list if c.kwargs.get('top_rated')]
         self.assertIn(('V7',True),calls)
