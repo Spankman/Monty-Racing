@@ -1,0 +1,27 @@
+name: Monty pace development sectional collection (2023 only)
+on:
+  push:
+    branches: [research/pace-position-20261221]
+    paths: ['.github/workflows/pace-rq-2023-collect.yml']
+permissions:
+  contents: read
+concurrency:
+  group: rq-sectionals-research-archive
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: github.run_attempt == 1 && github.repository == 'Spankman/Monty-Racing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Synthetic collector and positional tests
+        run: |
+          python -m unittest discover -s tests -p test_rq_sectionals.py -v
+          python -m unittest research.test_pace_position_pilot
+      - name: Bounded previously uncollected 2023 RQ sectionals only
+        env:
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: python -m research.rq_sectionals --start 2023-01-01 --end 2023-12-31 --limit 150
