@@ -1,0 +1,197 @@
+{
+  "group_order": [
+    "horse_form_fitness",
+    "distance",
+    "track",
+    "jockey",
+    "trainer",
+    "connection",
+    "weight"
+  ],
+  "pair_count_per_group": 729,
+  "full_minus_zero": {
+    "horse_form_fitness": {
+      "logloss": {
+        "mean22": -0.0002259528669410151,
+        "mean23": 5.071262002743478e-06,
+        "both_harm": 324,
+        "both_help": 0
+      },
+      "top": {
+        "mean22": 0.33976040587384315,
+        "mean23": 0.11609639777340228,
+        "both_harm": 2,
+        "both_help": 511
+      },
+      "sweet": {
+        "mean22": 0.4299174392828827,
+        "mean23": 0.6514846683570964,
+        "both_harm": 0,
+        "both_help": 697
+      },
+      "roughie": {
+        "mean22": -0.07115091337871644,
+        "mean23": -0.25930247664727013,
+        "both_harm": 235,
+        "both_help": 107
+      }
+    },
+    "distance": {
+      "logloss": {
+        "mean22": -3.6764197530864215e-06,
+        "mean23": -1.6107517146776408e-05,
+        "both_harm": 398,
+        "both_help": 139
+      },
+      "top": {
+        "mean22": 0.0004267576723429611,
+        "mean23": 0.010047766076416212,
+        "both_harm": 149,
+        "both_help": 215
+      },
+      "sweet": {
+        "mean22": 0.016313427341714846,
+        "mean23": 0.08951135497637563,
+        "both_harm": 130,
+        "both_help": 255
+      },
+      "roughie": {
+        "mean22": -0.3276132376235855,
+        "mean23": -0.29342331860027715,
+        "both_harm": 415,
+        "both_help": 24
+      }
+    },
+    "track": {
+      "logloss": {
+        "mean22": -0.00032919057613168726,
+        "mean23": -0.00017528048010973936,
+        "both_harm": 729,
+        "both_help": 0
+      },
+      "top": {
+        "mean22": -0.005828726700745633,
+        "mean23": -0.10877698494180443,
+        "both_harm": 271,
+        "both_help": 79
+      },
+      "sweet": {
+        "mean22": -0.2774247856540585,
+        "mean23": 0.17295938811988196,
+        "both_harm": 129,
+        "both_help": 117
+      },
+      "roughie": {
+        "mean22": -0.34537607071135745,
+        "mean23": -0.5178858096103198,
+        "both_harm": 489,
+        "both_help": 24
+      }
+    },
+    "jockey": {
+      "logloss": {
+        "mean22": 0.00011955244170096021,
+        "mean23": -7.446776406035664e-05,
+        "both_harm": 0,
+        "both_help": 0
+      },
+      "top": {
+        "mean22": 0.24446460264268788,
+        "mean23": -0.07581947187033346,
+        "both_harm": 37,
+        "both_help": 185
+      },
+      "sweet": {
+        "mean22": 0.12940388995859603,
+        "mean23": 0.027535935486552757,
+        "both_harm": 81,
+        "both_help": 270
+      },
+      "roughie": {
+        "mean22": 0.4646345785375648,
+        "mean23": 0.334533792823565,
+        "both_harm": 15,
+        "both_help": 536
+      }
+    },
+    "trainer": {
+      "logloss": {
+        "mean22": -4.15326474622771e-06,
+        "mean23": 0.00011937263374485597,
+        "both_harm": 0,
+        "both_help": 128
+      },
+      "top": {
+        "mean22": -0.03643645972165097,
+        "mean23": -0.020026734382674466,
+        "both_harm": 270,
+        "both_help": 142
+      },
+      "sweet": {
+        "mean22": -0.04766410566189703,
+        "mean23": -0.025682670324645603,
+        "both_harm": 239,
+        "both_help": 135
+      },
+      "roughie": {
+        "mean22": -0.16244895261213413,
+        "mean23": 0.05538675912331228,
+        "both_harm": 210,
+        "both_help": 106
+      }
+    },
+    "connection": {
+      "logloss": {
+        "mean22": 4.134430727023139e-08,
+        "mean23": 2.085212620027435e-06,
+        "both_harm": 0,
+        "both_help": 368
+      },
+      "top": {
+        "mean22": 0.031053979983931237,
+        "mean23": -0.0019608602149178687,
+        "both_harm": 79,
+        "both_help": 116
+      },
+      "sweet": {
+        "mean22": 0.047816696240923204,
+        "mean23": 0.0006043978883485054,
+        "both_harm": 73,
+        "both_help": 138
+      },
+      "roughie": {
+        "mean22": 0.031117725444448966,
+        "mean23": -0.059938073767690836,
+        "both_harm": 229,
+        "both_help": 42
+      }
+    },
+    "weight": {
+      "logloss": {
+        "mean22": -0.0006436294650205761,
+        "mean23": 0.0023768711659807955,
+        "both_harm": 0,
+        "both_help": 0
+      },
+      "top": {
+        "mean22": -0.040608366610146655,
+        "mean23": -0.01515565423082322,
+        "both_harm": 200,
+        "both_help": 110
+      },
+      "sweet": {
+        "mean22": -0.2383333378279012,
+        "mean23": 0.39829615773648697,
+        "both_harm": 115,
+        "both_help": 106
+      },
+      "roughie": {
+        "mean22": 0.007013464862107737,
+        "mean23": 2.401734133399857,
+        "both_harm": 0,
+        "both_help": 393
+      }
+    }
+  },
+  "warning": "Descriptive on previously exposed 2022/23 folds; 729 overlapping backgrounds are not independent trials; market-relative gain and hypothetical ROI differ. No production changes."
+}
