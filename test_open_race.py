@@ -30,3 +30,18 @@ class OpenRace(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+def test_open_race_factor_applies_to_v7_research_score_and_negative_scores():
+    """Owner 21 Dec: V7 ranks roughies on pi_ruffy_score; the open-race factor must apply there too, and must
+    favour open races even when the score is negative."""
+    from operations.ruffies import open_weighted, roughie_rank
+    assert open_weighted(0.01, 1.1) > 0.01 and open_weighted(-0.01, 1.1) > -0.01
+    assert open_weighted(-0.01, 0.85) < -0.01
+    base = dict(numerical_expected_value=0.1, country='AU', meeting='M', race='1', number='1', ruffy_score=0.0)
+    open_ = dict(base, open_race_factor=1.10, provisional_intelligence=dict(pi_ruffy_score=0.010))
+    short = dict(base, race='2', open_race_factor=0.85, provisional_intelligence=dict(pi_ruffy_score=0.0105))
+    assert roughie_rank(open_) < roughie_rank(short)          # 0.0110 beats 0.0089: open race ranks first
+    neg_open = dict(base, open_race_factor=1.10, provisional_intelligence=dict(pi_ruffy_score=-0.0050))
+    neg_short = dict(base, race='2', open_race_factor=0.85, provisional_intelligence=dict(pi_ruffy_score=-0.0048))
+    assert roughie_rank(neg_open) < roughie_rank(neg_short)
