@@ -28,10 +28,19 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /raw/rq-sectionals/2023-08-05/Eagle_Farm.zip.gz
+      - name: Ensure free PDF text extractor is available
+        run: |
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends poppler-utils
+          fi
+          pdftotext -v
       - name: Verify exact official PDF saddlecloth and name rosters
         run: |
           umask 077
           trap 'rm -rf -- rq' EXIT
           test "$(git -C rq rev-parse HEAD)" = 'aae370ded1e15d5339a3c33b6d5fcb2b9fd947fd'
-          python -m research.pace_fields_pdf_probe --manifest research/PACE_RQ_FINAL_MANIFEST_20261221.json > "$RUNNER_TEMP/identity-agg.json" 2>"$RUNNER_TEMP/identity-private.err"
+          rc=0
+          python -m research.pace_fields_pdf_probe --manifest research/PACE_RQ_FINAL_MANIFEST_20261221.json > "$RUNNER_TEMP/identity-agg.json" 2>"$RUNNER_TEMP/identity-private.err" || rc=$?
           cat "$RUNNER_TEMP/identity-agg.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "$rc"
