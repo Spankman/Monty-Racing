@@ -83,10 +83,18 @@ def trace(version, directory, v7_root, v6_root):
         maximum_reconstruction_error=float(np.max(np.abs(expected-np.array([observed[n] for n in d.number])))),
         independent_form_model=False,correction_only_warning='Counterfactual score component of a model trained conditional on market, not independent form-only predictions',
         interpretation='Linear logit contributions; within-race constants cancel. Not causal feature effects or probability-additive attribution')))
-    return {number:dict(market_probability=float(base[i]),market_log_score=float(np.log(base[i])),
+    counterfactuals = {}
+    if version == 'V7':
+        from operations.v7_negative_factors import counterfactuals as ablate, REVISION
+        counterfactuals = ablate(logits, values/temperature, term_names, names, finite)
+    traces = {number:dict(market_probability=float(base[i]),market_log_score=float(np.log(base[i])),
                 feature_log_correction=float(correction[i]),temperature=float(temperature),
                 reconstructed_probability=float(expected[i]),reported_probability=float(observed[number]),
                 absolute_difference=float(abs(expected[i]-observed[number])),
                 observed_feature_count=int(finite[i].sum()),total_features=len(names),
                 expert_weight_used=0.0)
             for i,number in enumerate(d.number)}
+    if version == 'V7':
+        for i, number in enumerate(d.number):
+            traces[number]['negative_factor_counterfactual'] = {purpose:dict(revision=REVISION, terms=terms, probability=float(probs[i])) for purpose,(terms,probs) in counterfactuals.items()}
+    return traces

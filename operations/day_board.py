@@ -59,7 +59,7 @@ def pool_document(forecast, now):
             import os, re
             runtime_sha = os.environ.get('GITHUB_SHA', '')
             out['engines'][version]['daily_weighting'] = dict(
-                revision='V7-DAILY-PI-20261221.2',
+                revision='V7-DAILY-PI-20261221.3',
                 workflow_commit=runtime_sha if re.fullmatch(r'[0-9a-f]{40}', runtime_sha) else None,
                 assessed_races=len(scored))
             # Owner 15 Dec 08:35: V7 runs the same Sweet Spot rule; its picks join the slip in races V6 doesn't use.
