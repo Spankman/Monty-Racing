@@ -37,6 +37,10 @@ def source(row,root,c):
             horses=r.findall('./Horses/HorseSummary')
             if len(horses)<3:continue
             c['source_races']+=1
+            for key in r.attrib:
+                if re.fullmatch(r'[A-Za-z][A-Za-z0-9_]{0,39}',key):c['race_attribute_schema_'+key]+=1
+            for key in set(k for h in horses for k in h.attrib):
+                if re.fullmatch(r'[A-Za-z][A-Za-z0-9_]{0,39}',key):c['horse_attribute_schema_'+key]+=1
             for k in RACE_KEYS:
                 if exact_value(r,k):c['race_key_'+k]+=1
             sets={}
@@ -45,7 +49,8 @@ def source(row,root,c):
                 if v:
                     c['complete_horse_key_'+k]+=1
                     sets[k]=v
-            good=extract(body,date.fromisoformat(row['day'])) is not None
+            try:good=extract(body,date.fromisoformat(row['day'])) is not None
+            except ValueError:good=False
             out.append(dict(race=r,sets=sets,early_complete=good))
     return out
 
