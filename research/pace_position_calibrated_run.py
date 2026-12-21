@@ -91,13 +91,18 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('--manifest',type=Path,required=True)
     ap.add_argument('--pin',required=True)
+    ap.add_argument('--nearby',action='store_true')
     args=ap.parse_args()
     root=(Path.cwd()/'rq').resolve()
     actual=subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip()
     if actual!=args.pin:
         raise ValueError('repository pin')
     zip_jobs,csv_jobs=validate_manifest(json.loads(args.manifest.read_text()),root,args.pin)
-    result=run(root,zip_jobs,date(2023,1,1),evaluator=evaluate)
+    evaluator=evaluate
+    if args.nearby:
+        from research.pace_position_nearby import compare
+        evaluator=compare
+    result=run(root,zip_jobs,date(2023,1,1),evaluator=evaluator)
     result['csv_header_diagnostics']=csv_schema(csv_jobs)
     print(json.dumps(result,sort_keys=True))
 
