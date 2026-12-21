@@ -189,8 +189,18 @@ def daily_shortlist(races, version, now, *, excluded_races, intelligence=True):
                                       intelligence=intelligence).values())
 
 
+def open_weighted(score, factor):
+    """Owner 21 Dec: the open-race factor always favours open races, even when a Ruffy Score is negative
+    (x1.10 would push a negative score further down, so negatives are divided instead)."""
+    if not isinstance(score, (int, float)) or not isinstance(factor, (int, float)) or factor <= 0:
+        return score
+    return score * factor if score >= 0 else score / factor
+
+
 def roughie_rank(row):
-    score = row.get('provisional_intelligence', {}).get('pi_ruffy_score', row['ruffy_score'])
+    pi = (row.get('provisional_intelligence') or {}).get('pi_ruffy_score')
+    # Owner 21 Dec (Astra): V7's research score gets the same open-race weight as the genuine Ruffy Score.
+    score = open_weighted(pi, row.get('open_race_factor', 1.0)) if pi is not None else row['ruffy_score']
     return (-score, -row['numerical_expected_value'], row['country'],
             row['meeting'].casefold(), int(row['race']), int(row['number']))
 
@@ -264,7 +274,7 @@ def roughie_pool(races, version, now, *, excluded_races=(), intelligence=True):
             identity = race['country'], race['meeting'].casefold(), str(race['race']), row['number']
             favourite, factor = open_race(model, race)
             entry = dict(row, country=race['country'],
-                         ruffy_score=row['predictive_advantage'] * factor,      # owner 16 Dec 11:31: open-race weight
+                         ruffy_score=open_weighted(row['predictive_advantage'], factor),   # owner 16 Dec 11:31 / 21 Dec
                          ruffy_score_raw=row['predictive_advantage'], open_race_factor=factor,
                          favourite_odds=favourite,
                          qualification='STANDARD' if standard else 'RELAXED',
