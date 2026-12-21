@@ -1,0 +1,12 @@
+# Completed shortlist segment diagnostics · 21 December 2026
+Run [50698701408](https://github.com/Spankman/Monty-Racing/actions/runs/50698701408) SUCCESS; exact code a1cd0622ff89f2cbc71bed7f68e66761edac669d. Aggregate artifact 17395915188 SHA256 870dfcbdc50edde2ec2a4c8061983cd175e50974ce7d65605778a5fbccf42861 independently downloaded and matched. 390 profile/year/selector/segment cells; 170 paired profile-selector-segment comparisons meet 500 races and 60 dates in each year; 44 had positive ROI difference against the matched market in both years; two had positive model ROI in each year.
+
+| Profile / segment | N | Model ROI pooled | Market-relative difference | 2022 ROI | 2023 ROI |
+|---|---:|---:|---:|---:|---:|
+| Stable accuracy / top / 13+ | 3,099 | +4.943% | +0.432 pp | +8.755% | +1.129% |
+| Stable accuracy / Sweet / 13+ | 2,990 | +1.859% | +0.473 pp | +3.487% | +0.226% |
+| Roughie ROI / roughie / 13+ | 3,099 | -1.088% | +7.199 pp | -6.821% | +4.648% |
+| Sweet ROI / roughie / 1601–2000m | 2,578 | -1.237% | +5.987 pp | -5.453% | +3.037% |
+| Roughie ROI / roughie / metro | 5,238 | -0.308% | +2.929 pp | -1.566% | +0.950% |
+
+Stable accuracy large-field model minus market: top +1.364pp in 2022 / -0.501pp in 2023; Sweet +1.698pp / -0.755pp. All respective descriptive 95% paired day intervals include zero. Market itself made a positive historical return in both pooled large-field comparisons. Large-field roughie improvement +1.358pp / +13.044pp, CIs [-5.784,+8.088] and [+3.359,+23.175] pp; not profitable pooled. Mid-distance roughie improvement +3.228pp/+8.785pp, CIs [-5.714,+12.194] and [+0.897,+16.983] pp. Metro roughies near breakeven but both improvement intervals cross zero. No independent confirmation: previously exposed development data, overlapping cells, no multiplicity correction, scheduled-off historical prices and hypothetical 5% commission; no live fill/CLV proof. No race-class data in source. Roughie band inclusive $10, in line with current owner minimum (prior matrix was strictly >$10). No live weighting change from this exploratory comparison: full fit requires compatible pre-off inputs, and a race-level intercept alone cannot change within-race rankings. Register positive leads for prospective segmented V7 scoring when exact input mapping passes; do not impose a selection restriction. V6 unchanged, no extra expenditure or sealed outcome access. Research checkpoint only.
