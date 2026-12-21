@@ -7,17 +7,24 @@ from collections import Counter,defaultdict
 from datetime import date
 import hashlib,json,re,subprocess,tempfile,urllib.request
 from pathlib import Path
+from operations.acquire_rq_form import get
 import rq_form
 
 DAY=date(2026,12,22)
-URL='https://www.racingqueensland.com.au/RacingFile.ashx?path=/ThoroughbredMeetingFiles/frm_MKAY_20261222.pdf&v=639334646399595842'
+URL='https://www.racingqueensland.com.au/RacingFile.ashx?path=/ThoroughbredMeetingFiles/frm_MKAY_20261222.pdf'
 RANK=re.compile(r'\bIn Running:\s*([0-9]{0,2})/([0-9]{0,2})/([0-9]{0,2})(?=\s|$)',re.I)
 
 def parse(text,day):
     races=defaultdict(dict);c=Counter();race=None;runner=None;prior=None
-    for line in text.splitlines():
+    lines=text.splitlines()
+    for index,line in enumerate(lines):
         if rq_form.PAGE.match(line.strip()):continue
         header=rq_form.RACE.match(line)
+        if not header and rq_form.RACE_START.match(line) and index+1<len(lines):
+            first=rq_form.RACE_START.match(line)
+            tail=rq_form.RACE_TAIL.match(lines[index+1].strip())
+            if tail and not rq_form.RUNNER.match(lines[index+1]):
+                header=re.match(r'^(\d{1,2}) (\S+) (.+) (\d{3,4})$', ' '.join([first.group(1),first.group(2),(first.group(3)+' '+tail.group(1)).strip(),tail.group(2)]))
         if header:
             race=int(header.group(1))
             if race in races:raise ValueError('duplicate race')
@@ -75,7 +82,10 @@ def main():
     sample='1 01:15PM TEST 1100M\n01. Sample  (1) 55 Rider\n1-8 TEST 1000 Good4 20/12/2026 BM60 (Race 1)\n prior details In Running: /2/3\n2-8 TEST 1000 Good4 19/12/2026 BM60 (Race 1)\n prior details In Running: /3/4\n1-8 TEST 1000 Good4 22/12/2026 BM60 (Race 1)\n In Running: /1/1'
     races,c=parse(sample,DAY)
     assert aggregate(races,c)['counts']['two_plus']==1 and c['nonprior_excluded']==1
-    with urllib.request.urlopen(URL,timeout=25) as response:raw=response.read(15_000_001)
+    status,raw=get(URL,0)
+    if status!=200:
+        print(json.dumps({'source_http_status':status,'scope':'canonical RQ guide via existing acquisition client'}))
+        sys.exit(1)
     if len(raw)>15_000_000 or not raw.startswith(b'%PDF'):raise ValueError('source format')
     with tempfile.TemporaryDirectory() as td:
         p=Path(td)/'guide.pdf';p.write_bytes(raw)
