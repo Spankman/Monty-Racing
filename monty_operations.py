@@ -574,7 +574,8 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
                 result['pe_form_enrichment'] = pe_enrich(
                     snapshot, day, acquisition_diag.get('discovered_races'),
                     board_usage=(acquisition_diag.get('usage_summary') or {})
-                    if result['provider'] == 'PuntersEdge' else None)
+                    if result['provider'] == 'PuntersEdge' else None,
+                    account=acquisition_diag.get('account_usage') if result['provider'] == 'PuntersEdge' else None)
             # Horse history from official Betfair monthly files (V6's own history source), all states.
             from operations.betfair_history_enrichment import enrich as bf_enrich
             with timed('enrich_betfair_history',run_id,enabled=timings):

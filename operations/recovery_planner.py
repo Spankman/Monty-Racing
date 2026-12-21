@@ -167,7 +167,7 @@ def venue_dispatches(now):
 SINGLE_WINDOW = (timedelta(minutes=6), timedelta(minutes=30))
 
 
-def race_plan(register, now, dispatched_titles, decision_reasons, budget, ledger):
+def race_plan(register, now, dispatched_titles, decision_reasons, budget, ledger, decision=None):
     """8 Dec 13:20 P0 evidence: national and venue boards returned stale TAB clocks for races inside the
     live window, while single-race requests for the same races came back fresh (Ballina R2, Stony Creek R3).
     So each still-unassessed race gets ONE automatic single-race request 6-30 min before its jump
@@ -178,7 +178,12 @@ def race_plan(register, now, dispatched_titles, decision_reasons, budget, ledger
     if blockers:
         return []
     done = {' '.join(str(t).upper().split()) for t in dispatched_titles}
-    spent = operational_today(ledger)
+    # Astra audit #3: one shared daily budget. A national RMR dispatched in this same cycle is reserved first,
+    # and single-race requests also count against the automatic credit cap and the operational reserve.
+    reserved = (decision or {}).get('estimated_credits', 0) if (decision or {}).get('run') else 0
+    spent = operational_today(ledger) + reserved
+    auto_spent = (decision or {}).get('automatic_credits_today', 0) + reserved
+    balance = (ledger or {}).get('balance')
     est = cfg.get('estimated_single_race_credits', 8)
     chosen = []
     entries = sorted(recovery_entries(register), key=lambda e: e.get('scheduled_start') or '')
@@ -193,7 +198,12 @@ def race_plan(register, now, dispatched_titles, decision_reasons, budget, ledger
             continue
         if spent + est > operational_limit(ledger, cfg):
             break
+        if decision is not None and auto_spent + est > cfg['max_credits_per_day']:
+            break
+        if balance is not None and balance - (spent - operational_today(ledger)) - est < budget['operational_reserve']:
+            break
         spent += est
+        auto_spent += est
         chosen.append(title)
     return chosen
 
@@ -360,7 +370,7 @@ def main_once():
     elif decision['run']:
         print('DRY RUN — would dispatch RMR now')
     if titles is not None:     # unknown dispatch history: never risk a duplicate purchase
-        for title in race_plan(register, now, titles, decision['reasons'], BUDGET, ledger):
+        for title in race_plan(register, now, titles, decision['reasons'], BUDGET, ledger, decision=decision):
             print(json.dumps(dict(stage='single_race_recovery', command=title)))
             if BUDGET['auto_recovery']['mode'] == 'live' and approved:
                 subprocess.run(['gh', 'workflow', 'run', 'monty-operations.yml', '-f', f'command={title}'], check=True)

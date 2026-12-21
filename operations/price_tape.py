@@ -24,6 +24,9 @@ from operations.acquire_rq_form import commit
 BRANCH = 'price-tape'
 
 
+DAILY_CAP = 48
+
+
 def main(argv=None, sleep=time.sleep, now=lambda: datetime.now(timezone.utc)):
     parser = argparse.ArgumentParser()
     parser.add_argument('--hours', type=float, default=6)
@@ -38,8 +41,17 @@ def main(argv=None, sleep=time.sleep, now=lambda: datetime.now(timezone.utc)):
     if ready is not True:   # before any paid read: no credits spent when storage would be refused
         print(json.dumps(dict(status='BLOCKED', reason=ready, credits_reserved=0)))
         return
-    client = Client(budget=args.budget)
     from operations import metered
+    try:        # Astra audit #12: one 48-credit allowance per Brisbane day across every window, retry and handover
+        allowance = max(0, DAILY_CAP - metered.spent_today('puntersedge next-to-go price tape'))
+    except Exception as error:  # noqa: BLE001 - unknown spend: buy nothing
+        print(json.dumps(dict(status='BLOCKED', reason=f'daily spend unknown ({type(error).__name__})', credits_reserved=0)))
+        return
+    args.budget = min(args.budget, allowance)
+    if args.budget < 2:
+        print(json.dumps(dict(status='DAILY_CAP_REACHED', credits_reserved=0)))
+        return
+    client = Client(budget=args.budget)
     metered.estimate('puntersedge next-to-go price tape', int(args.hours * 60 / args.every) + 1, args.budget)
     end = now() + timedelta(hours=args.hours)
     reads = []

@@ -26,7 +26,13 @@ BRANCH = 'pe-results-research'
 def stored_days(token):
     r = subprocess.run(['gh', 'api', f'repos/Spankman/Monty-Private-Archive/contents/pe-results?ref={BRANCH}',
                         '--jq', '.[].name'], capture_output=True, text=True, env=dict(os.environ, GH_TOKEN=token))
-    return {n.split('.')[0] for n in r.stdout.split()} if r.returncode == 0 else set()
+    if r.returncode == 0:
+        return {n.split('.')[0] for n in r.stdout.split()}
+    # Astra audit #2: only a verified "no folder yet" (404) means nothing stored; any other failure (403, network)
+    # must stop before buying results we may already have.
+    if 'HTTP 404' in (r.stderr or '') or 'Not Found' in (r.stderr or ''):
+        return set()
+    raise RuntimeError('pe-results archive listing unavailable; not buying anything')
 
 
 def main(argv=None):

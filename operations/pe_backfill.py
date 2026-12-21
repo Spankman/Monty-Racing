@@ -311,6 +311,7 @@ def main(argv=None):
     if args.budget_minutes:
         DEADLINE[0] = time.monotonic() + 60 * args.budget_minutes
     remaining_names = None
+    cap = None
     collected = []
     store = encrypted_store(sink, collected)
     try:
@@ -351,7 +352,9 @@ def main(argv=None):
                    credits_charged_estimate=state['credits_charged'], credits_remaining=LAST_USAGE.get('remaining'),
                    open_jobs=sum(not j['done'] for j in state['jobs'].values()), open_horses=open_horses(state),
                    remaining_names=remaining, rejected=len(state.get('rejected', [])),
-                   last_rejection=(state.get('rejected') or [{}])[-1].get('reason'), stopped=state['stopped'])
+                   last_rejection=(state.get('rejected') or [{}])[-1].get('reason'), stopped=state['stopped'],
+                   # Astra audit #1: once the authorised cap is used, only unfinished jobs justify another run.
+                   horse_cap=cap, cap_reached=bool(cap is not None and len(state['submitted']) >= cap))
     if args.action == 'probe':
         summary['probe'] = probe_report(collected)
     print(json.dumps(summary, indent=1))

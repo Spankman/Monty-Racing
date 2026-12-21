@@ -112,20 +112,39 @@ def combined_form_allowance(form_limit, board_usage):
     return combined_limit, min(form_limit, max(0, combined_limit - spent) // FORM_RACE_COST)
 
 
+OPERATIONAL_RESERVE = 500
+
+
+def reserve_cap(cap, account, board_usage):
+    """Astra audit #4: form races the protected 500-credit reserve still allows after the board capture.
+    `account` is the /v1/usage reading taken before the board (credits_remaining); unknown leaves cap as is."""
+    remaining = (account or {}).get('credits_remaining')
+    spent = (board_usage or {}).get('total_credits')
+    if type(remaining) is not int:
+        return cap
+    spent = spent if type(spent) is int and spent >= 0 else 0
+    return max(0, min(cap, (remaining - spent - OPERATIONAL_RESERVE) // FORM_RACE_COST))
+
+
 def _fetch(race_ids, cap):
     from puntersedge_adapter import Client
     client = Client(budget=cap * FORM_RACE_COST)
     LAST_USAGE[:] = []
     client.usage = LAST_USAGE  # measured per-call credits (X-Credits-Cost) for the run receipt
     from concurrent.futures import ThreadPoolExecutor
+
+    def one(rid):           # Astra audit #5: one failed request must not lose the paid responses beside it
+        try:
+            return rid, client.get('/v1/racing/form', dict(race_id=rid, runs=RUNS), command='MONTY_LIVE')
+        except Exception:   # noqa: BLE001
+            return rid, None
     # Parallel requests (well under the provider's 60/minute limit at cap 15): cuts capture-to-inference time.
     with ThreadPoolExecutor(max_workers=5) as pool:
-        forms = list(pool.map(lambda rid: client.get('/v1/racing/form', dict(race_id=rid, runs=RUNS), command='MONTY_LIVE'),
-                              race_ids))
-    return dict(zip(race_ids, forms))
+        got = list(pool.map(one, race_ids))
+    return {rid: form for rid, form in got if form is not None}
 
 
-def enrich(snapshot, day, discovered, *, fetch=None, cache=None, board_usage=None):
+def enrich(snapshot, day, discovered, *, fetch=None, cache=None, board_usage=None, account=None):
     audit = dict(source='PuntersEdge /v1/racing/form', status='NOT_RUN', races_enriched=[], fetched=0,
                  cached=0, features_added=0, credits_estimate=0)
     if os.environ.get('MONTY_PE_FORM', '').strip().lower() != 'on':
@@ -137,6 +156,9 @@ def enrich(snapshot, day, discovered, *, fetch=None, cache=None, board_usage=Non
             limit, cap = combined_form_allowance(cap, board_usage)
             audit.update(combined_request_budget=limit, board_credits=board_usage.get('total_credits'),
                          form_race_budget=cap)
+        if account is not None:
+            cap = reserve_cap(cap, account, board_usage)
+            audit['reserve_form_race_budget'] = cap
         ids = {(str(r.get('meeting', '')).casefold(), str(r.get('race'))): r.get('race_id') for r in discovered or []}
         groups = {}
         for row in snapshot.get('runners', []):

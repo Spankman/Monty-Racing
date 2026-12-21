@@ -37,6 +37,7 @@ class Collectors(unittest.TestCase):
         with mock.patch('puntersedge_adapter.Client', FakeClient), \
                 mock.patch.object(quote_archive, 'CERTIFICATE', cert), \
                 mock.patch.object(price_tape, 'commit', lambda files, msg, token: commits.append(files)), \
+                mock.patch('operations.metered.spent_today', return_value=0), \
                 mock.patch.dict(os.environ, {'MONTY_PRIVATE_RESULTS_TOKEN': 't'}):
             price_tape.main(['--hours', '6', '--every', '15', '--budget', '10'],
                             sleep=lambda s: clock.__setitem__(0, clock[0] + timedelta(seconds=s)), now=lambda: clock[0])
