@@ -80,7 +80,7 @@ def evaluate(fields, evaluation_start=None):
         n=counts[mode+'_runners'];out[mode+'_mae']=dict(zip(['history','uniform','barrier'],[round(v/n,6) for v in vals]))
     out.update({k+'_dates':len(v) for k,v in days.items()})
     return out
-def run(root, jobs=None, evaluation_start=None):
+def run(root, jobs=None, evaluation_start=None, evaluator=evaluate):
     jobs=inventory(root) if jobs is None else jobs; fields=defaultdict(list);c=Counter();seen=set()
     for day,items in sorted(jobs.items()):
         for path,venue,size,digest in items:
@@ -99,6 +99,6 @@ def run(root, jobs=None, evaluation_start=None):
                     if k in seen:raise ValueError('duplicate race code')
                     seen.add(k);fields[day].append(row)
     assert c['verified_archives']==sum(len(v) for v in jobs.values())
-    return dict(c,**evaluate(fields,evaluation_start),source_complete_dates=sum(evaluation_start is None or d>=evaluation_start for d in fields),independently_verified_roster_fields=0)
+    return dict(c,**evaluator(fields,evaluation_start),source_complete_dates=sum(evaluation_start is None or d>=evaluation_start for d in fields),independently_verified_roster_fields=0)
 if __name__=='__main__':
     print(json.dumps(run(Path.cwd()/'rq'),sort_keys=True))
