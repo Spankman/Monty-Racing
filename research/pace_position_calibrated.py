@@ -35,7 +35,7 @@ def best_weights(loss,n,mode):
     return min(allowed,key=lambda w:(loss[w]/n,sum(w),w[1]))
 
 
-def evaluate(fields,evaluation_start=None):
+def evaluate(fields,evaluation_start=None,history_fn=history_value):
     history=defaultdict(list)
     training_loss={s:Counter() for s in STRATA}
     training_n=Counter()
@@ -54,7 +54,7 @@ def evaluate(fields,evaluation_start=None):
                 continue
             field=[]
             for h,y,bar in rows:
-                hist,prior_n=history_value(history[h],dist)
+                hist,prior_n=history_fn(history[h],dist)
                 mode=STRATA[min(prior_n,2)]
                 p=forecast(bar,hist,chosen[mode])
                 field.append((p,bar,hist,y,mode))
