@@ -52,6 +52,23 @@ def spent(client, dataset):
         amounts = dict.fromkeys(credit_ledger.CATEGORIES, 0)
         amounts['research'] = summary['measured_credits']
         amounts['unmeasured'] = summary['unknown_cost_attempts'] * COLLECTORS[dataset][3]
-        credit_ledger.record(dict(run=f"{dataset}:{os.getenv('GITHUB_RUN_ID', 'local')}", command='research',
+        # Astra audit #12: each spend gets its own ledger id (repeat calls in one workflow run were de-duplicated away).
+        import time as _time
+        credit_ledger.record(dict(run=f"{dataset}:{os.getenv('GITHUB_RUN_ID', 'local')}:{_time.time_ns()}", command='research',
                                   amounts=amounts))
     return summary
+
+
+def spent_today(dataset, *, sink=None, now=None):
+    """Astra audit #12: credits this dataset has already recorded today (Brisbane day), from the private ledger."""
+    from datetime import datetime, timezone
+    from operations.credit_ledger import BRISBANE
+    now = now or datetime.now(timezone.utc)
+    if sink is None:
+        from operations.private_delivery import Sink
+        sink = Sink()
+    raw = sink.read(f"credits/{now.astimezone(BRISBANE):%Y-%m}.json")
+    ledger = json.loads(raw) if raw else {}
+    day = now.astimezone(BRISBANE).date().isoformat()
+    return sum(sum((e.get('amounts') or {}).values()) for e in ledger.get('entries', [])
+               if e.get('day') == day and str(e.get('run', '')).startswith(dataset + ':'))
