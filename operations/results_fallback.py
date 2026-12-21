@@ -55,11 +55,20 @@ def _race(row, venue, country):
     runners = next((row[k] for k in RUNNERS if isinstance(row.get(k), list) and row[k]), None)
     if not venue or number is None or not runners:
         return None
-    placings = []
+    placings, scratched, non_finishers, unresolved = [], [], [], []
     for runner in runners:
         if not isinstance(runner, dict):
             continue
         position, saddle = _int(_first(runner, POSITION)), _int(_first(runner, NUMBER))
+        if saddle and not position:
+            # Astra audit #10: keep scratchings and non-finishers; anything unclear stays unsettled, never a loss.
+            status = str(_first(runner, RUNNER_STATUS) or '').strip().casefold()
+            if any(runner.get(k) is True for k in SCRATCH_FLAGS) or status in SCRATCHED:
+                scratched.append(saddle)
+            elif status in DID_NOT_FINISH:
+                non_finishers.append(saddle)
+            else:
+                unresolved.append(saddle)
         if position and saddle:
             entry = dict(number=saddle, position=position)
             price = _first(runner, PRICE)
@@ -72,7 +81,15 @@ def _race(row, venue, country):
     if not any(p['position'] == 1 for p in placings):
         return None                                   # no winner: not a usable result
     return dict(country=country or 'AU', venue=str(venue), race_number=number, status='final',
-                placings=placings, non_finishers=[], dividends={}, source='krok')
+                placings=placings, scratched=scratched, non_finishers=non_finishers, unresolved=unresolved,
+                dividends={}, source='krok')
+
+
+SCRATCH_FLAGS = ('scratched', 'isScratched', 'is_scratched', 'scratching', 'lateScratching')
+RUNNER_STATUS = ('status', 'runnerStatus', 'runner_status', 'finishStatus', 'finish_status', 'result')
+SCRATCHED = {'scratched', 'scr', 's', 'late scratching', 'late scratched', 'ls', 'withdrawn', 'wd'}
+DID_NOT_FINISH = {'fell', 'fl', 'dnf', 'did not finish', 'lost rider', 'lr', 'pulled up', 'pu', 'ftf', 'failed to finish',
+                  'broke down', 'bd', 'brought down', 'disqualified', 'dq'}
 
 
 def parse(payload):

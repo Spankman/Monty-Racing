@@ -43,3 +43,11 @@ Closed, not merged: late-Nov to early-Dec staging and research PRs overtaken by 
 | #356 | Stage first compatible form input and audit frozen feature coverage | research/form-recovery-benchmark-20261130 | `621a3c8` |
 | #250 | Stage Day 1 authority and settlement reliability repairs | fix/operational-consolidation-20261126 | `4c13869` |
 | #255 | Stage shared PuntersEdge pricing for Monty V6 and V7 | staging/monty-puntersedge-pricing | `44324f4` |
+
+## Legacy race-request workflows retired (21 Dec 2026, owner Y, Astra audit #6)
+Retired because they processed old "Monty race: X N" issues on the retired `grok-independent-repairs` V7 branch, with no shared request lock, and posted prices and selections publicly. One of them also uploaded output for 90 days, and the 5-minute poll ran whether or not there was anything to do. Today's commands (RMA, RM6, RS, SC…) go through `monty-operations.yml` and the private archive. The script `monty_poll_race_requests.py` and its tests stay in the repo, so this can be restored from history.
+
+| Workflow | Trigger | Last main commit with it |
+|---|---|---|
+| `.github/workflows/monty-poll-race-requests.yml` | cron every 5 min + push | `705b544` |
+| `.github/workflows/monty-issue-request.yml` | issues opened "Monty race: " | `705b544` |

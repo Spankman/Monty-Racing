@@ -105,6 +105,9 @@ def settle_bet(race, kind, numbers):
     # Started but did not finish (fell, lost rider, pulled up): ran and unplaced, so a loss.
     unplaced = {int(n) for n in race.get('non_finishers') or []}
     winner = [n for n, p in place.items() if p == 1]
+    unresolved = {int(n) for n in race.get('unresolved') or []}     # Astra #10: backup feed couldn't say; wait
+    if unresolved & {int(n) for n in numbers}:
+        return 'UNSETTLED', 0.0, 0.0
     if kind == 'WIN':
         n = numbers[0]
         if n in scratched:

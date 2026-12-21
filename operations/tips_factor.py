@@ -85,7 +85,13 @@ def build(day, forecasts, tip_rows, weight=WEIGHT):
     for row in dedupe(tip_rows):
         key = (row['meeting'].lower(), int(row['race']))
         race = races.get(key)
-        if race and when(row['published_at']) < when(race['scheduled_start']):
+        if race is None:
+            continue
+        # Astra audit #13: only tips published AND captured before the assessment's prices count (not up to the jump).
+        cutoff = when(race.get('captured_at') or race['scheduled_start'])
+        acquired = row.get('captured_at')
+        if (when(row['published_at']) < cutoff and when(row['published_at']) < when(race['scheduled_start'])
+                and (not acquired or when(acquired) <= cutoff)):
             tips[key][int(row['number'])] += 1
     out = []
     for key, race in sorted(races.items()):
