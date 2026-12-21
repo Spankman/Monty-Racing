@@ -1,0 +1,46 @@
+name: Monty seven-meeting official scratching pace recovery
+on:
+  push:
+    branches: [research/pace-position-20261221]
+    paths: ['.github/workflows/pace-scratch-batch.yml']
+permissions:
+  contents: read
+concurrency:
+  group: monty-pace-position-20261221
+  cancel-in-progress: false
+jobs:
+  crosswalk:
+    if: github.run_attempt == 1 && github.repository == 'Spankman/Monty-Racing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m unittest research.test_pace_scratch_crosswalk research.test_pace_position_pilot
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: f5dd6102970d97b2da395aeab16a78f846c1f2a6
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          persist-credentials: false
+          path: rq
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /raw/rq-sectionals/2023-01-04/Eagle_Farm.zip.gz
+            /raw/rq-sectionals/2023-02-04/Eagle_Farm.zip.gz
+            /raw/rq-sectionals/2023-03-04/Eagle_Farm.zip.gz
+            /raw/rq-sectionals/2023-04-15/Eagle_Farm.zip.gz
+            /raw/rq-sectionals/2023-05-27/Eagle_Farm.zip.gz
+            /raw/rq-sectionals/2023-06-24/Eagle_Farm.zip.gz
+            /raw/rq-sectionals/2023-07-29/Eagle_Farm.zip.gz
+            /research/pace-fields/eagle-farm-2023-batch1-hashes.json
+      - name: Exact batch scratch filtering and early-position verification
+        run: |
+          umask 077
+          trap 'rm -rf -- rq' EXIT
+          test "$(git -C rq rev-parse HEAD)" = 'f5dd6102970d97b2da395aeab16a78f846c1f2a6'
+          rc=0
+          python -m research.pace_scratch_batch > "$RUNNER_TEMP/field-agg.json" 2>"$RUNNER_TEMP/field-private.err" || rc=$?
+          cat "$RUNNER_TEMP/field-agg.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "$rc"
