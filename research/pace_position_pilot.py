@@ -45,11 +45,14 @@ def extract(raw, day):
             dr={v:i/(n-1) for i,v in enumerate(sorted(draws))}
             return race,d,[(h,(rank-1)/(n-1),dr[draw]) for h,rank,draw in zip(ids,ranks,draws)]
     return None
-def evaluate(fields):
+def evaluate(fields, evaluation_start=None):
     history=defaultdict(list);counts=Counter(); errs=defaultdict(lambda:[0.,0.,0.]);days=defaultdict(set)
     for day, group in sorted(fields.items()):
         update=[]; present=Counter(h for _,_,rows in group for h,_,_ in rows)
         for race,dist,rows in group:
+            if evaluation_start is not None and day<evaluation_start:
+                update.extend((h,y) for h,y,_ in rows if present[h]==1)
+                continue
             counts['source_complete_fields']+=1; counts['checkpoint_'+str(dist)+'m']+=1
             known=[]
             for h,y,bar in rows:
@@ -77,8 +80,8 @@ def evaluate(fields):
         n=counts[mode+'_runners'];out[mode+'_mae']=dict(zip(['history','uniform','barrier'],[round(v/n,6) for v in vals]))
     out.update({k+'_dates':len(v) for k,v in days.items()})
     return out
-def run(root):
-    jobs=inventory(root); fields=defaultdict(list);c=Counter();seen=set()
+def run(root, jobs=None, evaluation_start=None):
+    jobs=inventory(root) if jobs is None else jobs; fields=defaultdict(list);c=Counter();seen=set()
     for day,items in sorted(jobs.items()):
         for path,venue,size,digest in items:
             with gzip.open(path,'rb') as f: raw=f.read(size+1)
@@ -95,7 +98,7 @@ def run(root):
                     k=(day,row[0])
                     if k in seen:raise ValueError('duplicate race code')
                     seen.add(k);fields[day].append(row)
-    assert c['verified_archives']==31
-    return dict(c,**evaluate(fields),source_complete_dates=len(fields),independently_verified_roster_fields=0)
+    assert c['verified_archives']==sum(len(v) for v in jobs.values())
+    return dict(c,**evaluate(fields,evaluation_start),source_complete_dates=sum(evaluation_start is None or d>=evaluation_start for d in fields),independently_verified_roster_fields=0)
 if __name__=='__main__':
     print(json.dumps(run(Path.cwd()/'rq'),sort_keys=True))
