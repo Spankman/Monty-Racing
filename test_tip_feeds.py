@@ -26,7 +26,10 @@ class TipFeeds(unittest.TestCase):
 
     def test_only_feed_documents_and_betfair_downloads_are_fetched(self):
         urls = feeds.targets(datetime(2026, 12, 14, tzinfo=timezone.utc)).values()
-        self.assertTrue(all(u.rstrip('/').endswith(('/feed', '.xml', '/rss')) or 'feedburner.com' in u or 'betfair-data-supplier' in u for u in urls))
+        pages = feeds.CHECKED_PAGES     # owner 23 Dec: named pages whose robots/terms were checked (see #260)
+        self.assertTrue(all(u.rstrip('/').endswith(('/feed', '.xml', '/rss')) or 'feedburner.com' in u
+                            or 'betfair-data-supplier' in u or u in pages for u in urls))
+        self.assertEqual(pages, {'https://www.sen.com.au/tips'})
 
 
 if __name__ == '__main__':
