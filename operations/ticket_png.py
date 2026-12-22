@@ -41,6 +41,12 @@ def book_section(view, shown):
     return [row for row in meeting_order(view.get('black_book', [])) if black_book_key(row) not in shown]
 
 
+def agree_tag(runner):
+    """Owner 23 Dec: ' · N tipsters agree' when 2+ expert tips back the horse (tracked, not a rule)."""
+    n = runner.get('tips') if isinstance(runner.get('tips'), int) else 0
+    return f' · {n} tipsters agree' if n >= 2 else ''
+
+
 def slip(view, now, *, historical=False):
     """Return display sections, preserving saved selections and exotic legs."""
     if not historical:
@@ -106,7 +112,7 @@ def slip(view, now, *, historical=False):
         mate = row.get('paired_with')
         pair = ' · Pair with + (Q / A2 / SRM)' if mate else ''
         roughies.append((f"R{row['race']}  {kind}  {row['meeting']}{qualification}"
-                         f"{book_tag(view, row, row)}{slip_note(view, row.get('note'))}{pair}",
+                         f"{book_tag(view, row, row)}{slip_note(view, row.get('note'))}{agree_tag(row)}{pair}",
                          [row] + ([dict(mate, pair=True)] if mate else [])))
 
     sections = [(meeting, [row for _, row in group]) for meeting, group in groupby(races, key=lambda x: x[0])]
@@ -115,7 +121,8 @@ def slip(view, now, *, historical=False):
     sweet = [(f"R{row['race']}  WIN  {row['meeting']}"
               + (f' {confidence_arrow("sweet_spot", row)}'.rstrip() if view.get('win_strategy') else '')
               + (' · Lower expectations' if row.get('sweet_spot_tier') == 'RELAXED' else '')
-              + book_tag(view, row, row['selections'][0]) + slip_note(view, row.get('note')), row['selections'][:1])
+              + book_tag(view, row, row['selections'][0]) + slip_note(view, row.get('note'))
+              + agree_tag(row['selections'][0]), row['selections'][:1])
              for row in meeting_order(view.get('sweet_spot', [])) if row.get('selections')]
     if sweet:
         sections.append(('SWEET SPOT · $4–$10 · WIN', sweet))
@@ -230,6 +237,9 @@ def win_rows(view, now, *, historical=False):
         if 'black_book' in view and kind in ('sweet_spot', 'roughie'):
             selected.add(black_book_key(row, runner))
             note = ' · '.join(part for part in (note, book_tag(view, row, runner).removeprefix(' · ')) if part)
+        agree = runner.get('tips') if isinstance(runner.get('tips'), int) else 0
+        if agree >= 2:      # owner 23 Dec: 2+ tipsters on the horse (tracked; review end of January)
+            note = ' · '.join(part for part in (note, f'{agree} tipsters agree') if part)
         selection = f"{runner['number']}. {runner['horse']}"
         odds = f"${runner['odds']:.2f}" if runner.get('odds') is not None else '—'
         mate = row.get('paired_with') if kind == 'roughie' else None

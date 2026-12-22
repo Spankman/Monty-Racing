@@ -160,3 +160,9 @@ def test_exotic_confidence_arrows_owner_22_dec():
     assert exotic_arrow(dict(kind='QUINELLA', chance=0.18, value=0.30)) == '→'     # chance not above the floor
     assert exotic_arrow(dict(kind='QUINELLA', chance=0.30, value=0.05)) == '→'
     assert exotic_arrow(dict(kind='QUINELLA', legs=[])) == ''
+
+
+def test_tipsters_agree_tag_owner_23_dec():
+    from operations.ticket_png import agree_tag
+    assert agree_tag(dict(tips=2)) == ' · 2 tipsters agree'
+    assert agree_tag(dict(tips=1)) == '' and agree_tag({}) == ''

@@ -81,7 +81,8 @@ ROUGHIE_FIELDS = ('country', 'meeting', 'race', 'number', 'horse', 'odds', 'book
                   'price_valid_until', 'race_price_observed_at', 'model_probability', 'normalised_market_probability',
                   'model_rank', 'market_rank', 'model_version',
                   # Astra audit #8: the $30 open-race roughie needs the favourite's price at the board's re-check.
-                  'favourite_odds', 'open_race_factor', 'ruffy_score_raw')
+                  'favourite_odds', 'open_race_factor', 'ruffy_score_raw',
+                  'tips')                         # owner 23 Dec: "tipsters agree" flag on the slip
 
 
 def _slim(row):
