@@ -1,0 +1,257 @@
+{
+  "schema": "monty.operations.v1",
+  "date": "2026-12-22",
+  "timezone": "Australia/Brisbane",
+  "run_id": "50945169669-1-daily",
+  "generated_at": "2026-12-22T01:30:29.802239+00:00",
+  "receipt": "runs/2026-12-22/50945169669-1-daily/receipt.json",
+  "source_mode": "LIVE",
+  "status": "DATA_BLOCKED",
+  "models": {
+    "V6": {
+      "commit": "048ec0410ade9177eec1c34de210f33c8e3ebb06",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "NOT_RUN",
+      "research_only": false
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "NOT_RUN",
+      "research_only": true
+    }
+  },
+  "blockers": [
+    "RACE ALREADY JUMPED — provider_market_closed_or_in_play"
+  ],
+  "provider": "PuntersEdge",
+  "coverage": {},
+  "provider_acquisition_diagnostics": {
+    "board_races": 0,
+    "discovered_races": [
+      {
+        "race_id": "5491b92a-0f18-4999-8589-22389db5a44f",
+        "meeting": "Wangaratta",
+        "race": 1,
+        "scheduled_start": "2026-12-22T02:00:00Z"
+      },
+      {
+        "race_id": "1d984e66-51c6-4016-85ee-d772f97217e5",
+        "meeting": "Wangaratta",
+        "race": 2,
+        "scheduled_start": "2026-12-22T02:30:00Z"
+      },
+      {
+        "race_id": "833c2883-d428-47ff-9b03-16992c608524",
+        "meeting": "Orange",
+        "race": 1,
+        "scheduled_start": "2026-12-22T02:55:00Z"
+      },
+      {
+        "race_id": "168bfa27-e69d-4a82-8690-7f4c6d8ccc8e",
+        "meeting": "Mackay",
+        "race": 1,
+        "scheduled_start": "2026-12-22T03:15:00Z"
+      },
+      {
+        "race_id": "ff385c94-a683-497e-a400-176752d91ca3",
+        "meeting": "Orange",
+        "race": 2,
+        "scheduled_start": "2026-12-22T03:30:00Z"
+      },
+      {
+        "race_id": "29ed2c80-c8b8-49b9-9c07-3c73fff20b18",
+        "meeting": "Mackay",
+        "race": 2,
+        "scheduled_start": "2026-12-22T03:50:00Z"
+      },
+      {
+        "race_id": "e3e83d47-d0ed-4b7d-ad4e-744329c3f030",
+        "meeting": "Wangaratta",
+        "race": 5,
+        "scheduled_start": "2026-12-22T04:00:00Z"
+      },
+      {
+        "race_id": "503f84c3-5897-4f72-9541-d63b41dccebe",
+        "meeting": "Orange",
+        "race": 3,
+        "scheduled_start": "2026-12-22T04:05:00Z"
+      },
+      {
+        "race_id": "d86d01eb-067f-4f87-85e7-c62f469bffde",
+        "meeting": "Mackay",
+        "race": 3,
+        "scheduled_start": "2026-12-22T04:25:00Z"
+      },
+      {
+        "race_id": "86699960-6a7d-4971-9365-7f412bbf7ec2",
+        "meeting": "Orange",
+        "race": 4,
+        "scheduled_start": "2026-12-22T04:40:00Z"
+      },
+      {
+        "race_id": "72e05f64-8367-4ce3-a48c-cb2063312c40",
+        "meeting": "Mackay",
+        "race": 4,
+        "scheduled_start": "2026-12-22T04:55:00Z"
+      },
+      {
+        "race_id": "f954434d-dd11-4e9a-a459-f44c48290dc3",
+        "meeting": "Orange",
+        "race": 5,
+        "scheduled_start": "2026-12-22T05:15:00Z"
+      },
+      {
+        "race_id": "d2aa3253-8082-44bd-b5cf-497a90a5ce4f",
+        "meeting": "Mackay",
+        "race": 5,
+        "scheduled_start": "2026-12-22T05:35:00Z"
+      },
+      {
+        "race_id": "ddca36b1-2344-4981-9daa-b4b9dac7a031",
+        "meeting": "Orange",
+        "race": 6,
+        "scheduled_start": "2026-12-22T05:50:00Z"
+      },
+      {
+        "race_id": "b211bd88-875f-4916-8ca1-bcffbb0a9e97",
+        "meeting": "Mackay",
+        "race": 6,
+        "scheduled_start": "2026-12-22T06:10:00Z"
+      },
+      {
+        "race_id": "466766d8-8f92-403d-b33f-7e8f3f92ec4c",
+        "meeting": "Orange",
+        "race": 7,
+        "scheduled_start": "2026-12-22T06:30:00Z"
+      },
+      {
+        "race_id": "47924787-92a5-491b-be66-f1b284e1d51d",
+        "meeting": "Mackay",
+        "race": 7,
+        "scheduled_start": "2026-12-22T06:45:00Z"
+      },
+      {
+        "race_id": "ef6aea55-c761-4351-bfd0-ad0572fe5cfb",
+        "meeting": "Mackay",
+        "race": 8,
+        "scheduled_start": "2026-12-22T07:20:00Z"
+      }
+    ],
+    "discovery_error": null,
+    "omissions": [
+      {
+        "race_id": "5491b92a-0f18-4999-8589-22389db5a44f",
+        "meeting": "Wangaratta",
+        "race": 1,
+        "scheduled_start": "2026-12-22T02:00:00Z",
+        "reason": "Race explicitly closed or in play",
+        "live_status": {
+          "market_status": null,
+          "market_closed_at": null,
+          "source": null,
+          "checked_at": "2026-12-22T01:30:29.731236+00:00",
+          "advertised_start": "2026-12-22T02:00:00Z",
+          "state": "CLOSED",
+          "reason": "Race explicitly closed or in play"
+        }
+      }
+    ],
+    "usage_summary": {
+      "attempts": 2,
+      "measured_credits": 1,
+      "unknown_cost_attempts": 0,
+      "total_credits": 1,
+      "remaining_balance_is_not_monty_usage": true
+    }
+  },
+  "captured_at": "2026-12-22T01:30:29.731236+00:00",
+  "valid_until": "2026-12-22T01:35:29.731236+00:00",
+  "provider_snapshot_sha256": "ada6fef1321c00c4d4b4289fc81578afac1f9527ae3e3868aca5b02b46b344cd",
+  "operational_outcome": "RACE ALREADY JUMPED",
+  "operational_reason": "provider_market_closed_or_in_play",
+  "qualifying_forecasts": 0,
+  "credit_ledger": {
+    "plan_used_month": 52377,
+    "plan_used_today_between_snapshots": 88,
+    "untracked_today": 15,
+    "today": 81,
+    "today_by_category": {
+      "routine": 0,
+      "recovery": 35,
+      "single_race": 0,
+      "historical_form": 45,
+      "research": 0,
+      "failed": 1,
+      "unmeasured": 0
+    },
+    "last_7_days": 1707,
+    "month_to_date": 4503,
+    "projected_month": 6611,
+    "allowance": 140000,
+    "allowance_verified": true,
+    "balance": 87623,
+    "balance_reset": "2027-01-01T00:00:00",
+    "soft_limit_today": 200,
+    "warnings": [
+      "15 credits used today outside Monty's ledger"
+    ]
+  },
+  "races": [],
+  "evidence": {
+    "schema": "monty.evidence-index.v1",
+    "source": "PuntersEdge",
+    "status": "SEALED",
+    "complete": true,
+    "raw_http_pages": 1,
+    "errors": [],
+    "encrypted_checkpoints": 2,
+    "checkpoint_errors": [],
+    "cipher_sha256": "1c817b0f556cc7a16feebeedd041280ddb3c54c2da2bdd3c93f8de4c4dc7da32",
+    "manifest_sha256": "ddd4258c7ed7c62f0c45c31b6dacac53ce35088f037641a6208e0365ab852a67",
+    "prediction_sha256": "c4d14a1406780a31176e3f85bc16a21ed016c1159eab284b165893da74fadf86",
+    "policy_sha256": "cb7f6290ac49df5f2a8df01ad7bb6a9859f316f9350a69917a9efba001b58f4b",
+    "recipient_certificate_sha256": "1537670b6c016cfe1ed86ddbb46450d45b0d864265ca7cb14c3ace39e09b3468",
+    "source_code_commit": "048ec0410ade9177eec1c34de210f33c8e3ebb06",
+    "source_checkout_clean": true,
+    "expires_at": "2026-12-29T01:30:27.188859+00:00",
+    "retention_days": 7,
+    "private_files": 7,
+    "model_diagnostics": [],
+    "original_capture": "RAW_HTTP_PAGES_AND_CANONICAL_SNAPSHOT",
+    "artifact_name": "monty-inference-evidence-50945169669-1",
+    "artifact_file": "evidence.cms"
+  },
+  "private_assessment_count": 0,
+  "delivery_visibility": "PRIVATE_RESULTS_AVAILABLE",
+  "privacy_notice": "Owner-private detailed forecasts available in the authenticated private repository; public price display remains disabled.",
+  "private_delivery": {
+    "race_validity": [],
+    "schema": "monty.private-result-index.v1",
+    "repository": "Spankman/Monty-Private-Archive",
+    "ref": "monty-operational-private-results",
+    "run_id": "50945169669-1-daily",
+    "date": "2026-12-22",
+    "status": "DATA_BLOCKED",
+    "provider": "PuntersEdge",
+    "captured_at": "2026-12-22T01:30:29.731236+00:00",
+    "valid_until": "2026-12-22T01:35:29.731236+00:00",
+    "forecast_path": "runs/2026-12-22/50945169669-1-daily/forecast.json",
+    "forecast_sha256": "db115cb3f5ec3bdb490c8207fc1c352a241b97d1678c0d2c5a8b98792c51ae68",
+    "receipt_path": "runs/2026-12-22/50945169669-1-daily/receipt.json",
+    "receipt_sha256": "fadc1a0ac81e10c61630d2dd440faf16af10b6479ebce403c8117a75181548d7",
+    "png_delivery_status": "NOT_APPLICABLE",
+    "png_valid_until": null,
+    "exotics_requested": false,
+    "tickets": {
+      "v6-official.txt": "runs/2026-12-22/50945169669-1-daily/v6-official.txt",
+      "v6-provisional.txt": "runs/2026-12-22/50945169669-1-daily/v6-provisional.txt",
+      "v7-shadow.txt": "runs/2026-12-22/50945169669-1-daily/v7-shadow.txt",
+      "v7-provisional.txt": "runs/2026-12-22/50945169669-1-daily/v7-provisional.txt",
+      "combined-assessments.txt": "runs/2026-12-22/50945169669-1-daily/combined-assessments.txt",
+      "combined-assessments.html": "runs/2026-12-22/50945169669-1-daily/combined-assessments.html",
+      "combined-qualified.txt": "runs/2026-12-22/50945169669-1-daily/combined-qualified.txt"
+    },
+    "commit": "b56c450aafe74099dd9a7fb365aee4eb4aa2117e"
+  }
+}
