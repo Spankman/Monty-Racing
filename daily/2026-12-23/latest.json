@@ -1,0 +1,44 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-23",
+  "run_id": "51182877920-1-daily",
+  "status": "FAILED",
+  "source_mode": "LIVE",
+  "provider": null,
+  "receipt_path": "runs/2026-12-23/51182877920-1-daily/receipt.json",
+  "forecast_path": "runs/2026-12-23/51182877920-1-daily/forecast.json",
+  "forecast_sha256": "4e1a3d8638c84324329aaeabd4fa8db6ef10bfd2397759d9d5ba86c3afa8ce3c",
+  "generated_at": "2026-12-22T22:10:58.878567+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/51182877920",
+  "captured_at": null,
+  "valid_until": null,
+  "models": {},
+  "forecast_integrity_verified": true,
+  "blocker_codes": [
+    "frozen_artifact_verification"
+  ],
+  "receipt_sha256": "d8e1dd3eea308035204c48d1ee4328aea182f85f896c7976346ff9ca354714d3",
+  "delivery_manifest_path": "runs/2026-12-23/51182877920-1-daily/delivery-manifest.json",
+  "delivery_manifest_sha256": "02c9e9d0cda669df3d34f7123447cbd17ac12ba4cbfe0fa1f6f48b89ad2be03b",
+  "request": {
+    "command": "RMA",
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-23",
+    "meeting": null,
+    "race": null,
+    "country": null,
+    "provisional_requested": true,
+    "recovery": true,
+    "consolidated": true,
+    "automatic": false,
+    "morning": true,
+    "morning_claim": {
+      "date": "2026-12-23",
+      "run_id": "51182877920-1-daily",
+      "status": "ATTEMPT_RESERVED",
+      "reserved_at": "2026-12-23T08:10:51.883008+10:00",
+      "attempt": 1
+    }
+  }
+}
