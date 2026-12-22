@@ -227,6 +227,19 @@ def build(day, rows, results, *, horses=None, slip_ledger=None):
                               odds=None, result=result, paid=paid, arrow='',
                               note=f'{combos} × $1' if combos > 1 else '$1'))
         sections.append(('BEST EXOTICS', picks))
+    pl_bet, pl_back = 0, 0.0
+    from operations import best_place
+    place_picks = best_place.first_of_day((slip_ledger or {}).get('runs'))
+    if place_picks:      # owner 23 Dec: BEST PLACE slip, $1 place each, own totals (not in the win figures)
+        picks = []
+        for p in sorted(place_picks, key=lambda p: (p.get('scheduled_start') or '', p['meeting'])):
+            result, paid, s, back = best_place.settle(p, races.get(race_key(p['meeting'], p['race'])))
+            settled = settled and result != 'NO RESULT YET' and paid != 'div due'
+            pl_bet, pl_back = pl_bet + int(s), pl_back + back
+            picks.append(dict(meeting=f"{p['meeting']} R{p['race']}", selection=f"{p['number']}. {p['horse']}",
+                              odds=p.get('place_price'), result=result, paid=paid, arrow='',
+                              note='place · top-up' if p.get('top_up') else 'place'))
+        sections.append(('BEST PLACE', picks))
     if book:             # owner 16 Dec 20:48: how the Black Book horses ran (notification only, not bet)
         picks = []
         for b in book:
@@ -237,7 +250,7 @@ def build(day, rows, results, *, horses=None, slip_ledger=None):
             picks.append(dict(meeting=f"{b['meeting']} R{b['race']}", selection=f"{b['number']}. {b['horse']}",
                               odds=None, result=result, paid=paid, arrow='', note='not bet'))
         sections.append(('BLACK BOOK', picks))
-    singles = [p for title, picks in sections if title not in ('BEST EXOTICS', 'BLACK BOOK') for p in picks]
+    singles = [p for title, picks in sections if title not in ('BEST EXOTICS', 'BLACK BOOK', 'BEST PLACE') for p in picks]
     winners = sum(p['result'] == 'WON' for p in singles)
     placed = sum(p['result'] in ('2nd', '3rd') for p in singles)
     total = sum(p['result'] not in ('SCR', 'ABANDONED') for p in singles)
@@ -252,8 +265,12 @@ def build(day, rows, results, *, horses=None, slip_ledger=None):
         q_profit = q_back - q_bet
         summary += (f" · pair quinellas ${q_bet} bet · ${q_back:.2f} back · {'+' if q_profit >= 0 else '−'}${abs(q_profit):.2f}"
                     + (' (div due)' if q_pending else ''))
+    if pl_bet:               # owner 23 Dec: BEST PLACE totals, separate from the win figures
+        pl_profit = pl_back - pl_bet
+        summary += f" · place ${pl_bet} bet · ${pl_back:.2f} back · {'+' if pl_profit >= 0 else '−'}${abs(pl_profit):.2f}"
     return dict(date=str(day), sections=sections, summary=summary, settled=settled,
-                pair_quinellas=dict(bet=q_bet, back=round(q_back, 2), pending=q_pending))
+                pair_quinellas=dict(bet=q_bet, back=round(q_back, 2), pending=q_pending),
+                best_place=dict(bet=pl_bet, back=round(pl_back, 2)))
 
 
 def text(doc):

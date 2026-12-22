@@ -1,0 +1,57 @@
+"""Owner 23 Dec: BEST PLACE slip (place only, est. place price $4+, 8+ runners, min 3 with marked top-ups)."""
+from datetime import datetime, timezone
+
+from operations import best_place as bp, results_ticket as rt
+
+NOW = datetime(2026, 12, 23, 0, 0, tzinfo=timezone.utc)
+
+
+def race(meeting, number, odds, probs, start='2026-12-23T05:00:00Z'):
+    runners = [dict(number=i + 1, horse=f'H{i + 1}', odds=o, probability=p) for i, (o, p) in enumerate(zip(odds, probs))]
+    return dict(meeting=meeting, race=str(number), scheduled_start=start, country='AU', models=dict(V6=dict(ranked_runners=runners)))
+
+
+def test_place_chances_sum_to_three():
+    probs = [0.3, 0.2, 0.15, 0.1, 0.1, 0.08, 0.04, 0.03]
+    assert abs(sum(bp.place_chances(probs)) - 3) < 1e-9
+
+
+def test_rules_field_price_value_and_top_ups():
+    odds = [2.5, 4, 6, 8, 12, 15, 21, 26, 34]
+    market = [1 / o for o in odds]
+    t = sum(market)
+    # model likes runner 7 ($21) much more than the market does
+    model = [m / t for m in market]
+    model[6] *= 2.2
+    small = race('Tiny', 1, odds[:7], model[:7])                                  # 7 runners: never used
+    big = race('Big', 2, odds, model)
+    started = race('Gone', 3, odds, model, start='2026-12-22T23:00:00Z')
+    chosen = bp.picks(dict(races=[small, big, started]), NOW)
+    assert {c['meeting'] for c in chosen} == {'Big'}                              # one per race, 8+, not started
+    c = chosen[0]
+    assert c['number'] == 7 and c['place_price'] >= 4 and c['value'] > 1 and not c['top_up']
+
+
+def test_minimum_three_tops_up_just_under_four():
+    odds = [2, 3.5, 5, 7, 9, 11, 13, 15]
+    market = [1 / o for o in odds]
+    t = sum(market)
+    probs = [m / t for m in market]
+    races = [race(f'M{i}', i, odds, probs) for i in range(3)]
+    chosen = bp.picks(dict(races=races), NOW)
+    assert len(chosen) == 3
+    assert all(c['place_price'] >= 3.5 for c in chosen)
+    assert any(c['top_up'] for c in chosen) or all(c['place_price'] >= 4 for c in chosen)
+
+
+def test_settles_on_real_place_dividend_and_slip_renders():
+    p = dict(meeting='Big', race='2', number=7, horse='H7', place_price=4.4, top_up=False, value=1.3, place_chance=0.3, win_odds=21)
+    result = dict(venue='Big', race_number=2, country='AU', status='final', placings=[dict(number=3, position=1), dict(number=1, position=2),
+                  dict(number=7, position=3)], dividends=dict(straight=[dict(market='PLACE', product='MIDDIV', number=7, amount=5.1)]))
+    assert bp.settle(p, result) == ('3rd', '$5.10', 1.0, 5.1)
+    lost = dict(result, placings=[dict(number=3, position=1)], dividends=dict(straight=[dict(market='PLACE', product='MIDDIV', number=3, amount=1.5)]))
+    assert bp.settle(p, lost)[0] == 'unplaced'
+    doc = rt.build('2026-12-23', [], [result], slip_ledger=dict(runs=[dict(run_no=1, best_place=[p])]))
+    assert 'place $1 bet · $5.10 back · +$4.10' in doc['summary'] and doc['best_place'] == dict(bet=1, back=5.1)
+    assert bp.render_png('2026-12-23', [p], NOW, 1)[:4] == b'\x89PNG'
+    assert 'BEST PLACE' in bp.render_text('2026-12-23', [p], NOW, 1)
