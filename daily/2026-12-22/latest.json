@@ -1,20 +1,20 @@
 {
   "schema": "monty.operations.index.v1",
   "date": "2026-12-22",
-  "run_id": "50945169669-1-daily",
+  "run_id": "50949751392-1-daily",
   "status": "DATA_BLOCKED",
   "source_mode": "LIVE",
   "provider": "PuntersEdge",
-  "receipt_path": "runs/2026-12-22/50945169669-1-daily/receipt.json",
-  "forecast_path": "runs/2026-12-22/50945169669-1-daily/forecast.json",
-  "forecast_sha256": "2a226ba40b81155f29b7a953c8cd131e638433d5c372caa7919548252e9d5c83",
-  "generated_at": "2026-12-22T01:30:29.802239+00:00",
-  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/50945169669",
-  "captured_at": "2026-12-22T01:30:29.731236+00:00",
-  "valid_until": "2026-12-22T01:35:29.731236+00:00",
+  "receipt_path": "runs/2026-12-22/50949751392-1-daily/receipt.json",
+  "forecast_path": "runs/2026-12-22/50949751392-1-daily/forecast.json",
+  "forecast_sha256": "3c354a40615a598788cb6e40d24930ebd4a672a3bc7f016afb766f97c4fba90e",
+  "generated_at": "2026-12-22T02:00:43.697575+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/50949751392",
+  "captured_at": "2026-12-22T02:00:43.687470+00:00",
+  "valid_until": "2026-12-22T02:05:43.687470+00:00",
   "models": {
     "V6": {
-      "commit": "048ec0410ade9177eec1c34de210f33c8e3ebb06",
+      "commit": "8bfabd59bd0cb5710a2542f0ac34be633f3d4056",
       "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
       "status": "NOT_RUN",
       "research_only": false
@@ -30,17 +30,17 @@
   "blocker_codes": [
     "provider_market_closed_or_in_play"
   ],
-  "receipt_sha256": "761972f46a7b6d244d86ce5e489032d98f6c9efcaa14efcf3e501f723ec38569",
-  "delivery_manifest_path": "runs/2026-12-22/50945169669-1-daily/delivery-manifest.json",
-  "delivery_manifest_sha256": "bdd113b44f6df9be288fe17a6ab4a75483e83cc841c9a7189e3d6455bb456361",
+  "receipt_sha256": "4d51af2d3f26a45fb0c4ba842c5fda481790948b352f6859d2cf0d11c182cba3",
+  "delivery_manifest_path": "runs/2026-12-22/50949751392-1-daily/delivery-manifest.json",
+  "delivery_manifest_sha256": "951328ceaa92a3f7783a275a3aa3be5464c8476f3430181e72e938de288d0c93",
   "request": {
-    "command": "RM6 WANGARATTA 1",
+    "command": "RM6 WANGARATTA 2",
     "exotics_requested": false,
     "version": "V6",
     "view": "provisional",
     "date": "2026-12-22",
     "meeting": "Wangaratta",
-    "race": "1",
+    "race": "2",
     "country": null,
     "provisional_requested": false
   }
