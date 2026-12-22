@@ -126,7 +126,7 @@ def test_shared_race_exotic_still_has_its_own_line_on_the_slip():
     view.update(date='2026-12-17', version='V6', races=[], sweet_spot=[], win_strategy=True, status_text='')
     text = render_text(view, now, historical=True)
     exotics = text.split('BEST EXOTICS', 1)[1]
-    assert 'Ascot · BEST' in exotics and '#1 Horse A1' in exotics
+    assert 'Ascot ↑ · BEST' in exotics and '#1 Horse A1' in exotics
     assert '#4 Horse A4' in text.split('BEST EXOTICS', 1)[0]     # the roughie keeps its own line too
 
 
@@ -151,3 +151,12 @@ def test_value_quinella_keeps_the_value_second_leg_rule():
              runners=[dict(number=str(i + 1), horse=f'H{i}', p=p, odds=o) for i, (p, o) in enumerate(zip(ps, odds))])
     q = [r for r in be.pick({('AU', 'a', '1'): f}, set(), '2026-12-17') if r['kind'] == 'QUINELLA']
     assert q and sorted(l['odds'] for l in q[0]['legs']) == [2.2, 6.0]       # never the $2.20 + $3.00 pair
+
+
+def test_exotic_confidence_arrows_owner_22_dec():
+    from operations.best_exotics import exotic_arrow
+    assert exotic_arrow(dict(kind='TRIFECTA', chance=0.17, value=0.40)) == '↑'
+    assert exotic_arrow(dict(kind='QUINELLA', chance=0.29, value=-0.06)) == '↓'
+    assert exotic_arrow(dict(kind='QUINELLA', chance=0.18, value=0.30)) == '→'     # chance not above the floor
+    assert exotic_arrow(dict(kind='QUINELLA', chance=0.30, value=0.05)) == '→'
+    assert exotic_arrow(dict(kind='QUINELLA', legs=[])) == ''

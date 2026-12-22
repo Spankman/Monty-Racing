@@ -122,8 +122,8 @@ def slip(view, now, *, historical=False):
     if roughies and view.get('win_strategy'):
         sections.append(('ROUGHIES · $10+ · WIN', roughies))
     if 'best_exotics' in view:
-        from operations.best_exotics import label
-        sections.append(('BEST EXOTICS', [(f"R{row['race']}  {row['meeting']} · {label(row)}", row['legs'])
+        from operations.best_exotics import exotic_arrow, label
+        sections.append(('BEST EXOTICS', [(f"R{row['race']}  {row['meeting']}{(' ' + exotic_arrow(row)).rstrip()} · {label(row)}", row['legs'])
                                           for row in meeting_order(view['best_exotics'])
                                           if historical or current(row)]))
     if 'black_book' in view:
@@ -254,8 +254,8 @@ def win_rows(view, now, *, historical=False):
         roughies.append(entry(row, row, 'roughie'))
     sections = [(title, rows) for title, rows in (('SWEET SPOT · $4–$10', sweet), ('BEST ROUGHIES · $10+', roughies)) if rows]
     if 'best_exotics' in view:
-        from operations.best_exotics import label
-        exotics = [dict(meeting=f"{row['meeting']} R{row['race']}", note=label(row), arrow='',
+        from operations.best_exotics import exotic_arrow, label
+        exotics = [dict(meeting=f"{row['meeting']} R{row['race']}", note=label(row), arrow=exotic_arrow(row),
                         selection='\n'.join(f"{x['number']}. {x['horse']}" for x in row['legs']),
                         odds='\n'.join(f"${x['odds']:.2f}" if x.get('odds') else '—' for x in row['legs']))
                    for row in meeting_order(view['best_exotics']) if historical or current(row)]
