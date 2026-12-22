@@ -124,6 +124,8 @@ def test_roughie_second_pair_won_quinella_with_dividend():
     assert p['result'] == '2nd' and p['quinella'] == 'QUINELLA! $31.50'
     assert '· 1 quinella ·' in doc['summary'] and '$1 bet · $0.00 back' in doc['summary']
     assert '    QUINELLA! $31.50' in rt.text(doc)
+    assert 'pair quinellas $1 bet · $31.50 back · +$30.50' in doc['summary']
+    assert doc['pair_quinellas'] == dict(bet=1, back=31.5, pending=0)
     assert rt.png(doc)[:4] == b'\x89PNG'
 
 
@@ -137,4 +139,5 @@ def test_roughie_won_pair_second_quinella_without_dividend():
 def test_pair_third_is_no_quinella():
     doc = _roughie_doc([(2, 10.0), (5, 6.0), (3, 3.0)], [('QN', 20.0)], outcome='WIN')
     assert _pick(doc)['quinella'] is None
-    assert 'quinella' not in doc['summary'] and 'QUINELLA' not in rt.text(doc)
+    assert ' quinella ·' not in doc['summary'] and 'QUINELLA!' not in rt.text(doc)
+    assert 'pair quinellas $1 bet · $0.00 back · −$1.00' in doc['summary']      # owner 22 Dec: tracked $1 bet
