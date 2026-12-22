@@ -73,6 +73,9 @@ FEEDS = {
     'sen-news-rss': 'https://www.sen.com.au/news/rss.xml',
     'rsn-rss': 'https://rsn.net.au/rss',
     'rsn-news-rss': 'https://rsn.net.au/news/rss.xml',
+    # Owner 23 Dec: SEN Expert Racing Tips page (race, number, horse, tipster, price). Terms checked 23 Dec: no
+    # robots.txt, T&Cs cover competitions only. Read once per capture; private research; not republished.
+    'sen-tips': 'https://www.sen.com.au/tips',
 }
 BETFAIR_HUB = ('https://betfair-data-supplier-prod.herokuapp.com/api/widgets/kash-ratings-model/datasets'
                '?date={date}&presenter=RatingsPresenter&json=true')
