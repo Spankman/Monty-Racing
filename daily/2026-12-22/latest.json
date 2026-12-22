@@ -1,46 +1,33 @@
 {
   "schema": "monty.operations.index.v1",
   "date": "2026-12-22",
-  "run_id": "50949751392-1-daily",
-  "status": "DATA_BLOCKED",
+  "run_id": "50963608539-1-daily",
+  "status": "FAILED",
   "source_mode": "LIVE",
-  "provider": "PuntersEdge",
-  "receipt_path": "runs/2026-12-22/50949751392-1-daily/receipt.json",
-  "forecast_path": "runs/2026-12-22/50949751392-1-daily/forecast.json",
-  "forecast_sha256": "3c354a40615a598788cb6e40d24930ebd4a672a3bc7f016afb766f97c4fba90e",
-  "generated_at": "2026-12-22T02:00:43.697575+00:00",
-  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/50949751392",
-  "captured_at": "2026-12-22T02:00:43.687470+00:00",
-  "valid_until": "2026-12-22T02:05:43.687470+00:00",
-  "models": {
-    "V6": {
-      "commit": "8bfabd59bd0cb5710a2542f0ac34be633f3d4056",
-      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
-      "status": "NOT_RUN",
-      "research_only": false
-    },
-    "V7": {
-      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
-      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
-      "status": "NOT_RUN",
-      "research_only": true
-    }
-  },
+  "provider": null,
+  "receipt_path": "runs/2026-12-22/50963608539-1-daily/receipt.json",
+  "forecast_path": "runs/2026-12-22/50963608539-1-daily/forecast.json",
+  "forecast_sha256": "cac4e7ebc012753b65ca227bf3a526dc9b45952c8a1d0c28604d302c9df11dbc",
+  "generated_at": "2026-12-22T03:30:32.036348+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/50963608539",
+  "captured_at": null,
+  "valid_until": null,
+  "models": {},
   "forecast_integrity_verified": true,
   "blocker_codes": [
-    "provider_market_closed_or_in_play"
+    "frozen_artifact_verification"
   ],
-  "receipt_sha256": "4d51af2d3f26a45fb0c4ba842c5fda481790948b352f6859d2cf0d11c182cba3",
-  "delivery_manifest_path": "runs/2026-12-22/50949751392-1-daily/delivery-manifest.json",
-  "delivery_manifest_sha256": "951328ceaa92a3f7783a275a3aa3be5464c8476f3430181e72e938de288d0c93",
+  "receipt_sha256": "08e545988bc764508b280a72b329d787388cbaa40d41801854e2ffc4974cb1bb",
+  "delivery_manifest_path": "runs/2026-12-22/50963608539-1-daily/delivery-manifest.json",
+  "delivery_manifest_sha256": "3cc31c6102850597d7fa3e41883346bb79fcdfb0b3196e7617d614e7efdf1a1e",
   "request": {
-    "command": "RM6 WANGARATTA 2",
+    "command": "RM6 WANGARATTA 5",
     "exotics_requested": false,
     "version": "V6",
     "view": "provisional",
     "date": "2026-12-22",
     "meeting": "Wangaratta",
-    "race": "2",
+    "race": "5",
     "country": null,
     "provisional_requested": false
   }
