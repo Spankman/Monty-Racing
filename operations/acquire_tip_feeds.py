@@ -73,7 +73,13 @@ FEEDS = {
     'sen-news-rss': 'https://www.sen.com.au/news/rss.xml',
     'rsn-rss': 'https://rsn.net.au/rss',
     'rsn-news-rss': 'https://rsn.net.au/news/rss.xml',
+    # Owner 23 Dec: SEN Expert Racing Tips page (race, number, horse, tipster, price). Terms checked 23 Dec: no
+    # robots.txt, T&Cs cover competitions only. Read once per capture; private research; not republished.
+    'sen-tips': 'https://www.sen.com.au/tips',
 }
+CHECKED_PAGES = {'https://www.sen.com.au/tips'}     # pages (not feeds) allowed only after a robots/terms check
+
+
 BETFAIR_HUB = ('https://betfair-data-supplier-prod.herokuapp.com/api/widgets/kash-ratings-model/datasets'
                '?date={date}&presenter=RatingsPresenter&json=true')
 
@@ -123,7 +129,7 @@ def capture(fetch=get, now=None, delay=2.0):
         items.append(dict(name='parse', error=type(error).__name__))
     files[prefix + 'manifest.json'] = json.dumps(dict(
         schema='monty.tip-feeds-capture.v1', captured_at=now.isoformat(),
-        basis='Published RSS feeds and Betfair hub free ratings downloads; feed documents only; private research.',
+        basis='Published RSS feeds, Betfair hub free ratings and terms-checked tip pages (CHECKED_PAGES); private research.',
         items=items), indent=1).encode()
     return files, items
 
