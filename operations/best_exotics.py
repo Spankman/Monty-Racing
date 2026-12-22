@@ -234,6 +234,19 @@ def first_of_day(runs):
     return sorted(out.values(), key=lambda r: order.get(r['kind'], 2))
 
 
+def exotic_arrow(row):
+    """Owner 22 Dec: confidence arrow for a value exotic. ↑ value +20% or better with chance above the floor;
+    ↓ value below 0% (still published: a thin day's best beats nothing); → otherwise. Blank for older rows."""
+    value, chance = row.get('value'), row.get('chance')
+    if not isinstance(value, (int, float)) or not isinstance(chance, (int, float)):
+        return ''
+    if value < 0:
+        return '↓'
+    if value >= 0.20 and chance > MIN_CHANCE.get(row['kind'], 1.0):
+        return '↑'
+    return '→'
+
+
 def label(row):
     stake = '$1' if row['combinations'] == 1 else f"${row['combinations']} ({row['combinations']} × $1)"
     value = (f" · {row['chance'] * 100:.0f}% chance · value {row['value'] * 100:+.0f}%"
