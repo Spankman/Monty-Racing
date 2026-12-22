@@ -1,5 +1,9 @@
 # Monty master handover
 
+## 19 December 2026 · #862 delayed race discovery
+
+[Incident and implementation checkpoint](operations/DELAYED_RACE_862.md) — exact market read replaces a priced board for missing/due scoped race; fail closed on historical/unknown status, protect dated identity and post-start expiry. 113 targeted offline tests passed; live contract verification pending. A$0. V6/V7 unchanged.
+
 ## 19 December 2026 · #837 single-race performance
 
 [Branch checkpoint and rollback](operations/LATENCY_837.md) · tested code b1b145a624278eb1fea64b525bdebf9f82a31d04 · 61 offline tests passed. Owner authorised deployment on 19 December. C stays read-only. New single-race orders require current scoring. Only overlapping submissions can share a newly captured result. Hosted targets unverified. Home runner unchanged.
@@ -465,3 +469,4 @@ Cody builds; Claude reviews independently. Covers: dated selection register (imm
 ## Black Book on the daily slip · 16 December 2026
 
 [Owner directive, 15 December](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-7716807487). Read the authoritative private `black-book/master.json` from `monty-operational-private-results` and match active horses against retained V6 fields using verified canonical IDs where available, or owner-approved normalised name and country. The official combined slip places BLACK BOOK after BEST ROUGHIES and groups by the existing meeting order. Matched selections remain in their original section with the BLACK BOOK tag and “Monty rates”. Additional matches are notification only, with captured win odds and their timestamp where available. Notifications are not selections or settlement entries. The slip labels name matches separately and flags same-name matches across races for checking. A missing register cannot create a match. Preserve the combined V6/V7, roughie and rating rules. No additional acquisition. Go-live is subject to owner acceptance and independent review.
+

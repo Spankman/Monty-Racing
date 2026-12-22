@@ -107,6 +107,8 @@ def result_body(request, forecast, receipt, index):
     if fallback.get('outcome') == 'USED':
         lines.append(f"**Prices: KROK FALLBACK** — PuntersEdge could not cover this race (`{fallback.get('primary_reason')}`). "
                      "Data provided by Krok Odds.")
+    elif fallback.get('outcome') == 'NOT_ATTEMPTED':
+        lines.append(f"Krok fallback not attempted ({fallback.get('reason')}).")
     elif fallback.get('outcome'):
         lines.append(f"Krok fallback tried: {fallback['outcome']} ({fallback.get('reason')}).")
     if forecast.get('provider_snapshot_sha256'):

@@ -139,10 +139,13 @@ class IngressContracts(unittest.TestCase):
 
     def test_recent_reuse_requires_live_scoring_and_fresh_capture(self):
         # Pin the request time (it defaulted to "now", so the 24 Nov capture became older than the request).
-        req = dict(command('RM7 Tamworth 7'), requested_at='2026-11-24T02:59:00Z')
+        req = dict(command('RM7 Tamworth 7', '2026-11-24'), requested_at='2026-11-24T02:59:00Z')
         index = dict(request_status='COMPLETED', source_mode='LIVE', provider='PuntersEdge', forecast_path='path',
                      captured_at='2026-11-24T03:00:00Z', models={'V7': {'scored_races': 1}})
         self.assertTrue(transport.reusable(index, req, timestamp('2026-11-24T03:01:00Z')))
+        # #837: a new submission after capture must not be served an older live result.
+        self.assertFalse(transport.reusable(index, dict(req, requested_at='2026-11-24T03:00:01Z'), timestamp('2026-11-24T03:01:00Z')))
+        self.assertFalse(transport.reusable(index, command('RM7 Tamworth 7', '2026-11-24'), timestamp('2026-11-24T03:01:00Z')))
         self.assertFalse(transport.reusable(dict(index,provider='Krok'), req, timestamp('2026-11-24T03:01:00Z')))
         self.assertFalse(transport.reusable(index, req, timestamp('2026-11-24T03:01:31Z')))
         self.assertFalse(transport.reusable(dict(index, models={}), req, timestamp('2026-11-24T03:01:00Z')))
