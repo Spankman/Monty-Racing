@@ -195,7 +195,20 @@ def record_run(day, issue, *, sink=None, now=None, report=None):
                 slip = view(day, ledger)
         except Exception as exc:
             print(json.dumps(dict(stage='owner_system', error=type(exc).__name__)), file=sys.stderr)
-        sink.commit({**at_files, f'slips/{day}.json': encoded(ledger),
+        place_files, place_prefix = {}, None
+        try:                 # owner 23 Dec: BEST PLACE slip (blue); never blocks the main slip
+            from operations import best_place
+            forecast = best_place.forecast_for(sink, day, board['path'])
+            if forecast is not None:
+                chosen = best_place.picks(forecast, now)
+                ledger['runs'][-1]['best_place'] = chosen
+                place_prefix = f'best-place/{day}/{run_no}R'
+                place_files = {place_prefix + '.txt': best_place.render_text(day, chosen, now, run_no).encode(),
+                               place_prefix + '.png': best_place.render_png(day, chosen, now, run_no)}
+        except Exception as exc:
+            print(json.dumps(dict(stage='best_place', error=type(exc).__name__)), file=sys.stderr)
+            place_files, place_prefix = {}, None
+        sink.commit({**at_files, **place_files, f'slips/{day}.json': encoded(ledger),
                      prefix + '.txt': render_text(slip, now, historical=True, headline=HEADLINE).encode(),
                      prefix + '.png': render_png(slip, now, historical=True, headline=HEADLINE),
                      f'sweet-spot/{day}.json': encoded(sweet_doc),
@@ -209,6 +222,9 @@ def record_run(day, issue, *, sink=None, now=None, report=None):
         if at_prefix:          # the owner's private second slip; the public reply names it only as "AT"
             ab = f"https://github.com/Spankman/Monty-Private-Archive/blob/{BRANCH}/{at_prefix}"
             body += f"\n\n**AT slip** · [PNG]({ab}.png) · [Copyable text]({ab}.txt)"
+        if place_prefix:
+            pb = f"https://github.com/Spankman/Monty-Private-Archive/blob/{BRANCH}/{place_prefix}"
+            body += f"\n\n**BEST PLACE slip** · [PNG]({pb}.png) · [Copyable text]({pb}.txt)"
         return (report or issue_delivery.report)(issue, 'slip-run', body)
     except Exception as exc:
         print(json.dumps(dict(stage='slip_run', issue=issue, error=type(exc).__name__)), file=sys.stderr)
