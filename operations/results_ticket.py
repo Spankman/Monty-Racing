@@ -151,6 +151,7 @@ def build(day, rows, results, *, horses=None, slip_ledger=None):
     sections, stake, returned, settled = [], 0.0, 0.0, True
     paired = pairs(slip_ledger)
     quinellas = 0
+    q_bet, q_back, q_pending = 0, 0.0, 0     # owner 22 Dec: $1 pair-with quinella tracked as its own bet
     from operations.ticket_png import meeting_order
     for source, title in SOURCES:
         picks = []
@@ -185,6 +186,20 @@ def build(day, rows, results, *, horses=None, slip_ledger=None):
                     if outcome == 'HIT' and back:
                         quinella += f' ${back:.2f}'
                     quinellas += 1
+                race = races.get(key)
+                if race and result not in ('SCR', 'ABANDONED', 'NO RESULT YET'):
+                    numbers = [int(number), int(pair['number'])]
+                    try:
+                        q_out, _, q_div = settle_bet(race, 'QUINELLA BOXED', numbers)
+                    except Exception:
+                        q_out, q_div = None, 0.0
+                    if q_out == 'HIT':
+                        q_bet, q_back = q_bet + 1, q_back + (q_div or 0.0)
+                        q_pending += not q_div
+                    elif q_out == 'HIT_NO_DIVIDEND':
+                        q_bet, q_pending = q_bet + 1, q_pending + 1
+                    elif race.get('status') == 'final' and exotic_hit(race, numbers, 2) is False:
+                        q_bet += 1
             tote = tote_win(races[key], number) if result == 'WON' and races.get(key) else None
             picks.append(dict(meeting=f"{row['meeting']} R{row['race']}", selection=selection, extra=extra,
                               odds=row.get('odds'), result=result, paid=paid, tote=tote, quinella=quinella,
@@ -233,7 +248,12 @@ def build(day, rows, results, *, horses=None, slip_ledger=None):
         exotic_part += f" · {quinellas} quinella{'s' if quinellas > 1 else ''}"
     summary = (f'{winners} won · {placed} placed · from {total}{exotic_part} · ${stake:.0f} bet · ${returned:.2f} back · '
                f"{'+' if profit >= 0 else '−'}${abs(profit):.2f}")
-    return dict(date=str(day), sections=sections, summary=summary, settled=settled)
+    if q_bet:                # owner 22 Dec: pair-with quinellas, tracked separately from the win figures
+        q_profit = q_back - q_bet
+        summary += (f" · pair quinellas ${q_bet} bet · ${q_back:.2f} back · {'+' if q_profit >= 0 else '−'}${abs(q_profit):.2f}"
+                    + (' (div due)' if q_pending else ''))
+    return dict(date=str(day), sections=sections, summary=summary, settled=settled,
+                pair_quinellas=dict(bet=q_bet, back=round(q_back, 2), pending=q_pending))
 
 
 def text(doc):
