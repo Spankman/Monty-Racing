@@ -223,7 +223,36 @@ def betdeluxe(raw, captured_at):
     return rows
 
 
-PARSERS = {'getyourtipsout': getyourtipsout, 'winform': winform, 'betdeluxe-tips': betdeluxe}
+def sen_tips(raw, captured_at):
+    """Owner 23 Dec: SEN Expert Racing Tips page. The data sits in the Next.js payload as
+    {"track": {"trackName", "date", "type", "races": [{"raceRound": "Race 2", "startTime", "runnerName": "3. Horse",
+    "tipster", "win"}]}}. Each tipster counts as its own source. The page shows no publish time, so a tip is
+    dated when we captured it (known no earlier than that)."""
+    page = raw.decode('utf-8', 'replace')
+    blob = ''.join(json.loads('"' + c + '"') for c in re.findall(r'self\.__next_f\.push\(\[1,"(.*?)"\]\)', page, re.S))
+    decoder, rows = json.JSONDecoder(), []
+    for found in re.finditer(r'"track"\s*:\s*(?=\{)', blob):
+        try:
+            track, _ = decoder.raw_decode(blob, found.end())
+        except ValueError:
+            continue
+        if not isinstance(track, dict) or str(track.get('type', '')).lower() != 'horse':
+            continue
+        for race in track.get('races') or []:
+            number = re.match(r'\s*(\d{1,2})\.\s*(.+)', str(race.get('runnerName') or ''))
+            round_ = re.search(r'(\d{1,2})', str(race.get('raceRound') or ''))
+            tipster = str(race.get('tipster') or '').strip()
+            if not (number and round_ and tipster and track.get('trackName') and track.get('date')):
+                continue
+            rows.append(dict(date=str(track['date'])[:10], meeting=venue(str(track['trackName'])), race=int(round_.group(1)),
+                             number=int(number.group(1)), horse=number.group(2).strip(),
+                             source='sen:' + re.sub(r'[^a-z]+', '-', tipster.lower()).strip('-'),
+                             published_at=captured_at, captured_at=captured_at,
+                             price=race.get('win') if isinstance(race.get('win'), (int, float)) else None))
+    return rows
+
+
+PARSERS = {'getyourtipsout': getyourtipsout, 'winform': winform, 'betdeluxe-tips': betdeluxe, 'sen-tips': sen_tips}
 
 
 # --- Owner 14 Dec 23:44: Racing NSW (official tipsters) and Before You Bet feeds answered ------------------------------
