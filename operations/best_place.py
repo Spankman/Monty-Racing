@@ -18,7 +18,7 @@ MIN_PICKS = 3
 MAX_PICKS = 8
 PLACE_TAKEOUT = 0.145          # tote place pools keep about 14.5%
 MODEL = 'V6'
-MIN_TOP3 = 0.15                # owner 23 Dec 12:08: genuine place bets, not long shots drifting in on value
+MIN_TOP3 = 0.20                # owner 23 Dec 12:15 (was 0.15 at 12:08): genuine place bets, not long shots drifting in on value
 MAX_WIN = 31.0                 # ... and a win price cap
 BLUE, BLUE_DARK = '#1F5FBF', '#173F7A'
 
