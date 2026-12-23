@@ -227,19 +227,6 @@ def build(day, rows, results, *, horses=None, slip_ledger=None):
                               odds=None, result=result, paid=paid, arrow='',
                               note=f'{combos} × $1' if combos > 1 else '$1'))
         sections.append(('BEST EXOTICS', picks))
-    pl_bet, pl_back = 0, 0.0
-    from operations import best_place
-    place_picks = best_place.first_of_day((slip_ledger or {}).get('runs'))
-    if place_picks:      # owner 23 Dec: BEST PLACE slip, $1 place each, own totals (not in the win figures)
-        picks = []
-        for p in sorted(place_picks, key=lambda p: (p.get('scheduled_start') or '', p['meeting'])):
-            result, paid, s, back = best_place.settle(p, races.get(race_key(p['meeting'], p['race'])))
-            settled = settled and result != 'NO RESULT YET' and paid != 'div due'
-            pl_bet, pl_back = pl_bet + int(s), pl_back + back
-            picks.append(dict(meeting=f"{p['meeting']} R{p['race']}", selection=f"{p['number']}. {p['horse']}",
-                              odds=p.get('place_price'), result=result, paid=paid, arrow='',
-                              note='place · top-up' if p.get('top_up') else 'place'))
-        sections.append(('BEST PLACE', picks))
     if book:             # owner 16 Dec 20:48: how the Black Book horses ran (notification only, not bet)
         picks = []
         for b in book:
@@ -265,17 +252,66 @@ def build(day, rows, results, *, horses=None, slip_ledger=None):
         q_profit = q_back - q_bet
         summary += (f" · pair quinellas ${q_bet} bet · ${q_back:.2f} back · {'+' if q_profit >= 0 else '−'}${abs(q_profit):.2f}"
                     + (' (div due)' if q_pending else ''))
-    if pl_bet:               # owner 23 Dec: BEST PLACE totals, separate from the win figures
-        pl_profit = pl_back - pl_bet
-        summary += f" · place ${pl_bet} bet · ${pl_back:.2f} back · {'+' if pl_profit >= 0 else '−'}${abs(pl_profit):.2f}"
     return dict(date=str(day), sections=sections, summary=summary, settled=settled,
-                pair_quinellas=dict(bet=q_bet, back=round(q_back, 2), pending=q_pending),
-                best_place=dict(bet=pl_bet, back=round(pl_back, 2)))
+                pair_quinellas=dict(bet=q_bet, back=round(q_back, 2), pending=q_pending))
+
+
+def _totals(results, bet, back, word, hits=('WON', '1st', '2nd', '3rd', 'PLACED')):
+    profit = back - bet
+    won = sum(r in hits for r in results)
+    return (f"{won} {word} · from {sum(r not in ('SCR', 'ABANDONED', 'NO RESULT YET') for r in results)} · "
+            f"${bet:.0f} bet · ${back:.2f} back · {'+' if profit >= 0 else '−'}${abs(profit):.2f}")
+
+
+def build_place(day, results, slip_ledger):
+    """Owner 23 Dec: separate BEST PLACE results sheet (blue), $1 place each on the real place dividends."""
+    from operations import best_place
+    races = index_results(results)
+    picks_in = best_place.first_of_day((slip_ledger or {}).get('runs'))
+    if not picks_in:
+        return None
+    picks, bet, back, settled = [], 0.0, 0.0, True
+    for p in sorted(picks_in, key=lambda p: (p.get('scheduled_start') or '', p['meeting'])):
+        result, paid, stake, ret = best_place.settle(p, races.get(race_key(p['meeting'], p['race'])))
+        settled = settled and result != 'NO RESULT YET' and paid != 'div due'
+        bet, back = bet + stake, back + ret
+        picks.append(dict(meeting=f"{p['meeting']} R{p['race']}", selection=f"{p['number']}. {p['horse']}",
+                          odds=p.get('place_price'), result=result, paid=paid, arrow=best_place.arrow(p),
+                          note='top-up' if p.get('top_up') else ''))
+    summary = _totals([p['result'] for p in picks], bet, back, 'placed')
+    return dict(date=str(day), sections=[('BEST PLACE', picks)], summary=summary, settled=settled,
+                heading='BEST PLACE · PLACE ONLY', best_place=dict(bet=bet, back=round(back, 2)))   # owner 23 Dec: all results sheets maroon
+
+
+def build_at(day, results, at_ledger):
+    """Owner 23 Dec: separate AT results sheet, every AT pick as a $1 win at the tipped price."""
+    races = index_results(results)
+    picks_in = (at_ledger or {}).get('picks') or []
+    if not picks_in:
+        return None
+    picks, bet, back, settled = [], 0.0, 0.0, True
+    for p in sorted(picks_in, key=lambda p: (p.get('scheduled_start') or '', p['meeting'])):
+        race = races.get(race_key(p['meeting'], p['race']))
+        number = int(p['number'])
+        outcome = settle_bet(race, 'WIN', [number])[0] if race is not None else 'UNSETTLED'
+        if outcome == 'UNSETTLED' and race is not None and placings(race).get(number) == 1:
+            outcome = 'WIN'          # settled at the tipped price, like the main sheet; no dividend needed
+        result, paid = settle(dict(numbers=[number], outcome=outcome, odds=p.get('odds')), race)
+        settled = settled and result != 'NO RESULT YET'
+        if result not in ('SCR', 'ABANDONED', 'NO RESULT YET'):
+            bet += 1
+            if result == 'WON':
+                back += float(paid.lstrip('$')) if paid.startswith('$') else 0.0
+        tote = tote_win(race, number) if result == 'WON' and race else None
+        picks.append(dict(meeting=f"{p['meeting']} R{p['race']}", selection=f"{number}. {p['horse']}",
+                          odds=p.get('odds'), result=result, paid=paid, tote=tote, arrow=p.get('tag') or '', note=''))
+    summary = _totals([p['result'] for p in picks], bet, back, 'won', hits=('WON',))
+    return dict(date=str(day), sections=[('AT', picks)], summary=summary, settled=settled, heading='AT')
 
 
 def text(doc):
     d = date.fromisoformat(doc['date'])
-    lines = [TITLE, 'RESULTS TICKET', 'SWEET SPOT & ROUGHIES', f"{d:%A} {d.day} {d:%B %Y}", '']
+    lines = [TITLE, 'RESULTS TICKET', doc.get('heading') or 'SWEET SPOT & ROUGHIES', f"{d:%A} {d.day} {d:%B %Y}", '']
     for title, picks in doc['sections']:
         lines.append(title)
         for p in picks:
@@ -305,7 +341,7 @@ def png(doc):
         logo.thumbnail((150, 150), Image.Resampling.LANCZOS)
     width, margin = 960, 48
     # Owner 13 Dec 11:41: maroon highlights so the results ticket can't be mistaken for the gold tipping slip.
-    ink, grey, rule, gold, green, red = '#101010', '#6B6B6B', '#D9D9D9', '#7B1E2B', '#2E7D32', '#4A4A4A'
+    ink, grey, rule, gold, green, red = '#101010', '#6B6B6B', '#D9D9D9', doc.get('accent') or '#7B1E2B', '#2E7D32', '#4A4A4A'
     font = ImageFont.truetype
     regular, bold = 'DejaVuSans.ttf', 'DejaVuSans-Bold.ttf'
     f_title, f_sub, f_head = font(bold, 46), font(bold, 34), font(bold, 38)
@@ -318,7 +354,7 @@ def png(doc):
     x, y = margin + logo.width + 34, 38
     d = date.fromisoformat(doc['date'])
     for line, f, fill, gap in ((TITLE, f_title, ink, 56), ('RESULTS TICKET', f_sub, ink, 44),
-                               ('SWEET SPOT & ROUGHIES', f_sub, gold, 46)):
+                               (doc.get('heading') or 'SWEET SPOT & ROUGHIES', f_sub, gold, 46)):
         draw.text((x, y), line, font=f, fill=fill)
         y += gap
     draw.text((x, y), f"{d:%A} {d.day} {d:%B %Y} · V6 Official", font=f_date, fill=grey)

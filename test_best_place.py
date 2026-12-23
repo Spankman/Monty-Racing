@@ -51,7 +51,22 @@ def test_settles_on_real_place_dividend_and_slip_renders():
     assert bp.settle(p, result) == ('3rd', '$5.10', 1.0, 5.1)
     lost = dict(result, placings=[dict(number=3, position=1)], dividends=dict(straight=[dict(market='PLACE', product='MIDDIV', number=3, amount=1.5)]))
     assert bp.settle(p, lost)[0] == 'unplaced'
-    doc = rt.build('2026-12-23', [], [result], slip_ledger=dict(runs=[dict(run_no=1, best_place=[p])]))
-    assert 'place $1 bet · $5.10 back · +$4.10' in doc['summary'] and doc['best_place'] == dict(bet=1, back=5.1)
     assert bp.render_png('2026-12-23', [p], NOW, 1)[:4] == b'\x89PNG'
     assert 'BEST PLACE' in bp.render_text('2026-12-23', [p], NOW, 1)
+    main = rt.build('2026-12-23', [], [result], slip_ledger=dict(runs=[dict(run_no=1, best_place=[p])]))
+    assert all(title != 'BEST PLACE' for title, _ in main['sections'])            # owner 23 Dec: own sheet
+    doc = rt.build_place('2026-12-23', [result], dict(runs=[dict(run_no=1, best_place=[p])]))
+    assert doc['summary'] == '1 placed · from 1 · $1 bet · $5.10 back · +$4.10' and doc['best_place'] == dict(bet=1, back=5.1)
+    assert 'BEST PLACE · PLACE ONLY' in rt.text(doc) and rt.png(doc)[:4] == b'\x89PNG'
+
+
+def test_at_results_sheet_settles_every_pick_at_the_tipped_price():
+    result = dict(venue='Mount Gambier', race_number=4, country='AU', status='final',
+                  placings=[dict(number=2, position=1), dict(number=5, position=2), dict(number=9, position=3)])
+    ledger = dict(picks=[dict(meeting='Mount Gambier', race='4', number=2, horse='A', odds=23.0, tag='★'),
+                         dict(meeting='Mount Gambier', race='4', number=7, horse='B', odds=26.0, tag='↓')])
+    doc = rt.build_at('2026-12-20', [result], ledger)
+    assert [p['result'] for p in doc['sections'][0][1]] == ['WON', 'LOST (unplaced)']
+    assert doc['summary'].startswith('1 won · from 2')
+    assert doc['summary'].endswith('$2 bet · $23.00 back · +$21.00')
+    assert rt.build_at('2026-12-20', [result], dict(picks=[])) is None
