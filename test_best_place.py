@@ -70,3 +70,14 @@ def test_at_results_sheet_settles_every_pick_at_the_tipped_price():
     assert doc['summary'].startswith('1 won · from 2')
     assert doc['summary'].endswith('$2 bet · $23.00 back · +$21.00')
     assert rt.build_at('2026-12-20', [result], dict(picks=[])) is None
+
+
+def test_genuine_place_only_owner_23_dec():
+    """15%+ chance of a top 3 and win price $31 or less: no $61/$81 long shots."""
+    odds = [2.2, 4, 6, 9, 13, 21, 41, 61, 81]
+    market = [1 / o for o in odds]
+    t = sum(market)
+    model = [m / t for m in market]
+    model[8] *= 1.6            # the $81 shot looks like "value" but is not a genuine place bet
+    chosen = bp.picks(dict(races=[race('Wang', 5, odds, model)]), NOW)
+    assert all(c['win_odds'] <= 31 and c['place_chance'] >= 0.15 for c in chosen)

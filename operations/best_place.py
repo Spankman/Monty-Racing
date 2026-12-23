@@ -18,6 +18,8 @@ MIN_PICKS = 3
 MAX_PICKS = 8
 PLACE_TAKEOUT = 0.145          # tote place pools keep about 14.5%
 MODEL = 'V6'
+MIN_TOP3 = 0.15                # owner 23 Dec 12:08: genuine place bets, not long shots drifting in on value
+MAX_WIN = 31.0                 # ... and a win price cap
 BLUE, BLUE_DARK = '#1F5FBF', '#173F7A'
 
 
@@ -77,7 +79,7 @@ def picks(forecast, now):
         model = place_chances([r['probability'] / total_model for r in runners])
         market = place_chances([(1 / r['odds']) / total_market for r in runners])
         for r, p_model, q_market in zip(runners, model, market):
-            if q_market <= 0:
+            if q_market <= 0 or p_model < MIN_TOP3 or r['odds'] > MAX_WIN:
                 continue
             price = round(max(1.04, (1 - PLACE_TAKEOUT) / q_market), 2)
             found.append(dict(meeting=race['meeting'], race=str(race['race']), number=int(r['number']), horse=r['horse'],
