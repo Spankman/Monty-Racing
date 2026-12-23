@@ -280,7 +280,7 @@ def build_place(day, results, slip_ledger):
                           note='top-up' if p.get('top_up') else ''))
     summary = _totals([p['result'] for p in picks], bet, back, 'placed')
     return dict(date=str(day), sections=[('BEST PLACE', picks)], summary=summary, settled=settled,
-                heading='BEST PLACE · PLACE ONLY', accent='#1F5FBF', best_place=dict(bet=bet, back=round(back, 2)))
+                heading='BEST PLACE · PLACE ONLY', best_place=dict(bet=bet, back=round(back, 2)))   # owner 23 Dec: all results sheets maroon
 
 
 def build_at(day, results, at_ledger):
