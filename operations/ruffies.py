@@ -59,6 +59,11 @@ def audit(race,model,version,now):
     try:capture_until=(timestamp(race['captured_at'])+timedelta(seconds=MAX_AGE_SECONDS)).isoformat()
     except (ValueError,TypeError,KeyError,AttributeError):capture_until=None
     evidence=model.get('input_evidence') or model.get('input_summary') or {}
+    # Owner 23 Dec 12:15: a roughie must be a genuine chance: 7%+ to win and 25%+ to run top 3 (model).
+    top3={}
+    if usable:
+        from operations.best_place import place_chances
+        top3=dict(zip((str(r['number']) for r in rows),place_chances([r['probability'] for r in rows])))
     for rank,row in enumerate(rows,1):
         if type(row.get('odds')) not in (int,float) or row['odds']<MIN_ROUGHIE_ODDS:continue
         odds=row['odds'];p=row.get('probability');market=(1/odds)/total if total else None
@@ -72,6 +77,9 @@ def audit(race,model,version,now):
         if edge is None or edge<=0:reasons.append('no_positive_captured_price_expected_value')
         # These mirror existing selection() criteria; they are not new cutoffs.
         if version=='V7' and type(p) in (int,float) and p<.06:reasons.append('existing_V7_probability_floor_6pct')
+        t3=top3.get(str(row['number']))
+        if type(p) in (int,float) and (p<MIN_WIN_CHANCE or (t3 is not None and t3<MIN_TOP3_CHANCE)):
+            reasons.append('chance_floor_owner_23dec')
         if not row.get('bookmaker'):reasons.append('named_bookmaker_unverified')
         quotes=row.get('quote_timestamps') or []
         basis=row.get('quote_time_basis')
@@ -90,12 +98,12 @@ def audit(race,model,version,now):
         reasons.extend(essential)
         reasons=list(dict.fromkeys(reasons))
         candidate=not reasons
-        data_blocked=any(r not in ('no_positive_model_advantage_over_market','no_positive_captured_price_expected_value','existing_V7_probability_floor_6pct') for r in reasons)
+        data_blocked=any(r not in ('no_positive_model_advantage_over_market','no_positive_captured_price_expected_value','existing_V7_probability_floor_6pct','chance_floor_owner_23dec') for r in reasons)
         numerical_watch=edge is not None and edge>0
         normalisation=1/total-1 if total else None
         # Only existing forecasts are inspected; missing values stay null.
         saved.append(dict(meeting=race['meeting'],race=str(race['race']),number=str(row['number']),horse=row['horse'],
-            odds=odds,bookmaker=row.get('bookmaker'),model_version=version,model_probability=p,
+            odds=odds,bookmaker=row.get('bookmaker'),model_version=version,model_probability=p,top3_probability=t3,
             normalised_market_probability=market,predictive_advantage=delta,
             numerical_expected_value=edge,market_normalisation_edge=normalisation,
             model_edge_contribution=delta*odds if delta is not None else None,
@@ -218,7 +226,9 @@ def pick_roughies(rows):
 
 PRICE_AGE_REASONS = {'expired_offer_or_race_closed', 'stale_price', 'capture_stale_or_future'}
 SOFT_REASONS = {'no_positive_model_advantage_over_market', 'no_positive_captured_price_expected_value',
-                'existing_V7_probability_floor_6pct'}
+                'existing_V7_probability_floor_6pct', 'chance_floor_owner_23dec'}   # floors can still top up (relaxed)
+MIN_WIN_CHANCE = 0.07          # owner 23 Dec 12:15
+MIN_TOP3_CHANCE = 0.25
 
 
 # Owner 16 Dec 2026 11:31: weight roughies by how open the race is (favourite's captured price). Betfair 2020-Oct 2026:
