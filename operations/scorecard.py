@@ -371,7 +371,7 @@ def confidence_rollup_cards(cards, root):
     return output
 
 
-def deliver_results_ticket(day, sink, issue=None, settled=True):
+def deliver_results_ticket(day, sink, issue=None, settled=True, extras=()):
     """Post the results ticket (private links only) once per issue; never fails scoring. Automatic delivery goes on the
     day's request issue when every pick is settled; an RS request gets it on its own issue, settled or not."""
     try:
@@ -386,8 +386,10 @@ def deliver_results_ticket(day, sink, issue=None, settled=True):
             return None
         base = f'https://github.com/Spankman/Monty-Private-Archive/blob/{BRANCH}/results/{day}'
         state = 'all races settled' if settled else 'some races still to run or settle'
-        return issue_delivery.report(issue, f'results-{day}',
-                                     f'**Monty results ticket** · {day} · {state} · [PNG]({base}.png) · [Text]({base}.txt)')
+        body = f'**Monty results ticket** · {day} · {state} · [PNG]({base}.png) · [Text]({base}.txt)'
+        for suffix, label in extras:       # owner 23 Dec: separate AT and BEST PLACE results sheets
+            body += f'\n\n**{label} results** · [PNG]({base}-{suffix}.png) · [Text]({base}-{suffix}.txt)'
+        return issue_delivery.report(issue, f'results-{day}', body)
     except Exception as exc:
         print(json.dumps(dict(stage='results_ticket_delivery', error=type(exc).__name__)), file=sys.stderr)
         return None
@@ -618,16 +620,31 @@ def main(argv=None):
                 ticket = None
                 files.pop(f'results/{day}.txt', None)
                 print(json.dumps(dict(stage='results_ticket', error=type(exc).__name__)), file=sys.stderr)
+            extras = []      # owner 23 Dec: AT and BEST PLACE get their own results sheets
+            for suffix, label, make in (
+                    ('at', 'AT', lambda: results_ticket.build_at(
+                        day, results, json.loads(owner_path.read_text()) if owner_path.is_file() else None)),
+                    ('place', 'BEST PLACE', lambda: results_ticket.build_place(day, results, slip_ledger))):
+                try:
+                    doc = make()
+                    if doc:
+                        files[f'results/{day}-{suffix}.txt'] = results_ticket.text(doc).encode()
+                        files[f'results/{day}-{suffix}.png'] = results_ticket.png(doc)
+                        extras.append((suffix, label))
+                        if ticket is not None:
+                            ticket['settled'] = ticket['settled'] and doc['settled']
+                except Exception as exc:
+                    print(json.dumps(dict(stage=f'results_ticket_{suffix}', error=type(exc).__name__)), file=sys.stderr)
         if ticket is not None:
             payload['ticket_settled'] = bool(ticket['settled'])
             files[f'scorecards/{day}.json'] = json.dumps(payload, indent=1).encode()
         sink = Sink()
         sink.commit(files, message=f'Monty scorecard {day} [skip ci]')
         if ticket and args.results_issue:
-            deliver_results_ticket(str(day), sink, issue=args.results_issue, settled=ticket['settled'])
+            deliver_results_ticket(str(day), sink, issue=args.results_issue, settled=ticket['settled'], extras=extras)
             args.results_issue = None
         elif ticket and ticket['settled']:
-            deliver_results_ticket(str(day), sink)
+            deliver_results_ticket(str(day), sink, extras=extras)
         done.append(str(day))
         print(json.dumps(dict(date=str(day), picks=len(rows), races=len(results))))
         if not args.cached_results:
