@@ -1,0 +1,57 @@
+{
+  "schema": "monty.operations.index.v1",
+  "date": "2026-12-25",
+  "run_id": "51675876095-1-daily",
+  "status": "DATA_BLOCKED",
+  "source_mode": "LIVE",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2026-12-25/51675876095-1-daily/receipt.json",
+  "forecast_path": "runs/2026-12-25/51675876095-1-daily/forecast.json",
+  "forecast_sha256": "d6cf70cd4ac2c32328115f6d305dac557e4cdac6d8c4bb5b724a9dfcae73aaa4",
+  "generated_at": "2026-12-24T22:10:34.780796+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/51675876095",
+  "captured_at": "2026-12-24T22:10:34.772807+00:00",
+  "valid_until": "2026-12-24T22:15:34.772807+00:00",
+  "models": {
+    "V6": {
+      "commit": "bc6459b28f58a46564ac981f4b68e380274c2936",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "NOT_RUN",
+      "research_only": false
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "NOT_RUN",
+      "research_only": true
+    }
+  },
+  "forecast_integrity_verified": true,
+  "blocker_codes": [
+    "snapshot_validation"
+  ],
+  "receipt_sha256": "c2cf185b5fc022777265b974eca2d71e981a8e6b0140b9d21e0cbed3e3d4f353",
+  "delivery_manifest_path": "runs/2026-12-25/51675876095-1-daily/delivery-manifest.json",
+  "delivery_manifest_sha256": "036eeb8aa99b745f66f7fbc1622c7ad679a703250512ebf8ee5664755785c746",
+  "request": {
+    "command": "RMA",
+    "version": "V6",
+    "view": "provisional",
+    "date": "2026-12-25",
+    "meeting": null,
+    "race": null,
+    "country": null,
+    "provisional_requested": true,
+    "recovery": true,
+    "consolidated": true,
+    "automatic": false,
+    "morning": true,
+    "morning_claim": {
+      "date": "2026-12-25",
+      "run_id": "51675876095-1-daily",
+      "status": "ATTEMPT_RESERVED",
+      "reserved_at": "2026-12-25T08:10:25.574471+10:00",
+      "attempt": 1
+    }
+  }
+}
