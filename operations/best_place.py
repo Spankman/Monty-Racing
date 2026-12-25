@@ -18,6 +18,7 @@ MIN_PICKS = 3
 MAX_PICKS = 8
 PLACE_TAKEOUT = 0.145          # tote place pools keep about 14.5%
 MODEL = 'V6'
+PLACE_MARKETS = ('PLC', 'PLACE')   # the results feed labels place dividends "PLC" (26 Dec: tickets showed div due)
 MIN_TOP3 = 0.20                # owner 23 Dec 12:15 (was 0.15 at 12:08): genuine place bets, not long shots drifting in on value
 MAX_WIN = 31.0                 # ... and a win price cap
 BLUE, BLUE_DARK = '#1F5FBF', '#173F7A'
@@ -254,7 +255,7 @@ def place_dividend(race, number):
     straight = (race.get('dividends') or {}).get('straight') or []
     for product in ('MIDDIV', 'FIXED'):
         for d in straight:
-            if d.get('market') == 'PLACE' and d.get('product') == product and int(d.get('number', 0)) == number:
+            if d.get('market') in PLACE_MARKETS and d.get('product') == product and int(d.get('number', 0)) == number:
                 return float(d['amount'])
     return None
 
@@ -273,6 +274,6 @@ def settle(p, race):
         return {1: '1st', 2: '2nd', 3: '3rd'}.get(position, 'PLACED'), f'${div:.2f}', 1.0, div
     if race.get('status') != 'final':
         return 'NO RESULT YET', '—', 0.0, 0.0
-    if position in (1, 2, 3) and not any(d.get('market') == 'PLACE' for d in (race.get('dividends') or {}).get('straight') or []):
+    if position in (1, 2, 3) and not any(d.get('market') in PLACE_MARKETS for d in (race.get('dividends') or {}).get('straight') or []):
         return {1: '1st', 2: '2nd', 3: '3rd'}[position], 'div due', 1.0, 0.0
     return ('unplaced' if position is None else f'{position}th'), '—', 1.0, 0.0
