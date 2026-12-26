@@ -1,0 +1,36 @@
+name: Work Job 2 alternate sectional metadata gate
+on:
+  push:
+    branches: [research/wet-track-20261227]
+    paths: ['.github/workflows/work-wet-track-sectionals-20261227.yml']
+permissions:
+  contents: read
+concurrency:
+  group: work-wet-track-sectionals-20261227
+  cancel-in-progress: false
+jobs:
+  gate:
+    if: github.run_attempt == 1 && github.repository == 'Spankman/Monty-Racing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: aae370ded1e15d5339a3c33b6d5fcb2b9fd947fd
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          persist-credentials: false
+          path: rq
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /raw/rq-sectionals/2022-*/*.zip.gz
+            /raw/rq-sectionals/2023-*/*.zip.gz
+      - name: Audit pinned root-level condition/time metadata only
+        run: |
+          umask 077
+          trap 'rm -rf -- rq' EXIT
+          test "$(git -C rq rev-parse HEAD)" = "aae370ded1e15d5339a3c33b6d5fcb2b9fd947fd"
+          python -m research.wet_track_sectional_gate --manifest research/WET_TRACK_SECTIONAL_MANIFEST_20261227.json --archive rq
