@@ -1,0 +1,39 @@
+name: Work Job 2 wet track historical source gate
+on:
+  push:
+    branches: [research/wet-track-20261227]
+    paths: ['.github/workflows/work-wet-track-source-20261227.yml']
+permissions:
+  contents: read
+concurrency:
+  group: work-wet-track-source-20261227
+  cancel-in-progress: false
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: factor-research
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          persist-credentials: false
+          path: private-wet
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            stewards/2020-*/*.json
+            stewards/2021-*/*.json
+            stewards/2022-*/*.json
+            stewards/2023-*/*.json
+            raw/rq-stewards/2020-*/*.html.gz
+            raw/rq-stewards/2021-*/*.html.gz
+            raw/rq-stewards/2022-*/*.html.gz
+            raw/rq-stewards/2023-*/*.html.gz
+      - name: Record source pin and audit metadata only
+        run: |
+          git -C private-wet rev-parse HEAD
+          python -m research.wet_track_source_gate --archive private-wet
