@@ -1,6 +1,7 @@
 name: Tip article retained replay
 on:
-  workflow_dispatch:
+  push:
+    branches: [research/cody-tip-replay-20261227]
 permissions:
   contents: read
 jobs:
@@ -13,7 +14,7 @@ jobs:
         with:
           repository: Spankman/Monty-Private-Archive
           token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
-          ref: expert-research
+          ref: 2326c41ff3959a6bf2f1510e276930e46ecf2866
           path: retained-feeds
           sparse-checkout: feeds
           persist-credentials: false
@@ -21,12 +22,25 @@ jobs:
         with:
           repository: Spankman/Monty-Private-Archive
           token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
-          ref: monty-operational-private-results
+          ref: 5dfe188a6261965e5df3c749e5022a7ea50cf04c
           path: retained-operational
           filter: blob:none
           sparse-checkout: |
             daily
-            runs
+            runs/2026-12-14
+            runs/2026-12-15
+            runs/2026-12-16
+            runs/2026-12-17
+            runs/2026-12-18
+            runs/2026-12-19
+            runs/2026-12-20
+            runs/2026-12-21
+            runs/2026-12-22
+            runs/2026-12-23
+            runs/2026-12-24
+            runs/2026-12-25
+            runs/2026-12-26
+            runs/2026-12-27
           persist-credentials: false
       - run: python -m unittest test_tip_feeds_parse
       - run: python -m operations.replay_article_tips retained-feeds/feeds retained-operational --start 2026-12-01
