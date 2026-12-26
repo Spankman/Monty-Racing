@@ -26,7 +26,8 @@ class FormFavHistory(unittest.TestCase):
         commits, client = [], Fake()
         with patch.object(ff, 'read_state', return_value=state or {}), \
              patch.object(ff, 'commit_branch', side_effect=lambda f, m, t: commits.append(f)), \
-             patch.object(ff.time, 'sleep'), patch.dict('os.environ', MONTY_PRIVATE_RESULTS_TOKEN='t'):
+             patch.object(ff.time, 'sleep'), patch.object(ff, 'PRO_ENDS', __import__('datetime').date(2099, 1, 1)), \
+             patch.dict('os.environ', MONTY_PRIVATE_RESULTS_TOKEN='t'):      # Pro ended 24 Dec; tests cover the Pro path
             ff.main(['--max-requests', budget, '--delay', '0'], client=client)
         return commits, client
 

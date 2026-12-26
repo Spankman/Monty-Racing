@@ -47,7 +47,7 @@ def test_minimum_three_tops_up_just_under_four():
 def test_settles_on_real_place_dividend_and_slip_renders():
     p = dict(meeting='Big', race='2', number=7, horse='H7', place_price=4.4, top_up=False, value=1.3, place_chance=0.3, win_odds=21)
     result = dict(venue='Big', race_number=2, country='AU', status='final', placings=[dict(number=3, position=1), dict(number=1, position=2),
-                  dict(number=7, position=3)], dividends=dict(straight=[dict(market='PLACE', product='MIDDIV', number=7, amount=5.1)]))
+                  dict(number=7, position=3)], dividends=dict(straight=[dict(market='PLC', product='MIDDIV', number=7, amount=5.1)]))
     assert bp.settle(p, result) == ('3rd', '$5.10', 1.0, 5.1)
     lost = dict(result, placings=[dict(number=3, position=1)], dividends=dict(straight=[dict(market='PLACE', product='MIDDIV', number=3, amount=1.5)]))
     assert bp.settle(p, lost)[0] == 'unplaced'

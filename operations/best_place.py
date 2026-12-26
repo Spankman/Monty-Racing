@@ -16,8 +16,10 @@ TOP_UP_FLOOR = 3.5
 MIN_FIELD = 8
 MIN_PICKS = 3
 MAX_PICKS = 8
-PLACE_TAKEOUT = 0.145          # tote place pools keep about 14.5%
+PLACE_TAKEOUT = 0.145          # (no longer used for the estimate; kept for reference)
+PLACE_FRACTION = 0.25          # est. place price = 1 + (win - 1) / 4, owner 26 Dec
 MODEL = 'V6'
+PLACE_MARKETS = ('PLC', 'PLACE')   # the results feed labels place dividends "PLC" (26 Dec: tickets showed div due)
 MIN_TOP3 = 0.20                # owner 23 Dec 12:15 (was 0.15 at 12:08): genuine place bets, not long shots drifting in on value
 MAX_WIN = 31.0                 # ... and a win price cap
 BLUE, BLUE_DARK = '#1F5FBF', '#173F7A'
@@ -81,7 +83,10 @@ def picks(forecast, now):
         for r, p_model, q_market in zip(runners, model, market):
             if q_market <= 0 or p_model < MIN_TOP3 or r['odds'] > MAX_WIN:
                 continue
-            price = round(max(1.04, (1 - PLACE_TAKEOUT) / q_market), 2)
+            # Owner 26 Dec: calibrated to what actually pays. The old pool formula ((1 - takeout) / top-3 chance)
+            # ran high (Jenni Divine est. $4.65, paid $2.60 tote / $3.00 fixed). Bookmaker place terms
+            # (~1/4 of the win odds) matched the real dividends far better.
+            price = round(max(1.04, 1 + (r['odds'] - 1) * PLACE_FRACTION), 2)
             found.append(dict(meeting=race['meeting'], race=str(race['race']), number=int(r['number']), horse=r['horse'],
                               win_odds=r['odds'], place_price=price, place_chance=round(p_model, 4),
                               value=round(p_model * price, 4), field=len(runners),
@@ -254,7 +259,7 @@ def place_dividend(race, number):
     straight = (race.get('dividends') or {}).get('straight') or []
     for product in ('MIDDIV', 'FIXED'):
         for d in straight:
-            if d.get('market') == 'PLACE' and d.get('product') == product and int(d.get('number', 0)) == number:
+            if d.get('market') in PLACE_MARKETS and d.get('product') == product and int(d.get('number', 0)) == number:
                 return float(d['amount'])
     return None
 
@@ -273,6 +278,6 @@ def settle(p, race):
         return {1: '1st', 2: '2nd', 3: '3rd'}.get(position, 'PLACED'), f'${div:.2f}', 1.0, div
     if race.get('status') != 'final':
         return 'NO RESULT YET', '—', 0.0, 0.0
-    if position in (1, 2, 3) and not any(d.get('market') == 'PLACE' for d in (race.get('dividends') or {}).get('straight') or []):
+    if position in (1, 2, 3) and not any(d.get('market') in PLACE_MARKETS for d in (race.get('dividends') or {}).get('straight') or []):
         return {1: '1st', 2: '2nd', 3: '3rd'}[position], 'div due', 1.0, 0.0
     return ('unplaced' if position is None else f'{position}th'), '—', 1.0, 0.0
