@@ -119,7 +119,8 @@ def picks(forecast, now, keep=None):
             break
         if TOP_UP_FLOOR <= f['place_price'] < PRICE_FLOOR:
             take(f, top_up=True)
-    return chosen
+    # Owner 26 Dec: show them bundled by meeting, in race order (picked by value above, displayed in card order).
+    return sorted(chosen, key=lambda c: (c['meeting'].casefold(), int(c['race']) if str(c['race']).isdigit() else 99))
 
 
 def first_of_day(runs):
