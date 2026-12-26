@@ -319,3 +319,128 @@ def beforeyoubet(raw, captured_at):
 
 
 PARSERS.update({'racingnsw-rss': racingnsw, 'beforeyoubet-term': beforeyoubet, 'beforeyoubet-rss': beforeyoubet})
+
+
+ARTICLE_FEEDS = {
+    '7news': '7news', 'beforeyoubet': 'beforeyoubet', 'beforeyoubet-term': 'beforeyoubet',
+    'beforeyoubet-rss': 'beforeyoubet', 'races-com-au': 'races-com-au',
+    'justracing': 'justracing', 'justracing-tips': 'justracing',
+    'horseracing-com-au': 'horseracing-com-au', 'tabtouch-races': 'tabtouch',
+    'tabtouch-blog': 'tabtouch', 'palmerbet-blog': 'palmerbet', 'eliteracing': 'eliteracing',
+}
+ARTICLE_CARD = re.compile(r"^(?P<meeting>[A-Za-z][A-Za-z .’'-]+?) (?:Horse )?Racing Tips\b", re.I)
+ARTICLE_RACE = re.compile(r"(?:^|\n)\s*Race\s+(\d{1,2})\b[^\n]*", re.I)
+ARTICLE_PICK = re.compile(r"^(?:Best Bet|Top Pick|Selection|Suggested Bet)\s*[:–-]\s*"
+                          r"(?:[#(]?(\d{1,2})[).:]?\s+)?"
+                          r"([A-Z][A-Za-z0-9’' .-]{1,50}?)(?:\s+(?:WIN|EACH[ -]?WAY|E/W))?$", re.I)
+TIPPING = re.compile(r'\b(?:tips|preview|selections|best bets)\b', re.I)
+NON_THOROUGHBRED = re.compile(r'\b(?:harness|greyhounds?|trots|result[s]?)\b', re.I)
+
+
+def article_candidates(files, captured_at, observed=None):
+    """Extract explicitly labelled picks. They need a verified race field before use."""
+    rows = []
+    for name, blob in files.items():
+        source = ARTICLE_FEEDS.get(name.split('.')[0])
+        if not source:
+            continue
+        try:
+            rows.extend(parse_article_feed(gzip.decompress(blob), source, (observed or {}).get(name.split('.')[0], captured_at)))
+        except (ET.ParseError, OSError, ValueError, TypeError):
+            continue
+    return rows
+
+
+def parse_article_feed(raw, source, captured_at):
+    rows = []
+    for item in ET.fromstring(raw).iter('item'):
+        title = text(item.findtext('title'))
+        if not TIPPING.search(title) or NON_THOROUGHBRED.search(title):
+            continue
+        try:
+            published = parsedate_to_datetime(item.findtext('pubDate')).isoformat()
+            if datetime.fromisoformat(published).utcoffset() is None:
+                continue
+        except (ValueError, TypeError):
+            continue
+        full = item.findtext('{http://purl.org/rss/1.0/modules/content/}encoded') or item.findtext('description') or ''
+        lines = '\n'.join(text(line) for line in re.split(r'</(?:p|h[1-6]|li|tr)>|<br\s*/?>', full, flags=re.I))
+        date_match = re.search(r'\b(\d{1,2})/(\d{1,2})/(\d{4})\b', title)
+        month = BYB_TITLE.search(title)
+        day = (f'{date_match[3]}-{int(date_match[2]):02d}-{int(date_match[1]):02d}' if date_match else
+               f"{month['y']}-{MONTHS[month['month']]:02d}-{int(month['d']):02d}" if month else None)
+        card = ARTICLE_CARD.match(title)
+        meeting = card['meeting'] if card else None
+        if source == 'justracing' and date_match and ('–' in title or ' - ' in title):
+            meeting = re.split(r'\s*[–—]\s*| - ', title)[-1]
+        if source == 'tabtouch':
+            preview = re.search(r'\b(' + '|'.join(WEEKDAYS) + r')\s+([A-Za-z ]+?)\s+Preview\b', title)
+            if preview:
+                day = brisbane_day_for_weekday(published, preview[1])
+                meeting = preview[2]
+        if not day:
+            continue
+        if source == 'beforeyoubet':
+            for pick in BYB_PICK.finditer(text(full)):
+                rows.append(dict(date=day, meeting=pick['meeting'], race=int(pick['race']),
+                                 number=int(pick['number']), horse=pick['horse'].strip(), source=source,
+                                 published_at=published, captured_at=captured_at))
+        if not meeting:
+            continue
+        sections = list(ARTICLE_RACE.finditer(lines))
+        for idx, section in enumerate(sections):
+            end = sections[idx + 1].start() if idx + 1 < len(sections) else len(lines)
+            matches = list(filter(None, (ARTICLE_PICK.fullmatch(line.strip())
+                                         for line in lines[section.end():end].splitlines())))
+            # A single distinct explicit recommendation. Preview mentions and ranked lists are insufficient.
+            distinct = {(m[1], m[2].strip()) for m in matches}
+            if len(distinct) == 1:
+                number, horse = distinct.pop()
+                rows.append(dict(date=day, meeting=meeting, race=int(section[1]),
+                                 number=int(number) if number else None, horse=horse, source=source,
+                                 published_at=published, captured_at=captured_at))
+    return rows
+
+
+def bind_article_rows(candidates, forecast):
+    """Verify date, exact meeting/race and one active horse before assigning a saddlecloth."""
+    from operations.meeting_names import normal
+    import unicodedata
+
+    def horse_key(name):
+        return ' '.join(unicodedata.normalize('NFKC', str(name)).replace('’', "'").casefold().split())
+
+    races = defaultdict(list)
+    for race in forecast.get('races') or []:
+        races[(normal(race.get('meeting') or ''), str(race.get('race')))].append(race)
+    accepted = []
+    for row in candidates:
+        if row.get('date') != forecast.get('date'):
+            continue
+        matches = races[(normal(row['meeting']), str(row['race']))]
+        if len(matches) != 1:
+            continue
+        race = matches[0]
+        try:
+            # Publication alone is insufficient if we first captured this article after the decision.
+            limit = min(datetime.fromisoformat(race['scheduled_start']),
+                        datetime.fromisoformat(forecast['captured_at']))
+            if max(datetime.fromisoformat(row['published_at']),
+                   datetime.fromisoformat(row['captured_at'])) >= limit:
+                continue
+        except (KeyError, TypeError, ValueError):
+            continue
+        models = race.get('models') or {}
+        runners = (models.get('V6') or models.get('V7') or {}).get('ranked_runners') or []
+        same = [runner for runner in runners if runner.get('scratched') is not True and runner.get('horse')
+                and horse_key(runner['horse']) == horse_key(row['horse'])]
+        if len(same) != 1:
+            continue
+        try:
+            number = int(same[0]['number'])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if row['number'] not in (None, number) or sum(str(r.get('number')) == str(number) for r in runners) != 1:
+            continue
+        accepted.append(dict(row, number=number, meeting=race['meeting']))
+    return dedupe(accepted)

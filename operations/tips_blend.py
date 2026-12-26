@@ -38,7 +38,9 @@ def load_rows(day, sink=None):
         for stamp in sink.api(f'contents/feeds/{folder}?ref=expert-research', optional=True) or []:
             raw = sink.read(f"feeds/{folder}/{stamp['name']}/tips.json")
             if raw:
-                rows += [r for r in json.loads(raw).get('rows', []) if r.get('date') == day]
+                doc = json.loads(raw)
+                rows += [r for r in doc.get('rows', []) if r.get('date') == day]
+                rows += [dict(r, needs_field_match=True) for r in doc.get('article_candidates', []) if r.get('date') == day]
     _cache[day] = rows
     return rows
 
@@ -80,7 +82,10 @@ def apply(forecast, rows=None, weight=None, band_weight=None, v7_weight=None):
     if weight:
         try:
             rows = load_rows(day) if rows is None else rows
-            tips = counts(rows, forecast['captured_at'])
+            from operations.tip_feeds_parse import bind_article_rows
+            candidates = [r for r in rows if r.get('needs_field_match') or r.get('source') == 'beforeyoubet']
+            legacy = [r for r in rows if not r.get('needs_field_match') and r.get('source') != 'beforeyoubet']
+            tips = counts(legacy + bind_article_rows(candidates, forecast), forecast['captured_at'])
             tip_status = 'ON'
         except Exception as error:                              # never block selections
             tips, tip_status = {}, 'UNAVAILABLE'
