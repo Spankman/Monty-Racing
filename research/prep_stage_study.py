@@ -29,11 +29,13 @@ def feature(history, day, gap, trainer, legacy):
     st, days = stage(history, day, gap)
     n = len(history)
     ow = (sum(h[1] for h in history) + 2) / (n + 20)
-    op = (sum(h[2] for h in history) + 6) / (n + 20)
+    known_places = [h[2] for h in history if h[2] is not None]
+    op = (sum(known_places) + 6) / (len(known_places) + 20)
     same = [h for h in history if st and h[3] == st]
     sn = len(same)
     sw = (sum(h[1] for h in same) + 30 * ow) / (sn + 30)
-    sp = (sum(h[2] for h in same) + 30 * op) / (sn + 30)
+    same_places = [h[2] for h in same if h[2] is not None]
+    sp = (sum(same_places) + 30 * op) / (len(same_places) + 30)
     tn, tw = trainer
     ln, lw = legacy
     prior = (lw + 5) / (ln + 50)
@@ -68,7 +70,7 @@ def build(bf, krok, legacy, gap, end="2023-12-31"):
     expected = {f"{y}-{m:02}" for y in range(2020,2024) for m in range(1,13)}
     indexed = {}
     for f in files:
-        match = re.search(r"(202[0-3])[-_](0[1-9]|1[0-2])",os.path.basename(f))
+        match = re.search(r"(202[0-3])[-_]?(0[1-9]|1[0-2])",os.path.basename(f))
         if not match:
             raise ValueError("unadmitted monthly filename")
         key = "-".join(match.groups())
@@ -110,11 +112,10 @@ def build(bf, krok, legacy, gap, end="2023-12-31"):
                                     (legacy[0].get(tr,0),legacy[1].get(tr,0)) if tr else (0,0))
                     y = int(r["result"]=="WINNER")
                     pl = int(r["place"]=="WINNER") if r["place"] in ("WINNER","LOSER") else None
-                    # Missing place labels invalidate history update; report rather than infer.
+                    # A known completed start remains a start even with an unknown place label.
                     if pl is None:
                         report["missing_place_label"] += 1
-                    else:
-                        updates.append((name,(today,y,pl,st,position(k,r)),tr))
+                    updates.append((name,(today,y,pl,st,position(k,r)),tr))
                     if exact:
                         data.append((f,st,r["back"],y,keep(h,st),keep(h,st,True),keep(h,st,False,True),keep(h,st,True,True)))
                 if exact and len(data)==len(live) and day[:4]!="2020":
