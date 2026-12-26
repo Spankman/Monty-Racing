@@ -173,6 +173,15 @@ def record_run(day, issue, *, sink=None, now=None, report=None):
         board = latest_board(sink, day)
         if board is None:
             return None
+        forms = {}
+        try:                 # owner 26 Dec: no top-4 in the last 5 starts (and not resuming) -> not added
+            from operations import form_filter
+            forms = form_filter.load(sink, day)
+            if forms:
+                board = dict(board, sweet=[r for r in board['sweet'] if form_filter.keep(r, forms, day)],
+                             roughies=[r for r in board['roughies'] if form_filter.keep(r, forms, day)])
+        except Exception as exc:
+            print(json.dumps(dict(stage='form_filter', error=type(exc).__name__)), file=sys.stderr)
         ledger = add_run(json.loads(sink.read(f'slips/{day}.json') or b'null'), board, issue, now)
         if ledger is None:
             return None
@@ -200,7 +209,7 @@ def record_run(day, issue, *, sink=None, now=None, report=None):
             from operations import best_place
             forecast = best_place.forecast_for(sink, day, board['path'])
             if forecast is not None:
-                chosen = best_place.picks(forecast, now)
+                chosen = best_place.picks(forecast, now, keep=(lambda row: form_filter.keep(row, forms, day)) if forms else None)
                 ledger['runs'][-1]['best_place'] = chosen
                 place_prefix = f'best-place/{day}/{run_no}R'
                 place_files = {place_prefix + '.txt': best_place.render_text(day, chosen, now, run_no).encode(),

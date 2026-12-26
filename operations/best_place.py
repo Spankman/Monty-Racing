@@ -60,7 +60,7 @@ def _when(value):
     return datetime.fromisoformat(str(value).replace('Z', '+00:00'))
 
 
-def picks(forecast, now):
+def picks(forecast, now, keep=None):
     """Ranked BEST PLACE picks from one forecast (dicts ready for the slip and the ledger)."""
     found = []
     for race in (forecast or {}).get('races') or []:
@@ -91,6 +91,8 @@ def picks(forecast, now):
                               win_odds=r['odds'], place_price=price, place_chance=round(p_model, 4),
                               value=round(p_model * price, 4), field=len(runners),
                               scheduled_start=race.get('scheduled_start'), country=race.get('country', 'AU')))
+    if keep is not None:         # owner 26 Dec: recent-form filter (see form_filter)
+        found = [f for f in found if keep(f)]
     best_per_race = {}
     for f in sorted(found, key=lambda f: -f['value']):
         best_per_race.setdefault((f['meeting'].casefold(), f['race']), []).append(f)
