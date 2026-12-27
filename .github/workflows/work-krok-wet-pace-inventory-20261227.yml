@@ -1,0 +1,118 @@
+name: Work Krok wet/pace native schema inventory (Step A)
+on:
+  push:
+    branches: [research/krok-wet-pace-inventory-20261227]
+    paths: ['.github/workflows/work-krok-wet-pace-inventory-20261227.yml']
+permissions:
+  contents: read
+concurrency:
+  group: work-krok-wet-pace-inventory-20261227
+  cancel-in-progress: false
+jobs:
+  inventory:
+    if: github.run_attempt == 1 && github.repository == 'Spankman/Monty-Racing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m research.krok_wet_pace_inventory --selftest
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: 83b67978bac82d1cffcecd4c26578634de0a094e
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          persist-credentials: false
+          path: private-krok
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /krok/2015-*/results.json.gz.cms
+            /krok/2015-*/results.json.gz
+            /krok/2015-*/results.json
+            /krok/2015-*/meetings.json.gz.cms
+            /krok/2015-*/meetings.json.gz
+            /krok/2015-*/meetings.json
+            /krok/2015-*/manifest-*.json
+            /krok/2016-*/results.json.gz.cms
+            /krok/2016-*/results.json.gz
+            /krok/2016-*/results.json
+            /krok/2016-*/meetings.json.gz.cms
+            /krok/2016-*/meetings.json.gz
+            /krok/2016-*/meetings.json
+            /krok/2016-*/manifest-*.json
+            /krok/2017-*/results.json.gz.cms
+            /krok/2017-*/results.json.gz
+            /krok/2017-*/results.json
+            /krok/2017-*/meetings.json.gz.cms
+            /krok/2017-*/meetings.json.gz
+            /krok/2017-*/meetings.json
+            /krok/2017-*/manifest-*.json
+            /krok/2018-*/results.json.gz.cms
+            /krok/2018-*/results.json.gz
+            /krok/2018-*/results.json
+            /krok/2018-*/meetings.json.gz.cms
+            /krok/2018-*/meetings.json.gz
+            /krok/2018-*/meetings.json
+            /krok/2018-*/manifest-*.json
+            /krok/2019-*/results.json.gz.cms
+            /krok/2019-*/results.json.gz
+            /krok/2019-*/results.json
+            /krok/2019-*/meetings.json.gz.cms
+            /krok/2019-*/meetings.json.gz
+            /krok/2019-*/meetings.json
+            /krok/2019-*/manifest-*.json
+            /krok/2020-*/results.json.gz.cms
+            /krok/2020-*/results.json.gz
+            /krok/2020-*/results.json
+            /krok/2020-*/meetings.json.gz.cms
+            /krok/2020-*/meetings.json.gz
+            /krok/2020-*/meetings.json
+            /krok/2020-*/manifest-*.json
+            /krok/2021-*/results.json.gz.cms
+            /krok/2021-*/results.json.gz
+            /krok/2021-*/results.json
+            /krok/2021-*/meetings.json.gz.cms
+            /krok/2021-*/meetings.json.gz
+            /krok/2021-*/meetings.json
+            /krok/2021-*/manifest-*.json
+            /krok/2022-*/results.json.gz.cms
+            /krok/2022-*/results.json.gz
+            /krok/2022-*/results.json
+            /krok/2022-*/meetings.json.gz.cms
+            /krok/2022-*/meetings.json.gz
+            /krok/2022-*/meetings.json
+            /krok/2022-*/manifest-*.json
+            /krok/2023-*/results.json.gz.cms
+            /krok/2023-*/results.json.gz
+            /krok/2023-*/results.json
+            /krok/2023-*/meetings.json.gz.cms
+            /krok/2023-*/meetings.json.gz
+            /krok/2023-*/meetings.json
+            /krok/2023-*/manifest-*.json
+      - name: Validate exact source scope and run aggregate-only schema inventory
+        env:
+          MONTY_RECOVERY_KEY: ${{ secrets.MONTY_RECOVERY_KEY }}
+          MONTY_RECOVERY_PASSPHRASE: ${{ secrets.MONTY_RECOVERY_PASSPHRASE }}
+        run: |
+          umask 077
+          trap 'rm -rf -- private-krok' EXIT
+          test "$(git -C private-krok rev-parse HEAD)" = "83b67978bac82d1cffcecd4c26578634de0a094e"
+          python - <<'PY'
+          import os,re,pathlib
+          assert 'PRIVATE KEY' in os.environ.get('MONTY_RECOVERY_KEY','') and os.environ.get('MONTY_RECOVERY_PASSPHRASE')
+          root=pathlib.Path('private-krok/krok')
+          assert root.is_dir()
+          count=0
+          for folder in root.iterdir():
+              if not folder.is_dir():
+                  continue
+              assert re.fullmatch(r'(201[5-9]|202[0-3])-\d\d-\d\d',folder.name)
+              for p in folder.iterdir():
+                  assert p.is_file() and re.fullmatch(r'((results|meetings)\.json(\.gz(\.cms)?)?|manifest-[^/]+\.json)',p.name)
+                  count+=1
+          assert count>0
+          print('Approved-scope files:',count)
+          PY
+          python -m research.krok_wet_pace_inventory --krok private-krok/krok
