@@ -1,5 +1,9 @@
 # Monty Racing — Living Development Plan
 
+## 27 December 2026 · Form Ledger research
+
+[Form Ledger schema and acceptance](operations/FORM_LEDGER.md). Research-only, receipt-bound pre-race runner rows and separate outcomes, with private monthly storage and an archive-only backfill. Check synthetic and hosted evidence before activation. No provider acquisition or selection changes.
+
 ## 19 December 2026 · #862 delayed race discovery
 
 [Incident and implementation checkpoint](operations/DELAYED_RACE_862.md) — exact market read replaces a priced board for missing/due scoped race; fail closed on historical/unknown status, protect dated identity and post-start expiry. 113 targeted offline tests passed; live contract verification pending. A$0. V6/V7 unchanged.
