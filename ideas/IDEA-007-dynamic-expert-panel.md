@@ -23,3 +23,6 @@ No extra credits (tips captured). Risk: few tips per race, licensing of sources.
 
 ## Results
 **Capture feasibility verified, model test blocked.** Latest inspected private OLBG archive manifest (5 Dec 18:08–18:10 UTC) recorded 16 successful fetches with fetch timestamps and hashes. One archived index page contained tipster references without explicit publication markers in the inspected markup patterns. A source-page count is not a settled-tip count; zero validated tipster/runner/race/decision-price/settlement join rows were built in this check. No verified chronological ROI, calibration or CLV. Reuse existing captures once Codex settlement can supply the matched ledger; no crawler, capture or metered spend initiated. No expert override.
+
+
+- 27 Dec Work: Job 4 initial audit [verdict](../research/TIPSTER_MONITOR_VERDICT_20261227.md): 792 candidates, 3 exact settled; no evidence for weighting. Subsequent schema-only audit found 471 certified complete Racing Australia rosters retained separately from short placings. [Repair preregistration](../research/TIPSTER_MONITOR_REPAIR_PREREG_20261227.md) applies strict full-roster joins, actual source-fetch clocks and verified archived raw V6 provenance. Descriptive December 17–26 only; historical 2020–23 remains unverified. No production changes, no paid calls, no admission.
