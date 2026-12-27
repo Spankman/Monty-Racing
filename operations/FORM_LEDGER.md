@@ -54,3 +54,52 @@ dividends or losing outcomes from blank fields.
   it. Rerun on the new head. No workflow artifact contains licensed rows.
 - Review authentic December coverage before relying on this dataset. December form
   and results can be blank before the relevant archives began recording.
+
+## Historical segments
+
+The historical workflow is dispatch-only. Start with `2020-Q1` in coverage-only mode.
+A successful write replaces just that quarter in `ledger/history/YYYY.csv.gz` and creates
+`ledger/history/coverage/YYYY-QN.json`. It rejects a replacement that loses an existing
+runner. A non-fast-forward private push fails safely. Use the resulting Actions run ID and
+coverage receipt before dispatching the next quarter. Normal operations need no historical job.
+
+`period` is `history_dev` for 2020–22, `history_validation` for 2023, or `live` for
+monthly #911 rows. Legacy monthly files are recognised and upgraded on the next ledger
+rewrite. Each source's coverage is an overlapping cohort, and Betfair win/loss-only outcomes
+are counted as outcome evidence without inventing finishing places. Coverage contains
+counts and percentages for form, outcome evidence, track condition and in-running observations.
+`scheduled_off_back` is the retained Betfair proxy, separate from timestamped pre-race
+odds. `in_running` is a post-race sequence with unverified call distances. `stewards_roles`
+contains explicitly attributed, non-negated roles. Both are post-race fields and must be
+excluded from target-race predictors. Source clocks are blank when the archive has no
+reliable original observation or publication timestamp.
+
+The pinned Betfair monthly file provides racing jurisdiction and runner roster. Krok
+supplements exact date, venue, race and TAB/name matches only when its race matches at
+least 80% of the Betfair starters. Krok disagreements do not replace Betfair identities.
+Archived historical race-day characteristics carry source attribution but have no
+verified pre-jump arrival clock and must be treated as retrospective features. Prior
+form is built from completed earlier-date starts, with explicit field and horse
+collisions withheld. It uses held starts only. The Krok result feed has no independently
+verified country for the 2015 cohort, and no overlapping Betfair roster is retained there,
+so 2015 is eligible in principle for prior-form evidence only and currently supplies no
+linked starts. No rows are written for 2015–19.
+
+The workflow checks out 2020–23 partitions only, before recovery keys become available.
+Krok's UTC 31 December 2023 partition is excluded because it could contain next-day
+local results. The day membership check also rejects cross-month Betfair records before
+looking at their outcome fields. The sealed 2024–October 2026 cohort is outside the
+workflow and has no output or diagnostics. No private archival backfill has yet run.
+Current alternate sources:
+
+- PuntersEdge horse-form files are per horse and mix dates rather than having a safe
+  historical partition manifest. Leave them unopened until an authorised archive
+  projection can enforce the sealed boundary without exposing those outcomes.
+- The pinned PuntersEdge results and FormFav archive indexes contain 2026 records,
+  outside the historical target. Neither archive is checked out for this backfill.
+- The pinned factor archive has historical stewards records but no parsed sectionals
+  directory. Use Claude's existing sectional material only after a dated runner-level
+  export exists. Do not dispatch a collection from this workflow.
+
+The private receipt records the pinned source commits. No raw documents, runner rows,
+provider credentials or data artifacts are uploaded publicly.

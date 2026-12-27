@@ -18,7 +18,7 @@ START = date(2026, 12, 1)
 HISTORY_START = '2026-11-01'  # Never consume prior-start data from the sealed interval.
 FLAGS = ('sweet_spot', 'roughie', 'best_place', 'exotic_leg', 'at_pick')
 GROUPS = ('identity', 'market', 'v6', 'v7', 'tips', 'today', 'form', 'slip', 'outcome')
-FIELDS = (
+BASE_FIELDS = (
     'date country meeting race number horse runner_ref horse_ref field_size distance_m race_class start_time '
     'odds price_time market_rank implied_probability v6_probability v6_rank v7_probability v7_rank '
     'tip_count tip_sources track_condition barrier weight_kg claim_kg jockey trainer '
@@ -26,6 +26,12 @@ FIELDS = (
     'class_change distance_change_m last_600m_s sweet_spot roughie best_place exotic_leg at_pick '
     'finish_position finish_margin scratched non_finisher sp tote_win tote_plc outcome_status'
 ).split() + [f'{group}_{part}' for group in GROUPS for part in ('source', 'time')]
+
+FIELDS = BASE_FIELDS + [
+    'period', 'source', 'scheduled_off_back', 'scheduled_off_source', 'in_running', 'in_running_source', 'in_running_time',
+    'stewards_roles', 'stewards_source', 'stewards_time',
+    'sectionals', 'sectionals_source', 'sectionals_time',
+]
 
 
 def clock(value):
@@ -220,6 +226,12 @@ def fill_form(row, runner, forms, start, generated, root):
     histories.sort(key=lambda item: item['date'], reverse=True)
     if entry.get('last_start_date') != histories[0]['date']:
         return
+    prior_form(row, histories)
+    evidence(row, 'form', source, seen)
+
+
+def prior_form(row, histories):
+    """Populate form from caller-verified earlier completed starts, newest first."""
     last = histories[0]
     row['last5_positions'] = [item.get('position') for item in histories[:5]]
     row['last5_margins'] = [item.get('margin') for item in histories[:5]]
@@ -244,7 +256,6 @@ def fill_form(row, runner, forms, start, generated, root):
         margins = [item.get('margin') for item in wet]
         if all(map(numeric, margins)):
             row['wet_average_margin'] = sum(margins) / len(margins)
-    evidence(row, 'form', source, seen)
 
 
 def tips_index(root, day):
@@ -395,7 +406,7 @@ def build_day(root, experts, day, witnesses):
         complete_market = all(quotes) and len({value[1] for value in quotes}) == 1
         for entry, market in zip(field, quotes):
             number, _ = runner_key(entry)
-            row = dict(date=day, country=race['country'], meeting=race['meeting'],
+            row = dict(date=day, period='live', source='forecast', country=race['country'], meeting=race['meeting'],
                        race=key[2], number=number, horse=entry['horse'], field_size=len(field),
                        distance_m=race.get('provider_distance_m'), race_class=race.get('provider_race_class'),
                        start_time=start.isoformat(), runner_ref=entry.get('runner_ref'), horse_ref=entry.get('horse_ref'))
@@ -438,14 +449,16 @@ def csv_bytes(rows):
     return gzip.compress(stream.getvalue().encode(), mtime=0)
 
 
-def read_rows(path):
+def read_rows(path, *, legacy_live=False):
     if not path.is_file():
         return []
     with gzip.open(path, 'rt', encoding='utf-8', newline='') as stream:
         reader = csv.DictReader(stream)
-        if reader.fieldnames != FIELDS:
-            raise ValueError('unknown_form_ledger_schema')
-        return list(reader)
+        if reader.fieldnames == FIELDS:
+            return list(reader)
+        if legacy_live and reader.fieldnames == BASE_FIELDS:
+            return [dict(row, period='live', source='forecast') for row in reader]
+        raise ValueError('unknown_form_ledger_schema')
 
 
 def coverage(rows):
@@ -473,7 +486,7 @@ def update(root, experts, first, last, *, write=False):
     for month in sorted(monthly_files):
         path = root / 'ledger' / month
         old = defaultdict(list)
-        for row in read_rows(path):
+        for row in read_rows(path, legacy_live=True):
             if not START.isoformat() <= row['date'] or row['date'][:7] != month[:7]:
                 raise ValueError('unexpected_existing_ledger_partition')
             old[row['date']].append(row)
