@@ -200,7 +200,7 @@ def build(day, rows, results, *, horses=None, slip_ledger=None):
                         q_bet, q_pending = q_bet + 1, q_pending + 1
                     elif race.get('status') == 'final' and exotic_hit(race, numbers, 2) is False:
                         q_bet += 1
-            tote = tote_win(races[key], number) if result == 'WON' and races.get(key) else None
+            tote = tote_win(races.get(key), number) if result == 'WON' and races.get(key) else None
             picks.append(dict(meeting=f"{row['meeting']} R{row['race']}", selection=selection, extra=extra,
                               odds=row.get('odds'), result=result, paid=paid, tote=tote, quinella=quinella,
                               arrow=row.get('confidence_arrow') or ''))
