@@ -45,3 +45,12 @@ def test_new_run_never_adds_a_started_race():
     later = dict(country='AU', meeting='M', race='5', number=2, scheduled_start='2026-12-21T05:30:00Z')
     ledger = slip_runs.add_run(None, dict(path='b', sweet=[started, later], roughies=[]), 9, now)
     assert [r['race'] for r in ledger['runs'][0]['sweet']] == ['5']
+
+
+def test_sponsored_meeting_name_finds_plain_venue_result():
+    """27 Dec: Falcon Lair (slip 'Beaumont Newcastle' R6) won but stayed NO RESULT YET; results say 'Newcastle'."""
+    plain = race('Newcastle', [(2, 1), (13, 2)])
+    idx = sc.index_results([plain])
+    assert idx.get(sc.race_key('Beaumont Newcastle', 9)) is plain
+    assert idx.get(sc.race_key('Newcastle', 9)) is plain
+    assert idx.get(sc.race_key('Maitland', 9)) is None

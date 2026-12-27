@@ -41,8 +41,28 @@ def race_key(meeting, race):
     return rq_form.fold(str(meeting)), str(int(race))
 
 
+class RaceIndex(dict):
+    """Results by race_key. A slip may carry a sponsored meeting name ("Beaumont Newcastle", 27 Dec: Falcon Lair
+    won but stayed NO RESULT YET) while results use the plain venue ("Newcastle"), or the reverse. When the exact
+    key is missing, accept the single result whose venue ends the other name (whole folded name), same race."""
+
+    def get(self, key, default=None):
+        if key in self:
+            return self[key]
+        try:
+            meeting, race = key
+        except (TypeError, ValueError):
+            return default
+        from operations.meeting_names import course_venue
+        course = course_venue(meeting)
+        wanted = {meeting} | ({rq_form.fold(course)} if course else set())
+        found = [v for (m, r), v in self.items() if r == race and m and any(
+            w == m or w.endswith(m) or m.endswith(w) for w in wanted)]
+        return found[0] if len(found) == 1 else default
+
+
 def index_results(results):
-    out, conflicts = {}, set()
+    out, conflicts = RaceIndex(), set()
     for race in results:
         if race.get('status') not in ('final', 'abandoned') or race.get('country') != 'AU':
             continue
@@ -50,7 +70,7 @@ def index_results(results):
         if key in out and race != out[key]:
             conflicts.add(key)
         out[key] = race
-    out = {key: race for key, race in out.items() if key not in conflicts}
+    out = RaceIndex({key: race for key, race in out.items() if key not in conflicts})
     # 18 Dec (Stone Cold Stunner): the main feed named the meeting "Devonport Synthetic" while the slip said
     # "Devonport", so the ticket settled on a FormFav backup copy with no dividends. A surface-suffixed primary
     # result also serves the plain name, when that slot is empty or holds only a backup copy with the same winner.
