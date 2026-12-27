@@ -81,3 +81,16 @@ def test_genuine_place_only_owner_23_dec():
     model[8] *= 1.6            # the $81 shot looks like "value" but is not a genuine place bet
     chosen = bp.picks(dict(races=[race('Wang', 5, odds, model)]), NOW)
     assert all(c['win_odds'] <= 31 and c['place_chance'] >= 0.15 for c in chosen)
+
+
+def test_tied_group_rule_owner_27_dec():
+    """Whole equal-value groups go in together until at least 3: five identical races = one tied group of 5."""
+    odds = [2.5, 4, 6, 8, 12, 15, 16, 21, 34]
+    t = sum(1 / o for o in odds)
+    probs = [(1 / o) / t for o in odds]
+    probs[6] *= 1.6
+    chosen = bp.picks(dict(races=[race(f'M{i}', i, odds, probs) for i in range(5)]), NOW)
+    assert len(chosen) == 5 and len({c['value'] for c in chosen}) == 1
+    distinct = [race('A', 1, odds, probs), race('B', 2, odds, [p * (1.02 if i == 6 else 1) for i, p in enumerate(probs)])]
+    distinct += [race(f'C{i}', 3 + i, odds, [p * (1 + 0.05 * (i + 1) if j == 6 else 1) for j, p in enumerate(probs)]) for i in range(3)]
+    assert len(bp.picks(dict(races=distinct), NOW)) == 3
