@@ -1,7 +1,11 @@
-name: Job 4 retained tipster monitoring
+name: Job 4 retained tipster monitoring — roster repair
 on:
   push:
     branches: [research/tipster-monitor-20261227]
+    paths: ['.github/workflows/tipster-monitor-20261227.yml']
+concurrency:
+  group: tipster-monitor-20261227
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
