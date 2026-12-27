@@ -178,8 +178,8 @@ def record_run(day, issue, *, sink=None, now=None, report=None):
             from operations import form_filter
             forms = form_filter.load(sink, day)
             if forms:
-                board = dict(board, sweet=[r for r in board['sweet'] if form_filter.keep(r, forms, day)],
-                             roughies=[r for r in board['roughies'] if form_filter.keep(r, forms, day)])
+                board = dict(board, sweet=[form_filter.annotate(r, forms) for r in board['sweet'] if form_filter.keep(r, forms, day)],
+                             roughies=[form_filter.annotate(r, forms) for r in board['roughies'] if form_filter.keep(r, forms, day)])
         except Exception as exc:
             print(json.dumps(dict(stage='form_filter', error=type(exc).__name__)), file=sys.stderr)
         ledger = add_run(json.loads(sink.read(f'slips/{day}.json') or b'null'), board, issue, now)

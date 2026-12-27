@@ -44,7 +44,8 @@ def book_section(view, shown):
 def agree_tag(runner):
     """Owner 23 Dec: ' · N tipsters agree' when 2+ expert tips back the horse (tracked, not a rule)."""
     n = runner.get('tips') if isinstance(runner.get('tips'), int) else 0
-    return f' · {n} tipsters agree' if n >= 2 else ''
+    wet = f" · {runner['wet']}" if runner.get('wet') else ''           # owner 27 Dec: wet-form flag
+    return (f' · {n} tipsters agree' if n >= 2 else '') + wet
 
 
 def slip(view, now, *, historical=False):
@@ -240,6 +241,8 @@ def win_rows(view, now, *, historical=False):
         agree = runner.get('tips') if isinstance(runner.get('tips'), int) else 0
         if agree >= 2:      # owner 23 Dec: 2+ tipsters on the horse (tracked; review end of January)
             note = ' · '.join(part for part in (note, f'{agree} tipsters agree') if part)
+        if runner.get('wet'):   # owner 27 Dec: wet-form flag on Soft 6+ days
+            note = ' · '.join(part for part in (note, runner['wet']) if part)
         selection = f"{runner['number']}. {runner['horse']}"
         odds = f"${runner['odds']:.2f}" if runner.get('odds') is not None else '—'
         mate = row.get('paired_with') if kind == 'roughie' else None

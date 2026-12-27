@@ -31,7 +31,7 @@ def load(sink, day):
         key = race_key(str(race.get('venue') or ''), race.get('race_number'))
         for runner in race.get('runners') or []:
             if runner.get('number') is not None:
-                out[(key, int(runner['number']))] = runner
+                out[(key, int(runner['number']))] = dict(runner, today_going=race.get('track_condition'))
     return out
 
 
@@ -70,3 +70,47 @@ def keep(row, forms, day):
     except (TypeError, ValueError):
         return True
     return verdict(forms.get((race_key(row['meeting'], row['race']), number)), day)
+
+
+WET_TODAY = 6        # owner 27 Dec: wet-form flag shows on Soft 6 or worse
+WET_PAST = 5         # past runs on Soft 5+ count as wet form
+
+
+def rating(condition):
+    """Track rating number from 'Soft5', 'GOOD (4)', 'HEAVY (8)'; words alone map to a typical rating."""
+    import re
+    text = str(condition or '').lower()
+    if not text or 'synth' in text or 'poly' in text:
+        return None
+    digits = re.findall(r'\d+', text)
+    if digits:
+        return int(digits[0])
+    return {'heavy': 9, 'soft': 6, 'good': 4, 'firm': 2}.get(next((w for w in ('heavy', 'soft', 'good', 'firm') if w in text), ''), None)
+
+
+def wet_note(runner):
+    """'wet: 2 placed from 5' (or a warning) for a horse on a Soft 6+ track today; '' otherwise."""
+    if not runner or (rating(runner.get('today_going')) or 0) < WET_TODAY:
+        return ''
+    wet = [r for r in runner.get('runs') or [] if r.get('status') == 'ran' and (rating(r.get('track_condition')) or 0) >= WET_PAST]
+    if not wet:
+        return 'unproven wet (no Soft/Heavy runs)'
+    placed = sum(isinstance(r.get('position'), int) and r['position'] <= 3 for r in wet)
+    wins = sum(r.get('position') == 1 for r in wet)
+    if placed == 0 and len(wet) >= 3:
+        return f'⚠ never placed wet (0 from {len(wet)})'
+    return f'wet: {wins} won, {placed} placed from {len(wet)}'
+
+
+def annotate(row, forms):
+    """Attach the wet note to a board row (Sweet Spot rows carry their runner in 'selections')."""
+    from operations.scorecard import race_key
+    runner = row['selections'][0] if row.get('selections') else row
+    try:
+        found = forms.get((race_key(row['meeting'], row['race']), int(runner.get('number'))))
+    except (TypeError, ValueError, KeyError):
+        return row
+    note = wet_note(found)
+    if note:
+        runner['wet'] = note
+    return row

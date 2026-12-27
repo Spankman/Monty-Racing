@@ -31,3 +31,14 @@ def test_keep_reads_sweet_spot_selection_numbers():
 
 def test_third_up_exempt_owner_27_dec():
     assert ff.verdict(runs(('2026-12-12', 9), ('2026-11-28', 8), ('2026-08-10', 7), ('2026-07-20', 9)), DAY) is True
+
+
+def test_wet_form_flag_owner_27_dec():
+    def runner(going, *runs_):
+        return dict(today_going=going, runs=[dict(date='2026-12-0%d' % (i + 1), position=p, status='ran', track_condition=c)
+                                             for i, (c, p) in enumerate(runs_)])
+    assert ff.wet_note(runner('Good4', ('Heavy8', 9))) == ''                                    # dry today: no flag
+    assert ff.wet_note(runner('Heavy8', ('SOFT (6)', 1), ('Heavy9', 3), ('GOOD (4)', 2))) == 'wet: 1 won, 2 placed from 2'
+    assert ff.wet_note(runner('Soft7', ('Heavy8', 7), ('Soft6', 9), ('Soft5', 5))) == '⚠ never placed wet (0 from 3)'
+    assert ff.wet_note(runner('Soft6', ('Good4', 1))) == 'unproven wet (no Soft/Heavy runs)'
+    assert ff.rating('Synthetic') is None and ff.rating('HEAVY') == 9
