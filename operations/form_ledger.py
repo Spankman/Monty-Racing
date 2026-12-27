@@ -156,10 +156,11 @@ def form_witnesses(root, first):
         return {}
     shallow = root / '.git' / 'shallow'
     boundaries = set(shallow.read_text().splitlines()) if shallow.is_file() else set()
-    lines = subprocess.check_output(
+    # subprocess.run, not check_output: another suite patches the global check_output and can leak it.
+    lines = subprocess.run(
         ['git', '-C', str(root), 'log', '--first-parent', '--diff-filter=AM',
          '--since=' + (first - timedelta(days=2)).isoformat(), '--name-only',
-         '--format=@%H %cI', '--', 'pe-form-cache'], text=True).splitlines()
+         '--format=@%H %cI', '--', 'pe-form-cache'], text=True, capture_output=True, check=True).stdout.splitlines()
     seen, clock_value = {}, None
     for line in lines:
         if line.startswith('@'):
