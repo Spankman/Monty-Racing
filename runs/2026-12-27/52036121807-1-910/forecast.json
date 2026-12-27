@@ -1,0 +1,634 @@
+{
+  "schema": "monty.operations.v1",
+  "date": "2026-12-27",
+  "timezone": "Australia/Brisbane",
+  "run_id": "52036121807-1-910",
+  "generated_at": "2026-12-27T01:10:53.173381+00:00",
+  "receipt": "runs/2026-12-27/52036121807-1-910/receipt.json",
+  "source_mode": "LIVE",
+  "status": "DATA_BLOCKED",
+  "models": {
+    "V6": {
+      "commit": "8f5f1be5f5897d2bd07684b185a6197eeab6a0fc",
+      "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
+      "status": "NOT_RUN",
+      "research_only": false
+    },
+    "V7": {
+      "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
+      "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
+      "status": "NOT_RUN",
+      "research_only": true
+    }
+  },
+  "blockers": [
+    "RACE NOT FOUND — meeting_absent_from_provider_snapshot"
+  ],
+  "provider": "PuntersEdge",
+  "provider_fallback": {
+    "primary": "PuntersEdge",
+    "primary_reason": "meeting_absent_from_provider_snapshot",
+    "label": "Krok fallback · Data provided by Krok Odds",
+    "attempted_at": "2026-12-27T01:10:53.173056+00:00",
+    "outcome": "NOT_ATTEMPTED",
+    "reason": "No verified future scheduled race identity"
+  },
+  "coverage": {},
+  "provider_acquisition_diagnostics": {
+    "board_scope": "AU rolling board; discovery horizon24h; independent TAB national completeness unverified",
+    "board_races": 66,
+    "board_at_limit": false,
+    "discovered_races": [
+      {
+        "race_id": "5de8c659-7a6c-4bd9-a97b-5e2626056f39",
+        "meeting": "Seymour",
+        "race": 1,
+        "scheduled_start": "2026-12-27T02:00:00Z"
+      },
+      {
+        "race_id": "fc464b2d-3b69-413c-a9e5-4784c52fb1da",
+        "meeting": "Hobart",
+        "race": 1,
+        "scheduled_start": "2026-12-27T02:08:00Z"
+      },
+      {
+        "race_id": "9dc87d45-c5a0-45c9-a565-b515382ac782",
+        "meeting": "Kerang",
+        "race": 1,
+        "scheduled_start": "2026-12-27T02:20:00Z"
+      },
+      {
+        "race_id": "bc3d14eb-766e-4365-a6ef-8fa06c55ccf9",
+        "meeting": "Newcastle",
+        "race": 1,
+        "scheduled_start": "2026-12-27T02:30:00Z"
+      },
+      {
+        "race_id": "eb3fb6ca-136d-4159-b9d9-b65882b28d0b",
+        "meeting": "Seymour",
+        "race": 2,
+        "scheduled_start": "2026-12-27T02:35:00Z"
+      },
+      {
+        "race_id": "bd77a945-0c60-4d79-b86a-db2ee4a47ec7",
+        "meeting": "Townsville",
+        "race": 1,
+        "scheduled_start": "2026-12-27T02:39:00Z"
+      },
+      {
+        "race_id": "3ef43bea-ad7d-4526-9bb9-447e5f0de0d0",
+        "meeting": "Townsville",
+        "race": 2,
+        "scheduled_start": "2026-12-27T02:39:00Z"
+      },
+      {
+        "race_id": "c53a1c38-4a23-4573-af6d-f73f0a5efcf5",
+        "meeting": "Hobart",
+        "race": 2,
+        "scheduled_start": "2026-12-27T02:43:00Z"
+      },
+      {
+        "race_id": "46d2de47-42d7-4fb8-b087-84774193a467",
+        "meeting": "Orange",
+        "race": 1,
+        "scheduled_start": "2026-12-27T02:51:00Z"
+      },
+      {
+        "race_id": "2e16fdb2-e08c-4506-869a-fc3089c21737",
+        "meeting": "Kerang",
+        "race": 2,
+        "scheduled_start": "2026-12-27T02:55:00Z"
+      },
+      {
+        "race_id": "7deb588c-c3a5-46de-9452-a88a91aa4915",
+        "meeting": "Newcastle",
+        "race": 2,
+        "scheduled_start": "2026-12-27T03:05:00Z"
+      },
+      {
+        "race_id": "5f665769-b7d9-4b2c-870f-a5ccd74c6859",
+        "meeting": "Beaumont",
+        "race": 1,
+        "scheduled_start": "2026-12-27T03:05:00Z"
+      },
+      {
+        "race_id": "8cfa2416-ba0e-46be-9c35-56c6baceba3c",
+        "meeting": "Seymour",
+        "race": 3,
+        "scheduled_start": "2026-12-27T03:10:00Z"
+      },
+      {
+        "race_id": "549b8876-b804-449e-97c9-0af0afc08d2b",
+        "meeting": "Townsville",
+        "race": 2,
+        "scheduled_start": "2026-12-27T03:14:00Z"
+      },
+      {
+        "race_id": "fb94da53-f934-4ef3-89f8-8a4db4e89ac0",
+        "meeting": "Hobart",
+        "race": 3,
+        "scheduled_start": "2026-12-27T03:18:00Z"
+      },
+      {
+        "race_id": "e2ba48cf-725a-41f8-9cf5-6b243ed6fe17",
+        "meeting": "Orange",
+        "race": 2,
+        "scheduled_start": "2026-12-27T03:26:00Z"
+      },
+      {
+        "race_id": "46fae59e-d1a8-4ad4-9ce0-3bf62c4c6a21",
+        "meeting": "Kerang",
+        "race": 3,
+        "scheduled_start": "2026-12-27T03:30:00Z"
+      },
+      {
+        "race_id": "2abec5ea-3188-4140-95a9-5748bba90c42",
+        "meeting": "Beaumont Newcastle",
+        "race": 3,
+        "scheduled_start": "2026-12-27T03:40:00Z"
+      },
+      {
+        "race_id": "5ecb7f66-7bf7-4209-9a67-85f7a67ea47c",
+        "meeting": "Beaumont",
+        "race": 2,
+        "scheduled_start": "2026-12-27T03:40:00Z"
+      },
+      {
+        "race_id": "51c697bc-e82e-4562-b68e-f1a573421517",
+        "meeting": "Newcastle",
+        "race": 3,
+        "scheduled_start": "2026-12-27T03:40:00Z"
+      },
+      {
+        "race_id": "5ea4a974-8b91-4b06-8f0a-3d7331e28259",
+        "meeting": "Seymour",
+        "race": 4,
+        "scheduled_start": "2026-12-27T03:45:00Z"
+      },
+      {
+        "race_id": "53abf04c-738d-4d91-8f35-a92599a35749",
+        "meeting": "Townsville",
+        "race": 3,
+        "scheduled_start": "2026-12-27T03:49:00Z"
+      },
+      {
+        "race_id": "a514f0ba-7de6-4740-b77d-1f2dbad268b8",
+        "meeting": "Hobart",
+        "race": 4,
+        "scheduled_start": "2026-12-27T03:53:00Z"
+      },
+      {
+        "race_id": "774a0360-c331-4343-87fa-e2df0aa7f431",
+        "meeting": "Orange",
+        "race": 3,
+        "scheduled_start": "2026-12-27T04:01:00Z"
+      },
+      {
+        "race_id": "389b34d7-e4ff-499a-bfea-cd3ba4dbdafa",
+        "meeting": "Kerang",
+        "race": 4,
+        "scheduled_start": "2026-12-27T04:05:00Z"
+      },
+      {
+        "race_id": "581b162c-ebd3-417e-8315-ef86804c7073",
+        "meeting": "Beaumont Newcastle",
+        "race": 4,
+        "scheduled_start": "2026-12-27T04:15:00Z"
+      },
+      {
+        "race_id": "b6cc2556-56cb-47d4-ac94-7e6ef7c36c08",
+        "meeting": "Newcastle",
+        "race": 4,
+        "scheduled_start": "2026-12-27T04:15:00Z"
+      },
+      {
+        "race_id": "8752cb8f-1e53-47c0-84eb-b08ba327a3ce",
+        "meeting": "Seymour",
+        "race": 5,
+        "scheduled_start": "2026-12-27T04:20:00Z"
+      },
+      {
+        "race_id": "163393c8-1aa6-4832-9e60-2652b72a9f73",
+        "meeting": "Townsville",
+        "race": 4,
+        "scheduled_start": "2026-12-27T04:25:00Z"
+      },
+      {
+        "race_id": "eadbadb1-aaf4-40c0-991c-c26b62c7e330",
+        "meeting": "Hobart",
+        "race": 5,
+        "scheduled_start": "2026-12-27T04:30:00Z"
+      },
+      {
+        "race_id": "d765d430-a095-4392-b73f-4b835e8dc0e5",
+        "meeting": "Orange",
+        "race": 4,
+        "scheduled_start": "2026-12-27T04:40:00Z"
+      },
+      {
+        "race_id": "b3b766eb-3f42-445a-81ea-4aea072620a5",
+        "meeting": "Kerang",
+        "race": 5,
+        "scheduled_start": "2026-12-27T04:45:00Z"
+      },
+      {
+        "race_id": "21682c77-241e-467f-be8d-70a466add4b3",
+        "meeting": "Geraldton",
+        "race": 1,
+        "scheduled_start": "2026-12-27T04:50:00Z"
+      },
+      {
+        "race_id": "152a4f48-c269-4739-854d-fb1213c430aa",
+        "meeting": "Newcastle",
+        "race": 5,
+        "scheduled_start": "2026-12-27T04:55:00Z"
+      },
+      {
+        "race_id": "f83a06c9-4ae1-498a-a826-da09ec790398",
+        "meeting": "Beaumont Newcastle",
+        "race": 5,
+        "scheduled_start": "2026-12-27T04:55:00Z"
+      },
+      {
+        "race_id": "e69d5972-c76b-4b08-904e-717ae144adfa",
+        "meeting": "Seymour",
+        "race": 6,
+        "scheduled_start": "2026-12-27T05:00:00Z"
+      },
+      {
+        "race_id": "06ce5d79-d8ca-4ab4-a2be-6e31e6866cf4",
+        "meeting": "Townsville",
+        "race": 5,
+        "scheduled_start": "2026-12-27T05:05:00Z"
+      },
+      {
+        "race_id": "9062f9b8-f177-4c8a-8055-4e47f73963c3",
+        "meeting": "Hobart",
+        "race": 6,
+        "scheduled_start": "2026-12-27T05:10:00Z"
+      },
+      {
+        "race_id": "0b453508-915f-4962-97f4-4dfdb2d07887",
+        "meeting": "Orange",
+        "race": 5,
+        "scheduled_start": "2026-12-27T05:20:00Z"
+      },
+      {
+        "race_id": "b18746bf-91dd-43d9-a0d7-5fad642468c5",
+        "meeting": "Kerang",
+        "race": 6,
+        "scheduled_start": "2026-12-27T05:25:00Z"
+      },
+      {
+        "race_id": "b2ae6a7b-7e07-4441-a965-ed634a1d58d6",
+        "meeting": "Geraldton",
+        "race": 2,
+        "scheduled_start": "2026-12-27T05:30:00Z"
+      },
+      {
+        "race_id": "b0b061a7-c378-42ef-ac8e-32831204ec7b",
+        "meeting": "Beaumont Newcastle",
+        "race": 6,
+        "scheduled_start": "2026-12-27T05:35:00Z"
+      },
+      {
+        "race_id": "902ad41f-bea6-41f2-86e4-4b47eebcd6a4",
+        "meeting": "Newcastle",
+        "race": 6,
+        "scheduled_start": "2026-12-27T05:35:00Z"
+      },
+      {
+        "race_id": "618a3b24-a32e-4263-a211-12bac4045721",
+        "meeting": "Seymour",
+        "race": 7,
+        "scheduled_start": "2026-12-27T05:40:00Z"
+      },
+      {
+        "race_id": "6d96c60c-5c14-4b5d-8f62-add106af5389",
+        "meeting": "Townsville",
+        "race": 6,
+        "scheduled_start": "2026-12-27T05:45:00Z"
+      },
+      {
+        "race_id": "7dae195c-a6e0-4b36-be57-19369a32b31b",
+        "meeting": "Hobart",
+        "race": 7,
+        "scheduled_start": "2026-12-27T05:50:00Z"
+      },
+      {
+        "race_id": "2c2e5523-84c4-4956-8b44-8409f41ceedb",
+        "meeting": "Orange",
+        "race": 6,
+        "scheduled_start": "2026-12-27T06:00:00Z"
+      },
+      {
+        "race_id": "cd931709-ac9a-4350-a01e-ea1f029bd4b2",
+        "meeting": "Kerang",
+        "race": 7,
+        "scheduled_start": "2026-12-27T06:05:00Z"
+      },
+      {
+        "race_id": "47be6ec7-8669-423b-b353-89bbc9ea8a36",
+        "meeting": "Geraldton",
+        "race": 3,
+        "scheduled_start": "2026-12-27T06:10:00Z"
+      },
+      {
+        "race_id": "615fd4fe-34f3-436a-a805-9b9d55613a06",
+        "meeting": "Newcastle",
+        "race": 7,
+        "scheduled_start": "2026-12-27T06:15:00Z"
+      },
+      {
+        "race_id": "167ccec1-7df8-401b-b2d6-16ae277d18c5",
+        "meeting": "Beaumont Newcastle",
+        "race": 7,
+        "scheduled_start": "2026-12-27T06:15:00Z"
+      },
+      {
+        "race_id": "432157f8-dad0-49d6-9cac-1b9ea41bbe44",
+        "meeting": "Seymour",
+        "race": 8,
+        "scheduled_start": "2026-12-27T06:20:00Z"
+      },
+      {
+        "race_id": "bc6f7788-420b-4c3c-baf9-43a9f7646827",
+        "meeting": "Townsville",
+        "race": 7,
+        "scheduled_start": "2026-12-27T06:24:00Z"
+      },
+      {
+        "race_id": "da8d7da2-ef51-4407-a581-f1780e644f31",
+        "meeting": "Hobart",
+        "race": 8,
+        "scheduled_start": "2026-12-27T06:28:00Z"
+      },
+      {
+        "race_id": "21b4b696-d307-4b2b-a634-d0a29d665fb4",
+        "meeting": "Orange",
+        "race": 7,
+        "scheduled_start": "2026-12-27T06:36:00Z"
+      },
+      {
+        "race_id": "2a58c6b8-3e2e-4d7d-9ce2-f5d0a42b47f1",
+        "meeting": "Kerang",
+        "race": 8,
+        "scheduled_start": "2026-12-27T06:45:00Z"
+      },
+      {
+        "race_id": "b5f31592-9229-413e-ab13-f1649762e60d",
+        "meeting": "Geraldton",
+        "race": 4,
+        "scheduled_start": "2026-12-27T06:50:00Z"
+      },
+      {
+        "race_id": "c2bd2d49-a8fd-491d-b66a-1219486c99df",
+        "meeting": "Townsville",
+        "race": 8,
+        "scheduled_start": "2026-12-27T07:00:00Z"
+      },
+      {
+        "race_id": "0e2653bc-0669-42ce-b482-1638a2c52489",
+        "meeting": "Hobart",
+        "race": 9,
+        "scheduled_start": "2026-12-27T07:04:00Z"
+      },
+      {
+        "race_id": "57bf5611-6016-4efa-aa08-b63e429baaa1",
+        "meeting": "Geraldton",
+        "race": 5,
+        "scheduled_start": "2026-12-27T07:24:00Z"
+      },
+      {
+        "race_id": "035db9b3-ddaa-4bd8-a2ef-b4595c586a7b",
+        "meeting": "Townsville",
+        "race": 9,
+        "scheduled_start": "2026-12-27T07:32:00Z"
+      },
+      {
+        "race_id": "1e1afea7-9c1c-4634-89c2-8e069c90a05d",
+        "meeting": "Hobart",
+        "race": 10,
+        "scheduled_start": "2026-12-27T07:39:00Z"
+      },
+      {
+        "race_id": "c9feb42f-150b-4d75-b600-41ec045e5173",
+        "meeting": "Geraldton",
+        "race": 6,
+        "scheduled_start": "2026-12-27T07:59:00Z"
+      },
+      {
+        "race_id": "5346dbbb-d0f9-4fd4-83b5-0be30fcf57dc",
+        "meeting": "Geraldton",
+        "race": 7,
+        "scheduled_start": "2026-12-27T08:35:00Z"
+      },
+      {
+        "race_id": "62d8d715-10bd-4f1d-86f3-04286cc09f43",
+        "meeting": "Geraldton",
+        "race": 8,
+        "scheduled_start": "2026-12-27T09:10:00Z"
+      },
+      {
+        "race_id": "8d3e4a6a-ab4c-44cc-af40-7f0b8ba4d321",
+        "meeting": "Geraldton",
+        "race": 9,
+        "scheduled_start": "2026-12-27T09:45:00Z"
+      }
+    ],
+    "dated_meeting_count": 9,
+    "dated_race_count": 65,
+    "dated_priced_count": 58,
+    "dated_acceptances_error": null,
+    "sponsored_meeting_aliases": [
+      {
+        "sponsored": "Beaumont Newcastle",
+        "canonical": "newcastle",
+        "race": "1",
+        "verified": true,
+        "declared_runners": 11,
+        "matching_runners": 7
+      },
+      {
+        "sponsored": "Beaumont Newcastle",
+        "canonical": "newcastle",
+        "race": "2",
+        "verified": true,
+        "declared_runners": 13,
+        "matching_runners": 9
+      }
+    ],
+    "account_usage": {
+      "plan": "plus",
+      "credits_used": 53673,
+      "credits_limit": 140000,
+      "credits_remaining": 86327,
+      "period_start": "2026-12-01T00:00:15.832435",
+      "next_reset_at": "2027-01-01T00:00:00",
+      "reset_at": "2026-12-01T00:00:15.832435"
+    },
+    "provider_duplicates_merged": [
+      {
+        "meeting": "Townsville",
+        "race": "2",
+        "kept_race_id": "3ef43bea-ad7d-4526-9bb9-447e5f0de0d0",
+        "dropped_race_id": "549b8876-b804-449e-97c9-0af0afc08d2b",
+        "runners": 12,
+        "start_time_conflict": {
+          "kept": "2026-12-27T02:39:00Z",
+          "dropped": "2026-12-27T03:14:00Z"
+        }
+      }
+    ],
+    "tab_clock_counts": {
+      "live/cached/fresh": 20,
+      "mixed-or-unreported/cached/expired": 6,
+      "mixed-or-unreported/cached/fresh": 2,
+      "card/cached/expired": 37
+    },
+    "duplicate_board_races": 0,
+    "non_thoroughbred_exclusions": [],
+    "discovery_error": null,
+    "omissions": [
+      {
+        "race_id": null,
+        "meeting": "Murwillumbah",
+        "race": 1,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Murwillumbah",
+        "race": 2,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Murwillumbah",
+        "race": 3,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Murwillumbah",
+        "race": 4,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Murwillumbah",
+        "race": 5,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Murwillumbah",
+        "race": 6,
+        "reason": "Dated acceptance absent from priced rolling board"
+      },
+      {
+        "race_id": null,
+        "meeting": "Murwillumbah",
+        "race": 7,
+        "reason": "Dated acceptance absent from priced rolling board"
+      }
+    ],
+    "complete_national_coverage_verified": false,
+    "usage_summary": {
+      "attempts": 4,
+      "measured_credits": 7,
+      "unknown_cost_attempts": 0,
+      "total_credits": 7,
+      "remaining_balance_is_not_monty_usage": true
+    }
+  },
+  "captured_at": "2026-12-27T01:10:52.295794+00:00",
+  "valid_until": "2026-12-27T01:15:52.295794+00:00",
+  "provider_snapshot_sha256": "a4ae6d326701d53f3aece86ee6183325ff0ae2ad8971ad149cfc23e3a4add540",
+  "operational_outcome": "RACE NOT FOUND",
+  "operational_reason": "meeting_absent_from_provider_snapshot",
+  "qualifying_forecasts": 0,
+  "credit_ledger": {
+    "plan_used_month": 53673,
+    "plan_used_today_between_snapshots": 212,
+    "untracked_today": 0,
+    "today": 219,
+    "today_by_category": {
+      "routine": 0,
+      "recovery": 35,
+      "single_race": 0,
+      "historical_form": 177,
+      "research": 0,
+      "failed": 7,
+      "unmeasured": 0
+    },
+    "last_7_days": 1168,
+    "month_to_date": 5508,
+    "projected_month": 6284,
+    "allowance": 140000,
+    "allowance_verified": true,
+    "balance": 86327,
+    "balance_reset": "2027-01-01T00:00:00",
+    "soft_limit_today": 200,
+    "warnings": [
+      "today 219 credits ≥ soft limit 200"
+    ]
+  },
+  "races": [],
+  "evidence": {
+    "schema": "monty.evidence-index.v1",
+    "source": "PuntersEdge",
+    "status": "SEALED",
+    "complete": true,
+    "raw_http_pages": 3,
+    "errors": [],
+    "encrypted_checkpoints": 4,
+    "checkpoint_errors": [],
+    "cipher_sha256": "6f52a3da462d7b9dab7438ae6f60036a67acbef3dc732a4f6d3bc08f4eb28f5b",
+    "manifest_sha256": "b0ae0027f0aeb81ad2837dd1968fe5004c3da07f92f3659f01fcdbce04f4e3b2",
+    "prediction_sha256": "8c5c431026acf53e5331fa8fa4a74611c905c5f2b1b5bd416afb097d904c0928",
+    "policy_sha256": "cb7f6290ac49df5f2a8df01ad7bb6a9859f316f9350a69917a9efba001b58f4b",
+    "recipient_certificate_sha256": "1537670b6c016cfe1ed86ddbb46450d45b0d864265ca7cb14c3ace39e09b3468",
+    "source_code_commit": "8f5f1be5f5897d2bd07684b185a6197eeab6a0fc",
+    "source_checkout_clean": true,
+    "expires_at": "2027-01-03T01:10:43.759025+00:00",
+    "retention_days": 7,
+    "private_files": 11,
+    "model_diagnostics": [],
+    "original_capture": "RAW_HTTP_PAGES_AND_CANONICAL_SNAPSHOT",
+    "artifact_name": "monty-inference-evidence-52036121807-1",
+    "artifact_file": "evidence.cms"
+  },
+  "private_assessment_count": 0,
+  "delivery_visibility": "PRIVATE_RESULTS_AVAILABLE",
+  "privacy_notice": "Owner-private detailed forecasts available in the authenticated private repository; public price display remains disabled.",
+  "private_delivery": {
+    "race_validity": [],
+    "schema": "monty.private-result-index.v1",
+    "repository": "Spankman/Monty-Private-Archive",
+    "ref": "monty-operational-private-results",
+    "run_id": "52036121807-1-910",
+    "date": "2026-12-27",
+    "status": "DATA_BLOCKED",
+    "provider": "PuntersEdge",
+    "captured_at": "2026-12-27T01:10:52.295794+00:00",
+    "valid_until": "2026-12-27T01:15:52.295794+00:00",
+    "forecast_path": "runs/2026-12-27/52036121807-1-910/forecast.json",
+    "forecast_sha256": "cd2f9b548e2115204eb0d3e71d2c87093dea9885dd0c0d3482e62910b8ed6426",
+    "receipt_path": "runs/2026-12-27/52036121807-1-910/receipt.json",
+    "receipt_sha256": "f7f6ce4e6098927af202f8f05a2381e4192b5c5d2d0f74d3d77e8c17f7169116",
+    "png_delivery_status": "NOT_APPLICABLE",
+    "png_valid_until": null,
+    "exotics_requested": false,
+    "tickets": {
+      "v6-official.txt": "runs/2026-12-27/52036121807-1-910/v6-official.txt",
+      "v6-provisional.txt": "runs/2026-12-27/52036121807-1-910/v6-provisional.txt",
+      "v7-shadow.txt": "runs/2026-12-27/52036121807-1-910/v7-shadow.txt",
+      "v7-provisional.txt": "runs/2026-12-27/52036121807-1-910/v7-provisional.txt",
+      "combined-assessments.txt": "runs/2026-12-27/52036121807-1-910/combined-assessments.txt",
+      "combined-assessments.html": "runs/2026-12-27/52036121807-1-910/combined-assessments.html",
+      "combined-qualified.txt": "runs/2026-12-27/52036121807-1-910/combined-qualified.txt"
+    },
+    "commit": "6db978b45dd142f7df1f1289ba8f2291bbcf6f48"
+  }
+}
