@@ -41,7 +41,7 @@ class BlackBookSlipTests(unittest.TestCase):
         copy = render_text(view,NOW,historical=True)
         self.assertEqual(copy.count('Test a'),1)
         self.assertIn('BLACK BOOK · verified · Monty rates', copy)
-        self.assertIn('Notification only', copy)
+        self.assertNotIn('Notification only', copy)   # owner 28 Dec: Black Book horses are bets
         sections = win_rows(view,NOW,historical=True)
         self.assertEqual(sections[-1][0],'BLACK BOOK')
         self.assertIn('Monty rates',sections[0][1][0]['note'])
@@ -113,7 +113,7 @@ class BlackBookSlipTests(unittest.TestCase):
         copy = render_text(view, NOW, historical=True)
         self.assertEqual(copy.count("Bred 'Em  All"),1)
         self.assertIn('BLACK BOOK · name match · check · Monty rates', copy)
-        self.assertIn('BLACK BOOK · name match · check · Notification only', copy)
+        self.assertIn('BLACK BOOK · name match · check · ', copy)
 
     def test_conflicting_known_canonical_id_cannot_fall_back_by_name(self):
         master = dict(schema=MASTER['schema'], horses=[
