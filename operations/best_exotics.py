@@ -45,7 +45,7 @@ def race_key(row):
     return str(row.get('country') or 'AU'), str(row['meeting']).casefold(), str(row['race'])
 
 
-def latest_fields(runs, now, *, with_v7=True):
+def latest_fields(runs, now, *, with_v7=False):   # owner 28 Dec: exotics stay on V6
     """Each race's field from the newest capture at or before `now`, for races not yet started."""
     from operations.v7_form_ledger import enabled
     fields = {}
@@ -259,8 +259,7 @@ def label(row):
     stake = '$1' if row['combinations'] == 1 else f"${row['combinations']} ({row['combinations']} × $1)"
     value = (f" · {row['chance'] * 100:.0f}% chance · value {row['value'] * 100:+.0f}%"
              if isinstance(row.get('value'), (int, float)) else '')
-    research = ' · V7 research' if row.get('model_version') == 'V7' else ''
-    return f"BEST {row['kind']} · {'2' if row['kind'] == 'QUINELLA' else '3'}-horse box · {stake}{value}{research}"
+    return f"BEST {row['kind']} · {'2' if row['kind'] == 'QUINELLA' else '3'}-horse box · {stake}{value}"
 
 
 def pair_note(row):

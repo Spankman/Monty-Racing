@@ -140,7 +140,12 @@ def adjust(rows, inputs, scheduled_start, now=None):
 
 
 def assessment_model(race):
-    """Research model for combined exotics/place only when the admitted V7 adjustment applies."""
+    """Owner 28 Dec (option 2): BEST PLACE and Best Exotics stay on V6; the form factors act only on V7's own picks."""
+    return 'V6'
+
+
+def _assessment_model_v7(race):
+    """Unused: the V7 switch for place/exotics, kept for a later owner decision."""
     models = race.get('models') or {}
     candidate = models.get('V7') or {}
     admission = candidate.get('v7_form_ledger') or {}

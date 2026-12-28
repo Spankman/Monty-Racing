@@ -153,8 +153,6 @@ def note(p):
     parts = [f"{p['place_chance'] * 100:.0f}% top-3 · value {(p['value'] - 1) * 100:+.0f}%"]
     if p.get('top_up'):
         parts.append('top-up (under $4)')
-    if p.get('model_version') == 'V7':
-        parts.append('V7 research')
     return ' · '.join(parts)
 
 

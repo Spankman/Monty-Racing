@@ -68,7 +68,8 @@ class ActiveV7FormTest(TestCase):
 
     def test_ancillary_selection_uses_v7_only_on_adjusted_fields(self):
         model = dict(status='SCORED', v7_form_ledger=dict(revision=live.REVISION, status='APPLIED'))
-        self.assertEqual(live.assessment_model({'models': {'V7': model}}), 'V7')
+        self.assertEqual(live.assessment_model({'models': {'V7': model}}), 'V6')   # owner 28 Dec: place/exotics stay V6
+        self.assertEqual(live._assessment_model_v7({'models': {'V7': model}}), 'V7')
         with patch.dict('os.environ', {'MONTY_V7_FORM_LEDGER': 'off'}):
             self.assertEqual(live.assessment_model({'models': {'V7': model}}), 'V6')
 
@@ -96,9 +97,11 @@ class ActiveV7FormTest(TestCase):
         old = dict(race, runners=runners_v6)
         new = dict(race, runners=runners_v7, model_version='V7')
         run = dict(captured_at=self.observed, pool=dict(black_book_fields=[old], v7_form_exotic_fields=[new]))
-        self.assertEqual(next(iter(latest_fields([run], self.now).values()))['runners'][0]['number'], 2)
+        # Owner 28 Dec (option 2): exotics and BEST PLACE stay on V6 even when V7 is adjusted.
+        self.assertEqual(next(iter(latest_fields([run], self.now).values()))['runners'][0]['number'], 1)
         chosen = picks(dict(races=[race]), self.now)
-        self.assertEqual((chosen[0]['number'], chosen[0]['model_version']), (2, 'V7'))
+        self.assertEqual(chosen[0]['number'], 1)
+        self.assertNotIn('model_version', chosen[0])
         with patch.dict('os.environ', {'MONTY_V7_FORM_LEDGER': 'off'}):
             self.assertEqual(next(iter(latest_fields([run], self.now).values()))['runners'][0]['number'], 1)
             self.assertEqual(picks(dict(races=[race]), self.now)[0]['number'], 1)
