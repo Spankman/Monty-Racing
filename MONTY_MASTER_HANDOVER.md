@@ -1,5 +1,9 @@
 # Monty master handover
 
+## 28 December 2026 · Ledger engineering and V7 read-through
+
+[Input crosswalk and price contract](research/FORM_LEDGER_LIVE_CROSSWALK_20261228.md). Bookmaker SP remains null, verified Betfair BSP remains exchange settlement, and current V7 attribution is tracked separately from frozen scores. Work owns the BSP replay. No new weights or production changes.
+
 ## 27 December 2026 · Form Ledger research
 
 [Form Ledger schema and acceptance](operations/FORM_LEDGER.md). Research-only, receipt-bound pre-race runner rows and separate outcomes, with private monthly storage and an archive-only backfill. Check synthetic and hosted evidence before activation. No provider acquisition or selection changes.

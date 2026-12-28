@@ -1,0 +1,51 @@
+name: Form Ledger engineering integrity (private research)
+on:
+  push:
+    branches: [research/ledger-engineering-20261228]
+    paths: [.github/workflows/ledger-engineering-integrity-20261228.yml]
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: monty-ledger-engineering-20261228
+  cancel-in-progress: false
+jobs:
+  inspect:
+    if: github.repository == 'Spankman/Monty-Racing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest -q test_form_ledger_integrity_20261228
+      - name: Verify the archive is private
+        env:
+          GH_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: test "$(gh api repos/Spankman/Monty-Private-Archive --jq .private)" = true
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: 389217b56db527668fbbbbd184e04106c2db5475
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          persist-credentials: false
+          path: private-ledger
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /ledger/history/2020.csv.gz
+            /ledger/history/2021.csv.gz
+            /ledger/history/2022.csv.gz
+            /ledger/history/2023.csv.gz
+      - name: Count integrity and availability only
+        env:
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: python -m research.form_ledger_integrity_20261228 private-ledger/ledger/history "$RUNNER_TEMP/card.md"
+      - name: Post aggregate engineering findings on issue 260
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '\n[Actions run](https://github.com/Spankman/Monty-Racing/actions/runs/%s) · [Private counts](https://github.com/Spankman/Monty-Private-Archive/blob/monty-operational-private-results/ledger/research/form-ledger-engineering-integrity-20261228.json)\n' "$GITHUB_RUN_ID" >> "$RUNNER_TEMP/card.md"
+          gh issue comment 260 --repo Spankman/Monty-Racing --body-file "$RUNNER_TEMP/card.md"
