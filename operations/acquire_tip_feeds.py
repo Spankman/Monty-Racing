@@ -6,7 +6,12 @@ offers as free CSV/JSON downloads with published automation tutorials. Only the 
 fetched, never the linked article pages. Private research copies; not redistributed. Each copy keeps the
 fetch time, and every feed item keeps its own pubDate, so a tip only counts if it was published before the race.
 """
+import argparse
 import gzip
+import re
+from html.parser import HTMLParser
+from urllib.parse import urlsplit, urljoin
+from urllib.robotparser import RobotFileParser
 import hashlib
 import json
 import os
@@ -27,8 +32,6 @@ FEEDS = {
     # Owner 14 Dec 22:55: "find more tipsters". Published feeds only; a dead or empty feed is just recorded.
     'tabtouch-races': 'https://blog.tabtouch.com.au/category/races/feed/',
     'gobet-tips': 'https://www.gobet.com.au/horse-racing-tips/feed/',
-    'kruzey': 'https://www.kruzey.com.au/feed/',
-    'kruzey-tips': 'https://www.kruzey.com.au/horse-racing-tips/feed/',
     'eliteracing': 'https://www.eliteracing.com.au/feed/',
     'horsebetting': 'https://www.horsebetting.com.au/category/news/feed/',
     'ozrace': 'https://www.ozrace.com.au/category/metro/feed/',
@@ -77,7 +80,77 @@ FEEDS = {
     # robots.txt, T&Cs cover competitions only. Read once per capture; private research; not republished.
     'sen-tips': 'https://www.sen.com.au/tips',
 }
-CHECKED_PAGES = {'https://www.sen.com.au/tips'}     # pages (not feeds) allowed only after a robots/terms check
+SEN_NEWS = 'https://www.sen.com.au/news'
+CHECKED_PAGES = {'https://www.sen.com.au/tips', SEN_NEWS}
+SEN_SHEET = re.compile(r'/news/(?:[a-z0-9]+-)*saturday-(?:racing-)?tip-sheet(?:-[a-z0-9]+)*/?\Z')
+
+
+class Links(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.urls = set()
+
+    def handle_starttag(self, tag, attrs):
+        if tag != 'a':
+            return
+        url = urljoin(SEN_NEWS, dict(attrs).get('href') or '')
+        parts = urlsplit(url)
+        if (parts.scheme == 'https' and parts.netloc == 'www.sen.com.au'
+                and SEN_SHEET.fullmatch(parts.path)):
+            self.urls.add(urljoin(SEN_NEWS, parts.path.rstrip('/')))
+
+
+def checked_get(url):
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *args, **kwargs):
+            return None
+
+    try:
+        request = urllib.request.Request(url, headers={'User-Agent': AGENT})
+        with urllib.request.build_opener(NoRedirect()).open(request, timeout=15) as response:
+            return response.status, response.read(2_000_000)
+    except urllib.error.HTTPError as error:
+        # SEN serves its missing robots page through a same-origin /404 redirect.
+        if (url == 'https://www.sen.com.au/robots.txt' and error.code in (301, 302, 307, 308)
+                and urljoin(url, error.headers.get('Location', '')) == 'https://www.sen.com.au/404'):
+            time.sleep(3)
+            return checked_get('https://www.sen.com.au/404')
+        return error.code, b''
+    except (OSError, TimeoutError):
+        return 0, b''
+
+
+def saturday_sheet(now, fetch=checked_get, delay=3.0):
+    if now.astimezone(ZoneInfo('Australia/Brisbane')).weekday() != 5:
+        return None, 0, b''
+    status, robots = fetch('https://www.sen.com.au/robots.txt')
+    if status not in (200, 404) or robots.lstrip().startswith(b'<'):
+        return None, status, b''
+    rules = RobotFileParser()
+    if status == 200:
+        lines = robots.decode('utf-8', 'replace').splitlines()
+        # urllib's matcher has no wildcard support. Treat an unsupported pattern as a stop.
+        if any(re.match(r'\s*(?:allow|disallow):.*[*$]', line, re.I) for line in lines):
+            return None, status, b''
+        rules.parse(lines)
+        if not rules.can_fetch(AGENT, SEN_NEWS):
+            return None, status, b''
+    time.sleep(max(delay, 3.0))
+    status, body = fetch(SEN_NEWS)
+    if status != 200:
+        return None, status, b''
+    links = Links()
+    links.feed(body.decode('utf-8', 'replace'))
+    if len(links.urls) != 1:
+        return None, 0, b''
+    url = next(iter(links.urls))
+    if robots and not rules.can_fetch(AGENT, url):
+        return None, 0, b''
+    time.sleep(max(delay, 3.0))
+    status, body = fetch(url)
+    if re.search(rb'racing\s*(?:&amp;|&|and)\s*sports', body, re.I):
+        return None, 0, b''
+    return url, status, body
 
 
 BETFAIR_HUB = ('https://betfair-data-supplier-prod.herokuapp.com/api/widgets/kash-ratings-model/datasets'
@@ -105,7 +178,7 @@ def targets(now):
     return out
 
 
-def capture(fetch=get, now=None, delay=2.0):
+def capture(fetch=get, now=None, delay=2.0, *, include_saturday_sheet=False, sheet_fetch=checked_get):
     now = now or datetime.now(timezone.utc)
     stamp = now.strftime('%Y%m%dT%H%M%SZ')
     prefix = f'feeds/{now:%Y-%m-%d}/{stamp}/'
@@ -119,6 +192,13 @@ def capture(fetch=get, now=None, delay=2.0):
             files[prefix + name + ('.json.gz' if name.startswith('betfair') else '.xml.gz')] = gzip.compress(body, mtime=0)
         items.append(dict(name=name, url=url, http=code, bytes=len(body),
                           sha256=hashlib.sha256(body).hexdigest(), fetched_at=fetched.isoformat()))
+    if include_saturday_sheet:
+        name = 'sen-rsn-saturday-sheet'
+        url, code, body = saturday_sheet(now, fetch=sheet_fetch)
+        if code == 200 and body:
+            files[prefix + name + '.html.gz'] = gzip.compress(body, mtime=0)
+        items.append(dict(name=name, url=url or SEN_NEWS, http=code, bytes=len(body),
+                          sha256=hashlib.sha256(body).hexdigest(), fetched_at=datetime.now(timezone.utc).isoformat()))
     try:   # owner 14 Dec: one row per tip, ready to count (never blocks the raw capture)
         from operations.tip_feeds_parse import dedupe, parse_capture
         raw = {name[len(prefix):]: blob for name, blob in files.items()}
@@ -135,7 +215,10 @@ def capture(fetch=get, now=None, delay=2.0):
 
 
 def main():
-    files, items = capture()
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--sen-saturday-sheet', action='store_true', help='Opt into a single checked Saturday sheet discovery')
+    args = parser.parse_args()
+    files, items = capture(include_saturday_sheet=args.sen_saturday_sheet)
     import operations.acquire_rq_form as rq
     rq.BRANCH = BRANCH
     rq.commit(files, 'Tip feeds capture [skip ci]', os.environ['MONTY_PRIVATE_RESULTS_TOKEN'])
