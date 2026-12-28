@@ -200,10 +200,12 @@ def capture(fetch=get, now=None, delay=2.0, *, include_saturday_sheet=False, she
         items.append(dict(name=name, url=url or SEN_NEWS, http=code, bytes=len(body),
                           sha256=hashlib.sha256(body).hexdigest(), fetched_at=datetime.now(timezone.utc).isoformat()))
     try:   # owner 14 Dec: one row per tip, ready to count (never blocks the raw capture)
-        from operations.tip_feeds_parse import dedupe, parse_capture
+        from operations.tip_feeds_parse import article_candidates, dedupe, parse_capture
         raw = {name[len(prefix):]: blob for name, blob in files.items()}
         files[prefix + 'tips.json'] = json.dumps(dict(schema='monty.tip-rows.v1', captured_at=now.isoformat(),
-                                                      rows=dedupe(parse_capture(raw, now.isoformat()))),
+                                                      rows=dedupe(parse_capture(raw, now.isoformat())),
+                                                      article_candidates=article_candidates(raw, now.isoformat(),
+                                                          {i['name']: i['fetched_at'] for i in items})),
                                                  indent=1).encode()
     except Exception as error:
         items.append(dict(name='parse', error=type(error).__name__))

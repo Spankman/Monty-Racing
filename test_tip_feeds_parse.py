@@ -99,3 +99,24 @@ class OfficialAndBYB(unittest.TestCase):
                   'Race Best Bet Odds Ipswich R5 (6) Ancestral – Win $3.80 (1.5u) Sandown-Lakeside R3 (4) Dubai Affair – Win $2.30')
         self.assertEqual([(r['date'], r['meeting'], r['race'], r['number']) for r in tp.beforeyoubet(raw, 'x')],
                          [('2026-12-09', 'Ipswich', 5, 6), ('2026-12-09', 'Sandown', 3, 4)])
+
+
+class ArticleFeedTests(unittest.TestCase):
+    def test_explicit_pick_requires_active_matching_name_number_and_clock(self):
+        published = 'Tue, 22 Dec 2026 05:25:13 +0000'
+        body = '<h3>Race 2</h3><p>Other Example ran well.</p><p>Suggested Bet – Synthetic Runner WIN</p>'
+        rows = tp.parse_article_feed(rss('Paper Tipster’s Wednesday Sample Hill Preview', published, body),
+                                     'tabtouch', '2026-12-23T00:00:00+00:00')
+        self.assertEqual(len(rows), 1)
+        runners = [dict(number=4, horse='Synthetic Runner'), dict(number=7, horse='Other Example')]
+        race = dict(meeting='Sample Hill', race='2', scheduled_start='2026-12-23T03:00:00+00:00',
+                    models={'V6': {'ranked_runners': runners}})
+        forecast = dict(date='2026-12-23', captured_at='2026-12-23T01:00:00+00:00', races=[race])
+        self.assertEqual(tp.bind_article_rows(rows, forecast)[0]['number'], 4)
+        self.assertEqual(tp.bind_article_rows([dict(rows[0], number=7)], forecast), [])
+        self.assertEqual(tp.bind_article_rows([dict(rows[0], captured_at=forecast['captured_at'])], forecast), [])
+        runners[0]['scratched'] = True
+        self.assertEqual(tp.bind_article_rows(rows, forecast), [])
+        self.assertEqual(tp.parse_article_feed(rss('Paper Tipster’s Wednesday Sample Hill Preview',
+                                                    published, body.split('<p>Suggested')[0]),
+                                              'tabtouch', '2026-12-23T00:00:00+00:00'), [])

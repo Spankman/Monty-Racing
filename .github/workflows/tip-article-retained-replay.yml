@@ -1,0 +1,32 @@
+name: Tip article retained replay
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          ref: expert-research
+          path: retained-feeds
+          sparse-checkout: feeds
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          ref: monty-operational-private-results
+          path: retained-operational
+          filter: blob:none
+          sparse-checkout: |
+            daily
+            runs
+          persist-credentials: false
+      - run: python -m unittest test_tip_feeds_parse
+      - run: python -m operations.replay_article_tips retained-feeds/feeds retained-operational --start 2026-12-01
