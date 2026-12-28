@@ -1,0 +1,47 @@
+name: V7 form shadow retained-input availability
+on:
+  push:
+    branches: [research/v7-form-shadow-20261228]
+    paths: [.github/workflows/v7-form-shadow-availability-20261228.yml]
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: monty-v7-form-shadow-availability
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.repository == 'Spankman/Monty-Racing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest -q test_v7_form_shadow_20261228
+      - name: Verify private archive
+        env:
+          GH_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: test "$(gh api repos/Spankman/Monty-Private-Archive --jq .private)" = true
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: 0f1b27ddfd5e97579f5b316c12bfaf65e48c54a0
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          persist-credentials: false
+          path: private-ledger
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /ledger/2026-12.csv.gz
+      - name: Count retained availability and same-field disagreements
+        env:
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: python -m research.v7_form_shadow_20261228 private-ledger/ledger/2026-12.csv.gz 2026-12-27 "$RUNNER_TEMP/summary.md"
+      - name: Post aggregate availability on issue 260
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '\n[Availability run](https://github.com/Spankman/Monty-Racing/actions/runs/%s)\n' "$GITHUB_RUN_ID" >> "$RUNNER_TEMP/summary.md"
+          gh issue comment 260 --repo Spankman/Monty-Racing --body-file "$RUNNER_TEMP/summary.md"
