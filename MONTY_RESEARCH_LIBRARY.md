@@ -1,5 +1,9 @@
 # Monty research library — initial evidence register
 
+## 28 December 2026 · Form Ledger BSP payoff replay (Work)
+
+[Durable Test Ledger verdict](research/FORM_LEDGER_BSP_TEST_LEDGER_20261228.md), run 52240588390, exact head fc2a6cf1e602e797e8271f9fdd28d0fb941c762f. Original model results reconciled; 50,703 development and 17,448/17,449 previously examined 2023 common races. Every net BSP ROI negative, small positive payoff contrasts inconclusive, prior predictive gates failed. Human Astra class-rise and poor-form second-up negatives are monitoring leads, not causal or admission-grade evidence. Existing exemptions retained; no V7 weighting or activation. No additional expenditure/sealed access. Next W2 fixed segment research, Cody owns source/live engineering. Full owner-private aggregate report and exact intervals linked in the verdict.
+
 ## 14 December 2026 · Sweet Spot benchmark evidence
 
 [Sweet Spot matched comparison](research/SWEET_SPOT_MATCHED_EVIDENCE_20261214.md). Existing #727 aggregates were independently reconciled. Both top-ranked arms picked 616/1,772 winners; the separately filtered price-band rows are not a paired contrast. Keep scheduled-off replay separate from published morning execution. No new model fit or holdout access.
