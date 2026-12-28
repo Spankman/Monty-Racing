@@ -227,17 +227,27 @@ def build(day, rows, results, *, horses=None, slip_ledger=None):
                               odds=None, result=result, paid=paid, arrow='',
                               note=f'{combos} × $1' if combos > 1 else '$1'))
         sections.append(('BEST EXOTICS', picks))
-    if book:             # owner 16 Dec 20:48: how the Black Book horses ran (notification only, not bet)
+    if book:             # owner 28 Dec: Black Book horses ARE bets — $1 win each, settled like the main picks
         picks = []
         for b in book:
             key = race_key(b['meeting'], b['race'])
-            row = dict(numbers=[int(b['number'])], outcome='LOSE', odds=None)
+            number = int(b['number'])
             race = races.get(key)
-            result, paid = settle(row, race) if race is not None else ('NO RESULT YET', '—')
+            outcome = settle_bet(race, 'WIN', [number])[0] if race is not None else 'UNSETTLED'
+            if outcome == 'UNSETTLED' and race is not None and placings(race).get(number) is not None:
+                outcome = 'LOSE'         # finished (any position): settle from placings, like the AT sheet
+            odds = b.get('odds') if isinstance(b.get('odds'), (int, float)) else None
+            result, paid = settle(dict(numbers=[number], outcome=outcome, odds=odds), race)
+            settled = settled and result != 'NO RESULT YET'
+            if result not in ('SCR', 'ABANDONED', 'NO RESULT YET'):
+                stake += 1.0
+                if result == 'WON' and paid != '—':
+                    returned += float(paid.lstrip('$'))
+            tote = tote_win(race, number) if result == 'WON' and race else None
             picks.append(dict(meeting=f"{b['meeting']} R{b['race']}", selection=f"{b['number']}. {b['horse']}",
-                              odds=None, result=result, paid=paid, arrow='', note='not bet'))
+                              odds=odds, result=result, paid=paid, tote=tote, arrow=''))
         sections.append(('BLACK BOOK', picks))
-    singles = [p for title, picks in sections if title not in ('BEST EXOTICS', 'BLACK BOOK', 'BEST PLACE') for p in picks]
+    singles = [p for title, picks in sections if title not in ('BEST EXOTICS', 'BEST PLACE') for p in picks]
     winners = sum(p['result'] == 'WON' for p in singles)
     placed = sum(p['result'] in ('2nd', '3rd') for p in singles)
     total = sum(p['result'] not in ('SCR', 'ABANDONED') for p in singles)

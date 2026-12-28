@@ -133,4 +133,4 @@ def match_label(row):
 def notification_note(row):
     seen = row.get('price_observed_at')
     quote = ('quote ' + seen + ' · recheck price' if seen and row.get('odds') else 'no verified quote')
-    return f'{match_label(row)} · Notification only · {quote}'
+    return f'{match_label(row)} · {quote}'   # owner 28 Dec: Black Book horses are bets

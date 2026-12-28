@@ -34,8 +34,10 @@ def test_exotics_and_black_book_sections_and_money():
         ('Ipswich R3', 'LOST', '—'), ('Mornington R3', 'WON', '$2.50')]
     assert exotics[0]['note'] == '6 × $1'
     assert [(p['selection'], p['result']) for p in sections['BLACK BOOK']] == [('7. Neap Tide', '2nd')]
-    assert 'exotics 1/2 hit · $7 bet · $2.50 back · −$4.50' in doc['summary']
-    assert 'BEST EXOTICS' in rt.text(doc) and '(not bet)' in rt.text(doc)
+    # Owner 28 Dec: Black Book is a $1 win bet (Neap Tide ran 2nd: $1 bet, nothing back).
+    assert '1 placed · from 1' in doc['summary']
+    assert 'exotics 1/2 hit · $8 bet · $2.50 back · −$5.50' in doc['summary']
+    assert 'BEST EXOTICS' in rt.text(doc) and '(not bet)' not in rt.text(doc)
     assert rt.png(doc)[:4] == b'\x89PNG'
 
 
@@ -55,7 +57,7 @@ class ResultsTicketFinancialTests(unittest.TestCase):
         picks = dict(doc['sections'])['BEST EXOTICS']
         assert [p['meeting'] for p in picks] == ['Ipswich R3', 'Mornington R3']
         assert picks[1]['paid'] == 'div due'
-        assert ' $6 bet · $0.00 back · −$6.00' in doc['summary']
+        assert ' $7 bet · $0.00 back · −$7.00' in doc['summary']   # owner 28 Dec: + $1 Black Book bet
         assert not doc['settled']
 
 
