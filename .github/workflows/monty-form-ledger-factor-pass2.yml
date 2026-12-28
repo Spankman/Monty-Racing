@@ -1,0 +1,61 @@
+name: Monty Form Ledger factor pass 2 (private research)
+on:
+  push:
+    branches: [research/form-ledger-factor-pass2]
+    paths: [.github/workflows/monty-form-ledger-factor-pass2.yml]
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: monty-form-ledger-factor-pass2
+  cancel-in-progress: false
+jobs:
+  run:
+    if: github.repository == 'Spankman/Monty-Racing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet numpy==2.3.5 scipy==1.17.0
+      - run: python -m unittest -q test_form_ledger_factor_pass2
+      - name: Verify private archive visibility
+        env:
+          GH_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: test "$(gh api repos/Spankman/Monty-Private-Archive --jq .private)" = true
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: 389217b56db527668fbbbbd184e04106c2db5475
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: private-ledger
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /ledger/history/2020.csv.gz
+            /ledger/history/2021.csv.gz
+            /ledger/history/2022.csv.gz
+            /ledger/history/2023.csv.gz
+      - name: Fit development, freeze, evaluate once and publish reports privately
+        env:
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          MONTY_SUMMARY_FILE: ${{ runner.temp }}/ledger-factor-pass2.md
+        run: python -m research.form_ledger_factor_pass2 private-ledger/ledger/history
+      - name: Post pre-approved aggregate report to issue 260
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MONTY_SUMMARY_FILE: ${{ runner.temp }}/ledger-factor-pass2.md
+        run: |
+          {
+            cat "$MONTY_SUMMARY_FILE"
+            printf '\n[Private report](https://github.com/Spankman/Monty-Private-Archive/blob/monty-operational-private-results/ledger/reports/form-ledger-factor-pass2/report.md) · [Actions run](https://github.com/Spankman/Monty-Racing/actions/runs/%s)\n' "$GITHUB_RUN_ID"
+            printf '\nLedger — factor pass 2 complete; 2023 evaluated once, no provider calls or production changes.\n'
+          } > "$RUNNER_TEMP/ledger-factor-pass2-issue.md"
+          gh issue comment 260 --repo Spankman/Monty-Racing --body-file "$RUNNER_TEMP/ledger-factor-pass2-issue.md"
