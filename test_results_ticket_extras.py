@@ -143,3 +143,18 @@ def test_pair_third_is_no_quinella():
     assert _pick(doc)['quinella'] is None
     assert ' quinella ·' not in doc['summary'] and 'QUINELLA!' not in rt.text(doc)
     assert 'pair quinellas $1 bet · $0.00 back · −$1.00' in doc['summary']      # owner 22 Dec: tracked $1 bet
+
+
+def test_best_place_winner_shows_place_and_win():
+    """Owner 28 Dec: on the place-only sheet a winner shows its place AND win dividend; money stays $1 place."""
+    from unittest.mock import patch
+    r = race('Ascot', 6, [(3, 5.0), (7, 13.0), (1, 4.0)])
+    pick = dict(meeting='Ascot', race='6', number=3, horse='Edika', place_price=4.25, value=0.1, top3_probability=0.4, scheduled_start='2026-12-28T05:00:00Z')
+    with patch('operations.best_place.first_of_day', return_value=[pick]), \
+         patch('operations.best_place.settle', return_value=('1st', '$2.70', 1.0, 2.7)):
+        doc = rt.build_place('2026-12-28', [r], {'runs': []})
+    p = doc['sections'][0][1][0]
+    assert p['win_div'] == 5.0
+    assert 'paid $2.70 place · $5.00 win' in rt.text(doc)
+    assert '+$1.70' in doc['summary']
+    assert rt.png(doc)[:4] == b'\x89PNG'
