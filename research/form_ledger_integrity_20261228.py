@@ -126,9 +126,10 @@ def markdown(years):
              '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
     for year, item in years.items():
         c, p = item['counts'], item['populated']
-        values = (c['rows'], item['races'], c['duplicate_saddlecloth_rows'],
-                  item['identity_on_multiple_races_same_day'], c['starter_count_mismatch'],
-                  p['finish_position'], c['valid_bookmaker_sp'], p['form_time'], p['class_change'])
+        # Counters only hold keys that were incremented: a missing key means zero (e.g. no duplicates found).
+        values = (c.get('rows', 0), item['races'], c.get('duplicate_saddlecloth_rows', 0),
+                  item['identity_on_multiple_races_same_day'], c.get('starter_count_mismatch', 0),
+                  p.get('finish_position', 0), c.get('valid_bookmaker_sp', 0), p.get('form_time', 0), p.get('class_change', 0))
         lines.append(f'| {year} | ' + ' | '.join(f'{count:,}' for count in values) + ' |')
     lines += ['', 'Same-day name keys are ambiguity flags. Historical rows with no form clock cannot independently prove provider publication before jump.',
               'Ledger — engineering-only archive check, A$0 and zero provider calls. No production or V7 change.']
