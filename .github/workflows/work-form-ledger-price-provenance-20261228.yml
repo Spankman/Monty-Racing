@@ -1,0 +1,107 @@
+name: Work — Form Ledger price provenance (private research)
+on:
+  push:
+    branches: [research/form-ledger-price-provenance-20261228]
+    paths: [.github/workflows/work-form-ledger-price-provenance-20261228.yml]
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: work-form-ledger-price-provenance-20261228
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.repository == 'Spankman/Monty-Racing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Synthetic checks and private visibility
+        env:
+          GH_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: |
+          python -m research.form_ledger_price_provenance --selftest
+          test "$(gh api repos/Spankman/Monty-Private-Archive --jq .private)" = true
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: 389217b56db527668fbbbbd184e04106c2db5475
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: private-ledger
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /ledger/history/2020.csv.gz
+            /ledger/history/2021.csv.gz
+            /ledger/history/2022.csv.gz
+            /ledger/history/2023.csv.gz
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: ee6bcec0179e624bf968a55c2a4c32fa94870b03
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: private-betfair
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /betfair/ANZ_Thoroughbreds_202[0-3]_*.csv.gz
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: 83b67978bac82d1cffcecd4c26578634de0a094e
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: private-krok
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /krok/202[0-3]-0[147]-1[456]/results.json.gz.cms
+            /krok/202[0-3]-10-1[456]/results.json.gz.cms
+      - name: Verify pins and run bounded price provenance audit
+        env:
+          MONTY_RECOVERY_KEY: ${{ secrets.MONTY_RECOVERY_KEY }}
+          MONTY_RECOVERY_PASSPHRASE: ${{ secrets.MONTY_RECOVERY_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git -C private-ledger rev-parse HEAD)" = 389217b56db527668fbbbbd184e04106c2db5475
+          test "$(git -C private-betfair rev-parse HEAD)" = ee6bcec0179e624bf968a55c2a4c32fa94870b03
+          test "$(git -C private-krok rev-parse HEAD)" = 83b67978bac82d1cffcecd4c26578634de0a094e
+          python -m research.form_ledger_price_provenance --ledger private-ledger/ledger/history --betfair private-betfair/betfair --krok private-krok/krok --output "$RUNNER_TEMP/price-provenance.json"
+      - name: Save aggregate-only private report
+        env:
+          GH_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python - <<'PY'
+          import base64,json,os
+          from pathlib import Path
+          p=Path(os.environ['RUNNER_TEMP'])
+          (p/'price-publish.json').write_text(json.dumps({'message':'Save Form Ledger price provenance aggregate [skip ci]','branch':'monty-operational-private-results','content':base64.b64encode((p/'price-provenance.json').read_bytes()).decode()}))
+          PY
+          gh api --silent --method PUT repos/Spankman/Monty-Private-Archive/contents/ledger/research/form-ledger-price-provenance-20261228.json --input "$RUNNER_TEMP/price-publish.json"
+      - name: Post aggregate source verdict
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          p=Path(os.environ['RUNNER_TEMP'])
+          r=json.loads((p/'price-provenance.json').read_text())
+          lines=['Work — Form Ledger price provenance audit complete (no model or ROI test).','','| Year | Exact matched fields | Complete WIN_BSP fields | Dates | Ledger SP valid runners | Sample Krok sp valid | Sample Krok starting_price valid |','|---|---:|---:|---:|---:|---:|---:|']
+          for year,v in r['years'].items():
+              c=v['coverage']; k=v['krok_sample']
+              lines.append(f"| {year} | {c.get('exact_matched_fields',0):,} | {c.get('complete_bsp_fields',0):,} | {v['complete_bsp_dates']} | {c.get('ledger_sp_valid',0):,} | {k.get('sp_valid',0):,} | {k.get('starting_price_valid',0):,} |")
+          lines+=['','WIN_BSP is a separate retrospective exchange starting-price field; do not substitute for bookmaker SP or claim pre-off availability. Krok sample is diagnostic only; no predictive fit, no per-runner persistence or production changes.','[Private aggregate report](https://github.com/Spankman/Monty-Private-Archive/blob/monty-operational-private-results/ledger/research/form-ledger-price-provenance-20261228.json)',f"Ledger — Work source audit done, run {os.environ['GITHUB_RUN_ID']}, head {os.environ['GITHUB_SHA']}; no V7 changes, A$0."]
+          (p/'price-issue.md').write_text('\n'.join(lines))
+          PY
+          gh issue comment 260 --repo Spankman/Monty-Racing --body-file "$RUNNER_TEMP/price-issue.md"
+      - name: Clean private files
+        if: always()
+        run: rm -rf private-ledger private-betfair private-krok "$RUNNER_TEMP/price-provenance.json" "$RUNNER_TEMP/price-publish.json"
