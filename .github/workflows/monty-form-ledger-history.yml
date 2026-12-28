@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       quarter:
-        description: 'Historical quarter, 2020-Q1 through 2023-Q4'
+        description: 'Historical quarter(s), 2020-Q1 through 2023-Q4; several separated by spaces or commas run in turn'
         required: true
         type: string
       write:
@@ -20,7 +20,7 @@ jobs:
   backfill:
     if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,7 +33,7 @@ jobs:
           QUARTER: ${{ inputs.quarter }}
           GH_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
         run: |
-          python -c 'from operations.form_ledger_history import quarter; import os; quarter(os.environ["QUARTER"])'
+          for q in ${QUARTER//,/ }; do QUARTER="$q" python -c 'from operations.form_ledger_history import quarter; import os; quarter(os.environ["QUARTER"])'; done
           test "$(gh api repos/Spankman/Monty-Private-Archive --jq .private)" = true
       - uses: actions/checkout@v4
         with:
@@ -84,9 +84,12 @@ jobs:
         run: |
           args=()
           if [[ "$WRITE" = true ]]; then args+=(--write); fi
-          python -m operations.form_ledger_history "$QUARTER" \
-            --krok private-krok/krok --betfair private-betfair/betfair \
-            --factors private-factors --archive private-output "${args[@]}"
+          # Owner 28 Dec: several quarters in one run (queued dispatches cancel each other under the concurrency group).
+          for q in ${QUARTER//,/ }; do
+            python -m operations.form_ledger_history "$q" \
+              --krok private-krok/krok --betfair private-betfair/betfair \
+              --factors private-factors --archive private-output "${args[@]}"
+          done
       - name: Publish private historical ledger
         if: inputs.write == true
         run: |
