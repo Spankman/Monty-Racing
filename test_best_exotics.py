@@ -164,5 +164,5 @@ def test_exotic_confidence_arrows_owner_22_dec():
 
 def test_tipsters_agree_tag_owner_23_dec():
     from operations.ticket_png import agree_tag
-    assert agree_tag(dict(tips=2)) == ' · 2 tipsters agree'
+    assert agree_tag(dict(tips=2)) == ''          # owner 27 Dec: not printed on the slip
     assert agree_tag(dict(tips=1)) == '' and agree_tag({}) == ''

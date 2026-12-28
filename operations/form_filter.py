@@ -1,7 +1,7 @@
 """Recent-form filter (owner 26 Dec 2026): no horse with form like 0-7-7-9-7 on the slips.
 
 A Sweet Spot, roughie or BEST PLACE pick needs at least one top-4 finish in its last 5 starts.
-Exempt: first-up or second-up from a spell (60+ days between runs), where old form matters less, and horses whose
+Exempt: first-, second- or third-up from a spell (third-up added 27 Dec after Work's prep-stage study) (60+ days between runs), where old form matters less, and horses whose
 form we don't hold (never dropped on missing data). Form comes from the day's PuntersEdge form cache in the private
 archive (pe-form-cache/<day>/<race_id>.json), already bought for the board, so this costs nothing extra.
 """
@@ -45,12 +45,14 @@ def verdict(runner, day):
         return True
     try:
         today = date.fromisoformat(str(day))
-        dates = [date.fromisoformat(str(r['date'])[:10]) for r in ran[:2]]
+        dates = [date.fromisoformat(str(r['date'])[:10]) for r in ran[:3]]
     except ValueError:
         return True
     if (today - dates[0]).days >= SPELL_DAYS:                               # first-up
         return True
     if len(dates) > 1 and (dates[0] - dates[1]).days >= SPELL_DAYS:         # second-up
+        return True
+    if len(dates) > 2 and (dates[1] - dates[2]).days >= SPELL_DAYS:         # third-up (owner 27 Dec, Work study)
         return True
     if len(ran) == 1:
         return True

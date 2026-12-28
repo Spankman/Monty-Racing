@@ -1,0 +1,95 @@
+name: Monty Form Ledger (private research)
+on:
+  workflow_run:
+    workflows: ['Monty nightly results scorecard (private archive only, ~2 credits/day)']
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      first:
+        description: 'First retained race date (YYYY-MM-DD, December 2026 onward)'
+        required: true
+      last:
+        description: 'Last race date (inclusive, up to 31 days per run)'
+        required: true
+      write:
+        description: 'Commit the ledger to the private archive (unchecked = coverage only)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+concurrency:
+  group: monty-private-form-ledger
+  cancel-in-progress: false
+
+jobs:
+  ledger:
+    if: >-
+      github.ref_name == github.event.repository.default_branch &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'schedule' &&
+       github.event.workflow_run.head_branch == github.event.repository.default_branch &&
+       github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify private archive visibility
+        env:
+          GH_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: test "$(gh api repos/Spankman/Monty-Private-Archive --jq .private)" = true
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: monty-operational-private-results
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: private-archive
+          sparse-checkout: |
+            runs
+            pe-form-cache
+            results-history
+            slips
+            owner-system
+            sweet-spot
+            daily-roughies
+            ledger
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: expert-research
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: expert-research
+          persist-credentials: false
+          sparse-checkout: feeds
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build ledger from retained evidence
+        env:
+          FIRST: ${{ inputs.first }}
+          LAST: ${{ inputs.last }}
+          WRITE: ${{ github.event_name == 'workflow_run' || inputs.write == true }}
+        run: |
+          args=()
+          if [[ -n "$FIRST" || -n "$LAST" ]]; then
+            args+=(--first "$FIRST" --last "$LAST")
+          fi
+          # Validate bounds before any history fetch. No provider credentials are available here.
+          since=$(python -c 'from operations.form_ledger import *; import os
+          today = datetime.now(ZoneInfo("Australia/Brisbane")).date()
+          first = date.fromisoformat(os.environ["FIRST"]) if os.environ["FIRST"] else max(START, today - timedelta(days=1))
+          last = date.fromisoformat(os.environ["LAST"]) if os.environ["LAST"] else today
+          if not START <= first <= last <= today or (last - first).days >= 31:
+              raise SystemExit("Invalid ledger dates")
+          print((first - timedelta(days=3)).isoformat())')
+          git -C private-archive fetch --quiet --filter=blob:none --shallow-since="$since" origin monty-operational-private-results
+          if [[ "$WRITE" = true ]]; then args+=(--write); fi
+          python -m operations.form_ledger private-archive expert-research "${args[@]}"
+          if [[ "$WRITE" != true || ! -d private-archive/ledger ]]; then exit 0; fi
+          git -C private-archive add -- ledger
+          if git -C private-archive diff --cached --quiet; then exit 0; fi
+          git -C private-archive -c user.name=monty-form-ledger -c user.email=monty-form-ledger@users.noreply.github.com commit --quiet -m 'Update private Form Ledger [skip ci]'
+          git -C private-archive push --quiet origin HEAD:refs/heads/monty-operational-private-results

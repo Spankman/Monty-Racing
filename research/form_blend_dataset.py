@@ -85,7 +85,7 @@ def ordinal(day):
 
 # ---------------------------------------------------------------- inputs
 
-def betfair_month(path):
+def betfair_month(path, *, allow_date=None):
     """{day: {market_id: race}} from one monthly file. Pre-off fields plus the official result."""
     days = defaultdict(dict)
     with gzip.open(path, 'rt', newline='') as fh:
@@ -93,7 +93,7 @@ def betfair_month(path):
             if row.get('RACING_TYPE') not in (None, '', 'Thoroughbred'):
                 continue
             day = iso(row.get('LOCAL_MEETING_DATE'))
-            if not day:
+            if not day or (allow_date is not None and not allow_date(day)):
                 continue
             mid = str(row['WIN_MARKET_ID'])
             race = days[day].setdefault(mid, dict(
@@ -103,6 +103,8 @@ def betfair_month(path):
                 scheduled=row.get('SCHEDULED_RACE_TIME') or '', runners=[]))
             race['runners'].append(dict(
                 tab=str(row.get('TAB_NUMBER') or '').split('.')[0], name=horse_name(row.get('SELECTION_NAME')),
+                **({'display_name': re.sub(r'^\s*\d+\.\s*', '', row.get('SELECTION_NAME') or '')}
+                   if allow_date is not None else {}),
                 back=num(row.get('BEST_AVAIL_BACK_AT_SCHEDULED_OFF')), result=str(row.get('WIN_RESULT') or '').upper(),
                 place=str(row.get('PLACE_RESULT') or '').upper()))
     return days

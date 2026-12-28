@@ -27,3 +27,7 @@ def test_keep_reads_sweet_spot_selection_numbers():
     forms = {(race_key('Ascot', '3'), 5): runs(('2026-12-12', 8), ('2026-11-28', 9), ('2026-11-14', 7))}
     assert ff.keep(dict(meeting='Ascot', race='3', selections=[dict(number=5)]), forms, DAY) is False
     assert ff.keep(dict(meeting='Ascot', race='3', number=6), forms, DAY) is True
+
+
+def test_third_up_exempt_owner_27_dec():
+    assert ff.verdict(runs(('2026-12-12', 9), ('2026-11-28', 8), ('2026-08-10', 7), ('2026-07-20', 9)), DAY) is True

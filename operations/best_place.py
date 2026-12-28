@@ -15,7 +15,7 @@ PRICE_FLOOR = 4.0
 TOP_UP_FLOOR = 3.5
 MIN_FIELD = 8
 MIN_PICKS = 3
-MAX_PICKS = 8
+TIE_DECIMALS = 4               # owner 27 Dec: equal ratings at 4 decimals, as the other slips
 PLACE_TAKEOUT = 0.145          # (no longer used for the estimate; kept for reference)
 PLACE_FRACTION = 0.25          # est. place price = 1 + (win - 1) / 4, owner 26 Dec
 MODEL = 'V6'
@@ -96,29 +96,28 @@ def picks(forecast, now, keep=None):
     best_per_race = {}
     for f in sorted(found, key=lambda f: -f['value']):
         best_per_race.setdefault((f['meeting'].casefold(), f['race']), []).append(f)
-    ranked = sorted(found, key=lambda f: -f['value'])
-    chosen, used = [], set()
+    # Owner 27 Dec: the tied-group rule, like Sweet Spot and roughies. Best per race first, ranked by value
+    # (equal at TIE_DECIMALS); take whole equal groups from the top until at least MIN_PICKS, then stop.
+    def best_per(rows):
+        out = {}
+        for f in sorted(rows, key=lambda f: -f['value']):
+            out.setdefault((f['meeting'].casefold(), f['race']), f)
+        return sorted(out.values(), key=lambda f: -f['value'])
 
-    def take(row, top_up=False):
-        key = (row['meeting'].casefold(), row['race'])
-        if key in used or len(chosen) >= MAX_PICKS:
-            return
-        used.add(key)
-        chosen.append(dict(row, top_up=top_up))
+    def groups(rows, have, top_up=False):
+        picked = []
+        while rows and have + len(picked) < MIN_PICKS:
+            level = round(rows[0]['value'], TIE_DECIMALS)
+            picked += [dict(f, top_up=top_up) for f in rows if round(f['value'], TIE_DECIMALS) == level]
+            rows = [f for f in rows if round(f['value'], TIE_DECIMALS) != level]
+        return picked
 
-    main = [f for f in ranked if f['place_price'] >= PRICE_FLOOR]
-    for f in main:
-        if f['value'] > 1:
-            take(f)
-    for f in main:
-        if len(chosen) >= MIN_PICKS:
-            break
-        take(f)
-    for f in ranked:
-        if len(chosen) >= MIN_PICKS:
-            break
-        if TOP_UP_FLOOR <= f['place_price'] < PRICE_FLOOR:
-            take(f, top_up=True)
+    chosen = groups(best_per([f for f in found if f['place_price'] >= PRICE_FLOOR]), 0)
+    if len(chosen) < MIN_PICKS:        # top up just under $4, marked, in races not already used
+        used = {(c['meeting'].casefold(), c['race']) for c in chosen}
+        spare = [f for f in found if TOP_UP_FLOOR <= f['place_price'] < PRICE_FLOOR
+                 and (f['meeting'].casefold(), f['race']) not in used]
+        chosen += groups(best_per(spare), len(chosen), top_up=True)
     # Owner 26 Dec: show them bundled by meeting, in race order (picked by value above, displayed in card order).
     from operations.ticket_png import meeting_order     # same order as the main slip: meetings by first race
     return meeting_order(chosen)
