@@ -282,12 +282,15 @@ def build_place(day, results, slip_ledger):
         return None
     picks, bet, back, settled = [], 0.0, 0.0, True
     for p in sorted(picks_in, key=lambda p: (p.get('scheduled_start') or '', p['meeting'])):
-        result, paid, stake, ret = best_place.settle(p, races.get(race_key(p['meeting'], p['race'])))
+        race = races.get(race_key(p['meeting'], p['race']))
+        result, paid, stake, ret = best_place.settle(p, race)
         settled = settled and result != 'NO RESULT YET' and paid != 'div due'
         bet, back = bet + stake, back + ret
+        # Owner 28 Dec: a BEST PLACE horse that won shows its win dividend too (money stays $1 place).
+        win_div = (tote_win(race, p['number']) or win_price(race, int(p['number']))) if result == '1st' and race else None
         picks.append(dict(meeting=f"{p['meeting']} R{p['race']}", selection=f"{p['number']}. {p['horse']}",
                           odds=p.get('place_price'), result=result, paid=paid, arrow=best_place.arrow(p),
-                          note='top-up' if p.get('top_up') else ''))
+                          note='top-up' if p.get('top_up') else '', win_div=win_div))
     summary = _totals([p['result'] for p in picks], bet, back, 'placed')
     return dict(date=str(day), sections=[('BEST PLACE', picks)], summary=summary, settled=settled,
                 heading='BEST PLACE · PLACE ONLY', best_place=dict(bet=bet, back=round(back, 2)))   # owner 23 Dec: all results sheets maroon
@@ -329,6 +332,8 @@ def text(doc):
             paid = f" · paid {p['paid']}" if p['paid'] != '—' else ''
             if p.get('tote'):          # owner 18 Dec: tote dividend shown; money stays on the tipped price
                 paid = f" · paid ${p['tote']:.2f} tote (tipped {p['paid']})"
+            if p.get('win_div'):       # owner 28 Dec: place-only winner shows place and win
+                paid = f" · paid {p['paid']} place · ${p['win_div']:.2f} win"
             note = f" ({p['note']})" if p.get('note') else ''
             lines.append(f"{p['meeting']} {p['arrow']}".rstrip() + f" — {p['selection']}{odds}{note} · {p['result']}{paid}")
             lines += [f'    {x}' for x in p.get('extra') or []]
@@ -410,6 +415,9 @@ def png(doc):
             if p.get('tote'):          # owner 18 Dec: show the tote dividend; the tipped price is under the meeting
                 draw.text((c_paid, top), f"${p['tote']:.2f}", font=f_cell, fill=ink, anchor='ra')
                 draw.text((c_paid, top + 36), 'tote', font=f_note, fill=grey, anchor='ra')
+            elif p.get('win_div') and p['paid'] != '—':     # owner 28 Dec: place and win for a place-only winner
+                draw.text((c_paid, top), f"{p['paid']} plc", font=f_cell, fill=ink, anchor='ra')
+                draw.text((c_paid, top + 36), f"${p['win_div']:.2f} win", font=f_cell, fill=ink, anchor='ra')
             elif p['paid'] != '—':     # 18 Dec: no dash under TAB for losers (it ran into 'LOST (unplaced)')
                 draw.text((c_paid, top), p['paid'], font=f_cell, fill=ink, anchor='ra')
             if p['arrow']:
