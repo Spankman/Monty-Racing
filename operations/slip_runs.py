@@ -34,14 +34,15 @@ def latest_board(sink, day):
     if not raw:
         return None
     combined = json.loads(raw).get('combined') or {}
-    if 'black_book' in combined:
+    if 'black_book' in combined or 'at_baseline' in combined:
         if sha256(raw).hexdigest() != (index.get('board_sha256') or {}).get('day-board.json'):
             return None
     return dict(path=txt.removesuffix('day-board.txt'), sweet=combined.get('sweet_spot') or [],
                 roughies=combined.get('roughies') or [], tips_label=combined.get('tips_label'),
                 **({'black_book': combined['black_book']} if 'black_book' in combined else {}),
                 **({'black_book_status': combined['black_book_status']} if 'black_book_status' in combined else {}),
-                **({'best_exotics': combined['best_exotics']} if 'best_exotics' in combined else {}))
+                **({'best_exotics': combined['best_exotics']} if 'best_exotics' in combined else {}),
+                **({'at_baseline': combined['at_baseline']} if 'at_baseline' in combined else {}))
 
 
 def add_run(ledger, board, issue, now):
@@ -71,6 +72,11 @@ def add_run(ledger, board, issue, now):
     for field in ('black_book', 'black_book_status', 'best_exotics'):
         if field in board:
             runs[-1][field] = board[field]
+    if 'at_baseline' in board:
+        previous = [dict(run, **run.get('at_baseline', {})) for run in runs[:-1]]
+        baseline = add_run({'runs': previous}, dict(path=board['path'], **board['at_baseline']), issue, now)
+        if baseline:
+            runs[-1]['at_baseline'] = {key: baseline['runs'][-1][key] for key in ('sweet', 'roughies')}
     ledger['runs'] = runs
     return ledger
 
@@ -193,7 +199,8 @@ def record_run(day, issue, *, sink=None, now=None, report=None):
         try:                 # owner 16 Dec: the owner's private system (loaded from the private archive); never blocks
             from operations import owner_system
             system = owner_system.load(sink)
-            shown_s, shown_r = picks(ledger, day)
+            at_history = [dict(run, **run.get('at_baseline', {})) for run in ledger['runs']]
+            shown_s, shown_r = picks({'runs': at_history}, day)
             shown = [(p['meeting'], p['race'], p.get('number') or p.get('primary_number')) for p in shown_s + shown_r]
             if system:
                 at_files, at_ledger, at_prefix = system.record(sink, day, board['path'], run_no, now, shown)
@@ -209,7 +216,12 @@ def record_run(day, issue, *, sink=None, now=None, report=None):
             from operations import best_place
             forecast = best_place.forecast_for(sink, day, board['path'])
             if forecast is not None:
-                chosen = best_place.picks(forecast, now, keep=(lambda row: form_filter.keep(row, forms, day)) if forms else None)
+                from operations.v7_form_ledger import assessment_model
+                options = {}
+                if any(assessment_model(race) == 'V7' for race in forecast.get('races', ())):
+                    from operations import tips_blend
+                    options['v7_blended'], _ = tips_blend.apply(forecast)
+                chosen = best_place.picks(forecast, now, keep=(lambda row: form_filter.keep(row, forms, day)) if forms else None, **options)
                 ledger['runs'][-1]['best_place'] = chosen
                 place_prefix = f'best-place/{day}/{run_no}R'
                 place_files = {place_prefix + '.txt': best_place.render_text(day, chosen, now, run_no).encode(),

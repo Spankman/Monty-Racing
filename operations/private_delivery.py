@@ -107,7 +107,7 @@ def derived_forecast(forecast):
         'model_version','model_commit','ordered_selections','ranked_runners','progression_bet_type','recommended_bet_type',
         'best_bets','best_chance','roughies','no_bet_reasons','betting_authorised','decision_at','bookmaker',
         'quote_capture_at','quoted_at','market_integrity','ruffies_to_watch','value_selection','most_likely',
-        'provisional_classification','feature_evidence','input_evidence','model_inference'}
+        'provisional_classification','feature_evidence','input_evidence','model_inference','v7_form_ledger'}
     value={k:forecast[k] for k in ('schema','date','timezone','run_id','generated_at','receipt','source_mode','status',
         'provider','provider_fallback','captured_at','valid_until','provider_snapshot_sha256','models','blockers','coverage','request_scope','rq_form_enrichment','pe_form_enrichment','betfair_history_enrichment','connections_enrichment','price_movement','betfair_exchange','v6_feature_presence') if k in forecast}
     value['races']=[]
@@ -249,10 +249,14 @@ def day_board(forecast, files, index, sink, now):
         pool = json.loads(files[prefix + 'candidate-pool.json'])
         runs = board_mod.gather(sink, day, (index['run_id'], receipt, pool, forecast.get('races', [])), branch=BRANCH, now=now)
         from operations.sweet_fallback import protections
+        from operations.v7_form_ledger import enabled as v7_form_enabled
+        if not v7_form_enabled():
+            runs = board_mod.without_form_runs(runs)
         protected = protections(sink, day)
         boards = {v: board_mod.board(runs, now, v, current_run=index['run_id'], sweet_protected=protected)
                   for v in board_mod.ENGINES}
         merged, view, render_options = board_mod.publication(day, boards, runs)
+        board_mod.preserve_at_exclusions(day, boards, runs, now, merged, current_run=index['run_id'], sweet_protected=protected)
         from operations.black_book_slip import attach
         attach(sink, day, runs, now, merged, view)
         from operations import best_exotics
@@ -276,7 +280,7 @@ def day_board(forecast, files, index, sink, now):
                        'traditional-best-bets.txt', 'traditional-best-bets.png')
         index['tickets'].update({name: prefix + name for name in board_files if prefix + name in files})
         index['board_sha256'] = {name: sha(files[prefix + name]) for name in board_files if prefix + name in files}
-        if 'black_book' in merged:
+        if 'black_book' in merged or 'at_baseline' in merged:
             index['board_sha256']['day-board.json'] = sha(files[prefix + 'day-board.json'])
         index['day_board'] = dict(runs=len(runs), best_bets=len(merged['best_bets']), roughies=len(merged['roughies']),
                                   sweet_spot=len(merged.get('sweet_spot', [])),
@@ -355,6 +359,9 @@ def publish_reused_race(pointer, request, number, now, *, sink=None):
     scope.update(reused_from_run=run, reused_forecast_sha256=pointer['forecast_sha256'])
     publication = dict(forecast, run_id=f'{run}-reuse-{number}', generated_at=now.isoformat(),
                        request_scope=scope, races=[dict(races[0], single_race_assessment=True)])
+    from operations.v7_form_ledger import enabled, without_form
+    if not enabled():
+        publication = without_form(publication, now) or publication
     # The same request may be retried after delivery fails. Preserve its first materialized bytes.
     publication_prefix = f"runs/{day}/{publication['run_id']}/"
     original = sink.read(publication_prefix + 'forecast.json')

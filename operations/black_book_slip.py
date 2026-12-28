@@ -31,12 +31,12 @@ def horse_name(name):
     return ''.join(normal(stem).replace("'", '').replace('’', '').replace('‘', '').split())
 
 
-def verified_fields(races):
+def verified_fields(races, *, version='V6'):
     fields = []
     for race in races:
         if race.get('country') not in ('AU', 'NZ') or not race.get('scheduled_start'):
             continue
-        model = (race.get('models') or {}).get('V6') or {}
+        model = (race.get('models') or {}).get(version) or {}
         verified = (race.get('independent_field_verified') is True
                     or race.get('independent_verification') is True)
         runners = []
@@ -54,7 +54,8 @@ def verified_fields(races):
                         probability=row.get('probability'),                 # best exotics / roughie pairing
                         price_observed_at=seen.isoformat() if seen else None))
         fields.append(dict(country=race['country'], meeting=race['meeting'], race=str(race['race']),
-                           scheduled_start=race['scheduled_start'], runners=runners))
+                           scheduled_start=race['scheduled_start'], runners=runners,
+                           **({'model_version': version} if version != 'V6' else {})))
     return fields
 
 

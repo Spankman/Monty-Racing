@@ -572,6 +572,8 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
             model_ready=False
             snapshot=dict(runners=[],races=[dict(meeting=facts['meeting'],race=facts['race'])])
             audit={'skipped':['Requested field lacks complete valid active identities/prices or is closed']}
+        from operations import v7_form_ledger
+        v7_form_inputs = {} if not fixture and result['provider'] == 'PuntersEdge' and v7_form_ledger.enabled() else None
         if not fixture:
             # Official RQ form inputs for matched Queensland races; never blocks scoring.
             prefetch=locals().get('prefetch') or {}
@@ -587,7 +589,8 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
                     snapshot, day, acquisition_diag.get('discovered_races'),
                     board_usage=(acquisition_diag.get('usage_summary') or {})
                     if result['provider'] == 'PuntersEdge' else None,
-                    account=acquisition_diag.get('account_usage') if result['provider'] == 'PuntersEdge' else None)
+                    account=acquisition_diag.get('account_usage') if result['provider'] == 'PuntersEdge' else None,
+                    **({'v7_form_inputs': v7_form_inputs} if v7_form_inputs is not None else {}))
             # Horse history from official Betfair monthly files (V6's own history source), all states.
             from operations.betfair_history_enrichment import enrich as bf_enrich
             with timed('enrich_betfair_history',run_id,enabled=timings):
@@ -679,7 +682,21 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
                         books={r['number']:r.get('_bookmaker') for r in runners}
                         rows=[dict(r,bookmaker=books[r['number']]) for r in rows]
                         expired_at_completion=freshness(gate)!='FRESH AT CHECK TIME'
+                        form_comparison = None
+                        if version == 'V7' and v7_form_inputs and not expired_at_completion:
+                            form_key = (m['meeting'].casefold(), str(m['race']))
+                            rows, form_comparison = v7_form_ledger.adjust(
+                                rows, v7_form_inputs.get(form_key), m['scheduled_start'])
+                        if version == 'V7':
+                            for row in rows:
+                                trace = row.get('score_trace')
+                                if trace:
+                                    trace.pop('v7_form_native', None)
                         view=selection(rows,version)
+                        if version == 'V7' and v7_form_inputs is not None:
+                            view['v7_form_ledger'] = form_comparison or dict(
+                                revision=v7_form_ledger.REVISION, status='NEUTRAL',
+                                same_probability_vector=True)
                         view['input_evidence']=feature_evidence(runners,*schemas[version])
                         if single:
                             origins={r['number']:r['_price_source'] for r in runners}

@@ -45,15 +45,21 @@ def race_key(row):
     return str(row.get('country') or 'AU'), str(row['meeting']).casefold(), str(row['race'])
 
 
-def latest_fields(runs, now):
+def latest_fields(runs, now, *, with_v7=False):   # owner 28 Dec: exotics stay on V6
     """Each race's field from the newest capture at or before `now`, for races not yet started."""
+    from operations.v7_form_ledger import enabled
     fields = {}
     for run in sorted(runs, key=lambda r: r.get('captured_at') or ''):
         capture = clock(run.get('captured_at'))
         if capture is None or capture > now:
             continue
-        for field in (run.get('pool') or {}).get('black_book_fields', []):
+        pool = run.get('pool') or {}
+        for field in pool.get('black_book_fields', []):
             fields[race_key(field)] = field
+        if with_v7 and enabled():
+            for field in pool.get('v7_form_exotic_fields', []):
+                if len(field['runners']) >= 4 and all(priced(row) for row in field['runners']):
+                    fields[race_key(field)] = field
     out = {}
     for k, field in fields.items():
         start = clock(field.get('scheduled_start'))
@@ -138,7 +144,7 @@ def pick_value(fields, used, day):
         if not market:
             continue
         top = [r for r in f['runners'] if priced(r) and str(r['number']) in market][:CANDIDATES]
-        base = {x: f[x] for x in ('country', 'meeting', 'race', 'scheduled_start')}
+        base = {x: f[x] for x in ('country', 'meeting', 'race', 'scheduled_start', 'model_version') if x in f}
         for kind, n in (('QUINELLA', 2), ('TRIFECTA', 3)):
             if len(f['runners']) < MIN_FIELD[kind]:
                 continue
@@ -174,7 +180,7 @@ def pick(fields, used, day=None):
         top = f['runners']
         if not all(priced(r) for r in top[:2]):
             continue
-        base = {x: f[x] for x in ('country', 'meeting', 'race', 'scheduled_start')}
+        base = {x: f[x] for x in ('country', 'meeting', 'race', 'scheduled_start', 'model_version') if x in f}
         if top[0]['odds'] < SHORT:
             second = next((r for r in top[1:] if priced(r) and SECOND_LEG[0] <= r['odds'] <= SECOND_LEG[1]), None)
             if second and (not sized or starters >= MIN_FIELD['QUINELLA']):
@@ -211,9 +217,11 @@ def attach(day, runs, now, merged, view):
     for row in merged.get('sweet_spot', []) + merged.get('roughies', []):
         used.add(race_key(row))
     merged['best_exotics'] = view['best_exotics'] = pick(fields, used, day)
+    v6_fields = latest_fields(runs, now, with_v7=False) if any(
+        field.get('model_version') == 'V7' for field in fields.values()) else fields
     for rows in (merged.get('roughies', []), view.get('daily_ruffies', [])):
         for row in rows:
-            field = fields.get(race_key(row))
+            field = (fields if row.get('model_version') == 'V7' else v6_fields).get(race_key(row))
             mate = partner(field, row['number']) if field else None
             if mate:
                 row['paired_with'] = mate

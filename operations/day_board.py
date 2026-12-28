@@ -35,15 +35,22 @@ def pool_document(forecast, now):
     """The complete candidate pool of one capture, for private storage (both engines)."""
     from operations.daily_best_bets import candidate_pool
     from operations.ruffies import roughie_pool
-    from operations import tips_blend
+    from operations import tips_blend, v7_form_ledger
     frozen_forecast = forecast
-    forecast, tips_summary = tips_blend.apply(forecast)          # owner 14 Dec: V6 + tips 10% (official from 15 Dec)
+    baseline = v7_form_ledger.without_form(forecast, now) if any(
+        (((r.get('models') or {}).get('V7') or {}).get('v7_form_ledger') or {}).get('without')
+        for r in forecast.get('races', ())) else None
+    paired = {'forecast': baseline} if baseline is not None else None
+    forecast, tips_summary = tips_blend.apply(forecast, **({'paired': paired} if paired else {}))          # owner 14 Dec: V6 + tips 10% (official from 15 Dec)
     races = forecast.get('races', [])
     out = dict(schema='monty.candidate-pool.v1', run_id=forecast.get('run_id'), captured_at=forecast.get('captured_at'),
                provider=forecast.get('provider'), engines={}, tips_factor=tips_summary)
     from operations.black_book_slip import START, verified_fields
     if (forecast.get('date') or '') >= START:
         out['black_book_fields'] = verified_fields(races)
+        adjusted_races = [r for r in races if v7_form_ledger.assessment_model(r) == 'V7']
+        if adjusted_races:
+            out['v7_form_exotic_fields'] = verified_fields(adjusted_races, version='V7')
     for version in ENGINES:
         scored = [dict(country=r['country'], meeting=r['meeting'], race=str(r['race']), scheduled_start=r.get('scheduled_start'),
                        race_class=r.get('provider_race_class'),
@@ -62,6 +69,14 @@ def pool_document(forecast, now):
                 revision='V7-DAILY-PI-20261221.3',
                 workflow_commit=runtime_sha if re.fullmatch(r'[0-9a-f]{40}', runtime_sha) else None,
                 assessed_races=len(scored))
+            if paired:
+                out['engines'][version]['daily_weighting']['form_revision'] = v7_form_ledger.REVISION
+                old = paired.get('result', baseline)
+                out['v7_form_baseline_pool'] = dict(
+                    assessed_races=scored,
+                    best_bets=list(candidate_pool(old, version, now).values()),
+                    roughies=[_slim(r) for r in roughie_pool(old['races'], version, now).values()],
+                    sweet_candidates=list(candidate_pool(old, version, now, intelligence=True, top_rated=True).values()))
             # Owner 15 Dec 08:35: V7 runs the same Sweet Spot rule; its picks join the slip in races V6 doesn't use.
             out['engines'][version]['sweet_candidates'] = list(
                 candidate_pool(forecast, version, now, intelligence=True, top_rated=True).values())
@@ -307,6 +322,27 @@ def audit(boards):
                    'V6 ONLY' if 'V7' not in picks else 'V7 ONLY' if 'V6' not in picks else 'DISAGREE')
         lines.append(f"{key[1].title()} R{key[2]}: V6 {picks.get('V6', '—')} · V7 {picks.get('V7', '—')} · {verdict}")
     return '\n'.join(lines) + '\n'
+
+
+def without_form_runs(runs):
+    return [dict(run, pool=dict(run['pool'], engines=dict(run['pool']['engines'],
+                 V7=run['pool']['v7_form_baseline_pool'])))
+            if (run.get('pool') or {}).get('v7_form_baseline_pool') else run for run in runs]
+
+
+def preserve_at_exclusions(day, boards, runs, now, merged, current_run=None, sweet_protected=None):
+    from operations.v7_form_ledger import enabled
+    if not enabled() or not any((run.get('pool') or {}).get('v7_form_baseline_pool') for run in runs):
+        return
+    baseline_runs = without_form_runs(runs)
+    baseline = dict(boards, V7=board(baseline_runs, now, 'V7', current_run=current_run,
+                                      sweet_protected=sweet_protected))
+    old_merged, _, _ = publication(day, baseline, baseline_runs)
+    # Retain only the original exclusion identity and tie-order data for AT.
+    keys = ('meeting', 'race', 'country', 'number', 'primary_number', 'scheduled_start', 'probability', 'ruffy_score')
+    merged['at_baseline'] = {section: [{k: r[k] for k in keys if k in r}
+                                       for r in old_merged.get(source, ())]
+                             for section, source in (('sweet', 'sweet_spot'), ('roughies', 'roughies'))}
 
 
 def view(day, merged):

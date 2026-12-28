@@ -43,9 +43,13 @@ def rebuild(day, *, sink=None, now=None, branch=None):
     if not runs:
         return None
     from operations.sweet_fallback import protections
+    from operations.v7_form_ledger import enabled as v7_form_enabled
+    if not v7_form_enabled():
+        runs = board_mod.without_form_runs(runs)
     protected = protections(sink, day)
     boards = {v: board_mod.board(runs, now, v, sweet_protected=protected) for v in board_mod.ENGINES}
     merged, view, render_options = board_mod.publication(day, boards, runs)
+    board_mod.preserve_at_exclusions(day, boards, runs, now, merged, sweet_protected=protected)
     from operations.black_book_slip import attach
     attach(sink, day, runs, now, merged, view)
     from operations import best_exotics
@@ -84,7 +88,7 @@ def rebuild(day, *, sink=None, now=None, branch=None):
                        if path.startswith(prefix) and path.endswith(('.png', '.txt'))}
         latest.setdefault('tickets', {}).update(board_files)
         latest['board_sha256'] = {name: sha256(files[path]).hexdigest() for name, path in board_files.items()}
-        if 'black_book' in merged:
+        if 'black_book' in merged or 'at_baseline' in merged:
             latest['board_sha256']['day-board.json'] = sha256(files[prefix + 'day-board.json']).hexdigest()
         latest['day_board'] = dict(summary, status='REBUILT_FROM_RETAINED_FORECASTS')
         files[latest_path] = encoded(latest)
