@@ -24,6 +24,7 @@ COSTS={'/v1/usage':0,'/v1/racing/events':1,'/v1/racing/next-to-go':4,
 NEXT_DAY_REASON = 'Another day\'s race on the rolling board (not today\'s card)'
 
 class ProviderError(RuntimeError):pass
+PLAN_REFUSED={'PuntersEdge HTTP 402','PuntersEdge HTTP 403'}   # endpoint not on the current plan
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):return None
 
@@ -599,7 +600,16 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
                              country='AU', category='horse', markets='win'), command=command, retry=False)
             board = [exact_live_market(raw, decl, name, day, scope['race'], clock(),
                                        live_events.get(scoped_event['race_id']) if scoped_event else None)]
-        except (ProviderError, ValueError, TypeError, KeyError, AttributeError) as exc:
+        except ProviderError as exc:
+            if str(exc) in PLAN_REFUSED:
+                # 29 Dec: the race markets view is Plus-only. On Hobby fall back to the venue board (as before #863).
+                exact = False
+            else:
+                exact = exc
+        except (ValueError, TypeError, KeyError, AttributeError) as exc:
+            exact = exc
+        if isinstance(exact, Exception):
+            exc = exact
             from operations.data_acquisition import usage_summary
             reason = str(exc) if isinstance(exc, ProviderError) else 'Exact live market contract unverified'
             if reason not in {'Race explicitly closed or in play','Exact live market identity unverified','Exact live market field unverified','Exact market not verified live','Exact live market complete fresh named book unavailable'}:
@@ -607,7 +617,7 @@ def fetch_board(day, key, *, country=None, scope=None, clock=None, meter=None, c
             return dict(success=True,data=[],meta=dict(provider='PuntersEdge',has_more=False,board_races=0,
                 discovered_races=inventory, omissions=[dict(meeting=name,race=scope['race'],reason=reason)],
                 usage_summary=usage_summary(client.usage[before:]))), clock()
-    else:
+    if not exact:
         board=client.get('/v1/racing/next-to-go',query,command=command)
     LAST_BOARD = dict(read_at=clock().isoformat(), board=board if isinstance(board, list) and not exact else [])   # private quote archive
     if not isinstance(board,list):raise ProviderError('Unexpected PuntersEdge board')
