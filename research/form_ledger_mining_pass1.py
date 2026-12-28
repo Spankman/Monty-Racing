@@ -123,7 +123,9 @@ def load(root,year):
         if not prices: continue
         classes={category(r['race_class']) for r in active}
         cls=next(iter(classes)) if len(classes)==1 else 'unknown'
-        output.append(dict(day=d,win=wins,top=top,x=a,prices=prices,sp=sp,cls=cls))
+        output.append(dict(day=d,win=wins,top=top,x=a,prices=prices,sp=sp,cls=cls,
+                           settlement_key=(d,rr[0]['meeting'],rr[0]['race']),
+                           settlement_roster=[(r['number'],r['horse']) for r in active]))
         count['retained_races']+=1
     return output,dict(count),digest
 
