@@ -70,7 +70,7 @@ def race_tips_key(meeting, race, tips):
     return normal(meeting), race
 
 
-def apply(forecast, rows=None, weight=None, band_weight=None, v7_weight=None):
+def apply(forecast, rows=None, weight=None, band_weight=None, v7_weight=None, *, paired=None):
     """A copy of the forecast with V6 (and, from 16 Dec, V7) probabilities blended with tip share. Returns (forecast, summary)."""
     from operations import sweet_band
     weight = policy().get('v6_weight', 0.0) if weight is None else weight
@@ -91,12 +91,21 @@ def apply(forecast, rows=None, weight=None, band_weight=None, v7_weight=None):
             tips, tip_status = {}, 'UNAVAILABLE'
             if not band_weight:
                 return forecast, dict(status='UNAVAILABLE', weight=0.0, reason=type(error).__name__)
-    out = copy.deepcopy(forecast)
-    blended = 0
     # Owner 16 Dec 10:11: the same tips blend for V7, so both engines compete on equal terms for the top 3.
     v7_weight = policy().get('v7_weight', 0.0) if v7_weight is None else v7_weight
     v7_weight = v7_weight if (weight and tip_status == 'ON') else 0.0
     engines = [('V6', weight, band_weight)] + ([('V7', v7_weight, 0.0)] if v7_weight else [])
+    out, blended = _blend(forecast, tips, engines)
+    if paired is not None:
+        paired['result'], _ = _blend(paired['forecast'], tips, engines)
+    return out, dict(status=tip_status if weight else 'OFF', weight=weight if tip_status == 'ON' else 0.0,
+                     v7_weight=v7_weight if tip_status == 'ON' else 0.0,
+                     band_weight=band_weight, races_blended=blended, tip_rows=len(rows or []))
+
+
+def _blend(forecast, tips, engines):
+    out = copy.deepcopy(forecast)
+    blended = 0
     for race in out.get('races') or []:
         try:
             key = race_tips_key(race['meeting'], int(race['race']), tips)
@@ -108,9 +117,7 @@ def apply(forecast, rows=None, weight=None, band_weight=None, v7_weight=None):
         done = [blend_model((race.get('models') or {}).get(engine) or {}, key, tips, w_engine, band_engine)
                 for engine, w_engine, band_engine in engines]
         blended += 1 if any(done) else 0
-    return out, dict(status=tip_status if weight else 'OFF', weight=weight if tip_status == 'ON' else 0.0,
-                     v7_weight=v7_weight if tip_status == 'ON' else 0.0,
-                     band_weight=band_weight, races_blended=blended, tip_rows=len(rows or []))
+    return out, blended
 
 
 def blend_model(model, key, tips, weight, band_weight):

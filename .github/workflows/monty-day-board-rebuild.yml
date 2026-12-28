@@ -19,6 +19,7 @@ jobs:
       - env:
           MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
           DAY: ${{ inputs.date }}
+          MONTY_V7_FORM_LEDGER: ${{ vars.MONTY_V7_FORM_LEDGER }}
         run: |
           python - <<'PY'
           import json, os

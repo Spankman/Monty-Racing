@@ -60,16 +60,22 @@ def _when(value):
     return datetime.fromisoformat(str(value).replace('Z', '+00:00'))
 
 
-def picks(forecast, now, keep=None):
+def picks(forecast, now, keep=None, *, v7_blended=None):
     """Ranked BEST PLACE picks from one forecast (dicts ready for the slip and the ledger)."""
+    from operations.v7_form_ledger import assessment_model
+    from operations.meeting_names import normal
     found = []
+    key = lambda r: (r.get('country'), normal(r.get('meeting')), str(r.get('race')))
+    blended = {key(r): r for r in (v7_blended or {}).get('races', ())}
     for race in (forecast or {}).get('races') or []:
         try:
             if race.get('scheduled_start') and _when(race['scheduled_start']) <= now:
                 continue
         except ValueError:
             pass
-        runners = [r for r in ((race.get('models') or {}).get(MODEL) or {}).get('ranked_runners') or []
+        engine = assessment_model(race)
+        source = blended.get(key(race), race) if engine == 'V7' else race
+        runners = [r for r in ((source.get('models') or {}).get(engine) or {}).get('ranked_runners') or []
                    if isinstance(r.get('probability'), (int, float)) and isinstance(r.get('odds'), (int, float))
                    and r['odds'] > 1]
         if len(runners) < MIN_FIELD:
@@ -90,7 +96,8 @@ def picks(forecast, now, keep=None):
             found.append(dict(meeting=race['meeting'], race=str(race['race']), number=int(r['number']), horse=r['horse'],
                               win_odds=r['odds'], place_price=price, place_chance=round(p_model, 4),
                               value=round(p_model * price, 4), field=len(runners),
-                              scheduled_start=race.get('scheduled_start'), country=race.get('country', 'AU')))
+                              scheduled_start=race.get('scheduled_start'), country=race.get('country', 'AU'),
+                              **({'model_version': engine} if engine != MODEL else {})))
     if keep is not None:         # owner 26 Dec: recent-form filter (see form_filter)
         found = [f for f in found if keep(f)]
     best_per_race = {}
@@ -146,6 +153,8 @@ def note(p):
     parts = [f"{p['place_chance'] * 100:.0f}% top-3 · value {(p['value'] - 1) * 100:+.0f}%"]
     if p.get('top_up'):
         parts.append('top-up (under $4)')
+    if p.get('model_version') == 'V7':
+        parts.append('V7 research')
     return ' · '.join(parts)
 
 

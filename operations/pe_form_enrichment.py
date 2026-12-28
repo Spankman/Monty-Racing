@@ -24,7 +24,7 @@ Opt-in (MONTY_PE_FORM=on). Never raises, never overwrites an existing input.
 import json
 import math
 import os
-from datetime import date
+from datetime import date, datetime, timezone
 
 import rq_form
 
@@ -144,7 +144,7 @@ def _fetch(race_ids, cap):
     return {rid: form for rid, form in got if form is not None}
 
 
-def enrich(snapshot, day, discovered, *, fetch=None, cache=None, board_usage=None, account=None):
+def enrich(snapshot, day, discovered, *, fetch=None, cache=None, board_usage=None, account=None, v7_form_inputs=None):
     audit = dict(source='PuntersEdge /v1/racing/form', status='NOT_RUN', races_enriched=[], fetched=0,
                  cached=0, features_added=0, credits_estimate=0)
     if os.environ.get('MONTY_PE_FORM', '').strip().lower() != 'on':
@@ -218,6 +218,12 @@ def enrich(snapshot, day, discovered, *, fetch=None, cache=None, board_usage=Non
                 from operations.v7_portable_recent import prior_input
                 identity=(str(row['number']),rq_form.fold(row['horse']))
                 if sum((str(s.get('number')),rq_form.fold(s.get('name','')))==identity for s in form.get('runners',[]))==1:
+                    if (v7_form_inputs is not None and str(form.get('race_number')) == key[1]
+                            and rq_form.fold(form.get('venue') or '') == rq_form.fold(key[0])):
+                        from operations.v7_form_ledger import cache_input
+                        evidence = cache_input(day, rid, form, runner, datetime.now(timezone.utc))
+                        if evidence is not None:
+                            v7_form_inputs.setdefault(key, {})[str(row['number'])] = evidence
                     recent=prior_input(day,runner,row)
                     if recent is not None:
                         row['pi_portable_recent']=recent

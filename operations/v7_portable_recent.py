@@ -44,6 +44,9 @@ def augment(race,rows,overlay,version,purpose):
         return overlay
     if purpose not in ('top','roughie'):
         return overlay
+    form = (race.get('models', {}).get('V7', {}).get('v7_form_ledger') or {}).get('inputs', {})
+    if purpose == 'top' and any('prep' in x.get('families', ()) for x in form.values()):
+        return overlay  # The race already replaced the days-since native family.
     try:
         numbers=[str(r['number']) for r in rows]
         if (len(numbers)<3 or len(set(numbers))!=len(numbers)

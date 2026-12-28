@@ -52,7 +52,8 @@ def augment(race, rows, overlay, version, purpose):
             return overlay
         if any(x['revision'] != REVISION or x['terms'] != terms for x in inputs):
             return overlay
-        baseline = [r.get('probability_v6_pure', r['probability']) for r in rows]
+        form_baseline = (race.get('models', {}).get('V7', {}).get('v7_form_ledger') or {}).get('without', {})
+        baseline = [form_baseline.get(str(r['number']), r.get('probability_v6_pure', r['probability'])) for r in rows]
         alternate = [x['probability'] for x in inputs]
         current = [overlay[n]['pi_probability'] for n in numbers]
         for vector in (baseline, alternate, current):

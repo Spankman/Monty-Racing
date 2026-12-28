@@ -87,6 +87,11 @@ def trace(version, directory, v7_root, v6_root):
     if version == 'V7':
         from operations.v7_negative_factors import counterfactuals as ablate, REVISION
         counterfactuals = ablate(logits, values/temperature, term_names, names, finite)
+    form_terms = {}
+    if version == 'V7':
+        from operations.v7_form_ledger import enabled, native_terms
+        if enabled():
+            form_terms = native_terms(values / temperature, term_names, finite, names)
     traces = {number:dict(market_probability=float(base[i]),market_log_score=float(np.log(base[i])),
                 feature_log_correction=float(correction[i]),temperature=float(temperature),
                 reconstructed_probability=float(expected[i]),reported_probability=float(observed[number]),
@@ -96,5 +101,7 @@ def trace(version, directory, v7_root, v6_root):
             for i,number in enumerate(d.number)}
     if version == 'V7':
         for i, number in enumerate(d.number):
+            if form_terms:
+                traces[number]['v7_form_native'] = {family: observations[i] for family, observations in form_terms.items()}
             traces[number]['negative_factor_counterfactual'] = {purpose:dict(revision=REVISION, terms=terms, probability=float(probs[i])) for purpose,(terms,probs) in counterfactuals.items()}
     return traces

@@ -245,7 +245,22 @@ def public_metadata(prediction,index):
 def public_result(prediction,index,recorder):
     allow=(recorder.policy or {}).get('sources',{}).get(recorder.source,{})
     permitted=(allow.get('public_derived_forecasts_permitted') is True and bool(allow.get('public_display_permission_reference')))
-    if prediction.get('source_mode')=='SIMULATED FIXTURE' or (recorder.enabled and permitted):return dict(prediction,evidence=index)
+    if prediction.get('source_mode')=='SIMULATED FIXTURE':
+        return dict(prediction,evidence=index)
+    if recorder.enabled and permitted:
+        if not any('v7_form_ledger' in r.get('models', {}).get('V7', {}) for r in prediction.get('races', ())):
+            return dict(prediction,evidence=index)
+        # Before/after runner vectors are owner-private even when public display is licensed.
+        races = [dict(r, models=dict(r['models'], V7={k: v for k, v in r['models']['V7'].items()
+                 if k != 'v7_form_ledger'})) if 'V7' in r.get('models', {}) else r for r in prediction['races']]
+        public = dict(prediction, evidence=index, races=races)
+        if os.getenv('MONTY_PRIVATE_RESULTS_TOKEN'):
+            from operations.private_delivery import publish
+            try:
+                public['private_delivery'] = publish(prediction)
+            except Exception:
+                public['private_delivery_error'] = 'private_result_publication_failed'
+        return public
     value=public_metadata(prediction,index)
     # Krok terms s6.1-6.2 permit personal internal tools; the owner approved a labelled fallback (6 Dec 13:42).
     krok_fallback=prediction.get('provider')=='Krok' and (prediction.get('provider_fallback') or {}).get('outcome')=='USED'
