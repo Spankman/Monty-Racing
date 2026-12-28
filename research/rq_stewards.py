@@ -424,7 +424,12 @@ def yearly_coverage(state):
     return {year: coverage(items) for year, items in sorted(years.items())}
 
 
-def collect(start, end, *, http, state, save, limit, quarterly=False):
+class ReportLimit(Exception):
+    """A resumable in-workflow chunk hit the existing request cap."""
+
+
+def collect(start, end, *, http, state, save, limit, quarterly=False,
+            inventories=None, attempted_keys=None, retained=None):
     from operations.acquire_rq_form import months
 
     files, attempted = {}, 0
@@ -438,7 +443,8 @@ def collect(start, end, *, http, state, save, limit, quarterly=False):
 
     for year, month in months(start, end):
         calendar = f'/racing/full-calendar/{year}/{month}'
-        status, body = http.get(calendar)
+        saved = inventories.get(f'{year}-{month:02d}') if inventories is not None else None
+        status, body = http.get(calendar) if saved is None else (200, b'')
         calendar_key = f'calendar/{year}/{month}'
         if status != 200:
             state[calendar_key] = dict(status=status, robots_skips=int(status == 'robots_skip') +
@@ -452,7 +458,9 @@ def collect(start, end, *, http, state, save, limit, quarterly=False):
         if calendar_key in state:
             del state[calendar_key]
             files[COVERAGE] = b''
-        meetings = sorted({(day, code.lower()) for code, day in MEETING.findall(body.decode('utf-8', 'replace'))
+        declared = (MEETING.findall(body.decode('utf-8', 'replace')) if saved is None
+                    else [(key.split('/')[1], key.split('/')[0].replace('-', '')) for key in saved])
+        meetings = sorted({(day, code.lower()) for code, day in declared
                            if start.strftime('%Y%m%d') <= day <= end.strftime('%Y%m%d')})
         if not meetings:
             state[calendar_key] = dict(status='calendar_no_matches')
@@ -469,14 +477,21 @@ def collect(start, end, *, http, state, save, limit, quarterly=False):
             if previous.get('status') == 'stored' or (quarterly and previous.get('status') in NO_RACING
                                                            and previous.get('classification_verified') is True):
                 continue
+            if attempted_keys is not None and key in attempted_keys:
+                continue
             if attempted >= limit:
                 checkpoint()
+                if attempted_keys is not None:
+                    raise ReportLimit
                 if quarterly:
                     raise SystemExit('Quarter incomplete: report limit reached')
                 return coverage(state)
             attempted += 1
             path = f'/racing/full-calendar/thoroughbred/meeting/{code}/{compact}/stewards-report'
-            status, raw = http.get(path)
+            if attempted_keys is not None:
+                attempted_keys.add(key)
+            cached = retained(key, previous) if retained is not None else None
+            status, raw = (200, cached) if cached is not None else http.get(path)
             entry = dict(status=status, robots_skips=previous.get('robots_skips', 0) + int(status == 'robots_skip'))
             if status == 404 and key == DOOMBEN_UNRESOLVED and previous.get('status') == 'report_link_unresolved':
                 # The same official meeting page and advertised path were verified offline.
@@ -488,7 +503,8 @@ def collect(start, end, *, http, state, save, limit, quarterly=False):
                 entry.update(report_http_status=404, verification=verification)
                 if verification == 'robots_skip':
                     entry['robots_skips'] += 1
-                    print(f"{path.rsplit('/', 1)[0]}: robots_skip", flush=True)
+                    if attempted_keys is None:
+                        print(f"{path.rsplit('/', 1)[0]}: robots_skip", flush=True)
                 if classified:
                     digest = hashlib.sha256(evidence).hexdigest()
                     evidence_path = f'raw/rq-stewards/{day}/{code}-meeting-{digest}.html.gz'
@@ -500,7 +516,8 @@ def collect(start, end, *, http, state, save, limit, quarterly=False):
                 rows = [row for race in doc['races'].values() for row in race]
                 digest = hashlib.sha256(raw).hexdigest()
                 raw_path = f'raw/rq-stewards/{day}/{code}-{digest}.html.gz'
-                files[raw_path] = gzip.compress(raw, mtime=0)
+                if cached is None:
+                    files[raw_path] = gzip.compress(raw, mtime=0)
                 if rows:
                     counts = Counter(mention for row in rows for mention in row['mentions'])
                     counts.update(doc['header'].keys())
@@ -516,14 +533,15 @@ def collect(start, end, *, http, state, save, limit, quarterly=False):
             if (key == DOOMBEN_UNRESOLVED and previous.get('status') == 'report_link_unresolved'
                     and status not in {200, 404, 'robots_skip', 'robots_unavailable'}):
                 entry = dict(previous, retry_http_status=status, robots_skips=entry['robots_skips'])
-            if entry['status'] in ('robots_skip', 'robots_unavailable'):
+            if attempted_keys is None and entry['status'] in ('robots_skip', 'robots_unavailable'):
                 print(f"{path}: {entry['status']}", flush=True)
             state[key] = entry
             files[COVERAGE] = b''
             if quarterly and (entry['status'] in {'robots_skip', 'robots_unavailable'}
                               or entry.get('verification') in {'robots_skip', 'robots_unavailable'}):
                 checkpoint()
-                raise SystemExit(f"Quarter stopped: robots blocked {path}")
+                target = path if attempted_keys is None else day[:7]
+                raise SystemExit(f"Quarter stopped: robots blocked {target}")
             if attempted % 10 == 0:
                 checkpoint()
         checkpoint()
@@ -614,8 +632,15 @@ def main():
     parser.add_argument('--end', type=date.fromisoformat)
     parser.add_argument('--quarterly', action='store_true')
     parser.add_argument('--verify-sample', action='store_true')
+    parser.add_argument('--study7', action='store_true', help='Run the remaining May 2020–Dec 2023 windows in one job')
     parser.add_argument('--limit', type=int, default=90)
     args = parser.parse_args()
+    if args.study7:
+        if args.start or args.end or args.quarterly or args.verify_sample or not 1 <= args.limit <= 180:
+            parser.error('Study 7 uses the fixed May 2020–December 2023 scope and the existing 1–180 chunk cap')
+        from research.rq_stewards_study7 import main as study7
+        study7(args.limit)
+        return
     today = datetime.now(ZoneInfo('Australia/Brisbane')).date()
     end = args.end or today
     start = args.start or end - timedelta(days=3)

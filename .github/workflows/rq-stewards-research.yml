@@ -3,9 +3,15 @@ on:
   pull_request:
     paths:
       - 'research/rq_stewards.py'
+      - 'research/rq_stewards_study7.py'
+      - 'tests/test_rq_stewards_study7.py'
       - 'tests/test_rq_stewards.py'
       - 'tests/fixtures/rq_stewards*.html'
       - '.github/workflows/rq-stewards-research.yml'
+  push:
+    # Owner-authorised one-off run while the changed workflow awaits owner merge.
+    branches: [research/study7-stewards-backfill-20261228]
+    paths: [.github/workflows/rq-stewards-research.yml]
   workflow_dispatch:
     inputs:
       start:
@@ -25,7 +31,7 @@ on:
         type: boolean
         default: false
       continue_quarters:
-        description: Continue sequentially after each accepted historical quarter
+        description: Run the fixed May 2020 to December 2023 Study 7 backlog in this job
         type: boolean
         default: false
   schedule:
@@ -41,16 +47,20 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - run: python -m unittest discover -s tests -p test_rq_stewards.py -v
+      - run: python -m unittest discover -s tests -p 'test_rq_stewards*.py' -v
   collect:
     needs: offline
-    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+    if: >-
+      github.repository == 'Spankman/Monty-Racing' &&
+      (github.event_name == 'push' && github.ref_name == 'research/study7-stewards-backfill-20261228' ||
+       github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch)
+    permissions:
+      contents: read
+      issues: write
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: ${{ (github.event_name == 'push' || inputs.continue_quarters) && 350 || 55 }}
     outputs:
       coverage_line: ${{ steps.collect.outputs.coverage_line }}
-      next_start: ${{ steps.collect.outputs.next_start }}
-      next_end: ${{ steps.collect.outputs.next_end }}
     steps:
       - uses: actions/checkout@v4
       - name: Collect to private factor-research branch
@@ -61,8 +71,12 @@ jobs:
           END_DATE: ${{ inputs.end }}
           QUARTERLY: ${{ inputs.quarterly }}
           VERIFY_SAMPLES: ${{ inputs.verify_samples }}
+          CONTINUE: ${{ inputs.continue_quarters }}
+          STUDY7_REPORT: ${{ runner.temp }}/study7-coverage.md
         run: |
-          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+          if [ "$GITHUB_EVENT_NAME" = push ] || [ "$CONTINUE" = true ]; then
+            python -m research.rq_stewards --study7 --limit 180
+          elif [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
             if [ "$VERIFY_SAMPLES" = true ]; then
               result=0
               python -m research.rq_stewards --start 2026-02-21 --end 2026-02-21 --verify-sample || result=1
@@ -77,27 +91,35 @@ jobs:
             python -m research.rq_stewards
           fi
 
+      - name: Post Study 7 aggregate coverage
+        if: always() && (github.event_name == 'push' || inputs.continue_quarters)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STUDY7_REPORT: ${{ runner.temp }}/study7-coverage.md
+        run: |
+          if [ ! -f "$STUDY7_REPORT" ]; then
+            printf '%s\n' 'Study 7 stopped before an official meeting inventory could be reported. See the Actions run; counts are unavailable.' > "$STUDY7_REPORT"
+          fi
+          printf '\n[Actions run](https://github.com/Spankman/Monty-Racing/actions/runs/%s)\n' "$GITHUB_RUN_ID" >> "$STUDY7_REPORT"
+          cat "$STUDY7_REPORT" >> "$GITHUB_STEP_SUMMARY"
+          gh issue comment 260 --repo "$GITHUB_REPOSITORY" --body-file "$STUDY7_REPORT"
+
   report:
     needs: collect
-    if: inputs.quarterly && needs.collect.outputs.coverage_line != ''
+    if: inputs.quarterly && !inputs.continue_quarters && needs.collect.outputs.coverage_line != ''
     permissions:
       contents: read
       issues: write
-      actions: write
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Post accepted coverage and optionally dispatch the next quarter
+      - name: Post accepted single-quarter coverage
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          BRANCH: ${{ github.event.repository.default_branch }}
           START_DATE: ${{ inputs.start }}
           END_DATE: ${{ inputs.end }}
           COVERAGE: ${{ needs.collect.outputs.coverage_line }}
-          NEXT_START: ${{ needs.collect.outputs.next_start }}
-          NEXT_END: ${{ needs.collect.outputs.next_end }}
-          CONTINUE: ${{ inputs.continue_quarters }}
         run: |
           marker="<!-- rq-stewards-quarter:${START_DATE}_${END_DATE} -->"
           matches=$(gh api --paginate "repos/$REPO/issues/260/comments?per_page=100" \
@@ -106,7 +128,3 @@ jobs:
             exit 0
           fi
           printf '%s\n%s\n' "$marker" "$COVERAGE" | gh issue comment 260 --repo "$REPO" --body-file -
-          if [ "$CONTINUE" = true ] && [ -n "$NEXT_START" ]; then
-            gh workflow run rq-stewards-research.yml --repo "$REPO" --ref "$BRANCH" \
-              -f quarterly=true -f continue_quarters=true -f start="$NEXT_START" -f end="$NEXT_END"
-          fi
