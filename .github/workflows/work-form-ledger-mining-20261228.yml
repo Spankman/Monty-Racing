@@ -24,17 +24,34 @@ jobs:
         run: |
           python -m pip install --quiet numpy==2.3.5 scipy==1.17.0 scikit-learn==1.8.0
           python research/form_ledger_mining_pass1.py --selftest
-      - name: Retrieve only four authorised historical partitions
+      - name: Verify private archive visibility
         env:
           GH_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: test "$(gh api repos/Spankman/Monty-Private-Archive --jq .private)" = true
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: 389217b56db527668fbbbbd184e04106c2db5475
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: private-ledger
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /ledger/history/2020.csv.gz
+            /ledger/history/2021.csv.gz
+            /ledger/history/2022.csv.gz
+            /ledger/history/2023.csv.gz
+      - name: Verify four authorised historical partitions
         run: |
           set -euo pipefail
           umask 077
-          test "$(gh api repos/Spankman/Monty-Private-Archive --jq .private)" = true
+          test "$(git -C private-ledger rev-parse HEAD)" = 389217b56db527668fbbbbd184e04106c2db5475
           mkdir -p "$RUNNER_TEMP/monty-ledger-mining"
           for year in 2020 2021 2022 2023; do
-            gh api -H 'Accept: application/vnd.github.raw+json' "repos/Spankman/Monty-Private-Archive/contents/ledger/history/$year.csv.gz?ref=389217b56db527668fbbbbd184e04106c2db5475" > "$RUNNER_TEMP/monty-ledger-mining/$year.csv.gz"
-            gzip -t "$RUNNER_TEMP/monty-ledger-mining/$year.csv.gz"
+            file="private-ledger/ledger/history/$year.csv.gz"
+            test -f "$file" && test ! -L "$file"
+            gzip -t "$file"
+            mv "$file" "$RUNNER_TEMP/monty-ledger-mining/$year.csv.gz"
           done
       - name: Frozen specification fit and validation
         env:
@@ -88,4 +105,4 @@ jobs:
           gh issue comment 260 --repo Spankman/Monty-Racing --body-file "$RUNNER_TEMP/monty-ledger-mining/issue.md"
       - name: Remove private temporary files
         if: always()
-        run: rm -rf "$RUNNER_TEMP/monty-ledger-mining"
+        run: rm -rf "$RUNNER_TEMP/monty-ledger-mining" private-ledger
