@@ -1,0 +1,62 @@
+name: Monty weekly live performance (private archive)
+on:
+  schedule:
+    - cron: '0 21 * * 0' # Monday 07:00 Brisbane, fixed AEST
+  workflow_dispatch:
+    inputs:
+      as_of:
+        description: 'Brisbane reporting date (YYYY-MM-DD, blank = today)'
+        required: false
+        type: string
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: monty-weekly-live-performance
+  cancel-in-progress: false
+jobs:
+  report:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify private archive
+        env:
+          GH_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: test "$(gh api repos/Spankman/Monty-Private-Archive --jq .private)" = true
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: monty-operational-private-results
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: private-archive
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /results/*.txt
+            /results-history/*.json
+            /scorecards/????-??-??.json
+            /slips/????-??-??.json
+            /sweet-spot/????-??-??.json
+            /daily-roughies/????-??-??.json
+            /owner-system/????-??-??.json
+            /runs/*/*/forecast.json
+            /runs/*/*/receipt.json
+      - name: Write private report
+        env:
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          AS_OF: ${{ inputs.as_of }}
+        run: |
+          args=()
+          if [[ -n "$AS_OF" ]]; then args+=(--as-of "$AS_OF"); fi
+          python -m operations.weekly_live_report private-archive "${args[@]}" --summary "$RUNNER_TEMP/summary.md"
+      - name: Post aggregate summary to issue 260
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue comment 260 --repo Spankman/Monty-Racing --body-file "$RUNNER_TEMP/summary.md"
