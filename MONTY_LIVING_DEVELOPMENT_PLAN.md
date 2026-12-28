@@ -1,5 +1,9 @@
 # Monty Racing — Living Development Plan
 
+## 28 December 2026 · Work/Cody responsibilities and Form Ledger payoff
+
+[Owner assignments #260](https://github.com/Spankman/Monty-Racing/issues/260#issuecomment-8141713270). Work's W1 payoff replay complete; [test verdict](research/FORM_LEDGER_BSP_TEST_LEDGER_20261228.md), no V7 weighting justified; W2 fixed segmented research next. Cody owns price semantics, historical/live input mapping, speed availability and tested reversible engineering (Cody claimed #260 comment 8141715133). No duplicate statistical runs, no sealed access, A$0.
+
 ## 27 December 2026 · Form Ledger research
 
 [Form Ledger schema and acceptance](operations/FORM_LEDGER.md). Research-only, receipt-bound pre-race runner rows and separate outcomes, with private monthly storage and an archive-only backfill. Check synthetic and hosted evidence before activation. No provider acquisition or selection changes.
