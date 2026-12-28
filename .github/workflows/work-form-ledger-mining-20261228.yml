@@ -1,0 +1,91 @@
+name: Work — Form Ledger mining pass 1 (private research)
+on:
+  push:
+    branches: [research/form-ledger-mining-20261228]
+    paths: [.github/workflows/work-form-ledger-mining-20261228.yml]
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: work-form-ledger-mining-20261228
+  cancel-in-progress: false
+jobs:
+  mining:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install research dependencies and synthetic checks
+        run: |
+          python -m pip install --quiet numpy==2.3.5 scipy==1.17.0 scikit-learn==1.8.0
+          python research/form_ledger_mining_pass1.py --selftest
+      - name: Retrieve only four authorised historical partitions
+        env:
+          GH_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(gh api repos/Spankman/Monty-Private-Archive --jq .private)" = true
+          mkdir -p "$RUNNER_TEMP/monty-ledger-mining"
+          for year in 2020 2021 2022 2023; do
+            gh api -H 'Accept: application/vnd.github.raw+json' "repos/Spankman/Monty-Private-Archive/contents/ledger/history/$year.csv.gz?ref=389217b56db527668fbbbbd184e04106c2db5475" > "$RUNNER_TEMP/monty-ledger-mining/$year.csv.gz"
+            gzip -t "$RUNNER_TEMP/monty-ledger-mining/$year.csv.gz"
+          done
+      - name: Frozen specification fit and validation
+        env:
+          OPENBLAS_NUM_THREADS: "2"
+          OMP_NUM_THREADS: "2"
+        run: |
+          set -euo pipefail
+          umask 077
+          python research/form_ledger_mining_pass1.py --input "$RUNNER_TEMP/monty-ledger-mining" --output "$RUNNER_TEMP/monty-ledger-mining/report.json"
+      - name: Save only aggregate report to private archive
+        env:
+          GH_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python - <<'PY'
+          import base64, json, os
+          from pathlib import Path
+          p=Path(os.environ['RUNNER_TEMP'])/'monty-ledger-mining'
+          data=p/'report.json'
+          payload={'message':'Form Ledger mining pass 1 aggregate research report [skip ci]','branch':'monty-operational-private-results','content':base64.b64encode(data.read_bytes()).decode()}
+          (p/'publish.json').write_text(json.dumps(payload))
+          PY
+          gh api --silent --method PUT repos/Spankman/Monty-Private-Archive/contents/ledger/research/form-ledger-mining-pass1-20261228.json --input "$RUNNER_TEMP/monty-ledger-mining/publish.json"
+      - name: Record aggregate verdict on issue 260
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          p=Path(os.environ['RUNNER_TEMP'])/'monty-ledger-mining'
+          r=json.loads((p/'report.json').read_text())
+          lines=['Work — Form Ledger mining pass 1 completed (research only).', '', '2020–22 development; single 2023 validation; no opened sealed partitions, no paid provider calls, no V6/V7/slip changes. Recorded SP and scheduled-off proxy are retrospective, not independently timestamped pre-off prices. No V6 comparator in this ledger.','']
+          for source,tests in r['tests'].items():
+              lines.append('**'+source+'**')
+              for name,test in tests.items():
+                  if 'validation' not in test:
+                      lines.append(f"- {name}: {test['status']}; eligible dev/validation races {test.get('dev_races',0)}/{test.get('val_races',0)}.")
+                      continue
+                  v=test['validation']; m=v['metrics']; c='trend' if name.startswith('momentum') else 'context'
+                  d=m[c]['delta_ll_vs_price']; b=m[c]['delta_brier_vs_price']
+                  ci=d['ci95']
+                  ci_text=f" [{ci[0]:+.6f}, {ci[1]:+.6f}]" if ci else ' (CI unavailable)'
+                  lines.append(f"- {name}: {test['status']}; {v['races']:,} validation races/{v['dates']} dates; log loss {m['price']['log_loss']['value']:.6f} → {m[c]['log_loss']['value']:.6f} (delta {d['value']:+.6f}{ci_text}); Brier delta {b['value']:+.6f}.")
+              lines.append('')
+          lines+=['GO_RESEARCH_ONLY means worth proposing for V7 investigation, not activation or proof of profit. MONITOR means directionally positive but insufficiently confirmed; NO_GO means no pass on this specification. Full development/validation metrics, strike, A/E, gross SP ROI by band and CIs are in the owner-private aggregate report. No runner extracts published.','', 'Private report: https://github.com/Spankman/Monty-Private-Archive/blob/monty-operational-private-results/ledger/research/form-ledger-mining-pass1-20261228.json', f"Ledger: Work DONE — run {os.environ['GITHUB_RUN_ID']}, head {os.environ['GITHUB_SHA']}; results saved privately; V7 proposal only, no activation, A$0."]
+          (p/'issue.md').write_text('\n'.join(lines))
+          PY
+          gh issue comment 260 --repo Spankman/Monty-Racing --body-file "$RUNNER_TEMP/monty-ledger-mining/issue.md"
+      - name: Remove private temporary files
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/monty-ledger-mining"
