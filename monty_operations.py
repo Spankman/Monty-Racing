@@ -687,6 +687,11 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
                             form_key = (m['meeting'].casefold(), str(m['race']))
                             rows, form_comparison = v7_form_ledger.adjust(
                                 rows, v7_form_inputs.get(form_key), m['scheduled_start'])
+                        if version == 'V7':
+                            for row in rows:
+                                trace = row.get('score_trace')
+                                if trace:
+                                    trace.pop('v7_form_native', None)
                         view=selection(rows,version)
                         if version == 'V7' and v7_form_inputs is not None:
                             view['v7_form_ledger'] = form_comparison or dict(

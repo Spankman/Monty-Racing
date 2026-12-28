@@ -113,3 +113,14 @@ class ActiveV7FormTest(TestCase):
         self.assertEqual(picks(ledger)[0][0]['number'], 2)
         original = dict(runs=[dict(run, **run.get('at_baseline', {})) for run in ledger['runs']])
         self.assertEqual(picks(original)[0][0]['number'], 1)
+
+    def test_native_replacement_excludes_nonoverlapping_terms(self):
+        import numpy as np
+        names = [*live.NATIVE['prep'], *live.NATIVE['distance'], 'benchmark_class']
+        terms = names + [n + '_missing' for n in names]
+        values = np.ones((2, len(terms)))
+        values[:, names.index('benchmark_class')] = 90
+        observed = np.ones((2, len(names)), dtype=bool)
+        out = live.native_terms(values, terms, observed, names)
+        self.assertEqual(out['prep'], [(6., True), (6., True)])
+        self.assertEqual(out['distance'], [(6., True), (6., True)])
