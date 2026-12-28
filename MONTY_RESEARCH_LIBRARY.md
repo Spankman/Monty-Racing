@@ -353,3 +353,7 @@ The missing V6 inputs are mainly a **Hobby credit cap and ingestion gaps**, not 
 ## Human Astra — prospective negative factor ablation (21 December 2026)
 
 [Evidence, scope and rollback](research/V7_HUMAN_ASTRA_NEGATIVE_LIVE_20261221.md). Native V7 track/distance residual zero-weight transfer hypothesis, daily candidate layer only; no V6 change.
+
+## 28 December 2026 · Study 7 stewards excuses — coverage stop
+
+[Source coverage verdict](research/STUDY7_STEWARDS_COVERAGE_20261228.md): 238 verified 2020 reports in 27 Dec scoped audit, no 2021–23 reports; one of 16 current quarter acceptance receipts exists, Jan eight parse failures resolved. S1–S7 NEEDS DATA, no target outcome join or fit; owner gross SP view distinct from original BSP benchmark. Cody to close exact coverage/identity/clock gaps before any modelling; no V7 or slip change, A$0, sealed untouched.
