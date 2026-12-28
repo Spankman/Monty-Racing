@@ -95,3 +95,22 @@ class Study7Backfill(TestCase):
         self.assertEqual([call.args[0] for call in collect.call_args_list],
                          [date(2020, 5, 1), date(2020, 8, 1)])
         self.assertIn('1/15', notice.call_args.args[0])
+
+    def test_synthetic_2020_layouts_and_official_postponement(self):
+        from pathlib import Path
+        fixtures = Path(__file__).with_name('fixtures')
+        for kind in ('structures', 'caps'):
+            raw = (fixtures / f'rq_stewards_historical_{kind}.html').read_bytes()
+            rows = rq.parse_report(raw)['races']
+            self.assertEqual([r['horse'] for group in rows.values() for r in group], ['TEST BIRD', 'TEST FISH'])
+            self.assertIn('slow_or_awkward_begin', rows[1][0]['mentions'])
+        raw = (fixtures / 'rq_stewards_historical_postponement.html').read_bytes()
+        self.assertEqual(rq.parse_report(raw)['status'], 'abandoned')
+
+    def test_gate_diagnostic_reports_window_rates_and_cap(self):
+        start, end = date(2020, 8, 1), date(2020, 10, 31)
+        keys = [f'2020-08-01/{i}' for i in range(25)]
+        state = {key: dict(status='stored') for key in keys[:23]}
+        state[keys[23]] = dict(status='parse_no_runner_rows')
+        with self.assertRaisesRegex(SystemExit, r'2020-08-01 to 2020-10-31.*4.17%.*cap 2%.*8.00%.*cap 5%'):
+            rq.check_quarter(state, start, end, expected=keys)

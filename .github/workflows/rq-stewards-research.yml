@@ -9,7 +9,7 @@ on:
       - 'tests/fixtures/rq_stewards*.html'
       - '.github/workflows/rq-stewards-research.yml'
   push:
-    # Owner-authorised one-off run while the changed workflow awaits owner merge.
+    # Owner-authorised resume after offline repair of the 2020 layouts, pending owner merge.
     branches: [research/study7-stewards-backfill-20261228]
     paths: [.github/workflows/rq-stewards-research.yml]
   workflow_dispatch:

@@ -25,8 +25,11 @@ YEARLY = 'coverage/rq-stewards-yearly.json'
 ROBOTS_BASELINE = 'state/rq-stewards-backfill-robots.json'
 ATTRIBUTION = 'Source: Racing Queensland / Queensland Racing Integrity Commission, State of Queensland.'
 MEETING = re.compile(r'/racing/full-calendar/thoroughbred/meeting/([a-z0-9_-]+)/([0-9]{8})(?=[/?#"\s<])', re.I)
-RACE = re.compile(r'^Race\s+(\d+)\s*[:.\-–—]\s*([$A-Z0-9].*\d\s*(?:m|metres?)\)?)$', re.I)
+RACE = re.compile(r'^Race\s+(\d+)\b(?:\s*[:.\-–—]\s*|\s+)([$A-Z0-9].*?\d\s*(?:m|metres?)\s*\)?\s*[:.]?)$', re.I)
 REPORT_TITLE = re.compile(r'^(?:Queensland\s*Racing Integrity Commission\s+)?(?:Race Day )?Stewards[’\x27]? Report$', re.I)
+LEGACY_REPORT_TITLE = re.compile(r"^[\w .’'&-]{1,80} Stewards[’\x27]? Report[:.]?$", re.I)
+ACTIVE_POSTPONEMENT = re.compile(
+    r'\bStewards\b.{0,240}\b(?:abandoned|postponed) (?:the|this) meeting\b', re.I)
 ABANDONED = re.compile(
     r'\b(?:meeting (?:was |has been |is )?(?:subsequently |officially )?(?:abandoned|postponed)|'
     r'(?:abandoned|postponed) meeting|(?:all races|racing) (?:were |was |has been )?abandoned)\b', re.I)
@@ -37,6 +40,14 @@ NO_RACING = {'abandoned', 'no_report', 'trial'}
 UNVERIFIED = {'unverified_abandonment', 'unverified_no_report', 'report_link_unresolved', '404', '410'}
 DOOMBEN_UNRESOLVED = '2020-02-29/doom'
 RUNNER = re.compile(r"^([^\W_][\w .’‘'()&/\-]+?)(?:\s+[–—-]\s*|[–—-]\s+)(.+)$")
+# One historical text-only CMS format marks runner names by capitals, then
+# starts a separate sentence without a dash. Restrict it to report race blocks
+# with no normal runner lines, and to racing-comment sentence openers.
+LEGACY_RUNNER = re.compile(
+    r"^([A-Z][A-Z0-9’'/-]*(?: [A-Z][A-Z0-9’'/-]*){0,7}) "
+    r"((?:Began|Buffered|Bumped|Jockey|Laid|Near|Passing|Raced|Rounding|Slow|"
+    r"Steadied|Stood|Tightened|Trainer|Underwent)\b.+)$")
+
 INCIDENTS = {name: re.compile(pattern, re.I) for name, pattern in {
     'slow_or_awkward_begin': r'\b(?:slow (?:to begin|into stride)|(?:began|jumped|begun) (?:slowly|awkwardly)|awkward(?:ly)? (?:start|away|beginning))\b',
     'wide_without_cover': r'\bwide(?: [\w-]+){0,5} without cover\b',
@@ -189,7 +200,9 @@ def parse_report(raw):
     page, report = lines(html.page), lines(html.body)
     commission_report = any(re.fullmatch(r'Queensland\s*Racing Integrity Commission', line, re.I)
                             for line in report[:5]) and any(RACE.fullmatch(line) for line in report)
-    if not commission_report and not any(REPORT_TITLE.fullmatch(line) for line in report):
+    legacy_title = (any(LEGACY_REPORT_TITLE.fullmatch(line) for line in report[:12])
+                    and any(RACE.fullmatch(line) for line in report))
+    if not commission_report and not legacy_title and not any(REPORT_TITLE.fullmatch(line) for line in report):
         status, reason = meeting_notice(report)
         return {'header': {}, 'races': {}, 'runner_roster': False, 'status': status or 'parse_no_runner_rows',
                 'status_reason': reason}
@@ -211,6 +224,20 @@ def parse_report(raw):
                         break
             if field in header:
                 break
+    races = report_runners(report, RUNNER)
+    if not any(races.values()):
+        legacy = report_runners(report, LEGACY_RUNNER)
+        if sum(bool(runners) for runners in legacy.values()) >= 2:
+            races = legacy
+    for row in (row for race in races.values() for row in race):
+        row['incidents'] = incident_evidence(row['comment'])
+        row['mentions'] = list(dict.fromkeys(e['incident'] for e in row['incidents'] if not e['negated']))
+    status, reason = meeting_notice(report) if not any(races.values()) else ('stored', None)
+    return {'header': header, 'races': races, 'runner_roster': False, 'status': status or 'parse_no_runner_rows',
+            'status_reason': reason}
+
+
+def report_runners(report, matcher):
     races = {}
     runner = None
     race = None
@@ -221,8 +248,11 @@ def parse_report(raw):
         if heading:
             race = races.setdefault(int(heading[1]), [])
             runner = None
-        elif race is not None and (entry := RUNNER.fullmatch(line)):
+        elif race is not None and (entry := matcher.fullmatch(line)):
             name, comment = entry[1].strip(), entry[2]
+            if matcher is LEGACY_RUNNER and name.split()[0] in {'GENERAL', 'STEWARDS', 'RACE', 'JOCKEY', 'TRAINER'}:
+                runner = None
+                continue
             runner = next((row for row in race if row['horse'] == name), None)
             if runner:
                 runner['comment'] += ' ' + comment
@@ -231,17 +261,12 @@ def parse_report(raw):
                 race.append(runner)
         elif runner and not re.match(r'^(Race\s+\d+|GENERAL|STEWARDS)', line, re.I):
             runner['comment'] += ' ' + line
-    for row in (row for race in races.values() for row in race):
-        row['incidents'] = incident_evidence(row['comment'])
-        row['mentions'] = list(dict.fromkeys(e['incident'] for e in row['incidents'] if not e['negated']))
-    status, reason = meeting_notice(report) if not any(races.values()) else ('stored', None)
-    return {'header': header, 'races': races, 'runner_roster': False, 'status': status or 'parse_no_runner_rows',
-            'status_reason': reason}
+    return races
 
 
 def meeting_notice(report):
     for line in report:
-        if match := ABANDONED.search(line):
+        if match := ABANDONED.search(line) or ACTIVE_POSTPONEMENT.search(line):
             return 'abandoned', line[match.start():].strip(' *')[:240]
         if NO_REPORT.fullmatch(line):
             return 'no_report', 'official report or racing unavailable notice'
@@ -429,7 +454,7 @@ class ReportLimit(Exception):
 
 
 def collect(start, end, *, http, state, save, limit, quarterly=False,
-            inventories=None, attempted_keys=None, retained=None):
+            inventories=None, attempted_keys=None, retained=None, archive_replay=False):
     from operations.acquire_rq_form import months
 
     files, attempted = {}, 0
@@ -455,7 +480,7 @@ def collect(start, end, *, http, state, save, limit, quarterly=False,
             if quarterly:
                 raise SystemExit(f'Quarter stopped: {calendar} {status}')
             continue
-        if calendar_key in state:
+        if calendar_key in state and not archive_replay:
             del state[calendar_key]
             files[COVERAGE] = b''
         declared = (MEETING.findall(body.decode('utf-8', 'replace')) if saved is None
@@ -575,20 +600,48 @@ def check_month_unverified(year, month, entries):
         raise SystemExit(f'Quarter stopped: {year}-{month:02d} unverified {unverified}/{len(entries)} exceeds 5%')
 
 
-def check_quarter(state, start, end):
-    scoped = {key: value for key, value in state.items() if start.isoformat() <= key[:10] <= end.isoformat()}
+def quarter_metrics(scoped, keys, parsed, unparsed, start, end):
+    missing = sum(not (scoped.get(k, {}).get('status') == 'stored'
+                       or (scoped.get(k, {}).get('status') in NO_RACING
+                           and scoped[k].get('classification_verified') is True)) for k in keys)
+    parse_total = parsed + unparsed
+    parse_pct = 100 * unparsed / parse_total if parse_total else 0
+    missing_pct = 100 * missing / len(keys) if keys else 0
+    return (f'Quarter {start} to {end}: parse failures {unparsed}/{parse_total} ({parse_pct:.2f}%, cap 2%); '
+               f'missing {missing}/{len(keys)} ({missing_pct:.2f}%, monthly unverified cap 5%)')
+
+
+def check_quarter(state, start, end, *, expected=None):
+    keys = ({k for k in state if start.isoformat() <= k[:10] <= end.isoformat()}
+            if expected is None else set(expected))
+    scoped = {key: state[key] for key in keys if key in state}
     summary = coverage(scoped)
     failures = summary['failures']
     parsed = summary['reports']
     unparsed = failures.get('parse_no_runner_rows', 0)
+    parse_total = parsed + unparsed
+    metrics = quarter_metrics(scoped, keys, parsed, unparsed, start, end)
+    print(metrics, flush=True)
     calendar_failures = any(
         f'calendar/{year}/{month}' in state for year, month in calendar_months(start, end))
     for year, month in calendar_months(start, end):
         prefix = f'{year}-{month:02d}-'
-        check_month_unverified(year, month, [value for key, value in scoped.items() if key.startswith(prefix)])
-    if (calendar_failures or not parsed or set(failures) - {'parse_no_runner_rows'} - UNVERIFIED
-            or unparsed * 100 > 2 * (parsed + unparsed)):
-        raise SystemExit('Quarter acceptance failed; resolve coverage before the next dispatch')
+        try:
+            check_month_unverified(year, month, [scoped.get(key, {}) for key in keys if key.startswith(prefix)])
+        except SystemExit as exc:
+            raise SystemExit(f'{metrics}. {exc}') from None
+    reasons = []
+    if calendar_failures:
+        reasons.append('calendar incomplete')
+    if not parsed:
+        reasons.append('no parsed reports')
+    other = set(failures) - {'parse_no_runner_rows'} - UNVERIFIED
+    if other:
+        reasons.append('other failure statuses: ' + ', '.join(sorted(other)))
+    if unparsed * 100 > 2 * parse_total:
+        reasons.append('parse failures exceed 2%')
+    if reasons:
+        raise SystemExit(f'{metrics}. Gate failed: ' + ', '.join(reasons))
 
 
 def calendar_months(start, end):

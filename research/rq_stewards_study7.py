@@ -64,6 +64,35 @@ def discover(http, archives):
                 raise ValueError('Study 7 inventory escaped its authorised date range')
 
 
+def repair_retained(state, read, save, limit):
+    """Reparse failed archive bytes, including failures in already accepted windows."""
+    from collections import defaultdict
+
+    groups = defaultdict(dict)
+    retained = retained_reader(read)
+    for key, entry in sorted(state.items()):
+        if not KEY.fullmatch(key) or not FIRST.isoformat() <= key[:10] <= LAST.isoformat():
+            continue
+        if raw := retained(key, entry):
+            groups[key[:7]][key] = raw
+
+    class Offline:
+        def get(self, path):
+            raise RuntimeError('Offline repair attempted a network request')
+
+    replayed = 0
+    for month, files in groups.items():
+        keys = list(files)
+        for offset in range(0, len(keys), limit):
+            chunk = keys[offset:offset + limit]
+            rq.collect(date.fromisoformat(chunk[0][:10]), date.fromisoformat(chunk[-1][:10]),
+                       http=Offline(), state=state, save=save, limit=limit,
+                       inventories={month: chunk}, retained=lambda key, _: files[key], archive_replay=True)
+            replayed += len(chunk)
+    fixed = sum(verified_entry(state[key]) for files in groups.values() for key in files)
+    return replayed, fixed
+
+
 def coverage(state, inventories, prior_verified):
     out = {}
     for year in range(2020, 2024):
@@ -120,14 +149,24 @@ def run(*, state, inventories, get_receipt, read, save, http, limit, reset_robot
     earlier = (prior.get('accepted') is True and prior.get('coverage', {}).get('meetings') == spring == 218
                and january == {'stored': 35, 'trial': 5, 'abandoned': 4})
     windows = [(start, end) for start, end in rq.quarter_windows() if FIRST <= start <= end <= LAST]
-    accepted, stop = 0, None
+    accepted, stop, active = 0, None, None
+    repair_note = ''
     try:
         if not earlier:
             raise SystemExit('Earlier 2020 acceptance checkpoint does not reconcile')
+        failures_to_replay = sum(row.get('status') == 'parse_no_runner_rows'
+                                 for key, row in state.items() if KEY.fullmatch(key)
+                                 and FIRST.isoformat() <= key[:10] <= LAST.isoformat())
+        replayed, fixed = repair_retained(state, read, save, limit)
+        repair_note = f'Offline replay: {fixed}/{replayed} retained failures resolved.'
+        print(repair_note, flush=True)
+        if fixed != failures_to_replay:
+            raise SystemExit(f'Offline repair unresolved: {failures_to_replay - fixed} retained failures remain')
         reset_robots()
         discover(http, inventories)
         save({INVENTORY: rq.encode(inventories)})
         for start, end in windows:
+            active = start, end
             existing = get_receipt(start, end)
             if existing.get('accepted') is not True:
                 reset_robots()
@@ -142,7 +181,9 @@ def run(*, state, inventories, get_receipt, read, save, http, limit, reset_robot
                             raise RuntimeError('No resumable chunk progress')
                         continue
                     break
-                rq.check_quarter(state, start, end)
+                expected = {key for year, month in rq.calendar_months(start, end)
+                            for key in inventories[f'{year}-{month:02d}']}
+                rq.check_quarter(state, start, end, expected=expected)
                 summary = rq.coverage({key: value for key, value in state.items()
                                        if start.isoformat() <= key[:10] <= end.isoformat()})
                 save({rq.quarter_receipt(start, end): rq.encode(dict(
@@ -150,16 +191,25 @@ def run(*, state, inventories, get_receipt, read, save, http, limit, reset_robot
             accepted += 1
     except SystemExit as exc:
         stop = str(exc)
-        raise
+        if active and not stop.startswith('Quarter ' + str(active[0]) + ' to'):
+            start, end = active
+            keys = {key for year, month in rq.calendar_months(start, end)
+                    for key in inventories.get(f'{year}-{month:02d}', ())}
+            scoped = {key: state[key] for key in keys if key in state}
+            totals = rq.coverage(scoped)
+            metrics = rq.quarter_metrics(scoped, keys, totals['reports'],
+                                         totals['failures'].get('parse_no_runner_rows', 0), start, end)
+            stop = f'{metrics}. {stop}'
+        raise SystemExit(stop) from None
     except Exception as exc:
         stop = f'Archive or parser error ({type(exc).__name__})'
         raise SystemExit(stop) from None
     finally:
         years = coverage(state, inventories, earlier)
         notice = markdown(years, accepted, stop)
-        announce(notice)
+        announce(notice + (f'\n{repair_note}\n' if repair_note else ''))
         save({INVENTORY: rq.encode(inventories), SUMMARY: rq.encode(dict(
-            years=years, accepted_windows=accepted, paused=bool(stop)))})
+            years=years, accepted_windows=accepted, paused=bool(stop), stop_reason=stop, replay=repair_note))})
     return years
 
 
