@@ -1,0 +1,125 @@
+name: Work — Form Ledger BSP payoff replay (private research)
+on:
+  push:
+    branches: [research/form-ledger-bsp-payoff-20261228]
+    paths: [.github/workflows/work-form-ledger-bsp-payoff-20261228.yml]
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: work-form-ledger-bsp-payoff-20261228
+  cancel-in-progress: false
+jobs:
+  replay:
+    if: github.repository == 'Spankman/Monty-Racing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Dependencies and synthetic payout checks
+        run: |
+          python -m pip install --quiet numpy==2.3.5 scipy==1.17.0 scikit-learn==1.8.0
+          python -m research.form_ledger_bsp_payoff --selftest
+      - name: Verify private visibility
+        env:
+          GH_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: test "$(gh api repos/Spankman/Monty-Private-Archive --jq .private)" = true
+      - uses: actions/checkout@v4
+        with:
+          ref: 659d430f46661f780fdea9ff7a5bd8689750e7d0
+          path: audit-code
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /research/form_ledger_price_provenance.py
+      - uses: actions/checkout@v4
+        with:
+          ref: dc8f4b138d87271a6058ab1939d394338bd5d86d
+          path: pass2-code
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /research/form_ledger_factor_pass2.py
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: 389217b56db527668fbbbbd184e04106c2db5475
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: private-ledger
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /ledger/history/2020.csv.gz
+            /ledger/history/2021.csv.gz
+            /ledger/history/2022.csv.gz
+            /ledger/history/2023.csv.gz
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: ee6bcec0179e624bf968a55c2a4c32fa94870b03
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: private-betfair
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /betfair/ANZ_Thoroughbreds_202[0-3]_*.csv.gz
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: da52ce749aa07db2ca1dac89aee74fb0a065aad3
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: private-prior
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /ledger/reports/form-ledger-factor-pass2/freeze.json
+            /ledger/reports/form-ledger-factor-pass2/report.json
+            /ledger/research/form-ledger-mining-pass1-20261228.json
+      - name: Reconstruct original model results and settle verified BSP
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git -C private-ledger rev-parse HEAD)" = 389217b56db527668fbbbbd184e04106c2db5475
+          test "$(git -C private-betfair rev-parse HEAD)" = ee6bcec0179e624bf968a55c2a4c32fa94870b03
+          test "$(git -C private-prior rev-parse HEAD)" = da52ce749aa07db2ca1dac89aee74fb0a065aad3
+          python -m research.form_ledger_bsp_payoff --ledger private-ledger/ledger/history --betfair private-betfair/betfair --prior private-prior --audit audit-code/research/form_ledger_price_provenance.py --pass2 pass2-code/research/form_ledger_factor_pass2.py --output "$RUNNER_TEMP/bsp-replay.json"
+      - name: Save aggregate-only report privately
+        env:
+          GH_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python - <<'PY'
+          import os,json,base64
+          from pathlib import Path
+          p=Path(os.environ['RUNNER_TEMP'])
+          (p/'bsp-publish.json').write_text(json.dumps({'message':'Save Form Ledger BSP payoff aggregate [skip ci]','branch':'monty-operational-private-results','content':base64.b64encode((p/'bsp-replay.json').read_bytes()).decode()}))
+          PY
+          gh api --silent --method PUT repos/Spankman/Monty-Private-Archive/contents/ledger/research/form-ledger-bsp-payoff-20261228.json --input "$RUNNER_TEMP/bsp-publish.json"
+      - name: Publish aggregate summary only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          p=Path(os.environ['RUNNER_TEMP'])
+          d=json.loads((p/'bsp-replay.json').read_text())
+          lines=['Work — Form Ledger BSP payoff replay complete (original model results reconciled).','', 'Retrospective 2023 payoff extension; no fresh validation, no V6 comparator, no V7/slip change. Scheduled-off proxy for ranking; BSP settlement only; hypothetical 5% commission.','','| Model | 2023 races | Strike | Net BSP ROI | Paired ROI delta vs price (95% CI) |','|---|---:|---:|---:|---|']
+          for name,test in [('Pass1',d['pass1']['momentum_win']['validation']),('Pass2',d['pass2']['validation'])]:
+              for model,m in test['models'].items():
+                  delta=m['delta_net_vs_price'];ci=delta['ci95']
+                  lines.append(f"| {name} {model} | {test['common_races']:,} | {m['strike']['value']:.2%} | {m['net_roi']['value']:+.2%} | {delta['value']:+.2%} [{ci[0]:+.2%}, {ci[1]:+.2%}] |")
+          lines+=['','Positive payoff contrasts are retrospective and cannot override failed predictive gates. See private report for full development/2023 results, odds bands, disagreements, race confidence bands and factor exposure/exemption contrasts.','[Private aggregate report](https://github.com/Spankman/Monty-Private-Archive/blob/monty-operational-private-results/ledger/research/form-ledger-bsp-payoff-20261228.json)',f'Ledger — Work DONE, run {os.environ["GITHUB_RUN_ID"]}, head {os.environ["GITHUB_SHA"]}; sealed untouched, A$0, research only.']
+          (p/'bsp-issue.md').write_text('\n'.join(lines))
+          PY
+          gh issue comment 260 --repo Spankman/Monty-Racing --body-file "$RUNNER_TEMP/bsp-issue.md"
+      - name: Clean private files
+        if: always()
+        run: rm -rf private-ledger private-betfair private-prior "$RUNNER_TEMP/bsp-replay.json" "$RUNNER_TEMP/bsp-publish.json"
