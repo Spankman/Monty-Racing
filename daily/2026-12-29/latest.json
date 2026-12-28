@@ -1,17 +1,17 @@
 {
   "schema": "monty.operations.index.v1",
   "date": "2026-12-29",
-  "run_id": "52396200658-1-daily",
+  "run_id": "52399462115-1-daily",
   "status": "COMPLETED_ASSESSMENTS",
   "source_mode": "LIVE",
   "provider": "PuntersEdge",
-  "receipt_path": "runs/2026-12-29/52396200658-1-daily/receipt.json",
-  "forecast_path": "runs/2026-12-29/52396200658-1-daily/forecast.json",
-  "forecast_sha256": "cd73d2a85fc9fec7c088b43d3cadb9544e8cb4807fe89aa345cf86536a1d1b12",
-  "generated_at": "2026-12-28T22:12:10.877288+00:00",
-  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/52396200658",
-  "captured_at": "2026-12-28T22:10:44.534331+00:00",
-  "valid_until": "2026-12-28T22:15:44.534331+00:00",
+  "receipt_path": "runs/2026-12-29/52399462115-1-daily/receipt.json",
+  "forecast_path": "runs/2026-12-29/52399462115-1-daily/forecast.json",
+  "forecast_sha256": "d558c7a01b699c77148c67e852f1f41366b1d0eef38b5f79c7bd56ada2b4276a",
+  "generated_at": "2026-12-28T22:31:14.280855+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/52399462115",
+  "captured_at": "2026-12-28T22:30:32.823151+00:00",
+  "valid_until": "2026-12-28T22:35:32.823151+00:00",
   "models": {
     "V6": {
       "commit": "f2e92e645e46f2074cc3fefd38023a3e010cc7c9",
@@ -38,11 +38,11 @@
   },
   "forecast_integrity_verified": true,
   "blocker_codes": [],
-  "receipt_sha256": "a7f69d01a508b5100dc0a395bb68453c3521d16b123f76a209788487aa51b8be",
-  "delivery_manifest_path": "runs/2026-12-29/52396200658-1-daily/delivery-manifest.json",
-  "delivery_manifest_sha256": "7749a883040c9f43f3b1261d20e4181e50472baabd3c819f3ae3f2cc88c5704b",
+  "receipt_sha256": "5915182308ff228c201d9be979f1993062863920556092d1f52d9988b2feb631",
+  "delivery_manifest_path": "runs/2026-12-29/52399462115-1-daily/delivery-manifest.json",
+  "delivery_manifest_sha256": "07e51a438feb53dbaed25af8317da45feab8e4626cc35c97be1aae99926d4fb0",
   "request": {
-    "command": "RMA",
+    "command": "RMR",
     "version": "V6",
     "view": "provisional",
     "date": "2026-12-29",
@@ -51,15 +51,6 @@
     "country": null,
     "provisional_requested": true,
     "recovery": true,
-    "consolidated": true,
-    "automatic": false,
-    "morning": true,
-    "morning_claim": {
-      "date": "2026-12-29",
-      "run_id": "52396200658-1-daily",
-      "status": "ATTEMPT_RESERVED",
-      "reserved_at": "2026-12-29T08:10:31.038773+10:00",
-      "attempt": 1
-    }
+    "automatic": true
   }
 }
