@@ -10,6 +10,7 @@ on:
       - '.github/workflows/rq-stewards-research.yml'
   push:
     # Owner-authorised resume after offline repair of the 2020 layouts, pending owner merge.
+    # 29 Dec (owner via Claude): resume after the 2021 colon-layout and track-inspection fixes.
     branches: [research/study7-stewards-backfill-20261228]
     paths: [.github/workflows/rq-stewards-research.yml]
   workflow_dispatch:
