@@ -32,7 +32,9 @@ ACTIVE_POSTPONEMENT = re.compile(
     r'\bStewards\b.{0,240}\b(?:abandoned|postponed) (?:the|this) meeting\b', re.I)
 ABANDONED = re.compile(
     r'\b(?:meeting (?:was |has been |is )?(?:subsequently |officially )?(?:abandoned|postponed)|'
-    r'(?:abandoned|postponed) meeting|(?:all races|racing) (?:were |was |has been )?abandoned)\b', re.I)
+    r'(?:abandoned|postponed) meeting|(?:all races|racing) (?:were |was |has been )?abandoned|'
+    # 29 Dec: pre-meeting inspection notices, e.g. 2021 "Stewards deemed the track to be unsuitable for racing".
+    r'stewards (?:deemed|declared) the track (?:to be )?(?:unsuitable|unsafe) for racing)\b', re.I)
 NO_REPORT = re.compile(
     r'^(?:no (?:stewards? report|races?) (?:is |are )?(?:available|scheduled)|'
     r'stewards? report (?:is )?(?:not available|unavailable|not published))[.!]?$', re.I)
@@ -47,6 +49,13 @@ LEGACY_RUNNER = re.compile(
     r"^([A-Z][A-Z0-9’'/-]*(?: [A-Z][A-Z0-9’'/-]*){0,7}) "
     r"((?:Began|Buffered|Bumped|Jockey|Laid|Near|Passing|Raced|Rounding|Slow|"
     r"Steadied|Stood|Tightened|Trainer|Underwent)\b.+)$")
+
+# 29 Dec: 2021 country reports write "HORSE NAME: comment" (colon, capitals). Fallback only,
+# like LEGACY_RUNNER: used when no dash-style runner lines are found in at least two races.
+COLON_RUNNER = re.compile(r"^([A-Z][A-Z0-9’‘'.,()&/ -]{0,40}[A-Z0-9)’']):\s+(\S.+)$")
+COLON_SKIP = {'GENERAL', 'OFFICIALS', 'WEATHER', 'TRACK', 'RAIL', 'PENETROMETER', 'STEWARDS', 'RACE',
+              'JOCKEY', 'TRAINER', 'CHAIRMAN', 'JUDGE', 'STARTER', 'VETERINARIAN', 'CLERK', 'SWAB', 'NOTE',
+              'SUMMARY', 'PROTEST', 'INQUIRY', 'SCRATCHINGS', 'LATE', 'GEAR', 'APPRENTICE'}
 
 INCIDENTS = {name: re.compile(pattern, re.I) for name, pattern in {
     'slow_or_awkward_begin': r'\b(?:slow (?:to begin|into stride)|(?:began|jumped|begun) (?:slowly|awkwardly)|awkward(?:ly)? (?:start|away|beginning))\b',
@@ -229,6 +238,10 @@ def parse_report(raw):
         legacy = report_runners(report, LEGACY_RUNNER)
         if sum(bool(runners) for runners in legacy.values()) >= 2:
             races = legacy
+    if not any(races.values()):
+        colon = report_runners(report, COLON_RUNNER)
+        if sum(bool(runners) for runners in colon.values()) >= 2:
+            races = colon
     for row in (row for race in races.values() for row in race):
         row['incidents'] = incident_evidence(row['comment'])
         row['mentions'] = list(dict.fromkeys(e['incident'] for e in row['incidents'] if not e['negated']))
@@ -250,6 +263,9 @@ def report_runners(report, matcher):
             runner = None
         elif race is not None and (entry := matcher.fullmatch(line)):
             name, comment = entry[1].strip(), entry[2]
+            if matcher is COLON_RUNNER and name.split()[0].rstrip('S') in {w.rstrip('S') for w in COLON_SKIP}:
+                runner = None
+                continue
             if matcher is LEGACY_RUNNER and name.split()[0] in {'GENERAL', 'STEWARDS', 'RACE', 'JOCKEY', 'TRAINER'}:
                 runner = None
                 continue

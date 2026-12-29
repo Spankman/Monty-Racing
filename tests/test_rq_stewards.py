@@ -185,3 +185,44 @@ Allow: /racing/allowed/stewards-report$
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ColonLayoutAndInspectionAbandonment2021(unittest.TestCase):
+    """29 Dec: four 2021 parse failures. Synthetic samples only (invented horses, no source text)."""
+
+    @staticmethod
+    def page(body):
+        return ('<html><body><nav>Racing Calendar</nav><div class="cke_editable">'
+                + ''.join(f'<p>{line}</p>' for line in body) + '</div></body></html>').encode()
+
+    def test_colon_runner_lines_parse(self):
+        raw = self.page([
+            'QUEENSLAND RACING INTEGRITY COMMISSION', 'STEWARDS REPORT', 'SAMPLE RACE CLUB', '1st MARCH 2021',
+            'WEATHER – Fine TRACK RATING – Good 4 RAIL – True', 'OFFICIALS', 'Chairman of Stewards – A. Person',
+            'GENERAL', 'Nil',
+            'Race 1: SAMPLE MAIDEN PLATE (1000 metres)',
+            'ALPHA STAR: Slow to begin.', 'MAN, OH MAN: Raced wide throughout.',
+            'Race 2: SAMPLE HANDICAP 1200 metres',
+            'BETA’S DREAM: Began awkwardly and as a result was slow into stride.',
+            'then hung out in the straight.', 'GAMMA ROCKET: Checked near the 600 metres.'])
+        report = parse_report(raw)
+        self.assertEqual(report['status'], 'stored')
+        self.assertEqual([r['horse'] for r in report['races'][1]], ['ALPHA STAR', 'MAN, OH MAN'])
+        self.assertEqual([r['horse'] for r in report['races'][2]], ['BETA’S DREAM', 'GAMMA ROCKET'])
+        self.assertIn('hung out', report['races'][2][0]['comment'])
+        self.assertIn('slow_or_awkward_begin', report['races'][2][0]['mentions'])
+        self.assertIn('checked_hampered_crowded', report['races'][2][1]['mentions'])
+
+    def test_colon_fallback_needs_two_races_and_skips_labels(self):
+        raw = self.page(['QUEENSLAND RACING INTEGRITY COMMISSION', 'STEWARDS REPORT',
+                         'Race 1: SAMPLE PLATE (1000 metres)', 'GENERAL: Nil.', 'ALPHA STAR: Slow to begin.'])
+        self.assertEqual(parse_report(raw)['status'], 'parse_no_runner_rows')
+
+    def test_pre_meeting_track_inspection_is_abandoned(self):
+        raw = self.page(['QUEENSLAND RACING INTEGRITY COMMISSION', 'STEWARDS REPORT', 'SAMPLE TURF CLUB',
+                         'SATURDAY 20 MARCH 2021', 'GENERAL',
+                         'Following a track inspection at 6:30am today, Stewards deemed the track to be unsuitable '
+                         'for racing due to heavy rain overnight.', 'Published subject to correction upon revision.'])
+        report = parse_report(raw)
+        self.assertEqual(report['status'], 'abandoned')
+        self.assertIn('unsuitable for racing', report['status_reason'])
