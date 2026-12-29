@@ -132,8 +132,8 @@ jobs:
           MONTY_RQ_FORM: 'on'
           MONTY_PE_FORM: 'on'
           MONTY_V7_FORM_LEDGER: ${{ vars.MONTY_V7_FORM_LEDGER }}
-          # Owner on PuntersEdge Plus 9 Dec - 1 Jan 2027: form for every race in a capture (3 credits/race).
-          # Restore '15' when the plan returns to Hobby (downgrade checklist, research/PUNTERSEDGE_TIER_AUDIT_20261209.md).
+          # Owner 29 Dec: PuntersEdge Standard from 1 Jan 2027 (75k credits): keep form on every race in a capture.
+          # Plus-only endpoints (markets, backfill) are gone. Use '15' if the plan ever drops to Hobby (7.5k credits).
           MONTY_PE_FORM_MAX_RACES: '80'
           MONTY_BETFAIR_HISTORY: 'context'
           MONTY_BETFAIR_HISTORY_PATH: private-betfair/betfair/history_events.csv.gz
