@@ -226,3 +226,46 @@ class ColonLayoutAndInspectionAbandonment2021(unittest.TestCase):
         report = parse_report(raw)
         self.assertEqual(report['status'], 'abandoned')
         self.assertIn('unsuitable for racing', report['status_reason'])
+
+
+class MoreLayouts2021To2022(unittest.TestCase):
+    """29 Dec round 2: six failures, Nov 2021–Jan 2022 gate. Synthetic samples only (invented horses)."""
+
+    page = staticmethod(ColonLayoutAndInspectionAbandonment2021.page)
+    HEAD = ['QUEENSLAND RACING INTEGRITY COMMISSION', 'STEWARDS REPORT', 'SAMPLE TURF CLUB', '2nd NOVEMBER 2021']
+
+    def test_comma_runner_lines_with_comment_on_next_line(self):
+        report = parse_report(self.page(self.HEAD + [
+            'GENERAL', 'Race 1, Stewards permitted a rider change.',
+            'Race 1: SAMPLE MAIDEN PLATE (1000 METRES)', 'ALPHA STAR, raced wide throughout.', 'BETA BOY,',
+            'Stood flat footed and missed the start.',
+            'Race 2: SAMPLE HANDICAP (1200 METRES)', 'GAMMA,slow into stride.']))
+        self.assertEqual(report['status'], 'stored')
+        self.assertEqual([r['horse'] for r in report['races'][1]], ['ALPHA STAR', 'BETA BOY'])
+        self.assertIn('missed the start', report['races'][1][1]['comment'])
+        self.assertEqual(report['races'][2][0]['horse'], 'GAMMA')
+
+    def test_title_case_colon_names(self):
+        report = parse_report(self.page(self.HEAD + [
+            'Race 1: Sample Class B handicap 850M', 'God of Thunder: Raced wide throughout.', 'Fav’s Pick: Slow to begin.',
+            'Race 2: Sample Maiden Plate 1000M', 'Luv A Sample: Was slow away.']))
+        self.assertEqual([r['horse'] for r in report['races'][1]], ['God of Thunder', 'Fav’s Pick'])
+
+    def test_split_race_heading_is_joined(self):
+        report = parse_report(self.page(self.HEAD + [
+            'Race 1: SAMPLE CUP QTIS 2-Y-O', 'Handicap 1200 metres', 'ALPHA – Hampered on jumping away.',
+            'Race 2: SAMPLE PLATE 1000 metres', 'BETA – Raced wide.']))
+        self.assertEqual(sorted(report['races']), [1, 2])
+        self.assertEqual(report['races'][1][0]['horse'], 'ALPHA')
+
+    def test_untitled_body_on_commission_page_and_junk_rows(self):
+        raw = ('<html><body><p>Amended at the discretion of the Queensland Racing Integrity Commission (QRIC).</p>'
+               '<div class="cke_editable">' + ''.join(f'<p>{l}</p>' for l in [
+                   'SAMPLE PARK – SATURDAY 15 JANUARY 2022', 'Race 1: SAMPLE MAIDEN PLATE 1200 metres',
+                   '1st- 9cents the win 8cents the place', 'ALPHA – Slow to begin.',
+                   'Race 2: SAMPLE OPEN 1800 metres', 'Win Bets – BETA', 'GAMMA – Checked near the 900m.'])
+               + '</div></body></html>').encode()
+        report = parse_report(raw)
+        self.assertEqual(report['status'], 'stored')
+        self.assertEqual([r['horse'] for r in report['races'][1]], ['ALPHA'])
+        self.assertEqual([r['horse'] for r in report['races'][2]], ['GAMMA'])

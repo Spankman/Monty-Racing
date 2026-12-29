@@ -52,7 +52,13 @@ LEGACY_RUNNER = re.compile(
 
 # 29 Dec: 2021 country reports write "HORSE NAME: comment" (colon, capitals). Fallback only,
 # like LEGACY_RUNNER: used when no dash-style runner lines are found in at least two races.
-COLON_RUNNER = re.compile(r"^([A-Z][A-Z0-9’‘'.,()&/ -]{0,40}[A-Z0-9)’']):\s+(\S.+)$")
+_SMALL = r"(?:of|the|a|an|and|in|on|de|la|le|du|von|van|at|to|my|for|is|el)"
+_TITLE_WORD = r"[A-Z][\w’‘'.&/()-]*"
+COLON_RUNNER = re.compile(
+    r"^([A-Z][A-Z0-9’‘'.,()&/ -]{0,40}[A-Z0-9)’']"                                  # capitals: MAN, ONA MISSION
+    rf"|{_TITLE_WORD}(?: (?:{_TITLE_WORD}|{_SMALL})){{0,6}}):\s+(\S.+)$")         # 29 Dec: title case: God of Mischief
+# 29 Dec: 2021 country reports also write "HORSE NAME, comment" (capitals, comment may start on the next line).
+COMMA_RUNNER = re.compile(r"^([A-Z][A-Z0-9’‘'.()&/ -]{0,40}[A-Z0-9)’']),\s*(.*)$")
 COLON_SKIP = {'GENERAL', 'OFFICIALS', 'WEATHER', 'TRACK', 'RAIL', 'PENETROMETER', 'STEWARDS', 'RACE',
               'JOCKEY', 'TRAINER', 'CHAIRMAN', 'JUDGE', 'STARTER', 'VETERINARIAN', 'CLERK', 'SWAB', 'NOTE',
               'SUMMARY', 'PROTEST', 'INQUIRY', 'SCRATCHINGS', 'LATE', 'GEAR', 'APPRENTICE'}
@@ -206,12 +212,17 @@ def lines(parts):
 def parse_report(raw):
     html = ReportHTML()
     html.feed(raw.decode('utf-8', 'replace'))
-    page, report = lines(html.page), lines(html.body)
+    page, report = lines(html.page), join_split_race_headings(lines(html.body))
     commission_report = any(re.fullmatch(r'Queensland\s*Racing Integrity Commission', line, re.I)
                             for line in report[:5]) and any(RACE.fullmatch(line) for line in report)
     legacy_title = (any(LEGACY_REPORT_TITLE.fullmatch(line) for line in report[:12])
                     and any(RACE.fullmatch(line) for line in report))
-    if not commission_report and not legacy_title and not any(REPORT_TITLE.fullmatch(line) for line in report):
+    # 29 Dec: some reports (e.g. Gold Coast Jan 2022) drop the title line; accept a body with 2+ race headings
+    # on a page that names the Integrity Commission.
+    untitled = (sum(bool(RACE.fullmatch(line)) for line in report) >= 2
+                and any(re.search(r'Integrity Commission', line, re.I) for line in page))
+    if (not commission_report and not legacy_title and not untitled
+            and not any(REPORT_TITLE.fullmatch(line) for line in report)):
         status, reason = meeting_notice(report)
         return {'header': {}, 'races': {}, 'runner_roster': False, 'status': status or 'parse_no_runner_rows',
                 'status_reason': reason}
@@ -238,16 +249,36 @@ def parse_report(raw):
         legacy = report_runners(report, LEGACY_RUNNER)
         if sum(bool(runners) for runners in legacy.values()) >= 2:
             races = legacy
-    if not any(races.values()):
-        colon = report_runners(report, COLON_RUNNER)
-        if sum(bool(runners) for runners in colon.values()) >= 2:
-            races = colon
+    for fallback in (COLON_RUNNER, COMMA_RUNNER):
+        if not any(races.values()):
+            found = report_runners(report, fallback)
+            if sum(bool(runners) for runners in found.values()) >= 2:
+                races = found
     for row in (row for race in races.values() for row in race):
         row['incidents'] = incident_evidence(row['comment'])
         row['mentions'] = list(dict.fromkeys(e['incident'] for e in row['incidents'] if not e['negated']))
     status, reason = meeting_notice(report) if not any(races.values()) else ('stored', None)
     return {'header': header, 'races': races, 'runner_roster': False, 'status': status or 'parse_no_runner_rows',
             'status_reason': reason}
+
+
+# 29 Dec: dividend and refund notes look like runner lines ("1st- 9cents the win", "Win Bets – NAME").
+JUNK_NAME = re.compile(r'^(?:\d+(?:st|nd|rd|th)|(?:win|place|each[- ]way|exotic) bets?\b.*|dividends?\b.*|refunds?\b.*)$', re.I)
+
+
+def join_split_race_headings(report):
+    """29 Dec: join a race heading split over two lines ("Race 1: NAME QTIS 2-Y-O" / "Handicap 1200 metres")."""
+    out, i = [], 0
+    while i < len(report):
+        line = report[i]
+        if (re.match(r'^Race\s+\d+\b', line, re.I) and not RACE.fullmatch(line) and i + 1 < len(report)
+                and RACE.fullmatch(f'{line} {report[i + 1]}') and not re.match(r'^Race\s+\d+\b', report[i + 1], re.I)):
+            out.append(f'{line} {report[i + 1]}')
+            i += 2
+            continue
+        out.append(line)
+        i += 1
+    return out
 
 
 def report_runners(report, matcher):
@@ -263,7 +294,11 @@ def report_runners(report, matcher):
             runner = None
         elif race is not None and (entry := matcher.fullmatch(line)):
             name, comment = entry[1].strip(), entry[2]
-            if matcher is COLON_RUNNER and name.split()[0].rstrip('S') in {w.rstrip('S') for w in COLON_SKIP}:
+            if JUNK_NAME.match(name):
+                runner = None
+                continue
+            if (matcher in (COLON_RUNNER, COMMA_RUNNER)
+                    and name.split()[0].upper().rstrip('S') in {w.rstrip('S') for w in COLON_SKIP}):
                 runner = None
                 continue
             if matcher is LEGACY_RUNNER and name.split()[0] in {'GENERAL', 'STEWARDS', 'RACE', 'JOCKEY', 'TRAINER'}:
