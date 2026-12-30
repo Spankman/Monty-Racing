@@ -1,0 +1,35 @@
+name: Human Astra standardisation constants (aggregates)
+on:
+  push:
+    branches: [research/human-astra-sweep-20261230]
+    paths: [.github/workflows/human-astra-stats.yml]
+permissions:
+  contents: read
+jobs:
+  stats:
+    if: github.repository == 'Spankman/Monty-Racing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet numpy==2.3.5 scipy==1.17.0
+      - id: key
+        run: echo "key=human-astra-features-389217b56db527668fbbbbd184e04106c2db5475-${{ hashFiles('research/human_astra_mar_20261230.py', 'research/human_astra_sweep_20261230.py', 'research/human_astra_engine.py') }}" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        with:
+          path: features.npz.enc
+          key: ${{ steps.key.outputs.key }}
+          restore-keys: human-astra-features-389217b56db527668fbbbbd184e04106c2db5475-
+          fail-on-cache-miss: true
+      - env:
+          SECRET: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: |
+          KEY=$(printf '%s:human-astra-cache' "$SECRET" | sha256sum | cut -d' ' -f1)
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in features.npz.enc -out "$RUNNER_TEMP/f.npz" -pass "pass:$KEY"
+          python -m research.human_astra_engine stats "$RUNNER_TEMP/f.npz"
+          rm -f "$RUNNER_TEMP/f.npz"

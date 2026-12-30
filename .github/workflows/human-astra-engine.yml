@@ -1,0 +1,194 @@
+name: Human Astra engine (parallel modelling)
+# Owner 30 Dec 2026: fast, repeatable modelling. Build lagged features once (encrypted cache), then sweep
+# weighting levels in parallel shards and racing-condition cells, then combine. Prereg: research/PREREG_HUMAN_ASTRA_SWEEP_20261230.md
+on:
+  push:
+    branches: [research/human-astra-sweep-20261230]
+    paths: [.github/workflows/human-astra-engine.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: human-astra-engine
+  cancel-in-progress: false
+env:
+  LEDGER_REF: 389217b56db527668fbbbbd184e04106c2db5475
+  OPENBLAS_NUM_THREADS: '2'
+  OMP_NUM_THREADS: '2'
+jobs:
+  build:
+    if: github.repository == 'Spankman/Monty-Racing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      key: ${{ steps.key.outputs.key }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet numpy==2.3.5 scipy==1.17.0
+      - run: python -m unittest -q test_human_astra_mar_20261230 test_human_astra_sweep_20261230 test_human_astra_engine
+      - id: key
+        run: echo "key=human-astra-features-${{ env.LEDGER_REF }}-${{ hashFiles('research/human_astra_mar_20261230.py', 'research/human_astra_sweep_20261230.py', 'research/human_astra_engine.py') }}" >> "$GITHUB_OUTPUT"
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: features.npz.enc
+          key: ${{ steps.key.outputs.key }}
+      - name: Verify private archive visibility
+        if: steps.cache.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: test "$(gh api repos/Spankman/Monty-Private-Archive --jq .private)" = true
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: ${{ env.LEDGER_REF }}
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: private-ledger
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /ledger/history/2020.csv.gz
+            /ledger/history/2021.csv.gz
+            /ledger/history/2022.csv.gz
+            /ledger/history/2023.csv.gz
+      - name: Build lagged features once and encrypt (licensed-derived; never cached in clear)
+        if: steps.cache.outputs.cache-hit != 'true'
+        env:
+          SECRET: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: |
+          python -m research.human_astra_engine build private-ledger/ledger/history "$RUNNER_TEMP/features.npz"
+          KEY=$(printf '%s:human-astra-cache' "$SECRET" | sha256sum | cut -d' ' -f1)
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in "$RUNNER_TEMP/features.npz" -out features.npz.enc -pass "pass:$KEY"
+          rm -rf private-ledger "$RUNNER_TEMP/features.npz"
+          ls -la features.npz.enc
+
+  shard:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet numpy==2.3.5 scipy==1.17.0
+      - uses: actions/cache/restore@v4
+        with:
+          path: features.npz.enc
+          key: ${{ needs.build.outputs.key }}
+          fail-on-cache-miss: true
+      - name: Decrypt and sweep this shard
+        env:
+          SECRET: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: |
+          KEY=$(printf '%s:human-astra-cache' "$SECRET" | sha256sum | cut -d' ' -f1)
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in features.npz.enc -out "$RUNNER_TEMP/features.npz" -pass "pass:$KEY"
+          mkdir -p out
+          python -m research.human_astra_engine shard "$RUNNER_TEMP/features.npz" ${{ matrix.shard }} 8 out/shard-${{ matrix.shard }}.json
+          rm -f "$RUNNER_TEMP/features.npz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}
+          path: out/
+          retention-days: 7
+
+  cell:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        label: ["type:maiden", "type:benchmark", "type:class_other", "type:listed_group", "field:4–7", "field:8–11", "field:12+", "distance:≤1200", "distance:1201–1600", "distance:1601–2000", "distance:2000+", "season:summer", "season:autumn", "season:winter", "season:spring", "venue:metro", "venue:provincial_country", "day:saturday", "day:midweek", "going:good", "going:wet", "going:firm", "going:synthetic", "cross:metro_saturday", "cross:country_midweek", "cross:winter_country", "cross:spring_metro", "cross:maiden_country", "cross:benchmark_metro"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet numpy==2.3.5 scipy==1.17.0
+      - uses: actions/cache/restore@v4
+        with:
+          path: features.npz.enc
+          key: ${{ needs.build.outputs.key }}
+          fail-on-cache-miss: true
+      - name: Decrypt and sweep this racing condition
+        env:
+          SECRET: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          LABEL: ${{ matrix.label }}
+        run: |
+          KEY=$(printf '%s:human-astra-cache' "$SECRET" | sha256sum | cut -d' ' -f1)
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in features.npz.enc -out "$RUNNER_TEMP/features.npz" -pass "pass:$KEY"
+          mkdir -p out
+          python -m research.human_astra_engine cell "$RUNNER_TEMP/features.npz" "$LABEL" out/cell-${{ strategy.job-index }}.json
+          rm -f "$RUNNER_TEMP/features.npz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cell-${{ strategy.job-index }}
+          path: out/
+          retention-days: 7
+
+  combine:
+    needs: [build, shard, cell]
+    if: always() && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet numpy==2.3.5 scipy==1.17.0
+      - uses: actions/cache/restore@v4
+        with:
+          path: features.npz.enc
+          key: ${{ needs.build.outputs.key }}
+          fail-on-cache-miss: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          path: shards
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cell-*
+          path: cells
+          merge-multiple: true
+      - name: Decrypt, combine and select
+        env:
+          SECRET: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: |
+          KEY=$(printf '%s:human-astra-cache' "$SECRET" | sha256sum | cut -d' ' -f1)
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in features.npz.enc -out "$RUNNER_TEMP/features.npz" -pass "pass:$KEY"
+          python -m research.human_astra_engine combine "$RUNNER_TEMP/features.npz" shards cells "$RUNNER_TEMP/summary.md" "$RUNNER_TEMP/report.json"
+          rm -f "$RUNNER_TEMP/features.npz"
+      - name: Post aggregate result to issue 260
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            cat "$RUNNER_TEMP/summary.md"
+            printf '\n[Actions run](https://github.com/Spankman/Monty-Racing/actions/runs/%s) · parallel engine · aggregates only, no provider calls, no production change.\n' "$GITHUB_RUN_ID"
+          } > "$RUNNER_TEMP/issue.md"
+          gh api repos/Spankman/Monty-Racing/issues/260/comments -F body=@"$RUNNER_TEMP/issue.md" --jq .html_url
+      - uses: actions/upload-artifact@v4
+        with:
+          name: human-astra-report
+          path: ${{ runner.temp }}/report.json
+          retention-days: 30
