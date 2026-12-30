@@ -234,6 +234,13 @@ def render(r):
     return '\n'.join(lines) + '\n'
 
 
+def stats(path):
+    """Print the 2021 standardisation constants (aggregates only) so live weights can be converted to raw units."""
+    _, years, mean, sd, scale = setup(path)
+    print(json.dumps(dict(market_scale=scale, factors={n: dict(mean=float(mean[i]), sd=float(sd[i]))
+                                                       for i, n in enumerate(sw.NAMES)}), indent=1))
+
+
 def main(argv):
     if os.environ.get('GITHUB_ACTIONS') != 'true':
         raise SystemExit('Run only inside the authorised hosted workflow')
@@ -244,6 +251,8 @@ def main(argv):
         shard(args[0], int(args[1]), int(args[2]), args[3])
     elif cmd == 'cell':
         cell(*args)
+    elif cmd == 'stats':
+        stats(*args)
     elif cmd == 'combine':
         combine(*args)
     else:
