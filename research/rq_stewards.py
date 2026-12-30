@@ -750,6 +750,9 @@ def main():
     start = args.start or end - timedelta(days=3)
     if not (date(2020, 1, 1) <= start <= end <= today and (end - start).days <= 366 and 1 <= args.limit <= 180):
         parser.error('Use a bounded date range starting in 2020 and a limit of 1–180 reports')
+    # 30 Dec: research holdout. 2024 to 31 Oct 2026 is sealed; collection resumes only for live dates from 1 Nov 2026.
+    if start <= date(2026, 10, 31) and end >= date(2024, 1, 1) and not args.verify_sample:
+        parser.error('2024 to 31 Oct 2026 is sealed; use dates to 2023 or from 1 Nov 2026')
     if args.verify_sample and (start != end or start not in {date(2026, 2, 21), date(2026, 7, 25)}):
         parser.error('Sample verification is limited to the two approved dates')
     quarters = quarter_windows() if args.quarterly else []

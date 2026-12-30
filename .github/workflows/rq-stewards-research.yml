@@ -87,12 +87,33 @@ jobs:
             elif [ "$QUARTERLY" = true ]; then
               python -m research.rq_stewards --start "${START_DATE:?Required}" --end "${END_DATE:?Required}" --quarterly --limit 180
             else
-              python -m research.rq_stewards --start "${START_DATE:?Required}" --end "${END_DATE:?Required}"
+              python -m research.rq_stewards --start "${START_DATE:?Required}" --end "${END_DATE:?Required}" --limit 180
             fi
           else
             python -m research.rq_stewards
           fi
 
+      - name: Checkout live stewards reports for the S3 index (live dates only; sealed period never read)
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.quarterly && !inputs.continue_quarters && !inputs.verify_samples)
+        uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: factor-research
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: p-st
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /stewards/2026-11-*/*.json
+            /stewards/2026-12-*/*.json
+            /stewards/2027-*/*.json
+      - name: Build live S3 index (owner 30 Dec experimental V7 nudge)
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.quarterly && !inputs.continue_quarters && !inputs.verify_samples)
+        env:
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: |
+          python -m pip install --quiet numpy==2.3.5
+          python -m research.stewards_live_index p-st/stewards
       - name: Post Study 7 aggregate coverage
         if: always() && (github.event_name == 'push' || inputs.continue_quarters)
         env:
