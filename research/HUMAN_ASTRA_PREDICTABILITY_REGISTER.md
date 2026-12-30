@@ -14,6 +14,7 @@ Public file: summaries and aggregates only. Licensed and runner-level detail sta
 | Factor family | Historical source (2020–23) | Live source | In V7 now | Weight / form | Status |
 |---|---|---|---|---|---|
 | Market price | Betfair scheduled-off back proxy; BSP for settlement only | PuntersEdge odds | Base | — | Baseline |
+| **Candidate A: class rise + relative barrier + relative weight** | Ledger `class_change`, `barrier`, `weight_kg` | PE benchmark_class_change, barrier, weight | **Yes (#929, live 30 Dec 11am)** | +0.124 class rise; +0.078 per barrier_rel; +0.0117 per kg vs field mean; supplants native barrier/class/weight families; ±15% cap | **GO** (Stage 2): 2022 −0.00103 (−0.00147, −0.00060); 2023 −0.00076 |
 | Favourite–longshot correction | Normalised SP | PE odds | Yes (PI) | +0.1342 | Experimental, evidence +0.0089 nats/race |
 | Days since last run | Ledger `days_since_last` | PE form cache | Yes (native `days_since_run_log`) | Frozen V7 term + portable overlay | Live, CIs include 0 |
 | Recent wins (last 3) | Ledger `last5_positions` | PE form cache | Yes (native `last3_win_rate`) | Frozen V7 term + portable overlay | Live; pooled accuracy negative |
@@ -55,14 +56,15 @@ Public file: summaries and aggregates only. Licensed and runner-level detail sta
 | Expert tipsters | 353/792 matched tips | 106 wins vs 129 expected, −20.9% | MONITOR |
 | Wet-track model | Source gate | Zero certified pre-off ratings 2016–23 | DATA BLOCKED |
 | Speed map / pace conflict | QLD sectionals, Krok in-running | No verified positions or coverage | BLOCKED |
+| **Stage 2 sweep (30 Dec): 18 factors × 7 levels, 37,712 mixes, tips replay, 29 condition cells** | 2021 select → 2022 → 2023 | Candidate A GO; luck check 26/50; condition GOs: autumn, provincial/country, winter country (all weight/class-led); wet tracks untestable (no ratings 2020–23) | **GO → live #929** |
+| **Stage 3 (30 Dec): 8 season×venue cells on top of Candidate A** | Same | No cell holds in 2022 once A is in (best: autumn country −0.00013, CI to +0.0016); metro cells <1,000 races | **NO_GO** — condition edges were A's signal |
 | **MAR Stage 1 (30 Dec): won-vs-market and finish-vs-market-rank residuals, trend, improved-losing, faded favourite** | ~17k races per fold, 2021↔2022, 2023 exposed | ΔLL +0.00012 / +0.00006 / +0.00026; 6 interactions and all categories null; best cell field 12+ −0.00029±0.00020 | **NO_GO** — do not retest |
 
 ## 3. Running and next (ranked)
 
-1. **Stage 2 weighting-level sweep (30 Dec):** 18 factors × 7 levels; singles, pairs, triples, 20,000 random mixes,
-   fitted L2; tipping replay; within racing conditions (season, metro vs rest, Saturday vs midweek, going, crosses).
-   Prereg `research/PREREG_HUMAN_ASTRA_SWEEP_20261230.md`.
-2. **Study 7 stewards excuses:** finish the 2022–23 backfill, then run the S1–S7 prereg (victim and own-action roles only).
+1. **Live scoring of #929:** the Monday report (#934) scores V7 with vs without Human Astra on every disagreement race.
+2. **Study 7 stewards excuses:** backfill complete (2020–23, ~2,400 QLD reports, #926). Next: rebuild the ledger with
+   stewards incident types, then amend the prereg for the BSP → scheduled-off proxy before any outcome join.
 3. **Joint regularised model** of the live-available factors (barrier, weight/claim, jockey/trainer form, MAR if positive),
    staged: singles, then pre-specified pairs and triples, then an L1/L2 joint model. Category-specific weights only where
    each cell has enough races and survives both folds.
@@ -82,4 +84,5 @@ Public file: summaries and aggregates only. Licensed and runner-level detail sta
 ## 5. Change log
 
 - 30 Dec 2026: Register created (Claude). MAR Stage 0/1 pre-registered (5dca2a7), run 52643656799: NO_GO.
-- 30 Dec 2026: Stage 2 sweep pre-registered with owner's racing-condition cells.
+- 30 Dec 2026: Stage 2 sweep pre-registered with owner's racing-condition cells. Candidate A GO → live in V7 (#929).
+- 30 Dec 2026: Stage 3 condition weights on top of A: NO_GO (run 52708707653). Weekly with/without scoring of #929 added (#934).
