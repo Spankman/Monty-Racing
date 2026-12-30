@@ -107,6 +107,7 @@ jobs:
             /stewards/2026-11-*/*.json
             /stewards/2026-12-*/*.json
             /stewards/2027-*/*.json
+            /stewards/live-index/tas_s3.json
       - name: Build live S3 index (owner 30 Dec experimental V7 nudge)
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.quarterly && !inputs.continue_quarters && !inputs.verify_samples)
         env:

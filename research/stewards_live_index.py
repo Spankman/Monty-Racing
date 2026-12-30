@@ -22,7 +22,18 @@ INDEX = 'stewards/live-index/s3.json'
 def build(folder, today):
     first = max(LIVE_FROM, today - timedelta(days=KEEP_DAYS))
     index, reports = {}, 0
+    # 30 Dec: TAS flags-only file (no reports kept, per Tasracing terms) merges into the same index.
+    tas = Path(folder) / 'live-index' / 'tas_s3.json'
+    if tas.is_file():
+        for name, days in (json.loads(tas.read_text()).get('horses') or {}).items():
+            for day in days:
+                if first.isoformat() <= day <= today.isoformat():
+                    index.setdefault(name, [])
+                    if day not in index[name]:
+                        index[name].append(day)
     for path in sorted(Path(folder).glob('*/*.json')):
+        if path.parent.name == 'live-index':
+            continue
         doc = json.loads(path.read_text())
         day = doc.get('date') or ''
         if not (first.isoformat() <= day <= today.isoformat()):
