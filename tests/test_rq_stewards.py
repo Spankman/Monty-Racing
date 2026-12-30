@@ -269,3 +269,23 @@ class MoreLayouts2021To2022(unittest.TestCase):
         self.assertEqual(report['status'], 'stored')
         self.assertEqual([r['horse'] for r in report['races'][1]], ['ALPHA'])
         self.assertEqual([r['horse'] for r in report['races'][2]], ['GAMMA'])
+
+
+class LargeStateFile(unittest.TestCase):
+    """30 Dec: state over 1 MB comes back from the contents API without content; read the blob by SHA."""
+
+    def test_falls_back_to_blob(self):
+        import base64, json, types
+        from unittest.mock import patch
+        from research import rq_stewards as rq
+        body = base64.b64encode(json.dumps({'k': 1}).encode()).decode()
+
+        def fake(args, **kw):
+            if args[2].endswith('Monty-Private-Archive'):
+                return types.SimpleNamespace(returncode=0, stdout='true\n', stderr='')
+            if '/contents/' in args[2]:
+                return types.SimpleNamespace(returncode=0, stdout='\tcafe\n', stderr='')
+            self.assertTrue(args[2].endswith('/git/blobs/cafe'))
+            return types.SimpleNamespace(returncode=0, stdout=body + '\n', stderr='')
+        with patch.object(rq.subprocess, 'run', fake):
+            self.assertEqual(rq.state_from_archive('token'), {'k': 1})
