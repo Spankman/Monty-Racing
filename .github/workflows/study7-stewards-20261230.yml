@@ -1,0 +1,85 @@
+name: Study 7 stewards excuses (private research)
+# Prereg research/PREREG_STEWARDS_EXCUSE_20261217.md + Amendments 1–2 (Amendment 2 committed before this workflow).
+on:
+  push:
+    branches: [research/study7-20261230]
+    paths: [.github/workflows/study7-stewards-20261230.yml]
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: study7-stewards-20261230
+  cancel-in-progress: false
+jobs:
+  run:
+    if: github.repository == 'Spankman/Monty-Racing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet numpy==2.3.5 scipy==1.17.0
+      - run: python -m unittest -q test_study7_stewards_20261230
+      - name: Verify private archive visibility
+        env:
+          GH_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: test "$(gh api repos/Spankman/Monty-Private-Archive --jq .private)" = true
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: 8fc8d0097233b68989c785fd4980168f62d6e457
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: p-bf
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /betfair/ANZ_Thoroughbreds_2020_*.csv.gz
+            /betfair/ANZ_Thoroughbreds_2021_*.csv.gz
+            /betfair/ANZ_Thoroughbreds_2022_*.csv.gz
+            /betfair/ANZ_Thoroughbreds_2023_*.csv.gz
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: f8752db3e85bb377a875d2ac9c9e5138efa48a2f
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: p-st
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /stewards/2020-*/*.json
+            /stewards/2021-*/*.json
+            /stewards/2022-*/*.json
+            /stewards/2023-*/*.json
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: 389217b56db527668fbbbbd184e04106c2db5475
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: p-led
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /ledger/history/2020.csv.gz
+            /ledger/history/2021.csv.gz
+            /ledger/history/2022.csv.gz
+            /ledger/history/2023.csv.gz
+      - name: Run Study 7 (aggregates only)
+        env:
+          MONTY_SUMMARY_FILE: ${{ runner.temp }}/s7.md
+          MONTY_REPORT_JSON: ${{ runner.temp }}/s7.json
+        run: python -m research.study7_stewards_20261230 p-bf/betfair p-st/stewards p-led/ledger/history
+      - name: Post aggregate result to issue 260
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          { cat "$RUNNER_TEMP/s7.md"; printf '\n[Actions run](https://github.com/Spankman/Monty-Racing/actions/runs/%s) · aggregates only, no provider calls, no production change.\n' "$GITHUB_RUN_ID"; } > "$RUNNER_TEMP/issue.md"
+          gh api repos/Spankman/Monty-Racing/issues/260/comments -F body=@"$RUNNER_TEMP/issue.md" --jq .html_url
+      - uses: actions/upload-artifact@v4
+        with:
+          name: study7-aggregates
+          path: ${{ runner.temp }}/s7.json
+          retention-days: 30
