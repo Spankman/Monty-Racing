@@ -17,7 +17,12 @@ import sys
 import numpy as np
 
 from research.form_blend_dataset import AU, horse_name, iso
-from research.human_astra_mar_20261230 import norm
+import unicodedata
+
+
+def norm(value):
+    """Same normalisation as research.human_astra_mar_20261230.norm, without its scipy import (live jobs)."""
+    return ''.join(c for c in unicodedata.normalize('NFKC', str(value or '')).casefold() if c.isalnum())
 
 ARCHIVES = dict(betfair='8fc8d0097233b68989c785fd4980168f62d6e457', stewards='f8752db3e85bb377a875d2ac9c9e5138efa48a2f',
                 ledger='389217b56db527668fbbbbd184e04106c2db5475')
