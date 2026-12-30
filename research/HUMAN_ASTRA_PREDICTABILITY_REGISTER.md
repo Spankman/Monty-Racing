@@ -34,7 +34,7 @@ Public file: summaries and aggregates only. Licensed and runner-level detail sta
 | Jockey / trainer | Ledger names | PE fields | Native V6/V7 terms | Frozen | Jockey helped roughies in 536/729 matrix backgrounds |
 | Wet-track form | Krok going 2015 only | PE prior going, today's rating | V6 `going_win_residual` (low weight) | Frozen | DATA BLOCKED historically; prospective via ledger |
 | Speed map / pace / settling | QLD sectionals to 2023 (partial) | None verified | No | 0 | BLOCKED: no verified positional schema or coverage |
-| Stewards excuses | QLD reports (backfill to 2023 under way) | RQ reports | No | 0 | Study 7: 2020 done, 2021 nearly done |
+| Stewards excuses | QLD reports 2020–23 (2,389; 1,686 linked) | RQ reports (no live collector yet) | No | 0 | Study 7 run 30 Dec: all seven arms NEEDS DATA; S3 wide-without-cover strongest |
 | Gear, gelding, pedigree | Stewards mentions only; no pedigree source | — | No | 0 | Data gap |
 | Market-adjusted Form Momentum (MAR) | Ledger prior starts + prior scheduled-off market | PE form cache positions; prior prices to verify | No | 0 | **NO_GO 30 Dec** (Stage 1) |
 
@@ -56,6 +56,7 @@ Public file: summaries and aggregates only. Licensed and runner-level detail sta
 | Expert tipsters | 353/792 matched tips | 106 wins vs 129 expected, −20.9% | MONITOR |
 | Wet-track model | Source gate | Zero certified pre-off ratings 2016–23 | DATA BLOCKED |
 | Speed map / pace conflict | QLD sectionals, Krok in-running | No verified positions or coverage | BLOCKED |
+| **Study 7 stewards excuses (30 Dec, prereg 17 Dec + Amendments 1–2, true BSP)** | 20,746 incident / 42,794 control next starts; dev 2020–22, val 2023 | S1 checked/held up 1.01; S2 slow away dev 1.06 → val 1.015; **S3 wide no cover dev 1.09 → val 1.32 (Bonf 0.92–1.75), net ROI +31% on 385, holds at 3/14-day gaps**; S5 excuse + same/lower grade 1.09 → 1.11; S6 vet 0.83 (188 bets, under minimum); S7 matches its control (price band, not excuse) | **NEEDS DATA** (none KEEP/KILL). S3, then S5, are prospective candidates |
 | **Stage 2 sweep (30 Dec): 18 factors × 7 levels, 37,712 mixes, tips replay, 29 condition cells** | 2021 select → 2022 → 2023 | Candidate A GO; luck check 26/50; condition GOs: autumn, provincial/country, winter country (all weight/class-led); wet tracks untestable (no ratings 2020–23) | **GO → live #929** |
 | **Stage 3 (30 Dec): 8 season×venue cells on top of Candidate A** | Same | No cell holds in 2022 once A is in (best: autumn country −0.00013, CI to +0.0016); metro cells <1,000 races | **NO_GO** — condition edges were A's signal |
 | **MAR Stage 1 (30 Dec): won-vs-market and finish-vs-market-rank residuals, trend, improved-losing, faded favourite** | ~17k races per fold, 2021↔2022, 2023 exposed | ΔLL +0.00012 / +0.00006 / +0.00026; 6 interactions and all categories null; best cell field 12+ −0.00029±0.00020 | **NO_GO** — do not retest |
@@ -63,8 +64,8 @@ Public file: summaries and aggregates only. Licensed and runner-level detail sta
 ## 3. Running and next (ranked)
 
 1. **Live scoring of #929:** the Monday report (#934) scores V7 with vs without Human Astra on every disagreement race.
-2. **Study 7 stewards excuses:** backfill complete (2020–23, ~2,400 QLD reports, #926). Next: rebuild the ledger with
-   stewards incident types, then amend the prereg for the BSP → scheduled-off proxy before any outcome join.
+2. **Study 7 prospective:** S3 (raced wide without cover last start) and S5 need live stewards reports to accumulate a
+   fresh sample. Requires a daily RQ collector and a pre-registered live test. No V7 weight under the locked rule.
 3. **Joint regularised model** of the live-available factors (barrier, weight/claim, jockey/trainer form, MAR if positive),
    staged: singles, then pre-specified pairs and triples, then an L1/L2 joint model. Category-specific weights only where
    each cell has enough races and survives both folds.
@@ -85,4 +86,5 @@ Public file: summaries and aggregates only. Licensed and runner-level detail sta
 
 - 30 Dec 2026: Register created (Claude). MAR Stage 0/1 pre-registered (5dca2a7), run 52643656799: NO_GO.
 - 30 Dec 2026: Stage 2 sweep pre-registered with owner's racing-condition cells. Candidate A GO → live in V7 (#929).
+- 30 Dec 2026: Study 7 (run 52718563146): all arms NEEDS DATA; S3 strongest (val A/E 1.32).
 - 30 Dec 2026: Stage 3 condition weights on top of A: NO_GO (run 52708707653). Weekly with/without scoring of #929 added (#934).
