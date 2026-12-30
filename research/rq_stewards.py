@@ -25,11 +25,16 @@ YEARLY = 'coverage/rq-stewards-yearly.json'
 ROBOTS_BASELINE = 'state/rq-stewards-backfill-robots.json'
 ATTRIBUTION = 'Source: Racing Queensland / Queensland Racing Integrity Commission, State of Queensland.'
 MEETING = re.compile(r'/racing/full-calendar/thoroughbred/meeting/([a-z0-9_-]+)/([0-9]{8})(?=[/?#"\s<])', re.I)
-RACE = re.compile(r'^Race\s+(\d+)\s*[:.\-–—]\s*([$A-Z0-9].*\d\s*(?:m|metres?)\)?)$', re.I)
+RACE = re.compile(r'^Race\s+(\d+)\b(?:\s*[:.\-–—]\s*|\s+)([$A-Z0-9].*?\d\s*(?:m|metres?)\s*\)?\s*[:.]?)$', re.I)
 REPORT_TITLE = re.compile(r'^(?:Queensland\s*Racing Integrity Commission\s+)?(?:Race Day )?Stewards[’\x27]? Report$', re.I)
+LEGACY_REPORT_TITLE = re.compile(r"^[\w .’'&-]{1,80} Stewards[’\x27]? Report[:.]?$", re.I)
+ACTIVE_POSTPONEMENT = re.compile(
+    r'\bStewards\b.{0,240}\b(?:abandoned|postponed) (?:the|this) meeting\b', re.I)
 ABANDONED = re.compile(
     r'\b(?:meeting (?:was |has been |is )?(?:subsequently |officially )?(?:abandoned|postponed)|'
-    r'(?:abandoned|postponed) meeting|(?:all races|racing) (?:were |was |has been )?abandoned)\b', re.I)
+    r'(?:abandoned|postponed) meeting|(?:all races|racing) (?:were |was |has been )?abandoned|'
+    # 29 Dec: pre-meeting inspection notices, e.g. 2021 "Stewards deemed the track to be unsuitable for racing".
+    r'stewards (?:deemed|declared) the track (?:to be )?(?:unsuitable|unsafe) for racing)\b', re.I)
 NO_REPORT = re.compile(
     r'^(?:no (?:stewards? report|races?) (?:is |are )?(?:available|scheduled)|'
     r'stewards? report (?:is )?(?:not available|unavailable|not published))[.!]?$', re.I)
@@ -37,6 +42,27 @@ NO_RACING = {'abandoned', 'no_report', 'trial'}
 UNVERIFIED = {'unverified_abandonment', 'unverified_no_report', 'report_link_unresolved', '404', '410'}
 DOOMBEN_UNRESOLVED = '2020-02-29/doom'
 RUNNER = re.compile(r"^([^\W_][\w .’‘'()&/\-]+?)(?:\s+[–—-]\s*|[–—-]\s+)(.+)$")
+# One historical text-only CMS format marks runner names by capitals, then
+# starts a separate sentence without a dash. Restrict it to report race blocks
+# with no normal runner lines, and to racing-comment sentence openers.
+LEGACY_RUNNER = re.compile(
+    r"^([A-Z][A-Z0-9’'/-]*(?: [A-Z][A-Z0-9’'/-]*){0,7}) "
+    r"((?:Began|Buffered|Bumped|Jockey|Laid|Near|Passing|Raced|Rounding|Slow|"
+    r"Steadied|Stood|Tightened|Trainer|Underwent)\b.+)$")
+
+# 29 Dec: 2021 country reports write "HORSE NAME: comment" (colon, capitals). Fallback only,
+# like LEGACY_RUNNER: used when no dash-style runner lines are found in at least two races.
+_SMALL = r"(?:of|the|a|an|and|in|on|de|la|le|du|von|van|at|to|my|for|is|el)"
+_TITLE_WORD = r"[A-Z][\w’‘'.&/()-]*"
+COLON_RUNNER = re.compile(
+    r"^([A-Z][A-Z0-9’‘'.,()&/ -]{0,40}[A-Z0-9)’']"                                  # capitals: MAN, ONA MISSION
+    rf"|{_TITLE_WORD}(?: (?:{_TITLE_WORD}|{_SMALL})){{0,6}}):\s+(\S.+)$")         # 29 Dec: title case: God of Mischief
+# 29 Dec: 2021 country reports also write "HORSE NAME, comment" (capitals, comment may start on the next line).
+COMMA_RUNNER = re.compile(r"^([A-Z][A-Z0-9’‘'.()&/ -]{0,40}[A-Z0-9)’']),\s*(.*)$")
+COLON_SKIP = {'GENERAL', 'OFFICIALS', 'WEATHER', 'TRACK', 'RAIL', 'PENETROMETER', 'STEWARDS', 'RACE',
+              'JOCKEY', 'TRAINER', 'CHAIRMAN', 'JUDGE', 'STARTER', 'VETERINARIAN', 'CLERK', 'SWAB', 'NOTE',
+              'SUMMARY', 'PROTEST', 'INQUIRY', 'SCRATCHINGS', 'LATE', 'GEAR', 'APPRENTICE'}
+
 INCIDENTS = {name: re.compile(pattern, re.I) for name, pattern in {
     'slow_or_awkward_begin': r'\b(?:slow (?:to begin|into stride)|(?:began|jumped|begun) (?:slowly|awkwardly)|awkward(?:ly)? (?:start|away|beginning))\b',
     'wide_without_cover': r'\bwide(?: [\w-]+){0,5} without cover\b',
@@ -186,10 +212,17 @@ def lines(parts):
 def parse_report(raw):
     html = ReportHTML()
     html.feed(raw.decode('utf-8', 'replace'))
-    page, report = lines(html.page), lines(html.body)
+    page, report = lines(html.page), join_split_race_headings(lines(html.body))
     commission_report = any(re.fullmatch(r'Queensland\s*Racing Integrity Commission', line, re.I)
                             for line in report[:5]) and any(RACE.fullmatch(line) for line in report)
-    if not commission_report and not any(REPORT_TITLE.fullmatch(line) for line in report):
+    legacy_title = (any(LEGACY_REPORT_TITLE.fullmatch(line) for line in report[:12])
+                    and any(RACE.fullmatch(line) for line in report))
+    # 29 Dec: some reports (e.g. Gold Coast Jan 2022) drop the title line; accept a body with 2+ race headings
+    # on a page that names the Integrity Commission.
+    untitled = (sum(bool(RACE.fullmatch(line)) for line in report) >= 2
+                and any(re.search(r'Integrity Commission', line, re.I) for line in page))
+    if (not commission_report and not legacy_title and not untitled
+            and not any(REPORT_TITLE.fullmatch(line) for line in report)):
         status, reason = meeting_notice(report)
         return {'header': {}, 'races': {}, 'runner_roster': False, 'status': status or 'parse_no_runner_rows',
                 'status_reason': reason}
@@ -211,6 +244,44 @@ def parse_report(raw):
                         break
             if field in header:
                 break
+    races = report_runners(report, RUNNER)
+    if not any(races.values()):
+        legacy = report_runners(report, LEGACY_RUNNER)
+        if sum(bool(runners) for runners in legacy.values()) >= 2:
+            races = legacy
+    for fallback in (COLON_RUNNER, COMMA_RUNNER):
+        if not any(races.values()):
+            found = report_runners(report, fallback)
+            if sum(bool(runners) for runners in found.values()) >= 2:
+                races = found
+    for row in (row for race in races.values() for row in race):
+        row['incidents'] = incident_evidence(row['comment'])
+        row['mentions'] = list(dict.fromkeys(e['incident'] for e in row['incidents'] if not e['negated']))
+    status, reason = meeting_notice(report) if not any(races.values()) else ('stored', None)
+    return {'header': header, 'races': races, 'runner_roster': False, 'status': status or 'parse_no_runner_rows',
+            'status_reason': reason}
+
+
+# 29 Dec: dividend and refund notes look like runner lines ("1st- 9cents the win", "Win Bets – NAME").
+JUNK_NAME = re.compile(r'^(?:\d+(?:st|nd|rd|th)|(?:win|place|each[- ]way|exotic) bets?\b.*|dividends?\b.*|refunds?\b.*)$', re.I)
+
+
+def join_split_race_headings(report):
+    """29 Dec: join a race heading split over two lines ("Race 1: NAME QTIS 2-Y-O" / "Handicap 1200 metres")."""
+    out, i = [], 0
+    while i < len(report):
+        line = report[i]
+        if (re.match(r'^Race\s+\d+\b', line, re.I) and not RACE.fullmatch(line) and i + 1 < len(report)
+                and RACE.fullmatch(f'{line} {report[i + 1]}') and not re.match(r'^Race\s+\d+\b', report[i + 1], re.I)):
+            out.append(f'{line} {report[i + 1]}')
+            i += 2
+            continue
+        out.append(line)
+        i += 1
+    return out
+
+
+def report_runners(report, matcher):
     races = {}
     runner = None
     race = None
@@ -221,8 +292,18 @@ def parse_report(raw):
         if heading:
             race = races.setdefault(int(heading[1]), [])
             runner = None
-        elif race is not None and (entry := RUNNER.fullmatch(line)):
+        elif race is not None and (entry := matcher.fullmatch(line)):
             name, comment = entry[1].strip(), entry[2]
+            if JUNK_NAME.match(name):
+                runner = None
+                continue
+            if (matcher in (COLON_RUNNER, COMMA_RUNNER)
+                    and name.split()[0].upper().rstrip('S') in {w.rstrip('S') for w in COLON_SKIP}):
+                runner = None
+                continue
+            if matcher is LEGACY_RUNNER and name.split()[0] in {'GENERAL', 'STEWARDS', 'RACE', 'JOCKEY', 'TRAINER'}:
+                runner = None
+                continue
             runner = next((row for row in race if row['horse'] == name), None)
             if runner:
                 runner['comment'] += ' ' + comment
@@ -231,17 +312,12 @@ def parse_report(raw):
                 race.append(runner)
         elif runner and not re.match(r'^(Race\s+\d+|GENERAL|STEWARDS)', line, re.I):
             runner['comment'] += ' ' + line
-    for row in (row for race in races.values() for row in race):
-        row['incidents'] = incident_evidence(row['comment'])
-        row['mentions'] = list(dict.fromkeys(e['incident'] for e in row['incidents'] if not e['negated']))
-    status, reason = meeting_notice(report) if not any(races.values()) else ('stored', None)
-    return {'header': header, 'races': races, 'runner_roster': False, 'status': status or 'parse_no_runner_rows',
-            'status_reason': reason}
+    return races
 
 
 def meeting_notice(report):
     for line in report:
-        if match := ABANDONED.search(line):
+        if match := ABANDONED.search(line) or ACTIVE_POSTPONEMENT.search(line):
             return 'abandoned', line[match.start():].strip(' *')[:240]
         if NO_REPORT.fullmatch(line):
             return 'no_report', 'official report or racing unavailable notice'
@@ -424,7 +500,12 @@ def yearly_coverage(state):
     return {year: coverage(items) for year, items in sorted(years.items())}
 
 
-def collect(start, end, *, http, state, save, limit, quarterly=False):
+class ReportLimit(Exception):
+    """A resumable in-workflow chunk hit the existing request cap."""
+
+
+def collect(start, end, *, http, state, save, limit, quarterly=False,
+            inventories=None, attempted_keys=None, retained=None, archive_replay=False):
     from operations.acquire_rq_form import months
 
     files, attempted = {}, 0
@@ -438,7 +519,8 @@ def collect(start, end, *, http, state, save, limit, quarterly=False):
 
     for year, month in months(start, end):
         calendar = f'/racing/full-calendar/{year}/{month}'
-        status, body = http.get(calendar)
+        saved = inventories.get(f'{year}-{month:02d}') if inventories is not None else None
+        status, body = http.get(calendar) if saved is None else (200, b'')
         calendar_key = f'calendar/{year}/{month}'
         if status != 200:
             state[calendar_key] = dict(status=status, robots_skips=int(status == 'robots_skip') +
@@ -449,10 +531,12 @@ def collect(start, end, *, http, state, save, limit, quarterly=False):
             if quarterly:
                 raise SystemExit(f'Quarter stopped: {calendar} {status}')
             continue
-        if calendar_key in state:
+        if calendar_key in state and not archive_replay:
             del state[calendar_key]
             files[COVERAGE] = b''
-        meetings = sorted({(day, code.lower()) for code, day in MEETING.findall(body.decode('utf-8', 'replace'))
+        declared = (MEETING.findall(body.decode('utf-8', 'replace')) if saved is None
+                    else [(key.split('/')[1], key.split('/')[0].replace('-', '')) for key in saved])
+        meetings = sorted({(day, code.lower()) for code, day in declared
                            if start.strftime('%Y%m%d') <= day <= end.strftime('%Y%m%d')})
         if not meetings:
             state[calendar_key] = dict(status='calendar_no_matches')
@@ -469,14 +553,21 @@ def collect(start, end, *, http, state, save, limit, quarterly=False):
             if previous.get('status') == 'stored' or (quarterly and previous.get('status') in NO_RACING
                                                            and previous.get('classification_verified') is True):
                 continue
+            if attempted_keys is not None and key in attempted_keys:
+                continue
             if attempted >= limit:
                 checkpoint()
+                if attempted_keys is not None:
+                    raise ReportLimit
                 if quarterly:
                     raise SystemExit('Quarter incomplete: report limit reached')
                 return coverage(state)
             attempted += 1
             path = f'/racing/full-calendar/thoroughbred/meeting/{code}/{compact}/stewards-report'
-            status, raw = http.get(path)
+            if attempted_keys is not None:
+                attempted_keys.add(key)
+            cached = retained(key, previous) if retained is not None else None
+            status, raw = (200, cached) if cached is not None else http.get(path)
             entry = dict(status=status, robots_skips=previous.get('robots_skips', 0) + int(status == 'robots_skip'))
             if status == 404 and key == DOOMBEN_UNRESOLVED and previous.get('status') == 'report_link_unresolved':
                 # The same official meeting page and advertised path were verified offline.
@@ -488,7 +579,8 @@ def collect(start, end, *, http, state, save, limit, quarterly=False):
                 entry.update(report_http_status=404, verification=verification)
                 if verification == 'robots_skip':
                     entry['robots_skips'] += 1
-                    print(f"{path.rsplit('/', 1)[0]}: robots_skip", flush=True)
+                    if attempted_keys is None:
+                        print(f"{path.rsplit('/', 1)[0]}: robots_skip", flush=True)
                 if classified:
                     digest = hashlib.sha256(evidence).hexdigest()
                     evidence_path = f'raw/rq-stewards/{day}/{code}-meeting-{digest}.html.gz'
@@ -500,7 +592,8 @@ def collect(start, end, *, http, state, save, limit, quarterly=False):
                 rows = [row for race in doc['races'].values() for row in race]
                 digest = hashlib.sha256(raw).hexdigest()
                 raw_path = f'raw/rq-stewards/{day}/{code}-{digest}.html.gz'
-                files[raw_path] = gzip.compress(raw, mtime=0)
+                if cached is None:
+                    files[raw_path] = gzip.compress(raw, mtime=0)
                 if rows:
                     counts = Counter(mention for row in rows for mention in row['mentions'])
                     counts.update(doc['header'].keys())
@@ -516,14 +609,15 @@ def collect(start, end, *, http, state, save, limit, quarterly=False):
             if (key == DOOMBEN_UNRESOLVED and previous.get('status') == 'report_link_unresolved'
                     and status not in {200, 404, 'robots_skip', 'robots_unavailable'}):
                 entry = dict(previous, retry_http_status=status, robots_skips=entry['robots_skips'])
-            if entry['status'] in ('robots_skip', 'robots_unavailable'):
+            if attempted_keys is None and entry['status'] in ('robots_skip', 'robots_unavailable'):
                 print(f"{path}: {entry['status']}", flush=True)
             state[key] = entry
             files[COVERAGE] = b''
             if quarterly and (entry['status'] in {'robots_skip', 'robots_unavailable'}
                               or entry.get('verification') in {'robots_skip', 'robots_unavailable'}):
                 checkpoint()
-                raise SystemExit(f"Quarter stopped: robots blocked {path}")
+                target = path if attempted_keys is None else day[:7]
+                raise SystemExit(f"Quarter stopped: robots blocked {target}")
             if attempted % 10 == 0:
                 checkpoint()
         checkpoint()
@@ -557,20 +651,48 @@ def check_month_unverified(year, month, entries):
         raise SystemExit(f'Quarter stopped: {year}-{month:02d} unverified {unverified}/{len(entries)} exceeds 5%')
 
 
-def check_quarter(state, start, end):
-    scoped = {key: value for key, value in state.items() if start.isoformat() <= key[:10] <= end.isoformat()}
+def quarter_metrics(scoped, keys, parsed, unparsed, start, end):
+    missing = sum(not (scoped.get(k, {}).get('status') == 'stored'
+                       or (scoped.get(k, {}).get('status') in NO_RACING
+                           and scoped[k].get('classification_verified') is True)) for k in keys)
+    parse_total = parsed + unparsed
+    parse_pct = 100 * unparsed / parse_total if parse_total else 0
+    missing_pct = 100 * missing / len(keys) if keys else 0
+    return (f'Quarter {start} to {end}: parse failures {unparsed}/{parse_total} ({parse_pct:.2f}%, cap 2%); '
+               f'missing {missing}/{len(keys)} ({missing_pct:.2f}%, monthly unverified cap 5%)')
+
+
+def check_quarter(state, start, end, *, expected=None):
+    keys = ({k for k in state if start.isoformat() <= k[:10] <= end.isoformat()}
+            if expected is None else set(expected))
+    scoped = {key: state[key] for key in keys if key in state}
     summary = coverage(scoped)
     failures = summary['failures']
     parsed = summary['reports']
     unparsed = failures.get('parse_no_runner_rows', 0)
+    parse_total = parsed + unparsed
+    metrics = quarter_metrics(scoped, keys, parsed, unparsed, start, end)
+    print(metrics, flush=True)
     calendar_failures = any(
         f'calendar/{year}/{month}' in state for year, month in calendar_months(start, end))
     for year, month in calendar_months(start, end):
         prefix = f'{year}-{month:02d}-'
-        check_month_unverified(year, month, [value for key, value in scoped.items() if key.startswith(prefix)])
-    if (calendar_failures or not parsed or set(failures) - {'parse_no_runner_rows'} - UNVERIFIED
-            or unparsed * 100 > 2 * (parsed + unparsed)):
-        raise SystemExit('Quarter acceptance failed; resolve coverage before the next dispatch')
+        try:
+            check_month_unverified(year, month, [scoped.get(key, {}) for key in keys if key.startswith(prefix)])
+        except SystemExit as exc:
+            raise SystemExit(f'{metrics}. {exc}') from None
+    reasons = []
+    if calendar_failures:
+        reasons.append('calendar incomplete')
+    if not parsed:
+        reasons.append('no parsed reports')
+    other = set(failures) - {'parse_no_runner_rows'} - UNVERIFIED
+    if other:
+        reasons.append('other failure statuses: ' + ', '.join(sorted(other)))
+    if unparsed * 100 > 2 * parse_total:
+        reasons.append('parse failures exceed 2%')
+    if reasons:
+        raise SystemExit(f'{metrics}. Gate failed: ' + ', '.join(reasons))
 
 
 def calendar_months(start, end):
@@ -614,8 +736,15 @@ def main():
     parser.add_argument('--end', type=date.fromisoformat)
     parser.add_argument('--quarterly', action='store_true')
     parser.add_argument('--verify-sample', action='store_true')
+    parser.add_argument('--study7', action='store_true', help='Run the remaining May 2020–Dec 2023 windows in one job')
     parser.add_argument('--limit', type=int, default=90)
     args = parser.parse_args()
+    if args.study7:
+        if args.start or args.end or args.quarterly or args.verify_sample or not 1 <= args.limit <= 180:
+            parser.error('Study 7 uses the fixed May 2020–December 2023 scope and the existing 1–180 chunk cap')
+        from research.rq_stewards_study7 import main as study7
+        study7(args.limit)
+        return
     today = datetime.now(ZoneInfo('Australia/Brisbane')).date()
     end = args.end or today
     start = args.start or end - timedelta(days=3)
