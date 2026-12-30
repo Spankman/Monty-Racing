@@ -35,7 +35,7 @@ Public file: summaries and aggregates only. Licensed and runner-level detail sta
 | Speed map / pace / settling | QLD sectionals to 2023 (partial) | None verified | No | 0 | BLOCKED: no verified positional schema or coverage |
 | Stewards excuses | QLD reports (backfill to 2023 under way) | RQ reports | No | 0 | Study 7: 2020 done, 2021 nearly done |
 | Gear, gelding, pedigree | Stewards mentions only; no pedigree source | — | No | 0 | Data gap |
-| **Market-adjusted Form Momentum (MAR)** | Ledger prior starts + prior scheduled-off market | PE form cache positions; prior prices to verify | No | — | **Stage 1 running (30 Dec)** |
+| Market-adjusted Form Momentum (MAR) | Ledger prior starts + prior scheduled-off market | PE form cache positions; prior prices to verify | No | 0 | **NO_GO 30 Dec** (Stage 1) |
 
 ## 2. Tested hypotheses and verdicts
 
@@ -55,11 +55,13 @@ Public file: summaries and aggregates only. Licensed and runner-level detail sta
 | Expert tipsters | 353/792 matched tips | 106 wins vs 129 expected, −20.9% | MONITOR |
 | Wet-track model | Source gate | Zero certified pre-off ratings 2016–23 | DATA BLOCKED |
 | Speed map / pace conflict | QLD sectionals, Krok in-running | No verified positions or coverage | BLOCKED |
+| **MAR Stage 1 (30 Dec): won-vs-market and finish-vs-market-rank residuals, trend, improved-losing, faded favourite** | ~17k races per fold, 2021↔2022, 2023 exposed | ΔLL +0.00012 / +0.00006 / +0.00026; 6 interactions and all categories null; best cell field 12+ −0.00029±0.00020 | **NO_GO** — do not retest |
 
 ## 3. Running and next (ranked)
 
-1. **MAR, Stage 1 (running 30 Dec):** prereg `research/PREREG_HUMAN_ASTRA_MAR_20261230.md`. If GO, map prior-start prices
-   to live inputs before any bounded V7 weight. If NO_GO, record it and move on.
+1. **Stage 2 weighting-level sweep (30 Dec):** 18 factors × 7 levels; singles, pairs, triples, 20,000 random mixes,
+   fitted L2; tipping replay; within racing conditions (season, metro vs rest, Saturday vs midweek, going, crosses).
+   Prereg `research/PREREG_HUMAN_ASTRA_SWEEP_20261230.md`.
 2. **Study 7 stewards excuses:** finish the 2022–23 backfill, then run the S1–S7 prereg (victim and own-action roles only).
 3. **Joint regularised model** of the live-available factors (barrier, weight/claim, jockey/trainer form, MAR if positive),
    staged: singles, then pre-specified pairs and triples, then an L1/L2 joint model. Category-specific weights only where
@@ -79,4 +81,5 @@ Public file: summaries and aggregates only. Licensed and runner-level detail sta
 
 ## 5. Change log
 
-- 30 Dec 2026: Register created (Claude). MAR Stage 0/1 pre-registered (5dca2a7) and dispatched.
+- 30 Dec 2026: Register created (Claude). MAR Stage 0/1 pre-registered (5dca2a7), run 52643656799: NO_GO.
+- 30 Dec 2026: Stage 2 sweep pre-registered with owner's racing-condition cells.
