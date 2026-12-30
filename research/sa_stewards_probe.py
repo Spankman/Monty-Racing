@@ -17,13 +17,15 @@ def get(url):
 
 
 def main():
-    for host in ('https://racingsa.com.au', 'https://www.countryracingsa.com.au'):
+    hosts = [a for a in sys.argv[1:] if a.startswith('https://')]
+    paths = [a for a in sys.argv[1:] if not a.startswith('https://')]
+    for host in hosts:
         status, _, body = get(host + '/robots.txt')
         print(f'== {host}/robots.txt status={status}\n{body.decode("utf-8", "replace")[:3000]}\n')
         rp = urllib.robotparser.RobotFileParser()
         rp.parse(body.decode('utf-8', 'replace').splitlines())
         delay = max(DELAY, rp.crawl_delay(UA) or 0)
-        for path in sys.argv[1:]:
+        for path in paths:
             url = host + path
             if not rp.can_fetch(UA, url):
                 print(f'robots disallows {url}')
@@ -40,9 +42,11 @@ def main():
             print(f'== {url} status={status} type={ctype} bytes={len(page)} links={len(hrefs)}')
             for shape, n in shapes.most_common(60):
                 print(f'  {n:4d}  {shape}')
-            for h in hrefs:
-                if re.search(r'steward|files/|calendar|results', h, re.I):
+            seen = 0
+            for h in dict.fromkeys(hrefs + re.findall(r'<loc>([^<]+)</loc>', html)):
+                if re.search(r'steward|files/|calendar|results|event|meeting', h, re.I) and seen < 40:
                     print('   sample:', h)
+                    seen += 1
             print()
 
 
