@@ -40,11 +40,12 @@ class BlackBookSlipTests(unittest.TestCase):
                     sweet_spot=[sweet], daily_ruffies=[rough])
         copy = render_text(view,NOW,historical=True)
         self.assertEqual(copy.count('Test a'),1)
-        self.assertIn('BLACK BOOK · verified · Monty rates', copy)
+        self.assertIn('· BLACK BOOK', copy)                     # owner 30 Dec: tip only
+        self.assertNotIn('Monty rates', copy)
         self.assertNotIn('Notification only', copy)   # owner 28 Dec: Black Book horses are bets
         sections = win_rows(view,NOW,historical=True)
         self.assertEqual(sections[-1][0],'BLACK BOOK')
-        self.assertIn('Monty rates',sections[0][1][0]['note'])
+        self.assertIn('BLACK BOOK',sections[0][1][0]['note'])
         self.assertEqual(sections[-1][1][0]['selection'],'3. Test b')
         with Image.open(BytesIO(render_png(view,NOW,historical=True))) as image:
             image.verify()
@@ -112,8 +113,9 @@ class BlackBookSlipTests(unittest.TestCase):
                     sweet_spot=[pick], daily_ruffies=[], black_book=result)
         copy = render_text(view, NOW, historical=True)
         self.assertEqual(copy.count("Bred 'Em  All"),1)
-        self.assertIn('BLACK BOOK · name match · check · Monty rates', copy)
-        self.assertIn('BLACK BOOK · name match · check · ', copy)
+        self.assertIn('BLACK BOOK · check name', copy)          # owner 30 Dec: tip only, no match/quote notes
+        self.assertNotIn('Monty rates', copy)
+        self.assertNotIn('quote 20', copy)
 
     def test_conflicting_known_canonical_id_cannot_fall_back_by_name(self):
         master = dict(schema=MASTER['schema'], horses=[
