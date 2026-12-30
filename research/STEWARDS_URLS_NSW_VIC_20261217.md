@@ -85,3 +85,20 @@ Inquiry / penalty reports are also published as news items on racingvictoria.com
 - Do not invent track codes. Codes can be discovered from the Racing NSW Stewards Diary index page.
 
 **Stopped here** – sufficient for NSW; VIC pattern documented at the level available without deeper authenticated/JS rendering.
+
+---
+
+## Terms & robots check — 30 December 2026 (owner request)
+
+**No reports fetched or stored.**
+
+| Jurisdiction | Verdict | Notes |
+|--------------|---------|-------|
+| VIC (racing.com) | **NO** for automated | robots.txt Allow: /; terms prohibit robots/bots/scrapers/crawlers + database/archive creation. Personal non-commercial download OK. |
+| NSW | **NO** | Systematic PDFs on racingaustralia.horse (off-limits). No equivalent current pattern on racingnsw.com.au. |
+| WA (racingwa.com.au) | **GO with conditions** | Static PDFs; covered by RWWA terms (limited licence). robots.txt unreachable (503). Personal non-commercial only. |
+| TAS (tasracing.com.au) | **GO with conditions** | hubfs PDFs; robots allow most; terms allow view/download for caching/personal use only. |
+
+Ledger: 2026-12-30 VIC stewards automated=NO (terms ban bots/archives); NSW=NO (RA host off-limits, no own-domain pattern); WA/TAS=GO w/ personal-only conditions. No reports fetched.
+
+Permission email for NSW drafted and posted on issue #260.
