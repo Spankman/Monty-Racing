@@ -455,13 +455,21 @@ def state_from_archive(token, path=STATE):
                             capture_output=True, timeout=60, check=True)
     if result.stdout.strip() != 'true':
         raise RuntimeError('Private archive required')
-    result = subprocess.run(['gh', 'api', f'{repo}/contents/{path}?ref={BRANCH}', '--jq', '.content'],
+    result = subprocess.run(['gh', 'api', f'{repo}/contents/{path}?ref={BRANCH}', '--jq', '[.content, .sha] | @tsv'],
                             env=env, text=True, capture_output=True, timeout=60)
     if result.returncode:
         if 'HTTP 404' in result.stderr:
             return {}
         raise RuntimeError('Private checkpoint read failed')
-    return json.loads(base64.b64decode(result.stdout))
+    content, sha = (result.stdout.rstrip('\n').split('\t') + [''])[:2]
+    if not content.strip():
+        # 30 Dec: files over 1 MB come back from the contents API with no content; read the blob by SHA instead.
+        if not sha:
+            raise RuntimeError('Private checkpoint read failed')
+        result = subprocess.run(['gh', 'api', f'{repo}/git/blobs/{sha}', '--jq', '.content'],
+                                env=env, text=True, capture_output=True, timeout=120, check=True)
+        content = result.stdout
+    return json.loads(base64.b64decode(content.replace('\\n', '').replace('\n', '')))
 
 
 def coverage(state):
