@@ -34,6 +34,18 @@ class EngineTests(unittest.TestCase):
         self.assertIn('parallel engine', text)
         self.assertIn('season:winter', text)
 
+    def test_stage3_runs_on_synthetic(self):
+        with tempfile.TemporaryDirectory() as root, patch.object(sw, 'REPS', 50):
+            write_ledger(root, signal=1.2)
+            feats = Path(root) / 'f.npz'
+            eng.build(root, feats)
+            eng.stage3(feats, Path(root) / 's.md', Path(root) / 'r.json')
+            r = json.loads((Path(root) / 'r.json').read_text())
+            text = (Path(root) / 's.md').read_text()
+        self.assertEqual(len(r['cells']), 8)
+        self.assertIn('Stage 3', text)
+        self.assertIn('2022', r['combined'])
+
     def test_every_cell_label_has_a_mask(self):
         import numpy as np
         m = dict(season=np.array(['winter']), saturday=np.array([True]), metro=np.array([True]),

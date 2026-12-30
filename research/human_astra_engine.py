@@ -241,6 +241,96 @@ def stats(path):
                                                        for i, n in enumerate(sw.NAMES)}), indent=1))
 
 
+CANDIDATE_A = {'class_rise': .025, 'barrier_rel': .025, 'weight_rel': .025}
+STAGE3_CELLS = [(season, venue) for season in ('summer', 'autumn', 'winter', 'spring') for venue in ('metro', 'country')]
+
+
+class OffsetEvaluator(sw.Evaluator):
+    """Evaluator whose base includes a fixed weight vector (Candidate A)."""
+    def __init__(self, d, scale, w0):
+        self.d = d
+        self.base = scale * d['logq'] + d['Z'] @ w0
+        self.base_loss = sw.race_loss(d, sw.softmax(self.base, d))
+
+
+def vector(weights):
+    w = np.zeros(len(sw.NAMES))
+    for name, value in weights.items():
+        w[sw.NAMES.index(name)] = value
+    return w
+
+
+def stage3(path, summary, report_path):
+    f, years, mean, sd, scale = setup(path)
+    a = vector(CANDIDATE_A)
+    local = [w for _, w in sw.mixes({}, pairs_only=True)]
+    cells, chosen = {}, {}
+    metas = {y: meta(f, y) for y in (2021, 2022, 2023)}
+    for season, venue in STAGE3_CELLS:
+        label = f'{season}:{venue}'
+        data = {}
+        for y in (2021, 2022, 2023):
+            m = metas[y]
+            mask = (m['season'] == season) & (m['metro'] if venue == 'metro' else ~m['metro'])
+            d = dataset(f, y, mask)
+            if d is not None:
+                sw.standardise(d, mean, sd)
+            data[y] = d
+        races = {y: (d['n_races'] if d else 0) for y, d in data.items()}
+        if any(races[y] < 1000 for y in (2021, 2022)):
+            cells[label] = dict(races=races, skipped='fewer than 1,000 races in 2021 or 2022')
+            continue
+        ev = {y: OffsetEvaluator(d, scale, a) for y, d in data.items() if d is not None}
+        ranked = sorted(((ev[2021].delta(w)[0], j) for j, w in enumerate(local)), key=lambda t: t[0])
+        best = local[ranked[0][1]]
+        boot = ev[2022].boot(best)
+        d23 = ev[2023].delta(best)[0] if 2023 in ev else None
+        go = bool(boot[2] < 0 and d23 is not None and d23 < 0)
+        cells[label] = dict(races=races, mix=sw.describe(best), d2021=round(ranked[0][0], 6), boot2022=boot,
+                            d2023=round(d23, 6) if d23 is not None else None,
+                            top10_hold_2022=int(sum(ev[2022].delta(local[j])[0] < 0 for _, j in ranked[:10])), go=go)
+        if go:
+            chosen[label] = best
+    combined = {}
+    for y in (2022, 2023):
+        d = years[y]
+        m = metas[y]
+        extra = np.zeros(len(d['y']))
+        for label, w in chosen.items():
+            season, venue = label.split(':')
+            race_mask = (m['season'] == season) & (m['metro'] if venue == 'metro' else ~m['metro'])
+            extra += race_mask[d['game']] * (d['Z'] @ w)
+        ev = OffsetEvaluator(d, scale, a)
+        p = sw.softmax(ev.base + extra, d)
+        delta = sw.race_loss(d, p) - ev.base_loss
+        sums = np.bincount(d['race_day'], weights=delta, minlength=d['n_days'])
+        counts = np.bincount(d['race_day'], minlength=d['n_days'])
+        draws = np.random.default_rng(sw.SEED).multinomial(d['n_days'], np.full(d['n_days'], 1 / d['n_days']), size=sw.REPS)
+        means = (draws @ sums) / (draws @ counts)
+        combined[y] = dict(delta=round(float(delta.mean()), 6), ci=[round(float(np.quantile(means, .025)), 6),
+                                                                    round(float(np.quantile(means, .975)), 6)],
+                           tips_base=sw.tips(d, sw.softmax(ev.base, d)), tips_with=sw.tips(d, p))
+    report = dict(prereg='research/PREREG_HUMAN_ASTRA_STAGE3_20261230.md', archive=ARCHIVE, cells=cells,
+                  chosen={k: sw.describe(v) for k, v in chosen.items()}, combined=combined,
+                  sd={n: float(sd[i]) for i, n in enumerate(sw.NAMES)}, mean={n: float(mean[i]) for i, n in enumerate(sw.NAMES)})
+    fmt = lambda t: ' · '.join(f"{k} {v['bets']:,} bets {v['roi']}%" for k, v in t.items())  # noqa: E731
+    lines = ['## Human Astra Stage 3 — racing-condition weights on top of Candidate A', '',
+             f"Prereg `{report['prereg']}` · base = market + Candidate A (live V7 #929) · 8 non-overlapping season×venue cells", '']
+    for label, c in cells.items():
+        if 'skipped' in c:
+            lines.append(f"- {label}: skipped ({c['skipped']}; races {c['races']})")
+        else:
+            lines.append(f"- {label} {'**GO**' if c['go'] else 'no'} (n={c['races']}): {c['mix']} → 2021 {c['d2021']:+.6f}, "
+                         f"2022 {c['boot2022'][0]:+.6f} (…{c['boot2022'][2]:+.6f}), 2023 {c['d2023']}; top-10 held {c['top10_hold_2022']}/10")
+    lines += ['', '**Combined (base + all GO cells) vs base:** ' + ' | '.join(
+        f"{y}: {v['delta']:+.6f} ({v['ci'][0]:+.6f}, {v['ci'][1]:+.6f}); tips with {fmt(v['tips_with'])} vs base {fmt(v['tips_base'])}"
+        for y, v in combined.items())]
+    text = '\n'.join(lines) + '\n'
+    Path(summary).write_text(text)
+    Path(report_path).write_text(json.dumps(report, sort_keys=True, default=str, indent=1))
+    print(text)
+
+
 def main(argv):
     if os.environ.get('GITHUB_ACTIONS') != 'true':
         raise SystemExit('Run only inside the authorised hosted workflow')
@@ -251,6 +341,8 @@ def main(argv):
         shard(args[0], int(args[1]), int(args[2]), args[3])
     elif cmd == 'cell':
         cell(*args)
+    elif cmd == 'stage3':
+        stage3(*args)
     elif cmd == 'stats':
         stats(*args)
     elif cmd == 'combine':
