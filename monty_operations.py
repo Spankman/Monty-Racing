@@ -687,15 +687,26 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
                             form_key = (m['meeting'].casefold(), str(m['race']))
                             rows, form_comparison = v7_form_ledger.adjust(
                                 rows, v7_form_inputs.get(form_key), m['scheduled_start'])
+                        astra_comparison = None
+                        if version == 'V7' and not expired_at_completion:
+                            # Owner 30 Dec: Human Astra Candidate A live in V7 (supplants native families).
+                            from operations import v7_human_astra
+                            rows, astra_comparison = v7_human_astra.adjust(rows, runners, m['scheduled_start'])
                         if version == 'V7':
                             for row in rows:
                                 trace = row.get('score_trace')
                                 if trace:
                                     trace.pop('v7_form_native', None)
+                                    trace.pop('v7_human_astra_native', None)
                         view=selection(rows,version)
                         if version == 'V7' and v7_form_inputs is not None:
                             view['v7_form_ledger'] = form_comparison or dict(
                                 revision=v7_form_ledger.REVISION, status='NEUTRAL',
+                                same_probability_vector=True)
+                        if version == 'V7':
+                            from operations import v7_human_astra
+                            view['v7_human_astra'] = astra_comparison or dict(
+                                revision=v7_human_astra.REVISION, status='NEUTRAL' if v7_human_astra.enabled() else 'OFF',
                                 same_probability_vector=True)
                         view['input_evidence']=feature_evidence(runners,*schemas[version])
                         if single:

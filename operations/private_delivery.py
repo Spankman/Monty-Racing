@@ -107,7 +107,7 @@ def derived_forecast(forecast):
         'model_version','model_commit','ordered_selections','ranked_runners','progression_bet_type','recommended_bet_type',
         'best_bets','best_chance','roughies','no_bet_reasons','betting_authorised','decision_at','bookmaker',
         'quote_capture_at','quoted_at','market_integrity','ruffies_to_watch','value_selection','most_likely',
-        'provisional_classification','feature_evidence','input_evidence','model_inference','v7_form_ledger'}
+        'provisional_classification','feature_evidence','input_evidence','model_inference','v7_form_ledger','v7_human_astra'}
     value={k:forecast[k] for k in ('schema','date','timezone','run_id','generated_at','receipt','source_mode','status',
         'provider','provider_fallback','captured_at','valid_until','provider_snapshot_sha256','models','blockers','coverage','request_scope','rq_form_enrichment','pe_form_enrichment','betfair_history_enrichment','connections_enrichment','price_movement','betfair_exchange','v6_feature_presence') if k in forecast}
     value['races']=[]
