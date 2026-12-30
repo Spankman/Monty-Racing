@@ -127,10 +127,9 @@ def attach(sink, day, runs, now, merged, view):
 
 
 def match_label(row):
-    return 'BLACK BOOK · ' + row['black_book_match'] + (' · check' if row.get('black_book_check') else '')
+    # Owner 30 Dec: the slip shows the tip, not how we got it. Keep only a name-check warning when the match is uncertain.
+    return 'BLACK BOOK' + (' · check name' if row.get('black_book_check') else '')
 
 
 def notification_note(row):
-    seen = row.get('price_observed_at')
-    quote = ('quote ' + seen + ' · recheck price' if seen and row.get('odds') else 'no verified quote')
-    return f'{match_label(row)} · {quote}'   # owner 28 Dec: Black Book horses are bets
+    return match_label(row)   # owner 28 Dec: Black Book horses are bets; 30 Dec: no timestamps or match notes

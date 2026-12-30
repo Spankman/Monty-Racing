@@ -34,7 +34,7 @@ def slip_note(view, note):
 def book_tag(view, row, runner):
     match = next((item for item in view.get('black_book', [])
                   if black_book_key(item) == black_book_key(row, runner)), None)
-    return f' · {match_label(match)} · Monty rates' if match else ''
+    return f' · {match_label(match)}' if match else ''   # owner 30 Dec: no reason notes
 
 
 def book_section(view, shown):
