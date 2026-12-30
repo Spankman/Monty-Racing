@@ -58,5 +58,37 @@ def main():
             print()
 
 
-if __name__ == '__main__':
+if __name__ == '__main__' and not (len(sys.argv) > 1 and sys.argv[1] == 'pdf'):
     main()
+
+
+def pdf_shape(url):
+    """Print only structural counts for one report PDF (no source text)."""
+    import io
+    from pypdf import PdfReader
+    time.sleep(DELAY)
+    _, _, raw = get(url)
+    text = '\n'.join(page.extract_text() or '' for page in PdfReader(io.BytesIO(raw)).pages)
+    lines = [l.strip() for l in text.splitlines() if l.strip()]
+    print(f'== PDF {url[:90]}… pages={len(PdfReader(io.BytesIO(raw)).pages)} lines={len(lines)}')
+    print('  race headings:', sum(bool(re.match(r'(?i)^race\s*\d+', l)) for l in lines))
+    print('  CAPS name + (rider) + dash lines:', sum(bool(re.match(r"^[A-Z][A-Z' .()-]{2,40}\([A-Z]\.[^)]*\)\s*[–-]", l)) for l in lines))
+    print('  CAPS name + dash lines:', sum(bool(re.match(r"^[A-Z][A-Z' .-]{2,40}\s*[–-]\s", l)) for l in lines))
+    print('  "wide" mentions:', sum('wide' in l.lower() for l in lines), ' "without cover":', sum('without cover' in l.lower() for l in lines))
+    shapes = Counter(re.sub(r'[a-z]+', 'a', re.sub(r'[A-Z]+', 'A', re.sub(r'\d+', '9', l)))[:30] for l in lines)
+    for shape, n in shapes.most_common(12):
+        print(f'  {n:4d}  {shape}')
+
+
+if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] == 'pdf':
+    for u in sys.argv[2:]:
+        if not u.lower().endswith('.pdf'):
+            _, _, page = get(u)
+            links = re.findall(r'''href=["']([^"']+\.pdf)''', page.decode('utf-8', 'replace'), re.I)
+            print(f'listing {u}: {len(links)} pdf links')
+            u = links[0] if links else u
+        try:
+            pdf_shape(u)
+        except Exception as exc:  # noqa: BLE001
+            print('pdf error', u[:80], exc)
+    sys.exit(0)
