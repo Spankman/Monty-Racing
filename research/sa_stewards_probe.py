@@ -20,12 +20,20 @@ def main():
     hosts = [a for a in sys.argv[1:] if a.startswith('https://')]
     paths = [a for a in sys.argv[1:] if not a.startswith('https://')]
     for host in hosts:
-        status, _, body = get(host + '/robots.txt')
+        try:
+            status, _, body = get(host + '/robots.txt')
+        except Exception as exc:  # noqa: BLE001
+            print(f'== {host}/robots.txt unavailable: {exc} — skipping host (robots must be readable)')
+            continue
         print(f'== {host}/robots.txt status={status}\n{body.decode("utf-8", "replace")[:3000]}\n')
         rp = urllib.robotparser.RobotFileParser()
         rp.parse(body.decode('utf-8', 'replace').splitlines())
         delay = max(DELAY, rp.crawl_delay(UA) or 0)
         for path in paths:
+            if '|' in path:
+                want, path = path.split('|', 1)
+                if want not in host:
+                    continue
             url = host + path
             if not rp.can_fetch(UA, url):
                 print(f'robots disallows {url}')
@@ -44,7 +52,7 @@ def main():
                 print(f'  {n:4d}  {shape}')
             seen = 0
             for h in dict.fromkeys(hrefs + re.findall(r'<loc>([^<]+)</loc>', html)):
-                if re.search(r'steward|files/|calendar|results|event|meeting', h, re.I) and seen < 40:
+                if re.search(r'steward|files/|calendar|results|event|meeting|hubfs|\\.pdf', h, re.I) and seen < 50:
                     print('   sample:', h)
                     seen += 1
             print()
