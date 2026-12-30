@@ -267,7 +267,7 @@ def probability_pick(rows, vector):
     return min(rows, key=lambda n: (-vector[n], int(n)))
 
 
-def v7_day(root, day, results):
+def v7_day(root, day, results, change_key='v7_form_ledger'):
     seen, pending = {}, 0
     for path in sorted((root / 'runs' / str(day)).glob('*/receipt.json')):
         receipt, forecast_path = read(path), path.with_name('forecast.json')
@@ -283,7 +283,7 @@ def v7_day(root, day, results):
             continue
         for race in forecast.get('races', ()):
             model = race.get('models', {}).get('V7') or {}
-            change = model.get('v7_form_ledger') or {}
+            change = model.get(change_key) or {}
             start, capture = clock(race.get('scheduled_start')), clock(race.get('captured_at'))
             if (change.get('status') != 'APPLIED' or model.get('status') != 'SCORED' or race.get('country') != 'AU'
                     or not start or not capture or not capture <= publication < start):
@@ -384,14 +384,16 @@ def report(root, as_of):
     if not FIRST < as_of <= datetime.now(TZ).date():
         raise ValueError('as_of_outside_retained_period')
     weekly = max(FIRST, as_of - timedelta(days=7))
-    bets, v7, no_tickets = [], [], []
+    bets, v7, astra, no_tickets = [], [], [], []
     day = FIRST
     while day < as_of:
         results = official(root, day)
         daily, had_ticket = day_bets(root, day, results)
         paired, pending = v7_day(root, day, results)
+        astra_paired, astra_pending = v7_day(root, day, results, 'v7_human_astra')
         bets.extend(daily)
         v7.append((day, paired, pending))
+        astra.append((day, astra_paired, astra_pending))
         if not had_ticket:
             no_tickets.append(day)
         day += timedelta(days=1)
@@ -422,7 +424,15 @@ def report(root, as_of):
         entries = [entry for entry in v7 if entry[0] >= start]
         out += [f'### {title}', '', *comparison([pair for _, rows, _ in entries for pair in rows],
                                                 sum(p for _, _, p in entries)), '']
-    return '\n'.join(out), week, sum(len(rows) for day, rows, _ in v7 if day >= weekly), len(no_tickets)
+    # Owner 30 Dec: score the Human Astra Candidate A change (#929) the same way, from its own with/without vectors.
+    out += ['## V7 Human Astra · disagreement-only', '',
+            'First verified pre-jump #929 forecast per race. Same rules as the form-factor comparison above.', '']
+    for title, start in (('Week', weekly), ('Since inception', FIRST)):
+        entries = [entry for entry in astra if entry[0] >= start]
+        out += [f'### {title}', '', *comparison([pair for _, rows, _ in entries for pair in rows],
+                                                sum(p for _, _, p in entries)), '']
+    return ('\n'.join(out), week, sum(len(rows) for day, rows, _ in v7 if day >= weekly), len(no_tickets),
+            sum(len(rows) for day, rows, _ in astra if day >= weekly))
 
 
 def main():
@@ -435,7 +445,7 @@ def main():
         raise SystemExit('Private report requires GitHub Actions')
     from operations.private_delivery import BRANCH, REPO, Sink
     as_of = args.as_of or datetime.now(TZ).date()
-    body, week, pairs, days_missing = report(args.archive, as_of)
+    body, week, pairs, days_missing, astra_pairs = report(args.archive, as_of)
     path = f'reports/live/{as_of}.md'
     sink = Sink()
     raw = body.encode()
@@ -446,7 +456,7 @@ def main():
     summary = (f'Monty weekly live performance · {as_of}\n\n'
                f"{x['bets']} settled selections, {x['won']} hits, {x['pending']} pending. "
                f"Gross level-stakes ROI {pct(x['roi'])}. "
-               f'{pairs} settled V7 form disagreements this week. '
+               f'{pairs} settled V7 form disagreements and {astra_pairs} Human Astra disagreements this week. '
                f'{days_missing} historical days lack an archived results ticket.\n\n'
                f'[Private section-by-section report](https://github.com/{REPO}/blob/{BRANCH}/{path})\n')
     args.summary.write_text(summary)
