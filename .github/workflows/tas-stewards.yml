@@ -1,0 +1,39 @@
+name: TAS stewards S3 flags (flags only)
+# Owner 30 Dec 2026: Tasmanian stewards reports → raced-wide-without-cover flags only (Tasracing terms: no archive).
+# Runs before the nightly RQ job (21:35 Brisbane), which merges these flags into the live S3 index.
+on:
+  schedule:
+    - cron: '5 11 * * *'   # 21:05 Brisbane
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: Max reports this run (1–40)
+        type: string
+        default: '20'
+permissions:
+  contents: read
+concurrency:
+  group: tas-stewards
+  cancel-in-progress: false
+jobs:
+  flags:
+    if: github.repository == 'Spankman/Monty-Racing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet pypdf==6.4.0 numpy==2.3.5
+      - run: python -m unittest -q test_tas_stewards
+      - name: Read reports, keep flags only
+        env:
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          LIMIT: ${{ inputs.limit || '20' }}
+        run: |
+          case "$LIMIT" in ''|*[!0-9]*) echo bad limit; exit 1;; esac
+          [ "$LIMIT" -ge 1 ] && [ "$LIMIT" -le 40 ]
+          python -m research.tas_stewards "$LIMIT"
