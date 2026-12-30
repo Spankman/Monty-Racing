@@ -122,15 +122,24 @@ def commit(files, message, token):
         main = api('git/ref/heads/main')['object']['sha']
         api('git/refs', 'POST', dict(ref='refs/heads/' + BRANCH, sha=main))
         ref = api('git/ref/heads/' + BRANCH)
-    head = ref['object']['sha']
     tree = []
     for name, raw in files.items():
         blob = api('git/blobs', 'POST', dict(content=base64.b64encode(raw).decode(), encoding='base64'))
         tree.append(dict(path=name, mode='100644', type='blob', sha=blob['sha']))
-    made_tree = api('git/trees', 'POST', dict(base_tree=api('git/commits/' + head)['tree']['sha'], tree=tree))
-    made = api('git/commits', 'POST', dict(message=message, tree=made_tree['sha'], parents=[head]))
-    api('git/refs/heads/' + BRANCH, 'PATCH', dict(sha=made['sha'], force=False))
-    return made['sha']
+    # 31 Dec: two jobs saving to the same branch at once made one fail with "not a fast forward".
+    # Re-read the branch head and re-commit on top (never force); the blobs are reused.
+    for attempt in range(5):
+        head = ref['object']['sha']
+        made_tree = api('git/trees', 'POST', dict(base_tree=api('git/commits/' + head)['tree']['sha'], tree=tree))
+        made = api('git/commits', 'POST', dict(message=message, tree=made_tree['sha'], parents=[head]))
+        try:
+            api('git/refs/heads/' + BRANCH, 'PATCH', dict(sha=made['sha'], force=False))
+            return made['sha']
+        except RuntimeError as exc:
+            if 'fast forward' not in str(exc) or attempt == 4:
+                raise
+            time.sleep(2 + 3 * attempt)
+            ref = api('git/ref/heads/' + BRANCH)
 
 
 def main(argv=None):
