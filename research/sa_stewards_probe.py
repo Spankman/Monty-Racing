@@ -74,7 +74,13 @@ def pdf_shape(url):
     print('  race headings:', sum(bool(re.match(r'(?i)^race\s*\d+', l)) for l in lines))
     print('  CAPS name + (rider) + dash lines:', sum(bool(re.match(r"^[A-Z][A-Z' .()-]{2,40}\([A-Z]\.[^)]*\)\s*[–-]", l)) for l in lines))
     print('  CAPS name + dash lines:', sum(bool(re.match(r"^[A-Z][A-Z' .-]{2,40}\s*[–-]\s", l)) for l in lines))
-    print('  "wide" mentions:', sum('wide' in l.lower() for l in lines), ' "without cover":', sum('without cover' in l.lower() for l in lines))
+    low = text.lower().replace('\n', ' ')
+    for phrase in ('without cover', 'no cover', 'wide throughout', 'caught wide', 'three wide', 'four wide', 'five wide',
+                   'wide on the turn', 'raced wide', 'wide and', 'trapped wide', 'deep'):
+        print(f'  phrase {phrase!r}: {low.count(phrase)}')
+    wl = [l for l in lines if 'wide' in l.lower()]
+    print('  wide lines with CAPS run:', sum(bool(re.search(r"\b[A-Z][A-Z'’]+(?: [A-Z][A-Z'’]+)*\b", l)) for l in wl), 'of', len(wl))
+    print('  wide-line shapes:', Counter(re.sub(r'[a-z]+', 'a', re.sub(r'[A-Z]{2,}', 'N', re.sub(r'\d+', '9', l)))[:24] for l in wl).most_common(5))
     shapes = Counter(re.sub(r'[a-z]+', 'a', re.sub(r'[A-Z]+', 'A', re.sub(r'\d+', '9', l)))[:30] for l in lines)
     for shape, n in shapes.most_common(12):
         print(f'  {n:4d}  {shape}')
@@ -86,9 +92,10 @@ if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] == 'pdf':
             _, _, page = get(u)
             links = re.findall(r'''href=["']([^"']+\.pdf)''', page.decode('utf-8', 'replace'), re.I)
             print(f'listing {u}: {len(links)} pdf links')
-            u = links[0] if links else u
-        try:
-            pdf_shape(u)
-        except Exception as exc:  # noqa: BLE001
-            print('pdf error', u[:80], exc)
+            for link in [l for l in links if re.search(r'/2026-1[12]-', l)][:5]:
+                try:
+                    pdf_shape(link)
+                except Exception as exc:  # noqa: BLE001
+                    print('pdf error', link[:80], exc)
+            continue
     sys.exit(0)
