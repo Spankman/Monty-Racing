@@ -1,0 +1,19 @@
+name: SA stewards probe (link patterns only)
+on:
+  push:
+    branches: [research/sa-stewards-probe]
+    paths: [.github/workflows/sa-stewards-probe.yml]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m research.sa_stewards_probe / /meeting/5185295 /racing/calendar /results /calendar
