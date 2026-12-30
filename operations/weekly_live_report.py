@@ -384,13 +384,15 @@ def report(root, as_of):
     if not FIRST < as_of <= datetime.now(TZ).date():
         raise ValueError('as_of_outside_retained_period')
     weekly = max(FIRST, as_of - timedelta(days=7))
-    bets, v7, astra, no_tickets = [], [], [], []
+    bets, v7, astra, s3, no_tickets = [], [], [], [], []
     day = FIRST
     while day < as_of:
         results = official(root, day)
         daily, had_ticket = day_bets(root, day, results)
         paired, pending = v7_day(root, day, results)
         astra_paired, astra_pending = v7_day(root, day, results, 'v7_human_astra')
+        s3_paired, s3_pending = v7_day(root, day, results, 'v7_stewards_s3')
+        s3.append((day, s3_paired, s3_pending))
         bets.extend(daily)
         v7.append((day, paired, pending))
         astra.append((day, astra_paired, astra_pending))
@@ -429,6 +431,12 @@ def report(root, as_of):
             'First verified pre-jump #929 forecast per race. Same rules as the form-factor comparison above.', '']
     for title, start in (('Week', weekly), ('Since inception', FIRST)):
         entries = [entry for entry in astra if entry[0] >= start]
+        out += [f'### {title}', '', *comparison([pair for _, rows, _ in entries for pair in rows],
+                                                sum(p for _, _, p in entries)), '']
+    out += ['## V7 stewards S3 (EXPERIMENTAL, owner override) · disagreement-only', '',
+            'Wide without cover at the last start (Study 7 NEEDS DATA). Same rules as above.', '']
+    for title, start in (('Week', weekly), ('Since inception', FIRST)):
+        entries = [entry for entry in s3 if entry[0] >= start]
         out += [f'### {title}', '', *comparison([pair for _, rows, _ in entries for pair in rows],
                                                 sum(p for _, _, p in entries)), '']
     return ('\n'.join(out), week, sum(len(rows) for day, rows, _ in v7 if day >= weekly), len(no_tickets),

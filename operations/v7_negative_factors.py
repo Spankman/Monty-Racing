@@ -55,6 +55,7 @@ def augment(race, rows, overlay, version, purpose):
         form_baseline = (race.get('models', {}).get('V7', {}).get('v7_form_ledger') or {}).get('without', {})
         # 30 Dec: if only Human Astra changed V7, its 'without' is the native vector (so its change is kept).
         form_baseline = form_baseline or (race.get('models', {}).get('V7', {}).get('v7_human_astra') or {}).get('without', {})
+        form_baseline = form_baseline or (race.get('models', {}).get('V7', {}).get('v7_stewards_s3') or {}).get('without', {})
         baseline = [form_baseline.get(str(r['number']), r.get('probability_v6_pure', r['probability'])) for r in rows]
         alternate = [x['probability'] for x in inputs]
         current = [overlay[n]['pi_probability'] for n in numbers]

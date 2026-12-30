@@ -692,6 +692,11 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
                             # Owner 30 Dec: Human Astra Candidate A live in V7 (supplants native families).
                             from operations import v7_human_astra
                             rows, astra_comparison = v7_human_astra.adjust(rows, runners, m['scheduled_start'])
+                        s3_comparison = None
+                        if version == 'V7' and not expired_at_completion:
+                            # Owner 30 Dec: EXPERIMENTAL stewards S3 nudge (wide without cover last start), override.
+                            from operations import v7_stewards_s3
+                            rows, s3_comparison = v7_stewards_s3.adjust(rows, runners, m['scheduled_start'])
                         if version == 'V7':
                             for row in rows:
                                 trace = row.get('score_trace')
@@ -708,6 +713,10 @@ def execute(day, output, v7_root, *, run_id, payload=None, captured=None, reques
                             view['v7_human_astra'] = astra_comparison or dict(
                                 revision=v7_human_astra.REVISION, status='NEUTRAL' if v7_human_astra.enabled() else 'OFF',
                                 same_probability_vector=True)
+                            from operations import v7_stewards_s3
+                            view['v7_stewards_s3'] = s3_comparison or dict(
+                                revision=v7_stewards_s3.REVISION, status='NEUTRAL' if v7_stewards_s3.enabled() else 'OFF',
+                                experimental=True, same_probability_vector=True)
                         view['input_evidence']=feature_evidence(runners,*schemas[version])
                         if single:
                             origins={r['number']:r['_price_source'] for r in runners}
