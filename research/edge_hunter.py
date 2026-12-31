@@ -36,9 +36,9 @@ from research import human_astra_sweep_20261230 as sw
 
 PREREG = 'research/PREREG_EDGE_HUNTER_20261231.md'
 EPOCH = date(2027, 1, 1)
-NIGHTS = 7                      # one full pass of the catalogue per week
+NIGHTS = 1                      # whole catalogue every night (a night takes minutes); new pass each night
 MIN_RACES = {2021: 400, 2022: 400}
-RANDOM_PER_CELL = 2000
+RANDOM_PER_CELL = 10000
 GRIDS = (np.array([-2, -1, -.5, .5, 1, 2]) * .05, np.array([-1.5, -.75, -.25, .25, .75, 1.5]) * .05)
 PROVINCIAL = ('geelong', 'ballarat', 'bendigo', 'pakenham', 'cranbourne', 'mornington', 'sale', 'kilmore',
               'kembla', 'illawarra', 'newcastle', 'gosford', 'wyong', 'hawkesbury', 'kensington',

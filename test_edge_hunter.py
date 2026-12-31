@@ -25,10 +25,10 @@ class TierTests(unittest.TestCase):
         self.assertEqual(eh.tier('BM84'), 'bm78plus')
         self.assertEqual(eh.tier('Class 3'), 'class_restricted')
 
-    def test_schedule_rotates_weekly(self):
+    def test_schedule_new_pass_nightly(self):
         self.assertEqual(eh.schedule(date(2027, 1, 1)), (0, 0))
-        self.assertEqual(eh.schedule(date(2027, 1, 8)), (1, 0))
-        self.assertEqual(eh.schedule(date(2027, 1, 10)), (1, 2))
+        self.assertEqual(eh.schedule(date(2027, 1, 2)), (1, 0))
+        self.assertEqual(eh.schedule(date(2027, 1, 10)), (9, 0))
 
     def test_new_pass_tries_new_combinations(self):
         a = {tuple(w) for w in eh.mixes(0, 'season=winter')}

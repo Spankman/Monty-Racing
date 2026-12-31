@@ -17,10 +17,11 @@ down to restricted class — flag edges, and the owner pulls them into V7 when h
   class_restricted, maiden, open_handicap, other), going, distance band (sprint ≤1100, short ≤1400, mile ≤1700,
   middle ≤2100, staying), field size (≤7, 8–11, 12+), Saturday / midweek, single track, and every two-way cross
   of different dimensions. A cell is eligible only with ≥400 races in 2021 and in 2022.
-- Mixes per cell: every single factor and every pair at 6 levels, plus 2,000 random 3–4 factor mixes.
+- Mixes per cell: every single factor and every pair at 6 levels, plus 10,000 random 3–4 factor mixes.
   Level grids alternate each pass: ±0.025/0.05/0.1 and ±0.0125/0.0375/0.075 per SD. Random mixes are reseeded
-  per pass and cell, so each weekly pass tries new combinations.
-- Schedule: the catalogue is split into 7 fixed nightly slices (md5 of the cell label); one pass per week.
+  per pass and cell, so each pass tries new combinations.
+- Schedule: the whole catalogue every night, a new pass (new grid/seed) each night. Amendment 31 Dec, before any
+  edge was seen: the first night took ~1 minute for 34 of 201 cells, so weekly slicing was wasting the runner.
 
 ## Test (fixed before any run)
 - Best mix chosen on 2021 only. Tested on 2022: mean ΔLL per race with day-clustered z.
