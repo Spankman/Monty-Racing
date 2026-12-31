@@ -1,0 +1,111 @@
+name: Monty edge hunter (always-on background modelling)
+# Owner 31 Dec 2026. Every night: next slice of the condition-cell catalogue × form-factor mixes, on top of live V7.
+# Prereg: research/PREREG_EDGE_HUNTER_20261231.md. Results (aggregates) go to the private factor-research branch.
+on:
+  schedule:
+    - cron: '20 16 * * *'   # 02:20 Brisbane nightly
+  workflow_dispatch:
+    inputs:
+      pass_no: {description: 'override pass number (blank = by date)', required: false, default: ''}
+      night_no: {description: 'override night 0-6 (blank = by date)', required: false, default: ''}
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: monty-edge-hunter
+  cancel-in-progress: false
+env:
+  LEDGER_REF: 389217b56db527668fbbbbd184e04106c2db5475
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  hunt:
+    if: github.repository == 'Spankman/Monty-Racing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet numpy==2.3.5 scipy==1.17.0
+      - run: python -m unittest -q test_edge_hunter
+      - id: key
+        run: echo "key=edge-hunter-features-${{ env.LEDGER_REF }}-${{ hashFiles('research/human_astra_mar_20261230.py', 'research/human_astra_sweep_20261230.py', 'research/human_astra_engine.py') }}" >> "$GITHUB_OUTPUT"
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: features.npz.enc
+          key: ${{ steps.key.outputs.key }}
+      - name: Verify private archive visibility
+        env:
+          GH_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: test "$(gh api repos/Spankman/Monty-Private-Archive --jq .private)" = true
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: ${{ env.LEDGER_REF }}
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: private-ledger
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /ledger/history/2020.csv.gz
+            /ledger/history/2021.csv.gz
+            /ledger/history/2022.csv.gz
+            /ledger/history/2023.csv.gz
+      - name: Build lagged features once and encrypt (licensed-derived; never cached in clear)
+        if: steps.cache.outputs.cache-hit != 'true'
+        env:
+          SECRET: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: |
+          python -m research.human_astra_engine build private-ledger/ledger/history "$RUNNER_TEMP/features.npz"
+          KEY=$(printf '%s:human-astra-cache' "$SECRET" | sha256sum | cut -d' ' -f1)
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in "$RUNNER_TEMP/features.npz" -out features.npz.enc -pass "pass:$KEY"
+          rm -rf private-ledger "$RUNNER_TEMP/features.npz"
+      - name: Decrypt features
+        env:
+          SECRET: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+        run: |
+          KEY=$(printf '%s:human-astra-cache' "$SECRET" | sha256sum | cut -d' ' -f1)
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in features.npz.enc -out "$RUNNER_TEMP/features.npz" -pass "pass:$KEY"
+      - name: Tonight's slice
+        run: |
+          DAY=$(TZ=Australia/Brisbane date +%F)
+          python -m research.edge_hunter night "$RUNNER_TEMP/features.npz" "$RUNNER_TEMP/night.json" "$DAY" ${{ inputs.pass_no }} ${{ inputs.night_no }}
+      - uses: actions/checkout@v4
+        with:
+          repository: Spankman/Monty-Private-Archive
+          ref: factor-research
+          token: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
+          path: private-fr
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /edge-hunter/
+      - name: Append to the private ledger, rebuild the board, push (retry, never force)
+        id: push
+        run: |
+          mkdir -p private-fr/edge-hunter
+          cd private-fr
+          git config user.name 'monty-edge-hunter' && git config user.email 'actions@users.noreply.github.com'
+          before=$(sed -n 's/^## EDGE (\([0-9]*\)).*/\1/p' edge-hunter/board.md 2>/dev/null); before=${before:-0}
+          for i in 1 2 3 4 5; do
+            python -c "import json,sys; print(json.dumps(json.load(open(sys.argv[1]))))" "$RUNNER_TEMP/night.json" >> edge-hunter/ledger.jsonl
+            (cd .. && python -m research.edge_hunter board private-fr/edge-hunter/ledger.jsonl private-fr/edge-hunter/board.md "$RUNNER_TEMP/features.npz")
+            git add edge-hunter && git commit -qm "edge hunter: $(TZ=Australia/Brisbane date +%F) slice" && git push -q origin HEAD:factor-research && break
+            git reset -q --hard origin/factor-research && git pull -q --rebase origin factor-research || true
+            sleep $((i * 10))
+          done
+          after=$(sed -n 's/^## EDGE (\([0-9]*\)).*/\1/p' edge-hunter/board.md); after=${after:-0}
+          echo "before=$before" >> "$GITHUB_OUTPUT"; echo "after=$after" >> "$GITHUB_OUTPUT"
+          [ "$after" -gt "$before" ] && echo "new=true" >> "$GITHUB_OUTPUT" || true
+          rm -f "$RUNNER_TEMP/features.npz" "$RUNNER_TEMP/night.json"
+      - name: Flag new edges on #260 (counts only)
+        if: steps.push.outputs.new == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue comment 260 --repo Spankman/Monty-Racing --body "Edge hunter: EDGE list now ${{ steps.push.outputs.after }} (was ${{ steps.push.outputs.before }}). Details private (factor-research/edge-hunter/board.md). Owner: say C to review for V7."

@@ -49,6 +49,8 @@ def build(root, out):
         arrays[f'{year}_going'] = np.array([sw.going(r['rows'][0].get('track_condition')) or 'missing' for r in races])
         arrays[f'{year}_cat'] = np.array([category(r['rows'][0].get('race_class')) for r in races])
         arrays[f'{year}_dist'] = np.array([number(r['rows'][0].get('distance_m')) or 0 for r in races], dtype=np.float32)
+        arrays[f'{year}_venue'] = np.array([sw.norm(r['key'][1]) for r in races])
+        arrays[f'{year}_class'] = np.array([(r['rows'][0].get('race_class') or '').strip() for r in races])
     np.savez_compressed(out, **arrays)
 
 
