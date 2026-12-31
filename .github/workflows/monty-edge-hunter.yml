@@ -91,7 +91,7 @@ jobs:
           mkdir -p private-fr/edge-hunter
           cd private-fr
           git config user.name 'monty-edge-hunter' && git config user.email 'actions@users.noreply.github.com'
-          before=$(sed -n 's/^## EDGE (\([0-9]*\)).*/\1/p' edge-hunter/board.md 2>/dev/null); before=${before:-0}
+          before=$(sed -n 's/^## EDGE (\([0-9]*\)).*/\1/p' edge-hunter/board.md 2>/dev/null || true); before=${before:-0}
           for i in 1 2 3 4 5; do
             python -c "import json,sys; print(json.dumps(json.load(open(sys.argv[1]))))" "$RUNNER_TEMP/night.json" >> edge-hunter/ledger.jsonl
             (cd .. && python -m research.edge_hunter board private-fr/edge-hunter/ledger.jsonl private-fr/edge-hunter/board.md "$RUNNER_TEMP/features.npz")
@@ -99,7 +99,7 @@ jobs:
             git reset -q --hard origin/factor-research && git pull -q --rebase origin factor-research || true
             sleep $((i * 10))
           done
-          after=$(sed -n 's/^## EDGE (\([0-9]*\)).*/\1/p' edge-hunter/board.md); after=${after:-0}
+          after=$(sed -n 's/^## EDGE (\([0-9]*\)).*/\1/p' edge-hunter/board.md 2>/dev/null || true); after=${after:-0}
           echo "before=$before" >> "$GITHUB_OUTPUT"; echo "after=$after" >> "$GITHUB_OUTPUT"
           [ "$after" -gt "$before" ] && echo "new=true" >> "$GITHUB_OUTPUT" || true
           rm -f "$RUNNER_TEMP/features.npz" "$RUNNER_TEMP/night.json"
