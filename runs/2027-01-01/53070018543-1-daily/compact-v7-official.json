@@ -1,0 +1,24 @@
+{
+  "schema": "monty.operations.v1",
+  "run_id": "53070018543-1-daily",
+  "date": "2027-01-01",
+  "view": "official",
+  "version": "V7",
+  "status": "DATA_BLOCKED",
+  "races": [],
+  "receipt": "runs/2027-01-01/53070018543-1-daily/receipt.json",
+  "blockers": [
+    "Betting approval DATA BLOCKED: no independent field/conditions attestation, compatible as-of history or validated prospective approval evaluator",
+    "V7 remains research only"
+  ],
+  "operational_outcome": "ODDS UNAVAILABLE",
+  "operational_reason": "incomplete_requested_field",
+  "operational_evidence": null,
+  "provider": "Krok fallback · Data provided by Krok Odds",
+  "captured_at": "2027-01-01T01:41:03.594949+00:00",
+  "valid_until": "2027-01-01T01:46:03.594949+00:00",
+  "delivery_visibility": "PRIVATE_RESULTS_AVAILABLE",
+  "privacy_notice": "Owner-private detailed forecasts available in the authenticated private repository; public price display remains disabled.",
+  "snapshot_only": true,
+  "compact_delivery": true
+}
