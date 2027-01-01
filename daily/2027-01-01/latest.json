@@ -1,20 +1,20 @@
 {
   "schema": "monty.operations.index.v1",
   "date": "2027-01-01",
-  "run_id": "53098231593-1-daily",
+  "run_id": "53102428048-1-daily",
   "status": "DATA_BLOCKED",
   "source_mode": "LIVE",
   "provider": "PuntersEdge",
-  "receipt_path": "runs/2027-01-01/53098231593-1-daily/receipt.json",
-  "forecast_path": "runs/2027-01-01/53098231593-1-daily/forecast.json",
-  "forecast_sha256": "03a8d3051d9ba58ba86a9bd87bb3d0c5659220db340d1e5f691efa004612e5ef",
-  "generated_at": "2027-01-01T06:05:33.920866+00:00",
-  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/53098231593",
-  "captured_at": "2027-01-01T06:05:33.385801+00:00",
-  "valid_until": "2027-01-01T06:10:33.385801+00:00",
+  "receipt_path": "runs/2027-01-01/53102428048-1-daily/receipt.json",
+  "forecast_path": "runs/2027-01-01/53102428048-1-daily/forecast.json",
+  "forecast_sha256": "c02a6dc7e6a0b1e5115f4fcbaef032f40db3038393c8b399472af5df16f00647",
+  "generated_at": "2027-01-01T06:45:35.768129+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/53102428048",
+  "captured_at": "2027-01-01T06:45:35.266777+00:00",
+  "valid_until": "2027-01-01T06:50:35.266777+00:00",
   "models": {
     "V6": {
-      "commit": "1a288cdf4604077ac5e5520f6be8129b23925050",
+      "commit": "a07ab39ae2d33447c9925126033ca1acbb160a33",
       "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
       "status": "NOT_RUN",
       "research_only": false
@@ -30,17 +30,17 @@
   "blocker_codes": [
     "provider_dated_race_unpriced"
   ],
-  "receipt_sha256": "1cfce0108a9198b6f2ba4df50a5445f088f0bc28d079e4937ea8fe54b45c6a1a",
-  "delivery_manifest_path": "runs/2027-01-01/53098231593-1-daily/delivery-manifest.json",
-  "delivery_manifest_sha256": "cc2c820686535344b6e4454e6396557ac9cba07ea2577916a2b25a4e70d648b0",
+  "receipt_sha256": "1c02e34edcaa8f3da1a6df2d8d3a6e7a40a1dc592d63867deb451d2f292e8ca4",
+  "delivery_manifest_path": "runs/2027-01-01/53102428048-1-daily/delivery-manifest.json",
+  "delivery_manifest_sha256": "9881fbb9351fef4b6c3768b6af5a24f4c887f364a3cb8f92f300c3b7d30f8268",
   "request": {
-    "command": "RM6 GATTON 8",
+    "command": "RM6 GATTON 9",
     "exotics_requested": false,
     "version": "V6",
     "view": "provisional",
     "date": "2027-01-01",
     "meeting": "Gatton",
-    "race": "8",
+    "race": "9",
     "country": null,
     "provisional_requested": false
   }
