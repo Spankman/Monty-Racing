@@ -27,11 +27,15 @@ BASE_FIELDS = (
     'finish_position finish_margin scratched non_finisher sp tote_win tote_plc outcome_status'
 ).split() + [f'{group}_{part}' for group in GROUPS for part in ('source', 'time')]
 
-FIELDS = BASE_FIELDS + [
+FIELDS_V1 = BASE_FIELDS + [
     'period', 'source', 'scheduled_off_back', 'scheduled_off_source', 'in_running', 'in_running_source', 'in_running_time',
     'stewards_roles', 'stewards_source', 'stewards_time',
     'sectionals', 'sectionals_source', 'sectionals_time',
 ]
+
+# Owner 2 Jan 2027: what a form guide shows beside each runner. `class_change` stays benchmark-only, as live models use it.
+CHANGE_FIELDS = ['weight_change_kg', 'class_level', 'class_level_change', 'last_track_condition', 'track_condition_source']
+FIELDS = FIELDS_V1 + CHANGE_FIELDS
 
 
 def clock(value):
@@ -192,6 +196,7 @@ def wet_rating(value):
     label = str(value or '').strip().lower()
     if label in ('heavy', 'soft'):
         return True  # Australian Soft is 5–7; Heavy is 8–10.
+    label = re.sub(r'^hvy\b', 'heavy', label)
     match = re.fullmatch(r'(soft|heavy)\s*\(?\s*([0-9]+)\s*\)?', label)
     return bool(match and int(match[2]) in (range(5, 8) if match[1] == 'soft' else range(8, 11)))
 
@@ -199,6 +204,48 @@ def wet_rating(value):
 def benchmark(value):
     match = re.fullmatch(r'(?:bm|benchmark)\s*(\d{2,3})', str(value or '').strip(), re.I)
     return int(match[1]) if match else None
+
+
+# One scale for every way a class is written, in benchmark points. A restriction such as "0 - 56" or "RTG 58+" is its own
+# number. The rungs for maidens, Class 1-6, open and black type are fixed judgements, never fitted to results.
+CLASS_RUNGS = {1: 54, 2: 58, 3: 62, 4: 66, 5: 70, 6: 74}
+
+
+def class_level(value):
+    """Benchmark-style level of a race class, or None when the wording does not say (e.g. "Handicap") or it is a jumps race."""
+    text = ' '.join(re.sub(r'[^a-z0-9+&/-]+', ' ', str(value or '').lower()).split())
+    if not text or re.search(r'hurdle|steeple|\bstpl\b|\bhdl\b|trial', text):
+        return None
+    black = re.search(r'\b(?:group|grp|gr|g) ?([123])\b', text)
+    if black:
+        return {1: 115, 2: 110, 3: 105}[int(black[1])]
+    if re.search(r'\b(?:listed|lr)\b', text) or text.endswith('listed'):
+        return 100
+    if re.search(r'\b(?:mdn|maiden)\b', text):
+        return 45
+    for pattern in (r'\b(?:bm|benchmark) ?(\d{2,3})\b', r'\b(?:rtg|rating|restricted|rst) ?(\d{2,3})\b', r'\b0 ?- ?(\d{2,3})\b'):
+        found = re.search(pattern, text)
+        if found:
+            return int(found[1]) if 40 <= int(found[1]) <= 110 else None
+    found = re.search(r'\b(?:cl|class) ?([1-6])\b', text)
+    if found:
+        return CLASS_RUNGS[int(found[1])]
+    found = re.fullmatch(r'(\d{2})\+', text)
+    if found:
+        return int(found[1]) if 40 <= int(found[1]) <= 99 else None
+    return 90 if re.search(r'\bopen\b', text) else None
+
+
+def since_last(row, last):
+    """Up or down in weight and class since the last start, and the track it ran on. Blank when either side is unknown."""
+    now, before = row.get('weight_kg'), last.get('weight_kg')
+    if numeric(now) and numeric(before) and 40 <= now <= 80 and 40 <= before <= 80:
+        row['weight_change_kg'] = round(now - before, 1)
+    now, before = class_level(row.get('race_class')), class_level(last.get('race_class'))
+    if now is not None and before is not None:
+        row['class_level_change'] = now - before
+    if last.get('track_condition'):
+        row['last_track_condition'] = last['track_condition']
 
 
 def fill_form(row, runner, forms, start, generated, root):
@@ -217,6 +264,8 @@ def fill_form(row, runner, forms, start, generated, root):
         if entry.get(field) is not None:
             row[field] = entry[field]
     row['track_condition'] = form.get('track_condition')
+    if row['track_condition']:
+        row['track_condition_source'] = source
     evidence(row, 'today', source, seen)
     histories = [item for item in entry.get('runs') or []
                  if item.get('status') == 'ran' and HISTORY_START <= str(item.get('date')) < row['date']]
@@ -246,6 +295,7 @@ def prior_form(row, histories):
     now, before = benchmark(row['race_class']), benchmark(last.get('race_class'))
     if now is not None and before is not None:
         row['class_change'] = now - before
+    since_last(row, last)
     wet = [item for item in histories if wet_rating(item.get('track_condition'))]
     if wet:
         row['wet_starts'] = len(wet)
@@ -410,6 +460,7 @@ def build_day(root, experts, day, witnesses):
                        race=key[2], number=number, horse=entry['horse'], field_size=len(field),
                        distance_m=race.get('provider_distance_m'), race_class=race.get('provider_race_class'),
                        start_time=start.isoformat(), runner_ref=entry.get('runner_ref'), horse_ref=entry.get('horse_ref'))
+            row['class_level'] = class_level(row['race_class'])
             evidence(row, 'identity', source, capture)
             if market:
                 price, observed = market
@@ -454,7 +505,7 @@ def read_rows(path, *, legacy_live=False):
         return []
     with gzip.open(path, 'rt', encoding='utf-8', newline='') as stream:
         reader = csv.DictReader(stream)
-        if reader.fieldnames == FIELDS:
+        if reader.fieldnames in (FIELDS, FIELDS_V1):
             return list(reader)
         if legacy_live and reader.fieldnames == BASE_FIELDS:
             return [dict(row, period='live', source='forecast') for row in reader]

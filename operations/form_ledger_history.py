@@ -156,6 +156,7 @@ def build_race(bf, krok):
                    field_size=field_size, distance_m=bf['distance'], start_time=start.isoformat() if start else None,
                    race_class=(krok or {}).get('race_class'), period='history_validation' if day[:4] == '2023'
                    else 'history_dev', source='betfair+krok' if match else 'betfair')
+        row['class_level'] = ledger.class_level(row['race_class'])
         source_refs(row, 'identity', 'betfair')
         # Scheduled-off prices are proxies, with no independently verified pre-race clock.
         # Keep them out of the pre-race market columns.
@@ -187,6 +188,8 @@ def build_race(bf, krok):
                        track_condition=(krok or {}).get('track_condition') or (krok or {}).get('going'))
             if any(row.get(field) is not None for field in ('barrier', 'weight_kg', 'jockey', 'trainer', 'track_condition')):
                 source_refs(row, 'today', 'krok')
+            if row.get('track_condition'):
+                row['track_condition_source'] = 'krok'
             in_run = (match.get('in_running') or {}).get('in_run') if isinstance(match.get('in_running'), dict) else None
             if day[:4] in ('2022', '2023') and isinstance(in_run, str) and re.fullmatch(r'\d+(?:[ ,;-]+\d+)*', in_run.strip()):
                 row['in_running'] = [int(n) for n in re.findall(r'\d+', in_run)]
@@ -220,7 +223,7 @@ def apply_history(rows, histories, conflicts, write_day):
         if row.get('outcome_status') in ('ran', 'win_flag_only', 'loss_flag_only'):
             treatment = dict(date=row['date'], position=row.get('finish_position'), margin=row.get('finish_margin'),
                              track_condition=row.get('track_condition'), distance_m=row.get('distance_m'),
-                             race_class=row.get('race_class'))
+                             race_class=row.get('race_class'), weight_kg=row.get('weight_kg'))
             histories[identity].append(treatment)
         else:
             # A known but unresolved start cannot be silently skipped.
