@@ -34,6 +34,18 @@ down to restricted class — flag edges, and the owner pulls them into V7 when h
 - 2015 is never added to the nightly search. An EDGE item sits the one-off [2015 practice exam](PRACTICE_EXAM_2015.md) before
   anyone asks the owner to open the sealed years. The search space, years and test above are unchanged.
 
+## Amendment 2, 2 January 2027: what every form guide shows (written before any result with these factors was seen)
+No EDGE or WATCH item existed. Ledger pin moves to `8129dded4e7781d6ea0d8ee26f35a435376da71a`, the same rows with new columns (#952).
+- **Eight factors join the 18:** weight up and weight down since the last start (kg); class up and class down (per 10 points of the
+  fixed class scale); and the horse's own earlier record against the market at this track, within 100 m of this trip, and on wet
+  ground; plus first time onto a wet track after a good or firm one.
+- Every mix, grid, seed rule, year and pass mark above is unchanged. More factors mean more mixes per cell, but the best is still
+  chosen on 2021 only, and the 2022 pass mark still tightens with the number of cells.
+- **Track condition is Queensland only, without Eagle Farm**, and the rating comes from a report written after the meeting. Any
+  "going" cell or wet-track factor is therefore a Queensland result, and needs a live check on the rating known before the race.
+- Weight and class changes are known for about half of runners. The rest count as average, not as "no change".
+- First, second and third-up were already in. Gear is not: there is no history for it.
+
 ## Honest limits
 - Re-running the same 2021–23 history does not create new evidence. Later passes add new combinations, not
   new races; an edge found on pass 9 is weaker than one found on pass 1. Live races since 1 Nov 2026 are the only

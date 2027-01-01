@@ -22,7 +22,9 @@ from research.human_astra_mar_20261230 import (ARCHIVE, MAX_PRIOR, SHRINK, WINDO
 PREREG = 'research/PREREG_HUMAN_ASTRA_SWEEP_20261230.md'
 NAMES = ('mar_won', 'mar_rank', 'mar_trend', 'raw_level', 'last3_wins', 'log_days', 'first_up', 'second_up',
          'third_up', 'dist_down', 'dist_up', 'class_drop', 'class_rise', 'barrier_rel', 'weight_rel', 'claim',
-         'jockey_ae', 'trainer_ae')
+         'jockey_ae', 'trainer_ae',
+         # Owner 2 Jan 2027: what every form guide shows. Added at the end, so the 30 Dec factors and Candidate A are unchanged.
+         'weight_up', 'weight_down', 'class_step_up', 'class_step_down', 'track_form', 'dist_form', 'wet_form', 'dry_to_wet')
 LEVELS = np.array([-2, -1, -.5, 0, .5, 1, 2]) * .05
 NONZERO = LEVELS[LEVELS != 0]
 RANDOM_MIXES = 20000
@@ -32,7 +34,7 @@ JT_PRIOR = 20.0
 KEEP = ('date', 'country', 'meeting', 'race', 'number', 'horse', 'horse_ref', 'field_size', 'scheduled_off_back',
         'finish_position', 'outcome_status', 'race_class', 'distance_m', 'class_change', 'prep_stage',
         'distance_change_m', 'scratched', 'barrier', 'weight_kg', 'claim_kg', 'jockey', 'trainer', 'days_since_last',
-        'track_condition')
+        'track_condition', 'weight_change_kg', 'class_level_change')
 # Owner 30 Dec: edges may live in racing conditions, not luck. Metro = principal city tracks (explicit list);
 # everything else is 'provincial/country' (the ledger cannot split provincial from country, so it is not guessed).
 METRO = ('flemington', 'caulfield', 'mooneevalley', 'thevalley', 'sandown', 'randwick', 'rosehill', 'canterbury',
@@ -98,7 +100,24 @@ def runner_features(row, n, past, jock, train):
         number(row.get('claim_kg')) or 0.,
         ((j[0] - j[1]) / (j[2] + JT_PRIOR)) if j else 0.,
         ((t[0] - t[1]) / (t[2] + JT_PRIOR)) if t else 0.,
-    ]
+    ] + form_guide(row, past)
+
+
+def form_guide(row, past):
+    """Up or down in weight (kg) and class (10 benchmark points) since the last start, and the horse's own earlier record against the
+    market at this track, within 100 m of this trip, and on wet ground. Unknown changes stay missing; no record is neutral."""
+    def split(value, unit=1.):
+        return (np.nan, np.nan) if value is None else (max(value, 0) / unit, max(-value, 0) / unit)
+
+    def record(runs):
+        runs = list(runs)
+        return sum(h['won_res'] for h in runs) / (len(runs) + SHRINK) if runs else 0.
+    venue, trip, wet = norm(row.get('meeting')), number(row.get('distance_m')), going(row.get('track_condition')) == 'wet'
+    return [*split(number(row.get('weight_change_kg'))), *split(number(row.get('class_level_change')), 10.),
+            record(h for h in past if venue and h.get('venue') == venue),
+            record(h for h in past if trip and h.get('trip') and abs(h['trip'] - trip) <= 100),
+            record(h for h in past if wet and h.get('going') == 'wet'),
+            float(wet and bool(past) and past[-1].get('going') in ('good', 'firm'))]
 
 
 def prepare(races):
@@ -143,7 +162,8 @@ def prepare(races):
                 hist = history[identity(row)]
                 hist.append(dict(day=today, won_res=won - race['q'][i], won=won, mrank=int(race['rank'][i]),
                                  rank_res=((race['rank'][i] - finish) / (n - 1)) if exact else None,
-                                 finish=finish if exact else None, n=n))
+                                 finish=finish if exact else None, n=n, venue=norm(row.get('meeting')),
+                                 trip=number(row.get('distance_m')), going=going(row.get('track_condition'))))
                 if len(hist) > 40:
                     hist.popleft()
                 for table, name in ((jock, row.get('jockey')), (train, row.get('trainer'))):
