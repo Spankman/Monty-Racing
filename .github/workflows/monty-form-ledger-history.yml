@@ -15,6 +15,6 @@ jobs:
       - env:
           GH_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
         run: |
-          for r in Monty-Private-Archive Blinkie-Kodi; do
-            if gh api -X POST "repos/Spankman/$r/dispatches" -f event_type=timer-permission-test >/dev/null 2>err.txt; then echo "RESULT $r allowed"; else echo "RESULT $r refused $(grep -oE 'HTTP [0-9]+' err.txt | head -1)"; fi
+          for r in Monty-Private-Archive; do
+            if gh api "repos/Spankman/$r/actions/workflows/home-backup.yml/runs?per_page=1" >/dev/null 2>err.txt; then echo "RESULT $r allowed"; else echo "RESULT $r refused $(grep -oE 'HTTP [0-9]+' err.txt | head -1)"; fi
           done
