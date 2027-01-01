@@ -194,37 +194,71 @@ class OperationalSpendOnly(unittest.TestCase):
         self.assertEqual(rp.operational_today(dict(today=50)), 50)       # older ledgers without categories
 
 
-class ResearchTimer(unittest.TestCase):
-    """Owner 2 Jan 2027: the nightly modelling and the Monday report run on Monty's own timer."""
+class JobTimer(unittest.TestCase):
+    """Owner 2 Jan 2027: every timed job runs on Monty's own timer."""
 
-    def started(self, when, count=0):
+    def at(self, when):
         from datetime import datetime
         from operations.morning_watchdog import BRISBANE
-        from operations.recovery_planner import run_research
-        sent = []
-        run_research(datetime.fromisoformat(when).replace(tzinfo=BRISBANE), runs=lambda w, since: count, dispatch=sent.append)
+        return datetime.fromisoformat(when).replace(tzinfo=BRISBANE)
+
+    def started(self, when, count=0):
+        """Everything due at this moment, started one per round."""
+        from operations.recovery_planner import run_jobs
+        sent, settled = [], set()
+        while run_jobs(self.at(when), runs=lambda job, since: count, start=lambda job: sent.append(job['workflow']), settled=settled):
+            pass
         return sent
 
     def test_times(self):
-        hunter, weekly = 'monty-edge-hunter.yml', 'monty-weekly-live-performance.yml'
+        hunter, weekly, intake = 'monty-edge-hunter.yml', 'monty-weekly-live-performance.yml', 'monty-agent-intake.yml'
         self.assertEqual(self.started('2027-01-03T02:15'), [])
         self.assertEqual(self.started('2027-01-03T02:20'), [hunter])
-        self.assertEqual(self.started('2027-01-03T06:00'), [hunter])        # caught up after a gap
-        self.assertEqual(self.started('2027-01-03T07:25'), [])              # Sunday
-        self.assertEqual(self.started('2027-01-04T07:25'), [weekly])        # Monday
-        self.assertEqual(self.started('2027-01-04T07:00'), [hunter, weekly])
-        self.assertEqual(self.started('2027-01-04T07:00', count=1), [])     # already ran
+        self.assertIn(hunter, self.started('2027-01-03T06:00'))              # caught up after a gap
+        self.assertEqual(self.started('2027-01-03T11:00'), [intake])         # Sunday
+        self.assertEqual(self.started('2027-01-04T11:00'), [weekly, intake])  # Monday
+        self.assertIn('monty-connections-rides.yml', self.started('2027-01-07T01:45'))
+        self.assertNotIn('monty-connections-rides.yml', self.started('2027-01-06T01:45'))
+        self.assertIn('monty-betfair-monthly.yml', self.started('2027-02-06T05:40'))
+        self.assertNotIn('monty-betfair-monthly.yml', self.started('2027-02-05T05:40'))
+        self.assertEqual(self.started('2027-01-04T07:00', count=1), [])      # already ran
 
-    def test_one_failure_does_not_stop_the_other(self):
-        from datetime import datetime
-        from operations.morning_watchdog import BRISBANE
-        from operations.recovery_planner import run_research
+    def test_late_scorecard_carries_past_midnight_and_uses_saved_results_only(self):
+        from operations.recovery_planner import JOBS, job_start
+        self.assertEqual([(j['at'], j['inputs']) for j in JOBS if j['workflow'] == 'monty-scorecard.yml'], [('21:35', ()), ('23:00', ('cached=true',))])
+        self.assertEqual([j['at'] for j in JOBS if j['workflow'] == 'monty-scorecard.yml' and job_start(j, self.at('2027-01-03T00:10'))], ['23:00'])
 
-        def send(workflow):
-            if 'edge' in workflow:
+    def test_one_start_per_round_and_a_failure_is_retried_without_blocking(self):
+        from operations.recovery_planner import run_jobs
+        settled, sent, broken = set(), [], [True]
+
+        def start(job):
+            if broken[0] and 'tas' in job['workflow']:
                 raise OSError('down')
-        got = run_research(datetime(2027, 1, 4, 7, 0, tzinfo=BRISBANE), runs=lambda w, s: 0, dispatch=send)
-        self.assertEqual(got, ['monty-weekly-live-performance.yml'])
+            sent.append(job['workflow'])
+        go = lambda when: run_jobs(self.at(when), runs=lambda j, s: 0, start=start, settled=settled)  # noqa: E731
+        go('2027-01-03T22:05')
+        self.assertEqual(sent, ['monty-scorecard.yml'])
+        broken[0] = False
+        for when in ('22:10', '22:15', '22:20'):
+            go('2027-01-03T' + when)
+        self.assertEqual(sent, ['monty-scorecard.yml', 'tas-stewards.yml', 'rq-stewards-research.yml'])
+
+    def test_starts_are_staggered(self):
+        from operations.recovery_planner import JOBS, TIPS_SLOTS
+        times = sorted([int(j['at'][:2]) * 60 + int(j['at'][3:]) for j in JOBS] + list(TIPS_SLOTS) + [8 * 60 + 10, 19 * 60 + 45])
+        self.assertGreaterEqual(min(b - a for a, b in zip(times, times[1:])), 15)
+
+    def test_only_the_safety_net_is_left_on_githubs_cron(self):
+        from pathlib import Path
+        import re
+        from operations.recovery_planner import JOBS
+        folder = Path(__file__).parent / '.github' / 'workflows'
+        timed = [p.name for p in folder.glob('*.yml') if re.search(r'^\s*- cron:', p.read_text(), re.M)]
+        self.assertEqual(timed, ['monty-operations.yml'])
+        for job in JOBS:
+            if not job['private']:
+                self.assertIn('workflow_dispatch:', (folder / job['workflow']).read_text(), job['workflow'])
 
 
 class TipsTimer(unittest.TestCase):

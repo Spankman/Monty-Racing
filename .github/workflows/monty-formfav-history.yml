@@ -3,10 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       max_requests: {description: 'FormFav requests this run (Pro limit 20,000/day; 3 runs x 6,000 = 18,000)', default: '6000'}
-  schedule:   # owner 11 Dec: three runs a day until Pro ends 24 Dec (04:41, 12:41, 18:41 Brisbane)
-    - cron: '41 18 * * *'
-    - cron: '41 2 * * *'
-    - cron: '41 8 * * *'
+  # Started by Monty's own timer (operations/recovery_planner.py, JOBS), not GitHub's cron, which ran hours late.
 permissions:
   contents: read
 concurrency:

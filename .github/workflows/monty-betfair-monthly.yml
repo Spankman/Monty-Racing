@@ -1,8 +1,7 @@
 name: Monty Betfair monthly ANZ thoroughbred files (private archive only)
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '37 19 5 * *'
+  # Started by Monty's own timer (operations/recovery_planner.py, JOBS), not GitHub's cron, which ran hours late.
 permissions:
   contents: read
 jobs:

@@ -22,6 +22,7 @@ on:
         type: string
   issues:
     types: [opened]
+  # Keep this cron. It restarts Monty's own timer (monty-recovery-planner.yml) if that ever dies; every other job starts from that timer.
   schedule:
     - cron: '*/5 * * * *'
 permissions:

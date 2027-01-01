@@ -2,7 +2,7 @@ name: Monty edge hunter (always-on background modelling)
 # Owner 31 Dec 2026. Every night: next slice of the condition-cell catalogue × form-factor mixes, on top of live V7.
 # Prereg: research/PREREG_EDGE_HUNTER_20261231.md. Results (aggregates) go to the private factor-research branch.
 on:
-  # Started at 02:20 Brisbane by Monty's own timer (operations/recovery_planner.py, RESEARCH_JOBS), not GitHub's cron, which ran hours late.
+  # Started at 02:20 Brisbane by Monty's own timer (operations/recovery_planner.py, JOBS), not GitHub's cron, which ran hours late.
   workflow_dispatch:
     inputs:
       pass_no: {description: 'override pass number (blank = by date)', required: false, default: ''}

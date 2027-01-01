@@ -2,8 +2,7 @@ name: TAS stewards S3 flags (flags only)
 # Owner 30 Dec 2026: Tasmanian stewards reports → raced-wide-without-cover flags only (Tasracing terms: no archive).
 # Runs before the nightly RQ job (21:35 Brisbane), which merges these flags into the live S3 index.
 on:
-  schedule:
-    - cron: '5 11 * * *'   # 21:05 Brisbane
+  # Started by Monty's own timer (operations/recovery_planner.py, JOBS), not GitHub's cron, which ran hours late.
   workflow_dispatch:
     inputs:
       limit:
