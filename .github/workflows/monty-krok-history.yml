@@ -1,37 +1,14 @@
 name: Monty Krok research history (until 19 Dec 2026, private archive only)
 on:
   workflow_dispatch:
-    inputs:
-      max_calls: {description: 'Krok calls this run', default: '2500'}
-  schedule:
-    - cron: '23 */2 * * *'
 permissions:
   contents: read
-  actions: write
-concurrency:
-  group: monty-krok-history
-  cancel-in-progress: false
 jobs:
-  collect:
+  probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Collect Krok results, meetings and field form
-        id: collect
-        env:
+      - env:
           KROK_API_KEY: ${{ secrets.KROK_API_KEY }}
-          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
-          MAX_CALLS: ${{ inputs.max_calls || '2500' }}
-        run: |
-          python -m operations.acquire_krok_history --max-calls "$MAX_CALLS" | tee out.txt
-          echo "status=$(tail -1 out.txt | python -c 'import json,sys;print(json.load(sys.stdin).get("status",""))')" >> "$GITHUB_OUTPUT"
-      # GitHub schedules proved unreliable; keep collecting by re-dispatching.
-      - name: Continue collection
-        if: steps.collect.outputs.status != 'PLAN_ENDED' && steps.collect.outputs.status != 'all endpoints unavailable'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          STATUS: ${{ steps.collect.outputs.status }}
-        run: |
-          case "$STATUS" in "HTTP 429") sleep 600 ;; HTTP*) sleep 1800 ;; esac
-          for i in 1 2 3 4 5; do gh workflow run monty-krok-history.yml --ref main -f max_calls=2500 && break; sleep 60; done
+        run: python silks_probe.py
