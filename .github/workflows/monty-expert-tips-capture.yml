@@ -1,9 +1,7 @@
 name: Monty expert tip pages capture (private archive only)
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '17 9,13,22,1 * * *'
-    - cron: '45 21 * * *'   # 07:45 Brisbane: tips in before the 08:10 morning run (owner 14 Dec: tips in official selections)
+  # Started by Monty's own timer (operations/recovery_planner.py, TIPS_SLOTS), not by GitHub's cron, which ran hours late.
 permissions:
   contents: read
 jobs:
