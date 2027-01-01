@@ -11,4 +11,5 @@ jobs:
       - uses: actions/checkout@v4
       - env:
           KROK_API_KEY: ${{ secrets.KROK_API_KEY }}
+          MONTY_PRIVATE_RESULTS_TOKEN: ${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}
         run: python silks_probe.py
