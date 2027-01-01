@@ -298,6 +298,9 @@ def render_table_png(view, now, *, historical=False, headline=HEADLINE):
     f_arrow, f_small, f_foot = font(bold, 34), font(regular, 23), font(bold, 30)
     col_meeting, col_select, col_odds, col_arrow = margin, 370, width - margin - 58, width - margin - 18
     w_meeting, w_select = col_select - col_meeting - 20, col_odds - col_select - 150
+    from operations import silks                  # owner 1 Jan 2027: a small jacket beside each pick
+    if silks.CARD:
+        w_meeting -= 36
 
     canvas = Image.new('RGB', (width, 4000), 'white')
     draw = ImageDraw.Draw(canvas)
@@ -344,6 +347,7 @@ def render_table_png(view, now, *, historical=False, headline=HEADLINE):
             selection, starts = [], []
             for line in row['selection'].split('\n'):
                 starts.append(len(selection))
+                silks.draw(canvas, col_select - 42, top + 38 * len(selection) - 1, 37, row['meeting'], line)
                 selection += wrap(line, f_cell_b, w_select)
             for j, line in enumerate(selection):
                 draw.text((col_select, top + 38 * j), line, font=f_cell_b, fill=ink)

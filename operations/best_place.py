@@ -193,6 +193,9 @@ def render_png(day, rows, now, run_no):
     f_arrow, f_small, f_foot = font(bold, 34), font(regular, 23), font(bold, 30)
     col_meeting, col_select, col_odds, col_arrow = margin, 370, width - margin - 58, width - margin - 18
     w_meeting, w_select = col_select - col_meeting - 20, col_odds - col_select - 150
+    from operations import silks
+    if silks.CARD:
+        w_meeting -= 36
     canvas = Image.new('RGB', (width, 3000), 'white')
     draw = ImageDraw.Draw(canvas)
     draw.rectangle((0, 0, width, 12), fill=BLUE)
@@ -222,6 +225,7 @@ def render_png(day, rows, now, run_no):
             top = y
             meeting = wrap(f"{p['meeting']} R{p['race']}", f_cell, w_meeting)
             selection = wrap(f"{p['number']}. {p['horse']}", f_cell_b, w_select)
+            silks.draw(canvas, col_select - 42, top - 1, 37, f"{p['meeting']} R{p['race']}", f"{p['number']}. {p['horse']}")
             for j, line in enumerate(meeting):
                 draw.text((col_meeting, top + 38 * j), line, font=f_cell, fill=ink)
             for j, line in enumerate(selection):

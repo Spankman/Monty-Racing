@@ -193,6 +193,8 @@ def record_run(day, issue, *, sink=None, now=None, report=None):
             return None
         run_no = len(ledger['runs'])
         slip = view(day, ledger)
+        from operations import silks               # owner 1 Jan 2027: jockey silks on every slip; never blocks it
+        silks.prepare(day, sink, silks.needed(slip.get('sweet_spot'), slip.get('daily_ruffies'), slip.get('best_exotics')))
         prefix = f'slips/{day}/{run_no}R'
         sweet_doc, rough_doc = scored_ledgers(day, ledger, now)
         at_files, at_prefix = {}, None
