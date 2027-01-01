@@ -103,3 +103,19 @@ Current alternate sources:
 
 The private receipt records the pinned source commits. No raw documents, runner rows,
 provider credentials or data artifacts are uploaded publicly.
+
+## Weight, class and track changes (owner, 2 January 2027)
+
+New columns, live and 2020–23: `weight_change_kg`, `class_level`, `class_level_change`, `last_track_condition` and
+`track_condition_source`. Each compares today with the horse's last start. Blank means unknown, never "no change".
+
+- `class_level` puts every wording on one benchmark-style scale: a benchmark or restriction is its own number, maiden 45, Class 1–6 are
+  54 to 74 in fours, open 90, Listed 100, Group 3/2/1 105/110/115. The rungs are judgements, not fitted to results. Wording that does not
+  say, such as "Handicap", stays blank, as do jumps races.
+- `class_change` is untouched. It is still benchmark-only.
+- 2020–23 is filled by `python -m operations.form_ledger_refresh ARCHIVE FACTORS [--write]`, from rows already held. Run it again after
+  rebuilding any historical quarter.
+- 2020–23 track conditions are **Queensland only**, from stewards' reports. They are written after the meeting, so a mid-meeting
+  change may be included. Eagle Farm has no reports on file, so it is blank.
+- Gear is not in the ledger. The stored PuntersEdge profiles give each horse's **latest** gear change with its date (15,802 horses), as last
+  collected in December 2026. That cannot show earlier changes or anything newer.
