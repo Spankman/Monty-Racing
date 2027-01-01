@@ -194,6 +194,39 @@ class OperationalSpendOnly(unittest.TestCase):
         self.assertEqual(rp.operational_today(dict(today=50)), 50)       # older ledgers without categories
 
 
+class ResearchTimer(unittest.TestCase):
+    """Owner 2 Jan 2027: the nightly modelling and the Monday report run on Monty's own timer."""
+
+    def started(self, when, count=0):
+        from datetime import datetime
+        from operations.morning_watchdog import BRISBANE
+        from operations.recovery_planner import run_research
+        sent = []
+        run_research(datetime.fromisoformat(when).replace(tzinfo=BRISBANE), runs=lambda w, since: count, dispatch=sent.append)
+        return sent
+
+    def test_times(self):
+        hunter, weekly = 'monty-edge-hunter.yml', 'monty-weekly-live-performance.yml'
+        self.assertEqual(self.started('2027-01-03T02:15'), [])
+        self.assertEqual(self.started('2027-01-03T02:20'), [hunter])
+        self.assertEqual(self.started('2027-01-03T06:00'), [hunter])        # caught up after a gap
+        self.assertEqual(self.started('2027-01-03T07:25'), [])              # Sunday
+        self.assertEqual(self.started('2027-01-04T07:25'), [weekly])        # Monday
+        self.assertEqual(self.started('2027-01-04T07:00'), [hunter, weekly])
+        self.assertEqual(self.started('2027-01-04T07:00', count=1), [])     # already ran
+
+    def test_one_failure_does_not_stop_the_other(self):
+        from datetime import datetime
+        from operations.morning_watchdog import BRISBANE
+        from operations.recovery_planner import run_research
+
+        def send(workflow):
+            if 'edge' in workflow:
+                raise OSError('down')
+        got = run_research(datetime(2027, 1, 4, 7, 0, tzinfo=BRISBANE), runs=lambda w, s: 0, dispatch=send)
+        self.assertEqual(got, ['monty-weekly-live-performance.yml'])
+
+
 class TipsTimer(unittest.TestCase):
     """Owner 1 Jan 2027: Monty's own timer starts the tips and Kash capture."""
 
