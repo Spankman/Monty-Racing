@@ -21,6 +21,21 @@ class SweepSyntheticTests(unittest.TestCase):
         self.assertEqual(len(x), len(sweep.NAMES))
         self.assertTrue(np.isnan(x[sweep.NAMES.index('log_days')]))   # missing stays missing → 0 after standardising
 
+    def test_form_guide_factors(self):
+        get = lambda x, name: x[sweep.NAMES.index(name)]  # noqa: E731
+        past = [dict(won_res=.8, won=1, rank_res=.5, finish=1, n=8, venue='ipswich', trip=1200, going='wet'),
+                dict(won_res=-.2, won=0, rank_res=-.1, finish=5, n=8, venue='doomben', trip=1600, going='good')]
+        row = dict(number='1', horse='A', meeting='Ipswich', distance_m='1250', track_condition='Soft 6', weight_change_kg='-2.5', class_level_change='14')
+        x = sweep.runner_features(row, 8, past, {}, {})
+        self.assertEqual((get(x, 'weight_up'), get(x, 'weight_down'), get(x, 'class_step_up'), get(x, 'class_step_down')), (0, 2.5, 1.4, 0))
+        want = .8 / (1 + sweep.SHRINK)
+        for name in ('track_form', 'dist_form', 'wet_form'):
+            self.assertAlmostEqual(get(x, name), want)
+        self.assertEqual(get(x, 'dry_to_wet'), 1)
+        x = sweep.runner_features(dict(row, track_condition='', weight_change_kg='', class_level_change=''), 8, past, {}, {})
+        self.assertTrue(np.isnan(get(x, 'weight_up')) and np.isnan(get(x, 'class_step_down')))      # unknown is not "no change"
+        self.assertEqual((get(x, 'wet_form'), get(x, 'dry_to_wet')), (0, 0))
+
     def test_full_sweep_runs_and_finds_planted_signal(self):
         with tempfile.TemporaryDirectory() as root, patch.object(sweep, 'RANDOM_MIXES', 200), \
                 patch.object(sweep, 'REPS', 200):
