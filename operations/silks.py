@@ -134,6 +134,8 @@ COLOUR = re.compile(r'\b(' + '|'.join(sorted(map(re.escape, COLOURS), key=len, r
 PATTERNS = [(name, re.compile(rule)) for name, rule in (
     ('thirds', r'\bthirds?\b'), ('tartan', r'\btartan|harlequin|camouflage|tiger|leopard|paisley\b'),
     ('zigzag', r'\bzig ?zag'), ('inverted', r'\binverted (?:chevrons?|vee|v)\b'), ('sashes', r'\bcross(?:ed)? (?:sash(?:es)?|belts?|bands?)\b|\bsashes crossed\b'),
+    ('lorraine', r'\bcross (?:of )?lorraine\b|\blorraine\b'), ('maltese', r'\bmaltese(?: cross(?:es)?)?\b'), ('southern', r'\bsouthern cross\b'),
+    ('checkquarters', r'\bcheck(?:s|ed|ered)? quarter(?:s|ed)\b'),
     ('sash', r'\bsash(?:es)?\b'), ('chevrons', r'\bchevrons\b'), ('chevron', r'\bchevron\b'), ('vee', r'\bv(?:ees?)?\b'),
     ('hoops', r'\bhoop(?:s|ed)\b|\bhorizontal strip\w*'), ('diagonal', r'\bdiagonal\w* strip\w*'), ('checks', r'\bcheck(?:s|ed|ers?|ered)?\b|\bchequ\w+'),
     ('armbands', r'\b(?:armbands?|armlets?|arm bands?)\b'), ('cuffs', r'\bcuffs?\b'),
@@ -142,9 +144,10 @@ PATTERNS = [(name, re.compile(rule)) for name, rule in (
     ('epaulettes', r'\bepaul\w+'), ('yoke', r'\byoke\b|\bshoulders\b'), ('diabolo', r'\bdiab(?:olo|lo)s?\b|\bhourglass\b'),
     ('stars', r'\bstars\b|\bstarred\b'), ('star', r'\bstar\b'), ('diamonds', r'\bdiamonds\b|\bdiamond$'), ('diamond', r'\bdiamond\b'),
     ('spots', r'\b(?:spots|spotted|dots|polka ?dots|polka|circles|discs|balls|pois)\b'), ('ball', r'\b(?:spot|disc|ball|circle|dot)\b'), ('triangle', r'\btriangles?\b'),
-    ('emblem', r'\b(?:logo|motif|emblem|horse|horsehead|head|heart|hearts|horseshoes?|lorraine|maltese|leaf|clover|shamrocks?|crown|fleur|lightning|'
+    ('crosses', r'\bcrosses\b'), ('cross', r'\bcross\b'),
+    ('emblem', r'\b(?:logo|motif|emblem|horse|horsehead|head|heart|hearts|horseshoes?|leaf|clover|shamrocks?|crown|fleur|lightning|'
                r'bolts?|flames?|ferns?|fernleaf|club|clubs|crescent|arrows?|hexagon|feathers?|thistle|diamond frame|frame|swan|dog|dragon|wings?|'
-               r'clovers|hearts|spades?|moon|boomerang|map|omega|sun|shield|anchor|initials?|letters?|crest|monogram|kangaroo|cross|southern cross|tree|flower|rose|bird|eagle|lion)\b'))]
+               r'clovers|hearts|spades?|moon|boomerang|map|omega|sun|shield|anchor|initials?|letters?|crest|monogram|kangaroo|tree|flower|rose|bird|eagle|lion)\b'))]
 AREAS = re.compile(r'\b(sleeves?|caps?)\b')
 IGNORE = re.compile(r"\b(?:and|with|on|of|de|lys|the|a|in|to|down|front|back|body|both|large|small|big|wide|narrow|thin|thick|one|two|three|four|five|six|seven|"
                     r"eight|double|triple|single|trois|multiple|multi|right|left|centre|center|central|upper|lower|top|bottom|sleeved?|sleeves|caps?|arms?|stylised|"
@@ -236,7 +239,7 @@ def read(words):
                         paint = next((c for c in (accent, out['body'], '#ffffff', '#161616') if c and c != base), None)
                     if target != 'body':
                         out[target] = base
-                    out[target + '_marks'].append([mark, paint])
+                    out[target + '_marks'].append([mark, paint] + (found[:1] if mark == 'checkquarters' and len(found) > 1 else []))
                     if target == 'body':
                         accent = accent or paint
                 else:
@@ -263,6 +266,12 @@ def _star(draw, x, y, r, fill):
                    y - (r if i % 2 == 0 else r * .42) * math.cos(i * math.pi / 5)) for i in range(10)], fill=fill)
 
 
+def _cross(draw, x, y, r, fill):
+    k = r * .3
+    draw.rectangle((x - k, y - r, x + k, y + r), fill=fill)
+    draw.rectangle((x - r, y - k, x + r, y + k), fill=fill)
+
+
 def _paint(size, box, base, marks, small=False):
     from PIL import Image, ImageDraw
     image = Image.new('RGB', size, base)
@@ -270,12 +279,35 @@ def _paint(size, box, base, marks, small=False):
     x0, y0, x1, y1 = box
     w, h = x1 - x0, y1 - y0
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-    for mark, c in marks:
+    for mark, c, *more in marks:
         if mark == 'halves':
             d.rectangle((cx, y0, x1, y1), fill=c)
         elif mark == 'quarters':
             d.rectangle((cx, y0, x1, cy), fill=c)
             d.rectangle((x0, cy, cx, y1), fill=c)
+        elif mark == 'checkquarters':          # two opposite quarters checked, the other two plain
+            for left, top in ((cx, y0), (x0, cy)):
+                for i in range(2):
+                    for j in range(3):
+                        if (i + j) % 2 == 0 or more:
+                            a, b = left + w * i / 4, top + h * j / 6
+                            d.rectangle((a, b, a + w / 4, b + h / 6), fill=c if (i + j) % 2 == 0 else more[0])
+        elif mark == 'maltese':                # four arms flaring outwards, each with a notched end
+            r = min(w, h) * .44
+            for turn in range(4):
+                sin, cos = ((0, 1), (1, 0), (0, -1), (-1, 0))[turn]
+                arm = [(0, 0), (-.58, -1), (0, -.68), (.58, -1)]
+                d.polygon([(cx + r * (x * cos - y * sin), cy + r * (x * sin + y * cos)) for x, y in arm], fill=c)
+            d.rectangle((cx - r * .12, cy - r * .12, cx + r * .12, cy + r * .12), fill=c)
+        elif mark == 'lorraine':               # one upright, two bars, the top one shorter
+            r = min(w * .8, h) * .5
+            for box in ((-.15, -1.1, .15, 1.1), (-.5, -.72, .5, -.44), (-.85, -.14, .85, .16)):
+                d.rectangle([centre + r * v for centre, v in zip((cx, cy, cx, cy), box)], fill=c)
+        elif mark == 'southern':
+            for fx, fy, size_ in ((.5, .2, 1), (.24, .42, 1), (.76, .36, 1), (.62, .55, .6), (.5, .76, 1)):
+                _star(d, x0 + w * fx, y0 + h * fy, min(w, h) * .15 * size_, c)
+        elif mark == 'cross':
+            _cross(d, cx, cy, min(w, h) * .4, c)
         elif mark in ('sash', 'sashes'):
             k = w * .24
             d.polygon([(x0, y0), (x0 + k, y0), (x1, y1 - k), (x1, y1), (x1 - k, y1), (x0, y0 + k)], fill=c)
@@ -325,7 +357,7 @@ def _paint(size, box, base, marks, small=False):
         elif mark == 'diabolo':
             d.polygon([(x0, y0), (x1, y0), (cx, cy)], fill=c)
             d.polygon([(x0, y1), (x1, y1), (cx, cy)], fill=c)
-        elif mark in ('spots', 'stars', 'diamonds'):
+        elif mark in ('spots', 'stars', 'diamonds', 'crosses'):
             columns, rows = ((.28, .72), 3) if not small else ((.5,), 3)
             r = w * (.13 if not small else .2)
             for j in range(rows):
@@ -335,6 +367,8 @@ def _paint(size, box, base, marks, small=False):
                         d.ellipse((x - r, y - r, x + r, y + r), fill=c)
                     elif mark == 'stars':
                         _star(d, x, y, r * 1.35, c)
+                    elif mark == 'crosses':
+                        _cross(d, x, y, r * 1.25, c)
                     else:
                         d.polygon([(x, y - r * 1.4), (x + r, y), (x, y + r * 1.4), (x - r, y)], fill=c)
         elif mark == 'diamondstripe':
