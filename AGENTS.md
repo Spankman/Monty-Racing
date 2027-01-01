@@ -31,6 +31,12 @@ V7 is Monty's live **development** model, run prospectively alongside official f
 - Once these checks pass, automatically include the candidate in the existing parallel V7 daily/single-race selection and scorecard path, with versioned weights, immutable pre-race receipts, coverage, calibration, strike rate and net hypothetical ROI against V6 and market. Retain frozen V7 as an independent baseline; no extra paid captures. No separate owner Y for each compatible, tested V7 weighting update.
 - V6 remains frozen and official. No V7 promotion to official engine, alteration of approved betting rules, sealed historical outcome access, licensing/retention breach, spending increase or bypass of live safety gates. Additional expenditure A$0; Work and Cody only. Preserve live operations and record each change in #260 and the research register. Do not restart completed experiments.
 
+## 2015 is the practice exam — do not train on it · owner approved 2 January 2027
+
+- **Never fit, tune, select or screen anything on 2015 race results.** Keep 2015 out of the nightly edge hunter and every other study. 2024 to 31 October 2026 stays sealed exactly as before.
+- 2015 is used once per finished candidate, as a practice run before anyone asks the owner to open the sealed years. The test is fixed in [research/PRACTICE_EXAM_2015.md](research/PRACTICE_EXAM_2015.md).
+- 2016 and 2017 hold only the first three home and no prices; 2018 and 2019 are too patchy. Do not use 2016–2019 to train or test against the market.
+
 ## Non-negotiable safeguards
 V6 remains frozen and official; V7 is research-only. Preserve betting policy, freshness gates, NO BET, provenance and pre-race forecast integrity. Never invent data or predictions. Keep licensed raw data and secrets private. No merge, deployment, subscription purchase, billing change or model promotion without owner approval. Reading a work order does not itself authorise unrelated changes.
 

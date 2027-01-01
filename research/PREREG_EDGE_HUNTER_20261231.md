@@ -30,6 +30,10 @@ down to restricted class — flag edges, and the owner pulls them into V7 when h
 - **WATCH**: 2022 p < 0.05 and 2023 ΔLL < 0. Shortlist only — not multiple-test safe.
 - Board also shows all EDGE cells applied together on 2022/2023, and tip ROI (top / sweet / roughie) vs V7.
 
+## Amendment, 2 January 2027 (owner approved; no EDGE or WATCH item existed when this was written)
+- 2015 is never added to the nightly search. An EDGE item sits the one-off [2015 practice exam](PRACTICE_EXAM_2015.md) before
+  anyone asks the owner to open the sealed years. The search space, years and test above are unchanged.
+
 ## Honest limits
 - Re-running the same 2021–23 history does not create new evidence. Later passes add new combinations, not
   new races; an edge found on pass 9 is weaker than one found on pass 1. Live races since 1 Nov 2026 are the only
