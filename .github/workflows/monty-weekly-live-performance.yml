@@ -1,7 +1,6 @@
 name: Monty weekly live performance (private archive)
 on:
-  schedule:
-    - cron: '0 21 * * 0' # Monday 07:00 Brisbane, fixed AEST
+  # Started Monday 07:00 Brisbane by Monty's own timer (operations/recovery_planner.py, RESEARCH_JOBS).
   workflow_dispatch:
     inputs:
       as_of:
