@@ -254,11 +254,50 @@ def dispatched(now):
     return sum(1 for line in out.stdout.splitlines() if line.strip().endswith('RMR AUTO'))
 
 
+# Owner 1 Jan 2027: GitHub's own cron started the tips job 2-6 hours late every morning, so this loop starts it.
+# Brisbane times: before the 08:10 run, through the morning, early afternoon, and the evening for next-day tips.
+# Kash was still empty at 07:49 on 17 Dec and the earliest full file seen is 08:59, hence 09:00 and 10:00.
+TIPS_SLOTS = (7 * 60 + 45, 9 * 60, 10 * 60, 11 * 60 + 30, 13 * 60, 20 * 60)
+TIPS_CATCH_UP = 60                  # minutes a missed slot may still be started late
+TIPS_WORKFLOW = 'monty-expert-tips-capture.yml'
+
+
+def tips_slot(now):
+    """The start time (UTC) of the tips slot that is due now, or None."""
+    from operations.morning_watchdog import BRISBANE
+    local = now.astimezone(BRISBANE)
+    minute = local.hour * 60 + local.minute
+    due = [m for m in TIPS_SLOTS if m <= minute < m + TIPS_CATCH_UP]
+    if not due:
+        return None
+    return local.replace(hour=due[-1] // 60, minute=due[-1] % 60, second=0, microsecond=0).astimezone(timezone.utc)
+
+
+def collect_tips(now, runs=None, dispatch=None):
+    """Start the expert tips and Kash capture once per slot, unless one already started just before or since.
+    Free sources only: no provider credits."""
+    import subprocess
+    slot = tips_slot(now)
+    if slot is None:
+        return False
+    if runs is None:
+        since = slot - timedelta(minutes=15)      # a capture started by hand just before the slot counts
+        out = subprocess.run(['gh', 'api', f'repos/{{owner}}/{{repo}}/actions/workflows/{TIPS_WORKFLOW}/runs'
+                              f'?created=>={since:%Y-%m-%dT%H:%M:%SZ}&per_page=5', '-q', '.total_count'],
+                             capture_output=True, text=True, timeout=30, check=True)
+        runs = int(out.stdout.strip() or 0)
+    if runs:
+        return False
+    (dispatch or (lambda: subprocess.run(['gh', 'workflow', 'run', TIPS_WORKFLOW], check=True, timeout=30)))()
+    print(json.dumps(dict(stage='tips_capture', decision='dispatched', slot=slot.isoformat())), flush=True)
+    return True
+
+
 LOOP_EVERY_SECONDS = 300            # a GitHub read every 5 min; provider credits only on a 'run' decision
 LOOP_MAX_SECONDS = 5 * 3600 + 40 * 60   # under GitHub's 6-hour job limit, then hand over to a fresh run
 
 
-def loop(clock=None, sleep=None, once=None, redispatch=None, active=None, nightly=None):
+def loop(clock=None, sleep=None, once=None, redispatch=None, active=None, nightly=None, tips=None):
     """Keep a serialized planner alive across overnight handoffs and racing days."""
     import subprocess
     import time as _time
@@ -286,6 +325,11 @@ def loop(clock=None, sleep=None, once=None, redispatch=None, active=None, nightl
             break
         local = now.astimezone(BRISBANE)
         minute = local.hour * 60 + local.minute
+        if tips:                     # on its own, so a tips problem can never hold up the racing-day work
+            try:
+                tips(now)
+            except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                print(json.dumps(dict(stage='tips_capture_failed', error=type(exc).__name__)), flush=True)
         try:
             if 490 <= minute < 1185:
                 once()
@@ -329,7 +373,7 @@ def main():
         import subprocess
         loop(redispatch=lambda: subprocess.run(
             ['gh', 'workflow', 'run', 'monty-recovery-planner.yml'], check=True, timeout=30),
-            nightly=nightly_scorecard)
+            nightly=nightly_scorecard, tips=collect_tips)
         return
     main_once()
 

@@ -194,5 +194,42 @@ class OperationalSpendOnly(unittest.TestCase):
         self.assertEqual(rp.operational_today(dict(today=50)), 50)       # older ledgers without categories
 
 
+class TipsTimer(unittest.TestCase):
+    """Owner 1 Jan 2027: Monty's own timer starts the tips and Kash capture."""
+
+    def at(self, hhmm):
+        from datetime import datetime
+        from operations.morning_watchdog import BRISBANE
+        h, m = map(int, hhmm.split(':'))
+        return datetime(2027, 1, 2, h, m, 2, tzinfo=BRISBANE)
+
+    def test_due_times(self):
+        from operations.recovery_planner import tips_slot
+        self.assertIsNone(tips_slot(self.at('07:40')))
+        self.assertEqual(f"{tips_slot(self.at('07:45')):%H:%M}", '21:45')
+        self.assertIsNone(tips_slot(self.at('08:50')))
+        self.assertEqual(tips_slot(self.at('10:30')), tips_slot(self.at('10:00')))
+        self.assertIsNone(tips_slot(self.at('23:00')))
+
+    def test_once_per_slot(self):
+        from operations.recovery_planner import collect_tips
+        sent = []
+        self.assertTrue(collect_tips(self.at('07:45'), runs=0, dispatch=lambda: sent.append(1)))
+        self.assertFalse(collect_tips(self.at('07:50'), runs=1, dispatch=lambda: sent.append(1)))
+        self.assertFalse(collect_tips(self.at('07:00'), runs=0, dispatch=lambda: sent.append(1)))
+        self.assertEqual(len(sent), 1)
+
+    def test_tips_failure_never_stops_the_racing_tick(self):
+        from datetime import timedelta
+        from operations.recovery_planner import loop
+        clock = [self.at('08:10')]
+        ticks = []
+        def broken(now):
+            raise OSError('github down')
+        loop(clock=lambda: clock[0], sleep=lambda s: clock.__setitem__(0, clock[0] + timedelta(seconds=s)),
+             once=lambda: ticks.append(1), active=lambda now: now < self.at('08:20'), tips=broken)
+        self.assertEqual(len(ticks), 3)          # 08:10, 08:15 and 08:20
+
+
 if __name__ == '__main__':
     unittest.main()
