@@ -1,54 +1,46 @@
 {
   "schema": "monty.operations.index.v1",
   "date": "2027-01-01",
-  "run_id": "53070018543-1-daily",
+  "run_id": "53073903673-1-daily",
   "status": "DATA_BLOCKED",
   "source_mode": "LIVE",
-  "provider": "Krok",
-  "receipt_path": "runs/2027-01-01/53070018543-1-daily/receipt.json",
-  "forecast_path": "runs/2027-01-01/53070018543-1-daily/forecast.json",
-  "forecast_sha256": "1fc90072c26ef2def8d1fccc5589081d5101f8269c10a28d4846a92cb60d6cc7",
-  "generated_at": "2027-01-01T01:41:04.070569+00:00",
-  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/53070018543",
-  "captured_at": "2027-01-01T01:41:03.594949+00:00",
-  "valid_until": "2027-01-01T01:46:03.594949+00:00",
+  "provider": "PuntersEdge",
+  "receipt_path": "runs/2027-01-01/53073903673-1-daily/receipt.json",
+  "forecast_path": "runs/2027-01-01/53073903673-1-daily/forecast.json",
+  "forecast_sha256": "1f0009f4124603918781fb7531cd6a4f242ef97bd91a0dd816ad9ebc4b0bd134",
+  "generated_at": "2027-01-01T02:10:37.209588+00:00",
+  "workflow_url": "https://github.com/Spankman/Monty-Racing/actions/runs/53073903673",
+  "captured_at": "2027-01-01T02:10:29.174146+00:00",
+  "valid_until": "2027-01-01T02:15:29.174146+00:00",
   "models": {
     "V6": {
       "commit": "87114f706312b99a47b63fab0f7ae7ce503651b8",
       "model_sha256": "f44e31f74ed017f915963950b17f144fbf6c994854403a39ba197fe5923d3fb7",
-      "status": "BLOCKED",
-      "research_only": false,
-      "scored_races": 0,
-      "failed_races": 0,
-      "blocked_races": 1,
-      "expired_races": 0,
-      "delivery_status": "BLOCKED"
+      "status": "NOT_RUN",
+      "research_only": false
     },
     "V7": {
       "commit": "efc51abb1595ef1eb8417e2d4e0d591f6d3c9378",
       "model_sha256": "c7e42a414fc672539ed6a6403e9902f5cb3349d699b7d5d78547ba5c8db3f324",
-      "status": "BLOCKED",
-      "research_only": true,
-      "scored_races": 0,
-      "failed_races": 0,
-      "blocked_races": 1,
-      "expired_races": 0,
-      "delivery_status": "BLOCKED"
+      "status": "NOT_RUN",
+      "research_only": true
     }
   },
   "forecast_integrity_verified": true,
-  "blocker_codes": [],
-  "receipt_sha256": "8a7760fd430d6135da0fdd754c623594536ee760a44693a7637311a755a3711e",
-  "delivery_manifest_path": "runs/2027-01-01/53070018543-1-daily/delivery-manifest.json",
-  "delivery_manifest_sha256": "66466402bb870a6b6562ab29853ddbe971a1f18233bd5edc76747efb3424d3bd",
+  "blocker_codes": [
+    "meeting_absent_from_provider_snapshot"
+  ],
+  "receipt_sha256": "44bf30d0c8a160749316157038f45c2492664094d66332c939ffca170253c8ae",
+  "delivery_manifest_path": "runs/2027-01-01/53073903673-1-daily/delivery-manifest.json",
+  "delivery_manifest_sha256": "8f8816719aa2dbe1d8b639b969687de5658b63325eae40c58a0dae2926aced92",
   "request": {
-    "command": "RM6 GATTON 1",
+    "command": "RM6 GATTON 2",
     "exotics_requested": false,
     "version": "V6",
     "view": "provisional",
     "date": "2027-01-01",
     "meeting": "Gatton",
-    "race": "1",
+    "race": "2",
     "country": null,
     "provisional_requested": false
   }
