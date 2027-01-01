@@ -32,6 +32,13 @@ class Reading(unittest.TestCase):
     def test_a_logo_name_is_not_read_as_a_colour(self):
         self.assertEqual(silks.read('RED, BLACK CAVIAR GOLD LOGO, WHITE CAP')['body_marks'], [['emblem', BLACK]])
 
+    def test_crosses_and_checked_quarters_keep_their_own_shape(self):
+        for words, want in (('BLACK, HOT PINK MALTESE CROSS AND SLEEVES, BLACK CAP', 'maltese'), ('RED, WHITE CROSS OF LORRAINE', 'lorraine'),
+                            ('PINK, BLACK CROSS LORRAINE', 'lorraine'), ('PURPLE, GREY SOUTHERN CROSS, GREY CAP', 'southern'), ('BLACK, PINK CROSS, PINK CAP', 'cross'),
+                            ('ROYAL BLUE, WHITE CHECKED QUARTERS', 'checkquarters'), ('BLACK, ORANGE QUARTERS', 'quarters'), ('AQUA, BLACK CROSSED SASHES', 'sashes')):
+            self.assertEqual([m[0] for m in silks.read(words)['body_marks']], [want], words)
+        self.assertEqual(silks.read('RED, BLACK AND WHITE CHECKS QUARTERS, WHITE CAP')['body_marks'], [['checkquarters', WHITE, BLACK]])
+
     def test_every_pattern_draws(self):
         for name, _ in silks.PATTERNS:
             self.assertEqual(silks._paint((40, 60), (0, 0, 40, 60), RED, [(name, WHITE)]).size, (40, 60))
