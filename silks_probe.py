@@ -22,9 +22,15 @@ def walk(o, p='', track=''):
         s = str(o or '')
         if re.search(r'silk|colou?r', p, re.I) or (s.count(',') and len(COLOUR.findall(s)) > 1 and len(s) < 160):
             f = found.setdefault(p, dict(seen=0, filled=0, url=0, words=0)); f['seen'] += 1; f['filled'] += bool(s); f['url'] += s.startswith('http'); f['words'] += bool(COLOUR.search(s))
-for lite in (1, 0):
-    found.clear(); names.clear(); walk.n = 0
-    try: walk(fetch(lite))
-    except Exception as exc: print('result: error', type(exc).__name__, str(exc)[:80]); break
-    print('result: runners', walk.n); print('silk fields:', found); print('runner fields:', sorted(names))
-    if any(f['filled'] for k, f in found.items() if re.search('silk|colours', k, re.I)): break
+data = fetch(1)
+want = ['mornington','burrumbeet','hanging','longford','inverell','port macq','canterbury','murray','gatton','riverton','ellerslie']
+for m in data.get('data') or []:
+    text = ' '.join(str(v) for v in m.values() if isinstance(v, str)).lower()
+    hit = next((w for w in want if w in text), None)
+    if not hit: continue
+    rs = [r for x in m.get('races') or [] for r in x.get('runners') or []]
+    live = [r for r in rs if not r.get('is_scratched')]
+    print('result:', hit, '|', m.get('type') or m.get('race_type') or m.get('code') or '', '| runners', len(live), '| colours', sum(bool(r.get('silk_colours')) for r in live), '| readable', sum(bool(COLOUR.search(str(r.get('silk_colours') or ''))) for r in live), '| image', sum(bool(r.get('silk_url')) for r in live), '| tote', sum(bool(r.get('tote_win')) for r in live))
+from urllib.parse import urlparse
+import collections
+print('result: image hosts', collections.Counter(urlparse(r['silk_url']).netloc for m in data['data'] for x in m.get('races') or [] for r in x.get('runners') or [] if r.get('silk_url')))
