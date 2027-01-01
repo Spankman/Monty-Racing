@@ -250,18 +250,40 @@ def render_png(day, rows, now, run_no):
     return out.getvalue()
 
 
+def merge_forecasts(docs):
+    """One forecast covering every race captured today, each race from its newest capture. A single-race run
+    (RM6, or one named race) that lands last must not hide the rest of the card (1 Jan 2027: blank slip)."""
+    from operations.meeting_names import normal
+    docs = sorted((d for d in docs if d and d.get('races')), key=lambda d: str(d.get('captured_at') or ''))
+    if not docs:
+        return None
+    races = {}
+    for doc in docs:
+        for race in doc['races']:
+            races[(race.get('country', 'AU'), normal(race.get('meeting')), str(race.get('race')))] = race
+    return dict(docs[-1], races=list(races.values()))
+
+
 def forecast_for(sink, day, board_path):
-    """The board's forecast, else today's latest forecast (rebuild boards carry none)."""
+    """The board's own forecast, else every race captured today (rebuild boards carry none)."""
     import json
-    for path in (board_path.rstrip('/') + '/forecast.json',
-                 (json.loads(sink.read(f'daily/{day}/latest.json') or b'{}')).get('forecast_path')):
-        if path:
-            raw = sink.read(path)
+    raw = sink.read(board_path.rstrip('/') + '/forecast.json')
+    if raw:
+        doc = json.loads(raw)
+        if doc.get('races'):
+            return doc
+    docs = []
+    for item in sink.api(f'contents/runs/{day}?ref={sink.branch}', optional=True) or []:
+        if item.get('type') == 'dir':
+            raw = sink.read(f"runs/{day}/{item['name']}/forecast.json")
             if raw:
-                doc = json.loads(raw)
-                if doc.get('races'):
-                    return doc
-    return None
+                docs.append(json.loads(raw))
+    if docs:
+        return merge_forecasts(docs)
+    path = json.loads(sink.read(f'daily/{day}/latest.json') or b'{}').get('forecast_path')
+    raw = sink.read(path) if path else None
+    doc = json.loads(raw) if raw else {}
+    return doc if doc.get('races') else None
 
 
 def place_dividend(race, number):

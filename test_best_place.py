@@ -94,3 +94,24 @@ def test_tied_group_rule_owner_27_dec():
     distinct = [race('A', 1, odds, probs), race('B', 2, odds, [p * (1.02 if i == 6 else 1) for i, p in enumerate(probs)])]
     distinct += [race(f'C{i}', 3 + i, odds, [p * (1 + 0.05 * (i + 1) if j == 6 else 1) for j, p in enumerate(probs)]) for i in range(3)]
     assert len(bp.picks(dict(races=distinct), NOW)) == 3
+
+
+def test_single_race_run_does_not_hide_the_rest_of_the_card():
+    """1 Jan 2027: an RM6 on one race landed just before the RMA and the slip only saw that race."""
+    import json
+    from operations import best_place
+
+    race = lambda m, n, tag: dict(country='AU', meeting=m, race=n, tag=tag)
+    files = {'runs/2027-01-01/a/forecast.json': dict(captured_at='2027-01-01T01:35:00+00:00', races=[race('Gatton', '6', 'old'), race('Canterbury', '2', 'old')]),
+             'runs/2027-01-01/b/forecast.json': dict(captured_at='2027-01-01T01:41:00+00:00', races=[race('Gatton', '6', 'new')])}
+
+    class Sink:
+        branch = 'x'
+        def read(self, path):
+            return json.dumps(files[path]).encode() if path in files else None
+        def api(self, path, optional=False):
+            return [dict(type='dir', name=n) for n in ('b', 'a', 'rebuild-1')]
+
+    got = best_place.forecast_for(Sink(), '2027-01-01', 'runs/2027-01-01/rebuild-1/')
+    assert {(r['meeting'], r['tag']) for r in got['races']} == {('Gatton', 'new'), ('Canterbury', 'old')}
+    assert got['captured_at'] == '2027-01-01T01:41:00+00:00'
