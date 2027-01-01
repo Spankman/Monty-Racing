@@ -4,8 +4,7 @@ name: Monty agent assignment intake
 on:
   issues:
     types: [opened]
-  schedule:
-    - cron: '41 21 * * *'
+  # Started by Monty's own timer (operations/recovery_planner.py, JOBS), not GitHub's cron, which ran hours late.
   workflow_dispatch:
 permissions:
   contents: read

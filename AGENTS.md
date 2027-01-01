@@ -37,6 +37,10 @@ V7 is Monty's live **development** model, run prospectively alongside official f
 - 2015 is used once per finished candidate, as a practice run before anyone asks the owner to open the sealed years. The test is fixed in [research/PRACTICE_EXAM_2015.md](research/PRACTICE_EXAM_2015.md).
 - 2016 and 2017 hold only the first three home and no prices; 2018 and 2019 are too patchy. Do not use 2016–2019 to train or test against the market.
 
+## Timed jobs run on Monty's own timer · owner directive 2 January 2027
+
+Do not add a GitHub `schedule:` to a workflow. GitHub ran ours hours late. Add the job to `JOBS` in `operations/recovery_planner.py`, at least 15 minutes from every other start. The only cron left in this repo is the one in `monty-operations.yml`, which restarts the timer if it dies. Keep it.
+
 ## Non-negotiable safeguards
 V6 remains frozen and official; V7 is research-only. Preserve betting policy, freshness gates, NO BET, provenance and pre-race forecast integrity. Never invent data or predictions. Keep licensed raw data and secrets private. No merge, deployment, subscription purchase, billing change or model promotion without owner approval. Reading a work order does not itself authorise unrelated changes.
 

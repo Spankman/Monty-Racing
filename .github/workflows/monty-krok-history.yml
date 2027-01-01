@@ -3,8 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       max_calls: {description: 'Krok calls this run', default: '2500'}
-  schedule:
-    - cron: '23 */2 * * *'
+  # No timer: the paid plan ended on 19 Dec 2026 and every timed run since has only reported PLAN_ENDED.
 permissions:
   contents: read
   actions: write

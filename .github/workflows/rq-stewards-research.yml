@@ -36,8 +36,7 @@ on:
         description: Run the fixed May 2020 to December 2023 Study 7 backlog in this job
         type: boolean
         default: false
-  schedule:
-    - cron: '35 11 * * *' # 21:35 Brisbane
+  # Started by Monty's own timer (operations/recovery_planner.py, JOBS), not GitHub's cron, which ran hours late.
 permissions:
   contents: read
 concurrency:

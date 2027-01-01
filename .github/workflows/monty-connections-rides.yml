@@ -1,8 +1,7 @@
 name: Monty rider/trainer ride table (private archive only, no provider calls)
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '41 15 * * 0,3'
+  # Started by Monty's own timer (operations/recovery_planner.py, JOBS), not GitHub's cron, which ran hours late.
 permissions:
   contents: read
 jobs:

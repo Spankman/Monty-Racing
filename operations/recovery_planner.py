@@ -293,45 +293,109 @@ def collect_tips(now, runs=None, dispatch=None):
     return True
 
 
-# Owner 2 Jan 2027: the modelling runs on this timer too. GitHub started the 02:20 run at 07:55 and 08:19 on its first two nights.
-# (workflow, Brisbane weekday or None for every day, minute of the day). Neither job spends provider credits or touches slips.
-RESEARCH_JOBS = (('monty-edge-hunter.yml', None, 2 * 60 + 20), ('monty-weekly-live-performance.yml', 0, 7 * 60))
-RESEARCH_CATCH_UP = 5 * 60          # minutes; long enough to outlast a gap between two planner runs
+# Owner 2 Jan 2027: every timed job starts from this loop, because GitHub's own cron ran them hours late. The one exception is the
+# */5 cron in monty-operations.yml: it restarts this loop if it ever dies, which the loop cannot do for itself. Do not remove it.
+# The 19:45 settlement (nightly_scorecard) and the tips (TIPS_SLOTS) have their own rules in this file.
+PRIVATE_REPO = 'Spankman/Monty-Private-Archive'
 
 
-def run_research(now, runs=None, dispatch=None):
-    """Start each research job once at its time, unless one already started since 15 minutes before it. Returns those started."""
-    import subprocess
+def _job(workflow, at, *, weekdays=None, monthday=None, catch_up=300, inputs=(), private=False):
+    """`at` is Brisbane HH:MM. A missed start may still be made for `catch_up` minutes, including past midnight."""
+    return dict(workflow=workflow, at=at, weekdays=weekdays, monthday=monthday, catch_up=catch_up, inputs=inputs, private=private)
+
+
+# Owner 2 Jan 2027: stagger them so GitHub is never overloaded. Starts are at least 15 minutes apart, and clear of the tips slots, the
+# 08:10 morning run and the 19:45 settlement. The PC backup goes last, after the night's results are saved.
+JOBS = (
+    _job('monty-connections-rides.yml', '01:40', weekdays=(0, 3)),           # Monday and Thursday
+    _job('monty-edge-hunter.yml', '02:20'),
+    _job('monty-formfav-history.yml', '04:40'),
+    _job('monty-betfair-monthly.yml', '05:35', monthday=6),
+    _job('monty-weekly-live-performance.yml', '07:00', weekdays=(0,)),
+    _job('monty-agent-intake.yml', '07:25'),
+    _job('monty-price-tape.yml', '12:15'),                                   # renews itself; this only revives it if it stopped
+    _job('monty-formfav-history.yml', '12:40'),
+    _job('monty-formfav-history.yml', '18:40', catch_up=120),
+    _job('tas-stewards.yml', '21:05', catch_up=180),
+    _job('monty-scorecard.yml', '21:35', catch_up=70),                       # late WA races, about 2 credits, as before
+    _job('rq-stewards-research.yml', '22:05', catch_up=180),
+    _job('monty-scorecard.yml', '23:00', catch_up=180, inputs=('cached=true',)),     # saved results only, no credits
+    _job('home-backup.yml', '23:20', catch_up=40, private=True),             # the owner's PC
+)
+
+
+def job_start(job, now):
+    """The start time (UTC) of this job's current window, or None when it is not due."""
     from operations.morning_watchdog import BRISBANE
-    local, started = now.astimezone(BRISBANE), []
-    for workflow, weekday, at in RESEARCH_JOBS:
-        minute = local.hour * 60 + local.minute
-        if not at <= minute < at + RESEARCH_CATCH_UP or weekday not in (None, local.weekday()):
+    local = now.astimezone(BRISBANE)
+    for back in (0, 1):
+        hour, minute = map(int, job['at'].split(':'))
+        start = (local - timedelta(days=back)).replace(hour=hour, minute=minute, second=0, microsecond=0)
+        if (start <= local < start + timedelta(minutes=job['catch_up'])
+                and (job['weekdays'] is None or start.weekday() in job['weekdays'])
+                and (job['monthday'] is None or start.day == job['monthday'])):
+            return start.astimezone(timezone.utc)
+    return None
+
+
+def _job_env(job):
+    import os
+    return dict(os.environ, GH_TOKEN=os.environ.get('MONTY_PRIVATE_RESULTS_TOKEN', '')) if job['private'] else None
+
+
+def job_runs(job, since):
+    """Runs of this workflow that started since `since` or are still going. Runs set off by an issue or a pull request do not count."""
+    import subprocess
+    if job['private']:
+        return 0        # the archive token may start the backup but not list its runs; a repeat after a handover only fetches changes
+    query = (f'[.workflow_runs[] | select(.event != "issues" and .event != "pull_request") | select(.status != "completed" or '
+             f'.created_at >= "{since:%Y-%m-%dT%H:%M:%SZ}")] | length')
+    out = subprocess.run(['gh', 'api', f'repos/{{owner}}/{{repo}}/actions/workflows/{job["workflow"]}/runs?per_page=30', '-q', query],
+                         capture_output=True, text=True, timeout=30, check=True)
+    return int(out.stdout.strip() or 0)
+
+
+def start_job(job):
+    import subprocess
+    if job['private']:      # needs only the archive token's existing write access
+        command = ['gh', 'api', '-X', 'POST', f'repos/{PRIVATE_REPO}/dispatches', '-f', f'event_type={job["workflow"].removesuffix(".yml")}']
+    else:
+        command = ['gh', 'workflow', 'run', job['workflow'], *(part for pair in job['inputs'] for part in ('-f', pair))]
+    subprocess.run(command, check=True, timeout=30, capture_output=True, env=_job_env(job))
+
+
+_SETTLED = set()        # jobs this loop has started or found already started, so each is read from GitHub once
+
+
+def run_jobs(now, runs=job_runs, start=start_job, settled=None):
+    """Start at most one due job, once, each time round (every five minutes), so jobs never pile up after a gap.
+    A job with a problem is reported, tried again next time, and never holds up the next one."""
+    import subprocess
+    settled = _SETTLED if settled is None else settled
+    for job in JOBS:
+        due = job_start(job, now)
+        key = (job['workflow'], due)
+        if due is None or key in settled:
             continue
-        since = (local.replace(hour=at // 60, minute=at % 60, second=0, microsecond=0) - timedelta(minutes=15)).astimezone(timezone.utc)
         try:
-            count = runs(workflow, since) if runs else int(subprocess.run(
-                ['gh', 'api', f'repos/{{owner}}/{{repo}}/actions/workflows/{workflow}/runs?created=>={since:%Y-%m-%dT%H:%M:%SZ}&per_page=5',
-                 '-q', '.total_count'], capture_output=True, text=True, timeout=30, check=True).stdout.strip() or 0)
-            if count:
-                continue
-            if dispatch:
-                dispatch(workflow)
-            else:
-                subprocess.run(['gh', 'workflow', 'run', workflow], check=True, timeout=30)
-        except (OSError, ValueError, subprocess.SubprocessError) as exc:      # one job's trouble never stops the next
-            print(json.dumps(dict(stage='research_failed', workflow=workflow, error=type(exc).__name__)), flush=True)
+            fresh = not runs(job, due - timedelta(minutes=15))      # one started by hand just before counts
+            if fresh:
+                start(job)
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            print(json.dumps(dict(stage='job_failed', workflow=job['workflow'], error=type(exc).__name__)), flush=True)
             continue
-        print(json.dumps(dict(stage='research', decision='dispatched', workflow=workflow)), flush=True)
-        started.append(workflow)
-    return started
+        settled.add(key)
+        if fresh:
+            print(json.dumps(dict(stage='job', decision='dispatched', workflow=job['workflow'])), flush=True)
+            return job['workflow']
+    return None
 
 
 LOOP_EVERY_SECONDS = 300            # a GitHub read every 5 min; provider credits only on a 'run' decision
 LOOP_MAX_SECONDS = 5 * 3600 + 40 * 60   # under GitHub's 6-hour job limit, then hand over to a fresh run
 
 
-def loop(clock=None, sleep=None, once=None, redispatch=None, active=None, nightly=None, tips=None, research=None):
+def loop(clock=None, sleep=None, once=None, redispatch=None, active=None, nightly=None, tips=None, jobs=None):
     """Keep a serialized planner alive across overnight handoffs and racing days."""
     import subprocess
     import time as _time
@@ -364,8 +428,8 @@ def loop(clock=None, sleep=None, once=None, redispatch=None, active=None, nightl
                 tips(now)
             except (OSError, ValueError, subprocess.SubprocessError) as exc:
                 print(json.dumps(dict(stage='tips_capture_failed', error=type(exc).__name__)), flush=True)
-        if research:
-            research(now)
+        if jobs:
+            jobs(now)
         try:
             if 490 <= minute < 1185:
                 once()
@@ -409,7 +473,7 @@ def main():
         import subprocess
         loop(redispatch=lambda: subprocess.run(
             ['gh', 'workflow', 'run', 'monty-recovery-planner.yml'], check=True, timeout=30),
-            nightly=nightly_scorecard, tips=collect_tips, research=run_research)
+            nightly=nightly_scorecard, tips=collect_tips, jobs=run_jobs)
         return
     main_once()
 

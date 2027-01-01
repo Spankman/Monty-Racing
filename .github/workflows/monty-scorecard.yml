@@ -15,10 +15,7 @@ on:
         type: boolean
         required: false
         default: false
-  schedule:
-    - cron: '0 9 * * *'
-    - cron: '35 11 * * *'   # 9:35 pm Brisbane: settles late WA races so the results ticket can go out (~2 credits)
-    - cron: '0 13 * * *'
+  # Started by Monty's own timer (operations/recovery_planner.py, JOBS), not GitHub's cron, which ran hours late.
 concurrency:
   group: monty-private-scorecard
   cancel-in-progress: false
@@ -67,7 +64,7 @@ jobs:
           RESULTS_ISSUE: ${{ inputs.results_issue }}
           GH_TOKEN: ${{ github.token }}
           OPERATIONS_ISSUE_COMMENTS: ${{ github.ref_name == github.event.repository.default_branch && '1' || '0' }}
-          CACHED_ONLY: ${{ github.event.schedule == '0 13 * * *' || inputs.cached == true }}
+          CACHED_ONLY: ${{ inputs.cached == true }}
         run: |
           if [ "$CACHED_ONLY" = true ]; then
             python -m operations.scorecard private-archive --tips-root expert-research --cached-results private-archive/scorecard-inputs
