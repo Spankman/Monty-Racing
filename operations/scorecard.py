@@ -627,7 +627,8 @@ def main(argv=None):
         ticket = None
         if active(str(day)) and (sweet or roughies or owner):
             # Owner 13 Dec 11:37: results ticket for the published Sweet Spot & Roughies, same look as the slip.
-            from operations import results_ticket
+            from operations import results_ticket, silks
+            silks.load_file(root / 'silks' / f'{day}.json')
             ledgers = [json.loads(p.read_text()) for p in (sweet_path, roughie_path, owner_path) if p.is_file()]
             try:     # the results ticket must never stop the scorecard itself
                 slip_path = root / 'slips' / f'{day}.json'      # owner 16 Dec 20:48: exotics + Black Book on the ticket

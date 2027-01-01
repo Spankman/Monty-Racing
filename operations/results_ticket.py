@@ -363,6 +363,10 @@ def png(doc):
     f_date, f_col, f_cell, f_cell_b = font(regular, 26), font(bold, 26), font(regular, 28), font(bold, 28)
     f_note, f_arrow, f_small, f_foot = font(regular, 22), font(bold, 30), font(regular, 23), font(bold, 30)
     c_meet, c_sel, c_res, c_paid = margin, 320, 590, width - margin - 44
+    from operations import silks                  # owner 1 Jan 2027: a small jacket beside each pick
+    gap_silk = 0
+    if silks.CARD:
+        c_sel, c_res, gap_silk = 346, 606, 40
     canvas = Image.new('RGB', (width, 4000), 'white')
     draw = ImageDraw.Draw(canvas)
     canvas.paste(logo, (margin, 40))
@@ -387,7 +391,8 @@ def png(doc):
         for i, p in enumerate(picks):
             y += 18
             top = y
-            meet = wrap(p['meeting'], f_cell, c_sel - c_meet - 16)
+            meet = wrap(p['meeting'], f_cell, c_sel - c_meet - 16 - gap_silk)
+            silks.draw(canvas, c_sel - 40, top - 1, 36, p['meeting'], p['selection'])
             for j, line in enumerate(meet):
                 draw.text((c_meet, top + 36 * j), line, font=f_cell, fill=ink)
             left = top + 36 * len(meet)
