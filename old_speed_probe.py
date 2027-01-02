@@ -1,7 +1,7 @@
-"""Side branch only: does Betfair's free ratings address still serve old days, and do they carry speed maps? 2021-2023 only. Prints counts."""
+"""Side branch only: does Betfair's free ratings address still serve old days, and do they carry speed maps? 1 Nov 2026 on, the live period. Prints counts."""
 import json, time, collections
 from operations.acquire_tip_feeds import BETFAIR_HUB, get
-for day in ('2021-01-16', '2021-02-20', '2021-06-05', '2021-10-30', '2022-02-12', '2022-06-15', '2022-10-15', '2023-01-14', '2023-04-08', '2023-07-12', '2023-11-07', '2023-12-16'):
+for day in ('2026-11-01', '2026-11-03', '2026-11-14', '2026-11-25', '2026-12-05', '2026-12-12', '2026-12-26'):
     code, body = get(BETFAIR_HUB.format(date=day)); time.sleep(2)
     try: doc = json.loads(body) if body else {}
     except ValueError: print('RESULT', day, code, 'not json', len(body)); continue
