@@ -35,7 +35,13 @@ FIELDS_V1 = BASE_FIELDS + [
 
 # Owner 2 Jan 2027: what a form guide shows beside each runner. `class_change` stays benchmark-only, as live models use it.
 CHANGE_FIELDS = ['weight_change_kg', 'class_level', 'class_level_change', 'last_track_condition', 'track_condition_source']
-FIELDS = FIELDS_V1 + CHANGE_FIELDS
+FIELDS_V2 = FIELDS_V1 + CHANGE_FIELDS
+
+# Owner 2 Jan 2027: Betfair's free speed map, collected since 14 Dec 2026 and never used. Blank means the map had no data.
+SPEED_FIELDS = ['speed_position', 'early_speed', 'late_speed', 'race_pace', 'speed_source', 'speed_time']
+FIELDS = FIELDS_V2 + SPEED_FIELDS
+SPEED_POSITIONS = ('Leader', 'On-Pace', 'Off-Pace', 'Midfield', 'Off Midfield', 'Backmarker')
+RACE_PACES = ('Slow', 'Average', 'Fast')
 
 
 def clock(value):
@@ -308,12 +314,59 @@ def prior_form(row, histories):
             row['wet_average_margin'] = sum(margins) / len(margins)
 
 
+def horse_key(number, horse):
+    """Number and name, without the country some sources add: 'Wine Barron (Nz)' is 'Wine Barron'."""
+    return positive_int(number), norm(re.sub(r'\s*\([A-Za-z]{2,3}\)\s*$', '', str(horse or '')))
+
+
+def speed_index(root, day):
+    """Every saved Betfair speed map for this race day. Copies fetched after the races sit elsewhere and are never read here."""
+    out = defaultdict(list)
+    for path in sorted((root / 'feeds').glob(f'*/*/betfair-hub-{day}.json.gz')):
+        try:
+            captured = datetime.strptime(path.parent.name, '%Y%m%dT%H%M%SZ').replace(tzinfo=timezone.utc)
+            meetings = json.loads(gzip.decompress(path.read_bytes())).get('meetings') or []
+        except (ValueError, OSError, EOFError, AttributeError):  # One bad copy never loses the others.
+            continue
+        for meeting in meetings:
+            for race in meeting.get('races') or []:
+                for runner in race.get('runners') or []:
+                    number, _, horse = str(runner.get('name') or '').partition('. ')
+                    key = norm(meeting.get('name')), positive_int(race.get('number')), horse_key(number, horse)
+                    out[key].append((captured, path.relative_to(root).as_posix(), runner))
+    return out
+
+
+def fill_speed(row, maps, start):
+    """The last map saved before the jump. It can be later than the row's price: speed_time says when."""
+    before = [item for item in maps if item[0] < start]
+    if not before:
+        return
+    captured, path, runner = max(before, key=lambda item: item[:2])
+
+    def number(value):
+        try:
+            value = float(value)
+        except (TypeError, ValueError):
+            return None
+        return value if math.isfinite(value) else None
+
+    values = dict(speed_position=runner.get('speedcat') if runner.get('speedcat') in SPEED_POSITIONS else None,
+                  race_pace=runner.get('race_speed') if runner.get('race_speed') in RACE_PACES else None)
+    if values['speed_position']:  # Without a position the numbers are the provider's filler.
+        values.update(early_speed=number(runner.get('early_speed')), late_speed=number(runner.get('late_speed')))
+    if any(value is not None for value in values.values()):
+        row.update(values)
+        evidence(row, 'speed', path, captured)
+
+
 def tips_index(root, day):
     out = defaultdict(list)
     for path in sorted((root / 'feeds' / day).glob('*/tips.json')):
         for tip in load(path).get('rows', []):
             if tip.get('date') == day:
-                key = norm(tip.get('meeting')), positive_int(tip.get('race')), runner_key(tip)
+                key = (norm(tip.get('meeting')), positive_int(tip.get('race')),
+                       horse_key(tip.get('number'), tip.get('horse') or tip.get('name')))
                 out[key].append((tip, path.relative_to(root).as_posix()))
     return out
 
@@ -436,6 +489,7 @@ def build_day(root, experts, day, witnesses):
     races = choose_races(root, day, counts)
     forms = hold_index(root, day, witnesses)
     tips = tips_index(experts, day)
+    speed = speed_index(experts, day)
     slips = slip_index(root, day)
     results = outcome_index(root, day)
     rows = []
@@ -468,7 +522,7 @@ def build_day(root, experts, day, witnesses):
                 if complete_market:
                     row['market_rank'] = 1 + sum(value[0] < price for value in quotes)
                 evidence(row, 'market', source, observed)
-                fill_tips(row, tips[key[1], key[2], runner_key(entry)], observed)
+                fill_tips(row, tips[key[1], key[2], horse_key(number, entry['horse'])], observed)
             for engine, ranked in models.items():
                 name = engine.lower()
                 matched = unique_match(entry, ranked)
@@ -477,6 +531,7 @@ def build_day(root, experts, day, witnesses):
                     row[f'{name}_probability'] = value
                     row[f'{name}_rank'] = ranked.index(matched) + 1
                     evidence(row, name, source, generated)
+            fill_speed(row, speed[key[1], key[2], horse_key(number, entry['horse'])], start)
             fill_form(row, entry, forms[key[1:]], start, generated, root)
             fill_slip(row, slips[*key, runner_key(entry)], start)
             fill_outcome(row, results[key])
@@ -505,7 +560,7 @@ def read_rows(path, *, legacy_live=False):
         return []
     with gzip.open(path, 'rt', encoding='utf-8', newline='') as stream:
         reader = csv.DictReader(stream)
-        if reader.fieldnames in (FIELDS, FIELDS_V1):
+        if reader.fieldnames in (FIELDS, FIELDS_V2, FIELDS_V1):
             return list(reader)
         if legacy_live and reader.fieldnames == BASE_FIELDS:
             return [dict(row, period='live', source='forecast') for row in reader]
@@ -518,7 +573,8 @@ def coverage(rows):
     outcomes = sum(bool(row.get('outcome_source')) for row in rows)
     return dict(rows=total, with_form=form, with_outcome=outcomes,
                 pct_with_form=round(100 * form / total, 2) if total else None,
-                pct_with_outcome=round(100 * outcomes / total, 2) if total else None)
+                pct_with_outcome=round(100 * outcomes / total, 2) if total else None,
+                pct_with_speed=round(100 * sum(bool(row.get('speed_position')) for row in rows) / total, 2) if total else None)
 
 
 def update(root, experts, first, last, *, write=False):
