@@ -119,3 +119,15 @@ New columns, live and 2020–23: `weight_change_kg`, `class_level`, `class_level
   change may be included. Eagle Farm has no reports on file, so it is blank.
 - Gear is not in the ledger. The stored PuntersEdge profiles give each horse's **latest** gear change with its date (15,802 horses), as last
   collected in December 2026. That cannot show earlier changes or anything newer.
+
+## Speed map (owner, 2 January 2027)
+
+Live rows only: `speed_position`, `early_speed`, `late_speed`, `race_pace`, `speed_source` and `speed_time`, from Betfair's free hub, which has been
+saved since 14 December 2026.
+
+- The last copy saved **before the scheduled start** is used. Betfair publishes mid-morning, so it is usually later than the row's price.
+  `speed_time` gives the clock: leave the map out of anything decided before then.
+- Blank means no map or "No Data", never "midfield". The first rows with a map are 17 December. Earlier copies were saved after the races.
+- Copies fetched after the races are in `feeds-fetched-later/` on the research branch. The ledger never reads them.
+- The test is fixed in [PREREG_SPEED_MAP_20270102.md](../research/PREREG_SPEED_MAP_20270102.md). Do not compare the map with results outside it.
+- Tips and maps now match on number and name without a country suffix, so "Wine Barron (Nz)" finds "Wine Barron".
