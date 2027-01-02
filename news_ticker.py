@@ -1,14 +1,16 @@
 """Personal-use, read-only ticker; deliberately independent of Monty.
 
 Owner 2 Jan 2027: Yeppoon weather, weather warnings, breaking and Australian news, Yeppoon and Mount Isa news, sport and
-live scores. The ticker shows one short strip at a time. The next strip is built while the current one is scrolling, so
-scores are about a minute old and the text never changes halfway through a sentence.
+live scores. Two scrolling lines lie on top of each other and take turns. As the end of one comes onto the screen, the
+other starts behind it, so the news runs as one stream. Each line is built just before it is needed, so scores stay fresh.
 """
 import datetime as dt
 import email.utils
 import json
 import math
+import queue
 import re
+import threading
 import time
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -17,6 +19,7 @@ TOP = "https://www.abc.net.au/news/feed/10719986/rss.xml"
 JUST_IN = "https://www.abc.net.au/news/feed/51120/rss.xml"
 NEWS = "https://www.sbs.com.au/news/topic/australia/feed"
 AUSTRALIA = "https://www.theguardian.com/australia-news/rss"
+WORLD, WORLD_2 = "https://feeds.bbci.co.uk/news/world/rss.xml", "https://www.theguardian.com/world/rss"
 SPORT = "https://www.abc.net.au/news/feed/2942460/rss.xml"
 WARNINGS = "https://www.bom.gov.au/fwo/IDZ00056.warnings_qld.xml"
 LOCAL = "https://news.google.com/rss/search?q=%22{}%22%20when:7d&hl=en-AU&gl=AU&ceid=AU:en"
@@ -40,8 +43,11 @@ CRICKET = "https://site.web.api.espn.com/apis/v2/scoreboard/header?sport=cricket
 MAX_BYTES = 2 * 1024 * 1024
 HOUR = 3600
 SPEED = 90                         # pixels a second: must match <scrollspeed> in MontyDashboard.xml
-LEAD = " " * 45                    # a short blank start hides the join between strips
-STRIP = 4500                       # longest strip in pixels, about 50 seconds
+BAR = 1755                         # width of the ticker in MontyDashboard.xml
+GAP = 200                          # space between one line and the next
+SHORTEST = 2600                    # a line must be longer than the bar, so the line before last is gone when its turn comes
+START_DELAY = 1.0                  # Kodi waits about 50 frames, then fades in, before it moves a new line
+STRIP = 4500                       # longest run of one section, in pixels
 BRISBANE = dt.timezone(dt.timedelta(hours=10))
 GOLD, RED, BLUE, GREEN = "FFE0B84C", "FFFF6B5E", "FF8CCBF0", "FF9BD6A6"
 # Widths of the characters from space to ~ in Kodi's font, per 1000 of its size. Used to time each strip.
@@ -50,7 +56,7 @@ NEARBY = ("yeppoon", "capricorn", "central coast", "fitzroy", "keppel", "rockham
 DULL = re.compile(r"court list|weather (report|forecast)|air quality|\btides?\b|funeral notice|for sale|real estate|horoscope|race (tips|results)", re.I)
 
 RESULT = re.compile(r"\b(beats?|defeats|defeated|stops|stopped|knocks? out|knocked out|outpoints?|outpointed|outclass(es|ed)|retains|dethrones|finishes|shuts out|loses to|KO.?s|TKO.?s|draw in|claims world title|wins .*(title|belt|decision))\b", re.I)
-NOT_RESULT = re.compile(r"\b(could|would|will|should|if|how|why|when|who|can|ever|best|of the year|20\d\d|predict\w*|odds|preview|says?|claims he|MMA|UFC|Rizin|kickbox\w*|\?)", re.I)
+NOT_RESULT = re.compile(r"\b(could|would|will|should|if|how|why|when|who|can|ever|best|of the year|20\d\d|predict\w*|odds|preview|says?|claims he|MMA|UFC|Rizin|kickbox\w*|boxing day|police|vehicles?|drivers?)\b|\?", re.I)
 
 
 def fetch(url):
@@ -174,7 +180,7 @@ def event(league, home, away, state, detail, when, now, cricket=False):
     if not scored or off:
         return (1, "{}: {} v {}, {}".format(league, home[0], away[0], detail.lower())) if off else None
     if cricket:
-        text = " v ".join((name + " " + str(score)).strip() for name, score in (home, away))
+        text = " v ".join((name + " " + (re.sub(r", target \d+", "", str(score)) if state == "post" else str(score))).strip() for name, score in (home, away))
     else:
         text = "{} {}, {} {}".format(home[0], home[1], away[0], away[1])
     ending = "" if cricket and state == "in" else " (" + ("full time" if state == "post" and not cricket else detail) + ")"
@@ -287,7 +293,8 @@ def sections(feeds):
                ("YEPPOON", GREEN, lambda: plain(ABC_YEPPOON, 2, "ABC", 7 * 24 * HOUR)() + fresh(feeds.read(YEPPOON, local, 20 * 60, 6 * HOUR) or [])),
                ("MOUNT ISA", GREEN, lambda: plain(NORTH_WEST_STAR, 3, "North West Star", 7 * 24 * HOUR)() + plain(ABC_MOUNT_ISA, 2, "ABC", 7 * 24 * HOUR)()
                 + [t for t in fresh(feeds.read(MOUNT_ISA, local, 20 * 60, 6 * HOUR) or []) if "North West Star" not in t][:2])] + now_scores
-            + [("AUSTRALIA", GOLD, lambda: plain(NEWS, 2, "SBS")() + plain(AUSTRALIA, 2, "Guardian")()), ("SPORT", GOLD, plain(SPORT, 4, "ABC")), ("BOXING RESULTS", GOLD, lambda: fresh((feeds.read(BOXING, bouts, 20 * 60, 6 * HOUR) or []) + (feeds.read(BOXING_WORLD, bouts, 20 * 60, 6 * HOUR) or []))[:4])])
+            + [("AUSTRALIA", GOLD, lambda: plain(NEWS, 2, "SBS")() + plain(AUSTRALIA, 2, "Guardian")()),
+               ("WORLD", GOLD, lambda: plain(WORLD, 3, "BBC")() + plain(WORLD_2, 2, "Guardian")()), ("SPORT", GOLD, plain(SPORT, 4, "ABC")), ("BOXING RESULTS", GOLD, lambda: fresh((feeds.read(BOXING, bouts, 20 * 60, 6 * HOUR) or []) + (feeds.read(BOXING_WORLD, bouts, 20 * 60, 6 * HOUR) or []))[:4])])
 
 
 def width(text):
@@ -296,36 +303,99 @@ def width(text):
     return 27 / 1000 * sum(WIDTHS[ord(c) - 32] if 32 <= ord(c) < 127 else 600 for c in text)
 
 
+LEAD = " " * math.ceil((BAR + GAP) / width(" "))      # starts each line just beyond the right-hand edge, so it scrolls in
+TAIL = " " * 250                   # what Kodi goes on to after a line: blank, which also shows that the line has finished
+
+
 def strips(tag, colour, items):
-    """One section as one or more strips of scrolling text, each starting with its coloured tag."""
+    """One section as one or more runs of text, each starting with its coloured tag."""
     head, out = "[COLOR {}][B]{}[/B][/COLOR]    ".format(colour, tag), []
     for item in items:
         if out and width(out[-1] + "     •     " + item) <= STRIP:
             out[-1] += "     •     " + item
         else:
             out.append(head + item)
-    return [LEAD + x for x in out]
+    return out
 
 
-def run(stop, publish, get=fetch, clock_=time.time):
-    """Worker lifetime is owned by the dashboard; never touches Monty credentials."""
-    feeds, shown_until = Feeds(get, clock_), 0
-    while not stop.is_set():
-        anything = False
+def lines(feeds):
+    """Every line in turn, for ever. Short sections share a line."""
+    while True:
+        line, anything = "", False
         for tag, colour, items in sections(feeds):
             try:
-                ready = strips(tag, colour, items())       # built while the strip before it is still scrolling
+                ready = strips(tag, colour, items())
             except Exception:
                 ready = []
             for text in ready:
-                if stop.wait(max(0, shown_until - clock_())):
-                    return
-                publish(text)
                 anything = True
-                shown_until = clock_() + width(text) / SPEED + 1.5
-            if stop.is_set():
+                line += (" " * 12 if line else "") + text
+                if width(line) >= SHORTEST:
+                    yield line
+                    line = ""
+        if line or not anything:
+            line = line or "News feeds are not answering. Trying again shortly."
+            yield line + " " * max(0, math.ceil((SHORTEST - width(line)) / width(" ")))
+
+
+def scroll(stop, screen, next_line, clock_=time.monotonic):
+    """Keep the two lines taking turns.
+
+    screen.on() is False while the ticker is hidden, when Kodi stops moving it. screen.show(i, text, tail) sets a line.
+    screen.finished(i) is True once Kodi has gone past the text. next_line() returns text, or None if it is not ready.
+    """
+    rate, turn, moving, t, last, latest = None, 0, {}, 0, clock_(), None
+    while not stop.wait(.2):
+        now = clock_()
+        if not screen.on():
+            last = now
+            continue
+        t, last = t + now - last, now
+        for i, line in list(moving.items()):
+            gone = t - line["start"]
+            line["at"] = max(0, gone - START_DELAY) * (rate or SPEED)
+            if gone > 1 and not line["tail"]:
+                screen.show(i, line["text"], TAIL)       # set second, so Kodi always begins with the text
+                line["tail"] = True
+            finished = line["at"] > line["length"] / 2 and screen.finished(i)
+            if finished:
+                real = line["length"] / (gone - START_DELAY)
+                if .6 * SPEED < real < 1.6 * SPEED:      # learn how fast this box really scrolls
+                    rate = real if rate is None else (rate + real) / 2
+            if finished or line["at"] > line["length"] + 900:
+                screen.show(i, "", "")
+                del moving[i]
+        ahead = moving.get(1 - turn)
+        if turn in moving or ahead and ahead["at"] < ahead["length"] - BAR + (0 if rate else 700):
+            continue
+        latest = latest or next_line()
+        if latest:
+            text, latest = LEAD + latest, None
+            screen.show(turn, text, "")
+            moving[turn] = {"text": text, "length": width(text), "start": t, "at": 0, "tail": False}
+            turn = 1 - turn
+
+
+def run(stop, screen, get=fetch):
+    """Worker lifetime is owned by the dashboard; never touches Monty credentials."""
+    waiting = queue.Queue(maxsize=1)           # only the next line is built ahead
+
+    def build():
+        for line in lines(Feeds(get)):
+            while not stop.is_set():
+                try:
+                    waiting.put(line, timeout=1)
+                    break
+                except queue.Full:
+                    continue
+            if stop.is_set() or line.startswith("News feeds are not") and stop.wait(60):
                 return
-        if not anything:
-            publish(LEAD + "News feeds are not answering. Trying again shortly.")
-            if stop.wait(60):
-                return
+
+    def next_line():
+        try:
+            return waiting.get_nowait()
+        except queue.Empty:
+            return None
+
+    threading.Thread(target=build, daemon=True).start()
+    scroll(stop, screen, next_line)
