@@ -21,13 +21,17 @@ SPORT = "https://www.abc.net.au/news/feed/2942460/rss.xml"
 WARNINGS = "https://www.bom.gov.au/fwo/IDZ00056.warnings_qld.xml"
 LOCAL = "https://news.google.com/rss/search?q=%22{}%22%20when:7d&hl=en-AU&gl=AU&ceid=AU:en"
 YEPPOON, MOUNT_ISA = LOCAL.format("Yeppoon"), LOCAL.format("Mount%20Isa")
-BOXING = "https://www.abc.net.au/news/feed/2724/rss.xml"
+ABC_YEPPOON, ABC_MOUNT_ISA = "https://www.abc.net.au/news/feed/18678/rss.xml", "https://www.abc.net.au/news/feed/15188/rss.xml"
+NORTH_WEST_STAR = "https://www.northweststar.com.au/rss.xml"      # 4LM publishes no written news (checked 2 Jan 2027)
+# Owner 2 Jan 2027: boxing results only. Australians first, then everyone.
+BOXING_WORLD = "https://news.google.com/rss/search?q=boxing%20(beats%20OR%20defeats%20OR%20stops%20OR%20outpoints%20OR%20%22knocks%20out%22)%20when:3d&hl=en-AU&gl=AU&ceid=AU:en"
+BOXING = LOCAL.format("Tszyu%22%20OR%20%22Opetaia%22%20OR%20%22Australian%20boxing")
 WEATHER = ("https://api.open-meteo.com/v1/forecast?latitude=-23.13&longitude=150.74"
            "&current=temperature_2m,weather_code,wind_gusts_10m"
            "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"
            "&timezone=Australia%2FBrisbane&forecast_days=2")
 SCORES = "https://site.api.espn.com/apis/site/v2/sports/{}/scoreboard"      # free but unofficial: it could stop any day
-# Owner 2 Jan 2027: only cricket, NRL, AFL, big rugby union games and boxing. No free live boxing scores exist, so boxing is news.
+# Owner 2 Jan 2027: only cricket, NRL, AFL, big rugby union games and boxing. No free live boxing scores exist, so boxing is results from the news.
 LEAGUES = (("BBL", "cricket/8044"), ("NRL", "rugby-league/3"), ("AFL", "australian-football/afl"), ("Super Rugby", "rugby/242041"),
            ("Rugby Test", "rugby/289234"), ("Rugby Championship", "rugby/244293"), ("Six Nations", "rugby/180659"), ("Rugby World Cup", "rugby/164205"))
 BIG_RUGBY = ("Australia", "New Zealand", "South Africa", "England", "Ireland", "France", "Argentina", "Scotland", "Wales", "Fiji", "British and Irish Lions")
@@ -44,6 +48,9 @@ GOLD, RED, BLUE, GREEN = "FFE0B84C", "FFFF6B5E", "FF8CCBF0", "FF9BD6A6"
 WIDTHS = (260,269,408,646,572,831,732,225,300,300,551,572,268,322,268,372,572,572,572,572,572,572,572,572,572,572,268,268,572,572,572,434,899,639,650,632,730,556,519,728,741,339,273,619,524,907,760,781,605,781,622,549,556,731,600,930,586,566,572,329,372,329,572,444,281,561,615,480,615,564,344,615,618,258,258,534,258,935,618,605,615,615,413,479,361,618,508,786,529,510,470,380,551,380,572)
 NEARBY = ("yeppoon", "capricorn", "central coast", "fitzroy", "keppel", "rockhampton", "mount isa", "north west", "gulf", "cyclone", "heatwave")
 DULL = re.compile(r"court list|weather (report|forecast)|air quality|\btides?\b|funeral notice|for sale|real estate|horoscope|race (tips|results)", re.I)
+
+RESULT = re.compile(r"\b(beats?|defeats|defeated|stops|stopped|knocks? out|knocked out|outpoints?|outpointed|outclass(es|ed)|retains|dethrones|finishes|shuts out|loses to|KO.?s|TKO.?s|draw in|claims world title|wins .*(title|belt|decision))\b", re.I)
+NOT_RESULT = re.compile(r"\b(could|would|will|should|if|how|why|when|who|can|ever|best|of the year|20\d\d|predict\w*|odds|preview|says?|claims he|MMA|UFC|Rizin|kickbox\w*|\?)", re.I)
 
 
 def fetch(url):
@@ -139,16 +146,28 @@ def local(data, now):
     out = []
     for _, title in entries(data, now, 7 * 24 * HOUR):
         headline, _, source = title.rpartition(" - ")
-        if headline and not DULL.search(headline):
+        if headline and not DULL.search(headline) and not re.search(r"\.(?!au$)[a-z]{2,4}$", source, re.I):    # real mastheads, not stray websites
             out.append("{} ({})".format(headline, source))
     return out[:3]
+
+
+def bouts(data, now):
+    """Headlines that report how a fight ended. The same bout from several papers counts once."""
+    out, names = [], []
+    for _, title in entries(data, now, 3 * 24 * HOUR):
+        headline, _, source = title.rpartition(" - ")
+        words = set(re.findall(r"\b[A-Z][a-z]{3,}\b", headline))
+        if headline and RESULT.search(headline) and not NOT_RESULT.search(headline) and not any(len(words & old) > 1 for old in names):
+            names.append(words)
+            out.append("{} ({})".format(headline, source))
+    return out[:4]
 
 
 def event(league, home, away, state, detail, when, now, cricket=False):
     """One match as (rank, text), or None when it is not today's news. home, away: (name, score)."""
     if state == "pre":
         return (2, "{}: {} v {}, {}".format(league, home[0], away[0], clock(when))) if 0 <= when - now <= 14 * HOUR else None
-    if state == "post" and now - when > 24 * HOUR or state not in ("in", "post"):
+    if state == "post" and now - when > 30 * HOUR or state not in ("in", "post"):
         return None
     scored = any(re.search(r"\d", str(s)) for _, s in (home, away))
     off = re.search(r"abandon|postpon|cancel", detail, re.I)
@@ -225,8 +244,12 @@ def scores(feeds):
     found = list(feeds.read(CRICKET, internationals, every, 15 * 60) or [])
     for name, path in LEAGUES:
         found += feeds.read(SCORES.format(path), lambda d, now, name=name, path=path: scoreboard(d, now, name, path.startswith("cricket")), every, 15 * 60) or []
+        # The plain address drops last night's games, so yesterday (UTC) is asked for by date as well.
+        yesterday = dt.datetime.fromtimestamp(feeds.clock() - 24 * HOUR, dt.timezone.utc).strftime("%Y%m%d")
+        found += [x for x in feeds.read(SCORES.format(path) + "?dates=" + yesterday, lambda d, now, name=name, path=path: scoreboard(d, now, name, path.startswith("cricket")), 30 * 60, 2 * HOUR) or []
+                  if x not in found and x[0] == 1]
     feeds.last_scores = found
-    return sorted(found, key=lambda x: x[0])[:10]
+    return sorted(found, key=lambda x: x[0])[:12]
 
 
 def sections(feeds):
@@ -261,9 +284,10 @@ def sections(feeds):
     now_scores = [("LIVE", RED, scored(True)), ("SCORES", GOLD, scored(False))]
     return ([("BREAKING", RED, breaking), ("WEATHER", BLUE, lambda: feeds.read(WEATHER, weather, 10 * 60) or []), ("WARNINGS", RED, alerts)] + now_scores
             + [("JUST IN", GOLD, plain(JUST_IN, 3, "ABC", 6 * HOUR)), ("TOP STORIES", GOLD, plain(TOP, 4, "ABC")),
-               ("YEPPOON", GREEN, lambda: fresh(feeds.read(YEPPOON, local, 20 * 60, 6 * HOUR) or [])),
-               ("MOUNT ISA", GREEN, lambda: fresh(feeds.read(MOUNT_ISA, local, 20 * 60, 6 * HOUR) or []))] + now_scores
-            + [("AUSTRALIA", GOLD, lambda: plain(NEWS, 2, "SBS")() + plain(AUSTRALIA, 2, "Guardian")()), ("SPORT", GOLD, plain(SPORT, 4, "ABC")), ("BOXING", GOLD, plain(BOXING, 2, "ABC", 7 * 24 * HOUR))])
+               ("YEPPOON", GREEN, lambda: plain(ABC_YEPPOON, 2, "ABC", 7 * 24 * HOUR)() + fresh(feeds.read(YEPPOON, local, 20 * 60, 6 * HOUR) or [])),
+               ("MOUNT ISA", GREEN, lambda: plain(NORTH_WEST_STAR, 3, "North West Star", 7 * 24 * HOUR)() + plain(ABC_MOUNT_ISA, 2, "ABC", 7 * 24 * HOUR)()
+                + [t for t in fresh(feeds.read(MOUNT_ISA, local, 20 * 60, 6 * HOUR) or []) if "North West Star" not in t][:2])] + now_scores
+            + [("AUSTRALIA", GOLD, lambda: plain(NEWS, 2, "SBS")() + plain(AUSTRALIA, 2, "Guardian")()), ("SPORT", GOLD, plain(SPORT, 4, "ABC")), ("BOXING RESULTS", GOLD, lambda: fresh((feeds.read(BOXING, bouts, 20 * 60, 6 * HOUR) or []) + (feeds.read(BOXING_WORLD, bouts, 20 * 60, 6 * HOUR) or []))[:4])])
 
 
 def width(text):
