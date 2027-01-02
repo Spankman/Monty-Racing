@@ -247,6 +247,13 @@ def favourites(forecast):
     return out
 
 
+def owner_picks(ledger):
+    """Owner 2 Jan 2027: a late update can swap a pick on the private second slip. That slip is scored on its last picks
+    and prices before the race. The pick printed on the main slip is still scored there, at the price first published."""
+    run = ledger.get('run_id') or 'owner-system'
+    return [(run, pick) for pick in ledger.get('picks', []) + [p for p in ledger.get('replaced') or [] if p.get('main')]]
+
+
 def score(receipts, results, forecasts=None, individual=None, sweet=None, roughies=None, *, day=None, owner=None):
     """receipts: [(run, receipt)]; forecasts: optional {run: forecast} for the favourite benchmark;
     individual: [(run, model, kind, pick)] owner-requested single-race publications."""
@@ -269,8 +276,9 @@ def score(receipts, results, forecasts=None, individual=None, sweet=None, roughi
                       for run, pick in roughies or [])   # owner 15 Dec: V7 roughies on the slip are scored as V7
     # Owner 16 Dec: the main-slip (AT) pick and, separately, every pick on the private AT slip.
     owner_rows = itertools.chain(        # owner's private system: its main-slip pick, and every pick on its own slip
-        ((run, 'V6', 'owner_system', 'roughie', pick) for run, pick in owner or [] if pick.get('main')),
-        ((run, 'V6', 'owner_system_slip', 'roughie', pick) for run, pick in owner or []))
+        ((run, 'V6', 'owner_system', 'roughie', dict(pick, odds=pick.get('first_odds', pick.get('odds'))))
+         for run, pick in owner or [] if pick.get('main')),
+        ((run, 'V6', 'owner_system_slip', 'roughie', pick) for run, pick in owner or [] if not pick.get('replaced_at')))
     for run, model, source, kind, pick in itertools.chain(daily, requested, sweet_spot, daily_roughies, owner_rows):
         key = race_key(pick['meeting'], pick['race'])
         if kind == 'best':
@@ -480,7 +488,7 @@ def main(argv=None):
         if owner_path.is_file():          # owner 16 Dec: the owner's private system, its own scorecard lines
             ledger = json.loads(owner_path.read_text())
             if ledger.get('schema') == 'monty.owner-system-ledger.v1':
-                owner = [(ledger.get('run_id') or 'owner-system', pick) for pick in ledger.get('picks', [])]
+                owner = owner_picks(ledger)
             receipt_hashes['owner-system-ledger'] = hashlib.sha256(owner_path.read_bytes()).hexdigest()
         # A new or changed cached settlement snapshot can correct a settled card
         # (scratchings, abandonments, dead heats); an unchanged one is skipped below.
