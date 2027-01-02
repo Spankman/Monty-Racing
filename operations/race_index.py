@@ -43,12 +43,14 @@ def entries(forecast, run_id, files=()):
                                             'day-board.png', 'day-board.txt') if not files or name in files}
     scope = 'single_race' if (forecast.get('request_scope') or {}).get('meeting') else 'whole_day'
     from operations import win_strategy
+    from operations.race_picks import race_picks
     named_exotics = (forecast.get('request_scope') or {}).get('exotics_requested')
     out = []
     for race in forecast.get('races') or []:
         for model, result in (race.get('models') or {}).items():
             if not isinstance(result, dict):
                 continue
+            extra = race_picks(result)          # owner 2 Jan 2027: a pick of every kind for the one-race screen
             if win_strategy.active(day) and not named_exotics:
                 result = win_strategy.win_only(result)
             observed = race.get('price_observed_at') or forecast.get('captured_at')
@@ -62,7 +64,7 @@ def entries(forecast, run_id, files=()):
                 roughies=[_runner(r) for r in result.get('roughies') or []],
                 ranked=[_runner(r) for r in (result.get('ranked_runners') or [])[:4]],
                 classification=result.get('provisional_classification') or result.get('official_classification'),
-                links=links))
+                **({'picks': extra} if extra else {}), links=links))
     return out
 
 
