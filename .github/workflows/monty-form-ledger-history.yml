@@ -1,0 +1,17 @@
+name: Monty Form Ledger historical backfill (private research)
+# Side branch only, never merged: one look at public news, warning and score feeds. No secrets.
+on:
+  workflow_dispatch:
+    inputs:
+      quarter: {required: false, type: string, default: ''}
+      write: {type: boolean, default: false}
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: python3 old_speed_probe.py
