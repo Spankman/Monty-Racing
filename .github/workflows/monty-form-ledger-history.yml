@@ -1,5 +1,5 @@
 name: Monty Form Ledger historical backfill (private research)
-# Side branch only, never merged: twelve polite requests to Betfair's free ratings address.
+# Side branch only, never merged: polite requests to Betfair free ratings address.
 on:
   workflow_dispatch:
     inputs:
@@ -10,10 +10,11 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: python old_speed_probe.py
+        env: {MONTY_PRIVATE_RESULTS_TOKEN: "${{ secrets.MONTY_PRIVATE_RESULTS_TOKEN }}"}
