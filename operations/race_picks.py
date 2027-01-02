@@ -45,6 +45,27 @@ def race_picks(result):
     return {kind: dict(pick, arrow=ARROW) for kind, pick in out.items()}
 
 
+def best_arrows(models):
+    """{engine: arrow} for each engine's top pick, from whether V6 and V7 rate it above the market (owner 2 Jan 2027).
+
+    ↑ both engines pick it and both rate it above the market. ↓ neither rates it above the market. → anything else.
+    Before this every V6 best bet showed →, and V7's showed nothing. The rule is a judgement, not fitted to results.
+    """
+    scored = {name: [r for r in result.get('ranked_runners') or [] if isinstance(r, dict)] for name, result in (models or {}).items()
+              if name in ('V6', 'V7') and isinstance(result, dict) and result.get('status') == 'SCORED'}
+    tops = {name: str((models[name].get('ordered_selections') or [{}])[0].get('number')) for name in scored}
+    out = {}
+    for name, number in tops.items():
+        rated = [r for field in scored.values() for r in field if str(r.get('number')) == number
+                 and _number(r.get('probability')) and _number(r.get('market_probability'))]
+        if not rated:
+            continue
+        above = sum(r['probability'] > r['market_probability'] for r in rated)
+        both = len(rated) == 2 and len(tops) == 2 and set(tops.values()) == {number}
+        out[name] = '↑' if both and above == 2 else '↓' if above == 0 else '→'
+    return out
+
+
 def _exotic(result, field):
     kind, size = KINDS.get(str(result.get('progression_bet_type') or '').upper(), ('TRIFECTA', 3))
     by = {str(r['number']): r for r in field}

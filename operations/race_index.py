@@ -43,10 +43,11 @@ def entries(forecast, run_id, files=()):
                                             'day-board.png', 'day-board.txt') if not files or name in files}
     scope = 'single_race' if (forecast.get('request_scope') or {}).get('meeting') else 'whole_day'
     from operations import win_strategy
-    from operations.race_picks import race_picks
+    from operations.race_picks import best_arrows, race_picks
     named_exotics = (forecast.get('request_scope') or {}).get('exotics_requested')
     out = []
     for race in forecast.get('races') or []:
+        arrows = best_arrows(race.get('models'))
         for model, result in (race.get('models') or {}).items():
             if not isinstance(result, dict):
                 continue
@@ -60,7 +61,8 @@ def entries(forecast, run_id, files=()):
                 price_observed_at=observed,
                 prices_expire_at=(_ts(observed) + PRICE_LIFE).isoformat() if observed else None,
                 status=result.get('status'), bet_type=result.get('progression_bet_type'),
-                selections=[_runner(r) for r in result.get('ordered_selections') or []],
+                selections=[dict(_runner(r), **({'arrow': arrows[model]} if n == 0 and model in arrows else {}))
+                            for n, r in enumerate(result.get('ordered_selections') or [])],
                 roughies=[_runner(r) for r in result.get('roughies') or []],
                 ranked=[_runner(r) for r in (result.get('ranked_runners') or [])[:4]],
                 classification=result.get('provisional_classification') or result.get('official_classification'),
