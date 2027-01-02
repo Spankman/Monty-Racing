@@ -21,13 +21,16 @@ SPORT = "https://www.abc.net.au/news/feed/2942460/rss.xml"
 WARNINGS = "https://www.bom.gov.au/fwo/IDZ00056.warnings_qld.xml"
 LOCAL = "https://news.google.com/rss/search?q=%22{}%22%20when:7d&hl=en-AU&gl=AU&ceid=AU:en"
 YEPPOON, MOUNT_ISA = LOCAL.format("Yeppoon"), LOCAL.format("Mount%20Isa")
+BOXING = "https://www.abc.net.au/news/feed/2724/rss.xml"
 WEATHER = ("https://api.open-meteo.com/v1/forecast?latitude=-23.13&longitude=150.74"
            "&current=temperature_2m,weather_code,wind_gusts_10m"
            "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"
            "&timezone=Australia%2FBrisbane&forecast_days=2")
 SCORES = "https://site.api.espn.com/apis/site/v2/sports/{}/scoreboard"      # free but unofficial: it could stop any day
-LEAGUES = (("BBL", "cricket/8044"), ("A-League Men", "soccer/aus.1"), ("A-League Women", "soccer/aus.w.1"), ("NBL", "basketball/nbl"),
-           ("NRL", "rugby-league/3"), ("AFL", "australian-football/afl"), ("Super Rugby", "rugby/242041"))
+# Owner 2 Jan 2027: only cricket, NRL, AFL, big rugby union games and boxing. No free live boxing scores exist, so boxing is news.
+LEAGUES = (("BBL", "cricket/8044"), ("NRL", "rugby-league/3"), ("AFL", "australian-football/afl"), ("Super Rugby", "rugby/242041"),
+           ("Rugby Test", "rugby/289234"), ("Rugby Championship", "rugby/244293"), ("Six Nations", "rugby/180659"), ("Rugby World Cup", "rugby/164205"))
+BIG_RUGBY = ("Australia", "New Zealand", "South Africa", "England", "Ireland", "France", "Argentina", "Scotland", "Wales", "Fiji", "British and Irish Lions")
 CRICKET = "https://site.web.api.espn.com/apis/v2/scoreboard/header?sport=cricket&region=au&lang=en"
 
 MAX_BYTES = 2 * 1024 * 1024
@@ -168,6 +171,8 @@ def scoreboard(data, now, league, cricket=False):
             kind = (e.get("status") or status)["type"]
             sides = {c.get("homeAway"): (clean(c["team"].get("displayName" if cricket else "shortDisplayName") or c["team"]["displayName"]), clean(c.get("score") or ""))
                      for c in match["competitors"]}
+            if league == "Rugby Test" and not any(name in BIG_RUGBY for name, _ in sides.values()):
+                continue
             detail = clean(status.get("summary") if cricket and status.get("summary") else kind.get("shortDetail") if kind.get("state") == "in" else kind.get("description") or "")
             out.append(event(league, sides["home"], sides["away"], kind.get("state"), detail, stamp(e["date"]), now, cricket))
         except (KeyError, IndexError, TypeError, ValueError):
@@ -211,7 +216,7 @@ class Feeds:
 
 def headlines(feeds, url, count, max_age=24 * HOUR):
     now = feeds.clock()
-    return [t for when, t in feeds.read(url, lambda d, n: entries(d, n, 24 * HOUR)) or [] if now - when <= max_age][:count]
+    return [t for when, t in feeds.read(url, lambda d, n: entries(d, n, 7 * 24 * HOUR)) or [] if now - when <= max_age][:count]
 
 
 def scores(feeds):
@@ -258,7 +263,7 @@ def sections(feeds):
             + [("JUST IN", GOLD, plain(JUST_IN, 3, "ABC", 6 * HOUR)), ("TOP STORIES", GOLD, plain(TOP, 4, "ABC")),
                ("YEPPOON", GREEN, lambda: fresh(feeds.read(YEPPOON, local, 20 * 60, 6 * HOUR) or [])),
                ("MOUNT ISA", GREEN, lambda: fresh(feeds.read(MOUNT_ISA, local, 20 * 60, 6 * HOUR) or []))] + now_scores
-            + [("AUSTRALIA", GOLD, lambda: plain(NEWS, 2, "SBS")() + plain(AUSTRALIA, 2, "Guardian")()), ("SPORT", GOLD, plain(SPORT, 4, "ABC"))])
+            + [("AUSTRALIA", GOLD, lambda: plain(NEWS, 2, "SBS")() + plain(AUSTRALIA, 2, "Guardian")()), ("SPORT", GOLD, plain(SPORT, 4, "ABC")), ("BOXING", GOLD, plain(BOXING, 2, "ABC", 7 * 24 * HOUR))])
 
 
 def width(text):
