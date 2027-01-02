@@ -1,6 +1,7 @@
 """A Sweet Spot, roughie and exotic for every race Monty rates (owner 2 Jan 2027: always fill the one-race screen).
 
 For the one-race screen only. Saved in the private race index as `picks`, beside each engine's own rating of the race.
+Every one carries the low confidence arrow (owner: "if we've had to go that far back to find one").
 They never reach the RMA slip, its ledgers or the scorecard, and change no rating.
 
 * sweet: the engine's highest-rated runner at $4 to $10.
@@ -13,6 +14,7 @@ from operations.best_exotics import TAKEOUT, market_probs, order_chance, value_b
 
 KINDS = {'QUINELLA BOXED': ('QUINELLA', 2), 'TRIFECTA BOXED': ('TRIFECTA', 3), 'FIRST FOUR BOXED': ('FIRST FOUR', 4)}
 LOW, HIGH = 4.0, 10.0
+ARROW = '↓'
 
 
 def _number(value):
@@ -40,7 +42,7 @@ def race_picks(result):
     exotic = _exotic(result, field)
     if exotic:
         out['exotic'] = exotic
-    return out
+    return {kind: dict(pick, arrow=ARROW) for kind, pick in out.items()}
 
 
 def _exotic(result, field):

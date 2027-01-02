@@ -19,6 +19,10 @@ def test_top_rated_runner_in_each_price_band():
     assert 0 < got['exotic']['chance'] < 1 and isinstance(got['exotic']['value'], float)
 
 
+def test_every_one_is_low_confidence():
+    assert {p['arrow'] for p in race_picks(race([3.5, 3.7, 4.2, 12.0])).values()} == {'↓'}
+
+
 def test_a_ten_dollar_horse_is_never_both():
     got = race_picks(race([1.8, 3.0, 10.0, 21.0]))
     assert (got['sweet']['number'], got['roughie']['number']) == ('3', '4')
