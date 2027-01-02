@@ -18,8 +18,10 @@ import xml.etree.ElementTree as ET
 TOP = "https://www.abc.net.au/news/feed/10719986/rss.xml"
 JUST_IN = "https://www.abc.net.au/news/feed/51120/rss.xml"
 NEWS = "https://www.sbs.com.au/news/topic/australia/feed"
-AUSTRALIA = "https://www.theguardian.com/australia-news/rss"
-WORLD, WORLD_2 = "https://feeds.bbci.co.uk/news/world/rss.xml", "https://www.theguardian.com/world/rss"
+# Owner's choice, 2 Jan 2027, in place of the Guardian. 2GB, 4BC and Sky News Australia have no feed that answers.
+AUSTRALIAN = "https://news.google.com/rss/search?q=site:theaustralian.com.au/nation%20when:1d&hl=en-AU&gl=AU&ceid=AU:en"
+COURIER_MAIL = "https://news.google.com/rss/search?q=site:couriermail.com.au/news/queensland%20when:1d&hl=en-AU&gl=AU&ceid=AU:en"
+WORLD, WORLD_2 = "https://www.gbnews.com/feeds/news/world.rss", "https://moxie.foxnews.com/google-publisher/world.xml"      # owner's choice, 2 Jan 2027
 SPORT = "https://www.abc.net.au/news/feed/2942460/rss.xml"
 WARNINGS = "https://www.bom.gov.au/fwo/IDZ00056.warnings_qld.xml"
 LOCAL = "https://news.google.com/rss/search?q=%22{}%22%20when:7d&hl=en-AU&gl=AU&ceid=AU:en"
@@ -42,7 +44,7 @@ CRICKET = "https://site.web.api.espn.com/apis/v2/scoreboard/header?sport=cricket
 
 MAX_BYTES = 2 * 1024 * 1024
 HOUR = 3600
-SPEED = 90                         # pixels a second: must match <scrollspeed> in MontyDashboard.xml
+SPEED = 90                         # must match <scrollspeed> in MontyDashboard.xml. Kodi applies it per real screen pixel
 BAR = 1755                         # width of the ticker in MontyDashboard.xml
 GAP = 200                          # space between one line and the next
 SHORTEST = 2600                    # a line must be longer than the bar, so the line before last is gone when its turn comes
@@ -70,7 +72,7 @@ def fetch(url):
 
 def clean(value):
     # Avoid Kodi markup and control characters in remote labels.
-    return re.sub(r"\s+", " ", re.sub(r"[\[\]\x00-\x1f]", " ", str(value))).strip()[:180]
+    return re.sub(r"\s+", " ", re.sub(r"[\[\]\x00-\x1f]", " ", re.sub("[\u200b-\u200f\ufeff]", "", str(value)))).strip()[:180]
 
 
 def stamp(value):
@@ -152,7 +154,7 @@ def local(data, now):
     out = []
     for _, title in entries(data, now, 7 * 24 * HOUR):
         headline, _, source = title.rpartition(" - ")
-        if headline and not DULL.search(headline) and not re.search(r"\.(?!au$)[a-z]{2,4}$", source, re.I):    # real mastheads, not stray websites
+        if len(headline.split()) > 3 and not DULL.search(headline) and not re.search(r"\.(?!au$)[a-z]{2,4}$", source, re.I):    # real mastheads, not stray websites
             out.append("{} ({})".format(headline, source))
     return out[:3]
 
@@ -282,7 +284,7 @@ def sections(feeds):
         return [x + "  (BOM)" for x in found] or ["No current warnings for Queensland  (BOM)"]
 
     def plain(url, count, source, max_age=24 * HOUR):
-        return lambda: [t + "  (" + source + ")" for t in fresh([t for t in headlines(feeds, url, 25, max_age) if not re.match(r"Breaking:", t, re.I)])[:count]]
+        return lambda: [t + "  (" + source + ")" for t in fresh([t for t in headlines(feeds, url, 25, max_age) if not re.match(r"Breaking:", t, re.I) and not re.match(r"[A-Z.' -]{6,}: ", t)])[:count]]      # a name in capitals is an opinion piece
 
     def scored(rank):
         return lambda: [text for r, text in scores(feeds) if (r == 0) == rank]
@@ -293,8 +295,9 @@ def sections(feeds):
                ("YEPPOON", GREEN, lambda: plain(ABC_YEPPOON, 2, "ABC", 7 * 24 * HOUR)() + fresh(feeds.read(YEPPOON, local, 20 * 60, 6 * HOUR) or [])),
                ("MOUNT ISA", GREEN, lambda: plain(NORTH_WEST_STAR, 3, "North West Star", 7 * 24 * HOUR)() + plain(ABC_MOUNT_ISA, 2, "ABC", 7 * 24 * HOUR)()
                 + [t for t in fresh(feeds.read(MOUNT_ISA, local, 20 * 60, 6 * HOUR) or []) if "North West Star" not in t][:2])] + now_scores
-            + [("AUSTRALIA", GOLD, lambda: plain(NEWS, 2, "SBS")() + plain(AUSTRALIA, 2, "Guardian")()),
-               ("WORLD", GOLD, lambda: plain(WORLD, 3, "BBC")() + plain(WORLD_2, 2, "Guardian")()), ("SPORT", GOLD, plain(SPORT, 4, "ABC")), ("BOXING RESULTS", GOLD, lambda: fresh((feeds.read(BOXING, bouts, 20 * 60, 6 * HOUR) or []) + (feeds.read(BOXING_WORLD, bouts, 20 * 60, 6 * HOUR) or []))[:4])])
+            + [("AUSTRALIA", GOLD, lambda: fresh(feeds.read(AUSTRALIAN, local, 20 * 60, 6 * HOUR) or []) + plain(NEWS, 2, "SBS")()),
+               ("QUEENSLAND", GOLD, lambda: fresh(feeds.read(COURIER_MAIL, local, 20 * 60, 6 * HOUR) or [])),
+               ("WORLD", GOLD, lambda: plain(WORLD, 3, "GB News")() + plain(WORLD_2, 3, "Fox News")()), ("SPORT", GOLD, plain(SPORT, 4, "ABC")), ("BOXING RESULTS", GOLD, lambda: fresh((feeds.read(BOXING, bouts, 20 * 60, 6 * HOUR) or []) + (feeds.read(BOXING_WORLD, bouts, 20 * 60, 6 * HOUR) or []))[:4])])
 
 
 def width(text):
@@ -304,7 +307,7 @@ def width(text):
 
 
 LEAD = " " * math.ceil((BAR + GAP) / width(" "))      # starts each line just beyond the right-hand edge, so it scrolls in
-TAIL = " " * 250                   # what Kodi goes on to after a line: blank, which also shows that the line has finished
+TAIL = " " * 250                   # what Kodi goes on to after a line: blank, so it never starts the line again
 
 
 def strips(tag, colour, items):
@@ -320,8 +323,9 @@ def strips(tag, colour, items):
 
 def lines(feeds):
     """Every line in turn, for ever. Short sections share a line."""
+    line = ""                      # what is left at the end of a round runs on into the next, so the bar is never empty
     while True:
-        line, anything = "", False
+        anything = False
         for tag, colour, items in sections(feeds):
             try:
                 ready = strips(tag, colour, items())
@@ -333,16 +337,19 @@ def lines(feeds):
                 if width(line) >= SHORTEST:
                     yield line
                     line = ""
-        if line or not anything:
-            line = line or "News feeds are not answering. Trying again shortly."
+        if not anything:
+            line = "News feeds are not answering. Trying again shortly."
             yield line + " " * max(0, math.ceil((SHORTEST - width(line)) / width(" ")))
+            line = ""
 
 
 def scroll(stop, screen, next_line, clock_=time.monotonic):
     """Keep the two lines taking turns.
 
     screen.on() is False while the ticker is hidden, when Kodi stops moving it. screen.show(i, text, tail) sets a line.
-    screen.finished(i) is True once Kodi has gone past the text. next_line() returns text, or None if it is not ready.
+    screen.speed() is how fast this box should scroll. screen.finished(i) is True once Kodi has gone past the text, which
+    gives the real speed: Kodi runs faster than it should when it draws more often than its clock ticks.
+    next_line() returns text, or None if it is not ready.
     """
     rate, turn, moving, t, last, latest = None, 0, {}, 0, clock_(), None
     while not stop.wait(.2):
@@ -353,16 +360,15 @@ def scroll(stop, screen, next_line, clock_=time.monotonic):
         t, last = t + now - last, now
         for i, line in list(moving.items()):
             gone = t - line["start"]
-            line["at"] = max(0, gone - START_DELAY) * (rate or SPEED)
+            line["at"] = max(0, gone - START_DELAY) * (rate or screen.speed())
+            finished = gone > 3 and screen.finished(i)
+            if finished:
+                real = line["length"] / (gone - START_DELAY)
+                rate = (rate + real) / 2 if rate else real
             if gone > 1 and not line["tail"]:
                 screen.show(i, line["text"], TAIL)       # set second, so Kodi always begins with the text
                 line["tail"] = True
-            finished = line["at"] > line["length"] / 2 and screen.finished(i)
-            if finished:
-                real = line["length"] / (gone - START_DELAY)
-                if .6 * SPEED < real < 1.6 * SPEED:      # learn how fast this box really scrolls
-                    rate = real if rate is None else (rate + real) / 2
-            if finished or line["at"] > line["length"] + 900:
+            if finished or line["at"] > line["length"] * (1 if rate else 1.2) + 900:      # Kodi never answered: clear it before it repeats
                 screen.show(i, "", "")
                 del moving[i]
         ahead = moving.get(1 - turn)
