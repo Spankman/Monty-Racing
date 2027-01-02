@@ -42,6 +42,14 @@ LEAGUES = (("BBL", "cricket/8044"), ("NRL", "rugby-league/3"), ("AFL", "australi
 BIG_RUGBY = ("Australia", "New Zealand", "South Africa", "England", "Ireland", "France", "Argentina", "Scotland", "Wales", "Fiji", "British and Irish Lions")
 CRICKET = "https://site.web.api.espn.com/apis/v2/scoreboard/header?sport=cricket&region=au&lang=en"
 
+# Owner 2 Jan 2027: ASX and entertainment. Yahoo's prices are free but unofficial, and ASX prices run about 20 minutes late.
+PRICES = "https://query1.finance.yahoo.com/v8/finance/chart/{}?range=5d&interval=1d"
+MARKET = (("ASX 200", "%5EAXJO", "{:,.1f}"), ("All Ords", "%5EAORD", "{:,.1f}"), ("BHP", "BHP.AX", "${:,.2f}"), ("CBA", "CBA.AX", "${:,.2f}"),
+          ("Aussie dollar", "AUDUSD=X", "US{:.1f}c"), ("Gold", "GC=F", "US${:,.0f}"))
+BUSINESS = "https://news.google.com/rss/search?q=site:theaustralian.com.au/business%20ASX%20when:3d&hl=en-AU&gl=AU&ceid=AU:en"
+SHOWBIZ, SHOWBIZ_2 = "https://www.gbnews.com/feeds/celebrity.rss", "https://moxie.foxnews.com/google-publisher/entertainment.xml"
+SHOWBIZ_AU = "https://news.google.com/rss/search?q=site:news.com.au/entertainment%20when:2d&hl=en-AU&gl=AU&ceid=AU:en"
+
 MAX_BYTES = 2 * 1024 * 1024
 HOUR = 3600
 SPEED = 90                         # must match <scrollspeed> in MontyDashboard.xml. Kodi applies it per real screen pixel
@@ -55,7 +63,7 @@ GOLD, RED, BLUE, GREEN = "FFE0B84C", "FFFF6B5E", "FF8CCBF0", "FF9BD6A6"
 # Widths of the characters from space to ~ in Kodi's font, per 1000 of its size. Used to time each strip.
 WIDTHS = (260,269,408,646,572,831,732,225,300,300,551,572,268,322,268,372,572,572,572,572,572,572,572,572,572,572,268,268,572,572,572,434,899,639,650,632,730,556,519,728,741,339,273,619,524,907,760,781,605,781,622,549,556,731,600,930,586,566,572,329,372,329,572,444,281,561,615,480,615,564,344,615,618,258,258,534,258,935,618,605,615,615,413,479,361,618,508,786,529,510,470,380,551,380,572)
 NEARBY = ("yeppoon", "capricorn", "central coast", "fitzroy", "keppel", "rockhampton", "mount isa", "north west", "gulf", "cyclone", "heatwave")
-DULL = re.compile(r"court list|weather (report|forecast)|air quality|\btides?\b|funeral notice|for sale|real estate|horoscope|race (tips|results)", re.I)
+DULL = re.compile(r"court list|weather (report|forecast)|air quality|\btides?\b|funeral notice|for sale|real estate|horoscope|race (tips|results)|\*\*|x-rated|raunchy|bikini|cleavage|\|", re.I)
 
 RESULT = re.compile(r"\b(beats?|defeats|defeated|stops|stopped|knocks? out|knocked out|outpoints?|outpointed|outclass(es|ed)|retains|dethrones|finishes|shuts out|loses to|KO.?s|TKO.?s|draw in|claims world title|wins .*(title|belt|decision))\b", re.I)
 NOT_RESULT = re.compile(r"\b(could|would|will|should|if|how|why|when|who|can|ever|best|of the year|20\d\d|predict\w*|odds|preview|says?|claims he|MMA|UFC|Rizin|kickbox\w*|boxing day|police|vehicles?|drivers?)\b|\?", re.I)
@@ -154,9 +162,26 @@ def local(data, now):
     out = []
     for _, title in entries(data, now, 7 * 24 * HOUR):
         headline, _, source = title.rpartition(" - ")
+        headline = headline.removesuffix(" - " + source)
         if len(headline.split()) > 3 and not DULL.search(headline) and not re.search(r"\.(?!au$)[a-z]{2,4}$", source, re.I):    # real mastheads, not stray websites
             out.append("{} ({})".format(headline, source))
     return out[:3]
+
+
+def price(data, now, name, shape):
+    """'ASX 200 8,994.5, down 0.9% (Thu close)'. The change is from the close on the trading day before."""
+    found = json.loads(data)["chart"]["result"][0]
+    meta, value, at = found["meta"], float(found["meta"]["regularMarketPrice"]), float(found["meta"]["regularMarketTime"])
+    if not math.isfinite(value) or value <= 0 or not -300 <= now - at <= 7 * 24 * HOUR:
+        raise ValueError("No current price")
+    day = lambda t: dt.datetime.fromtimestamp(t + meta.get("gmtoffset", meta["currentTradingPeriod"]["regular"].get("gmtoffset", 0)), dt.timezone.utc).date()
+    closes = (found.get("indicators", {}).get("quote") or [{}])[0].get("close") or []
+    before = [c for t, c in zip(found.get("timestamp") or [], closes) if c and day(t) < day(at)]
+    text = name + " " + shape.format(value * 100 if "c" in shape else value)
+    if before:
+        change = (value / before[-1] - 1) * 100
+        text += ", " + ("steady" if abs(change) < .05 else "[COLOR {}]{} {:.1f}%[/COLOR]".format(GREEN if change > 0 else RED, "up" if change > 0 else "down", abs(change)))
+    return text + ("" if now - at < HOUR or not name.startswith(("ASX", "All", "BHP", "CBA")) else " ({} close)".format(day(at).strftime("%a")))
 
 
 def bouts(data, now):
@@ -289,15 +314,23 @@ def sections(feeds):
     def scored(rank):
         return lambda: [text for r, text in scores(feeds) if (r == 0) == rank]
 
+    def market():
+        found = [feeds.read(PRICES.format(code), lambda d, now, name=name, shape=shape: price(d, now, name, shape), 5 * 60, 30 * 60) for name, code, shape in MARKET]
+        return [x for x in found if x] + fresh(feeds.read(BUSINESS, local, 20 * 60, 6 * HOUR) or [])[:2]
+
+    def showbiz():
+        found = plain(SHOWBIZ, 5, "GB News")(), plain(SHOWBIZ_2, 5, "Fox News")(), fresh(feeds.read(SHOWBIZ_AU, local, 20 * 60, 6 * HOUR) or [])
+        return [t for items in found for t in [t for t in items if not DULL.search(t)][:2]]
+
     now_scores = [("LIVE", RED, scored(True)), ("SCORES", GOLD, scored(False))]
     return ([("BREAKING", RED, breaking), ("WEATHER", BLUE, lambda: feeds.read(WEATHER, weather, 10 * 60) or []), ("WARNINGS", RED, alerts)] + now_scores
-            + [("JUST IN", GOLD, plain(JUST_IN, 3, "ABC", 6 * HOUR)), ("TOP STORIES", GOLD, plain(TOP, 4, "ABC")),
+            + [("ASX", BLUE, market), ("JUST IN", GOLD, plain(JUST_IN, 3, "ABC", 6 * HOUR)), ("TOP STORIES", GOLD, plain(TOP, 4, "ABC")),
                ("YEPPOON", GREEN, lambda: plain(ABC_YEPPOON, 2, "ABC", 7 * 24 * HOUR)() + fresh(feeds.read(YEPPOON, local, 20 * 60, 6 * HOUR) or [])),
                ("MOUNT ISA", GREEN, lambda: plain(NORTH_WEST_STAR, 3, "North West Star", 7 * 24 * HOUR)() + plain(ABC_MOUNT_ISA, 2, "ABC", 7 * 24 * HOUR)()
                 + [t for t in fresh(feeds.read(MOUNT_ISA, local, 20 * 60, 6 * HOUR) or []) if "North West Star" not in t][:2])] + now_scores
             + [("AUSTRALIA", GOLD, lambda: fresh(feeds.read(AUSTRALIAN, local, 20 * 60, 6 * HOUR) or []) + plain(NEWS, 2, "SBS")()),
                ("QUEENSLAND", GOLD, lambda: fresh(feeds.read(COURIER_MAIL, local, 20 * 60, 6 * HOUR) or [])),
-               ("WORLD", GOLD, lambda: plain(WORLD, 3, "GB News")() + plain(WORLD_2, 3, "Fox News")()), ("SPORT", GOLD, plain(SPORT, 4, "ABC")), ("BOXING RESULTS", GOLD, lambda: fresh((feeds.read(BOXING, bouts, 20 * 60, 6 * HOUR) or []) + (feeds.read(BOXING_WORLD, bouts, 20 * 60, 6 * HOUR) or []))[:4])])
+               ("WORLD", GOLD, lambda: plain(WORLD, 3, "GB News")() + plain(WORLD_2, 3, "Fox News")()), ("ENTERTAINMENT", GOLD, showbiz), ("SPORT", GOLD, plain(SPORT, 4, "ABC")), ("BOXING RESULTS", GOLD, lambda: fresh((feeds.read(BOXING, bouts, 20 * 60, 6 * HOUR) or []) + (feeds.read(BOXING_WORLD, bouts, 20 * 60, 6 * HOUR) or []))[:4])])
 
 
 def width(text):
